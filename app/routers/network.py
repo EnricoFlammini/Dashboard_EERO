@@ -53,7 +53,11 @@ async def get_network_overview():
 async def get_public_ip(refresh: bool = False):
     """IP pubblico reale e rilevamento doppio NAT / CGNAT anche dietro modem/router dell'ISP (Issue #115)."""
     network = background_poller.get_cached_state().get("network") or {}
-    data = await public_ip_service.resolve(network.get("public_ip"), force=refresh)
+    data = await public_ip_service.resolve(
+        network.get("public_ip"),
+        force=refresh,
+        cloud_public_ip=network.get("cloud_public_ip"),
+    )
     return {"status": "success", "data": data}
 
 

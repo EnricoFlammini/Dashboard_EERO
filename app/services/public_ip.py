@@ -60,13 +60,16 @@ class PublicIPService:
         self._ip: Optional[str] = None
         self._checked_at: Optional[datetime] = None
         self._next_attempt: Optional[datetime] = None
+        self._last_error: Optional[str] = None
 
     def reset(self) -> None:
         self._ip = None
         self._checked_at = None
         self._next_attempt = None
+        self._last_error = None
 
     async def _lookup(self) -> Optional[str]:
+        last_err: Optional[str] = None
         async with httpx.AsyncClient(timeout=LOOKUP_TIMEOUT_SECONDS, follow_redirects=True) as client:
             for url in LOOKUP_URLS:
                 try:
@@ -74,9 +77,15 @@ class PublicIPService:
                     if res.status_code == 200:
                         ip = _parse_lookup_response(res.text)
                         if ip:
+                            self._last_error = None
                             return ip
+                        last_err = f"{url}: non-public response"
+                    else:
+                        last_err = f"{url}: HTTP {res.status_code}"
                 except httpx.HTTPError as e:
+                    last_err = f"{url}: {type(e).__name__}: {e}"
                     logger.debug(f"Public IP lookup via {url} failed: {e}")
+        self._last_error = last_err
         return None
 
     async def get_external_ip(self, force: bool = False) -> Optional[str]:
@@ -92,12 +101,18 @@ class PublicIPService:
             self._checked_at = now
             self._next_attempt = now + CACHE_TTL
         else:
-            logger.warning("Public IP lookup failed on every service; keeping the last known value.")
+            detail = f" ({self._last_error})" if self._last_error else ""
+            logger.warning(f"Public IP lookup failed on every service{detail}; keeping the last known value.")
             self._next_attempt = now + FAILURE_RETRY
         return self._ip
 
-    async def resolve(self, eero_wan_ip: Optional[str], force: bool = False) -> Dict[str, Any]:
-        """Combines the WAN IP reported by eero with an external lookup when that IP is not public."""
+    async def resolve(
+        self,
+        eero_wan_ip: Optional[str],
+        force: bool = False,
+        cloud_public_ip: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Combines the WAN IP reported by eero with eero's cloud-observed IP or an external lookup."""
         wan_type = classify_ip(eero_wan_ip)
         result: Dict[str, Any] = {
             "public_ip": None,
@@ -113,6 +128,10 @@ class PublicIPService:
             result["public_ip"] = eero_wan_ip
             result["source"] = "eero"
             return result
+        if classify_ip(cloud_public_ip) == "public":
+            result["public_ip"] = str(cloud_public_ip).strip()
+            result["source"] = "eero_cloud"
+            return result
         if not settings.public_ip_lookup:
             return result
         ip = await self.get_external_ip(force=force)
@@ -120,6 +139,8 @@ class PublicIPService:
             result["public_ip"] = ip
             result["source"] = "lookup"
             result["checked_at"] = self._checked_at.isoformat() if self._checked_at else None
+        elif self._last_error:
+            result["lookup_error"] = self._last_error
         return result
 
 

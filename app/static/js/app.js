@@ -1439,6 +1439,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     formatDnsServers(dns) {
+      if (this.network?.is_bridge_mode) return '';
       const fallbackIp = this.network?.gateway_ip || '192.168.4.1';
       if (!dns) return fallbackIp;
       const cleanIps = [];
@@ -1447,12 +1448,20 @@ document.addEventListener('alpine:init', () => {
         if (Array.isArray(val)) {
           val.forEach(extract);
         } else if (typeof val === 'object') {
-          if (val.custom) extract(val.custom);
+          const mode = String(val.mode || '').trim().toLowerCase();
+          const customInactive = ['automatic', 'auto', 'isp', 'default', 'bridge', 'bridged'].includes(mode) ||
+            (val.custom && typeof val.custom === 'object' && !Array.isArray(val.custom) && (val.custom.enabled === false || val.custom.active === false));
+          if (!customInactive && val.custom) extract(val.custom);
+          if (val.parent) extract(val.parent);
           if (val.nameservers) extract(val.nameservers);
           if (val.ips) extract(val.ips);
           if (val.servers) extract(val.servers);
-          if (!val.custom && !val.nameservers && !val.ips && !val.servers) {
-            Object.values(val).forEach(extract);
+          if ((customInactive || !val.custom) && !val.parent && !val.nameservers && !val.ips && !val.servers) {
+            Object.entries(val).forEach(([k, v]) => {
+              if (!(customInactive && k === 'custom') && !['parental', 'zscaler', 'caching', 'mode', 'policy', 'block_malware'].includes(k)) {
+                extract(v);
+              }
+            });
           }
         } else if (typeof val === 'string') {
           const matches = val.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g);
@@ -2187,9 +2196,10 @@ document.addEventListener('alpine:init', () => {
     },
 
     async fetchPublicIp() {
-      // The server caches lookups for 30 minutes; re-ask every 5 or when eero's WAN IP changes.
+      // The server caches lookups for 30 minutes; re-ask every 5 (or 60s when unresolved) or when eero's WAN IP changes.
       const wanChanged = this.publicIpInfo && this.publicIpInfo.eero_wan_ip !== (this.network.public_ip || null);
-      if (this.publicIpInfo && !wanChanged && Date.now() - this.publicIpFetchedAt < 300000) return;
+      const ttlMs = (this.publicIpInfo && this.publicIpInfo.public_ip) ? 300000 : 60000;
+      if (this.publicIpInfo && !wanChanged && Date.now() - this.publicIpFetchedAt < ttlMs) return;
       this.publicIpFetchedAt = Date.now();
       try {
         const res = await fetch('/api/network/public-ip');
@@ -5258,6 +5268,9 @@ document.addEventListener('alpine:init', () => {
             this.healthDetails = data.data.health_details || null;
             this.lastPollTime = data.data.last_poll_time;
           }
+          this.publicIpInfo = null;
+          this.publicIpFetchedAt = 0;
+          await this.fetchPublicIp();
           await this.fetchAvailableNetworks();
           await this.fetchTopHogs(this.topHogsPeriod);
           this.showToast(this.t('toasts.network_switched'), this.t('toasts.network_switched_desc', { network: networkId }), 'success');

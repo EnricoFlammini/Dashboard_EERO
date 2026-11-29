@@ -142,6 +142,68 @@ class TestResolve(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(data["public_ip"])
         self.assertFalse(data["lookup_enabled"])
 
+    async def test_cloud_public_ip_resolves_per_network_double_nat_without_http_lookup(self):
+        patcher, calls = _responder("81.2.69.142")
+        with patcher:
+            data = await self.service.resolve("192.168.1.11", cloud_public_ip="85.64.12.34")
+        self.assertEqual(calls, [])
+        self.assertTrue(data["double_nat"])
+        self.assertEqual(data["public_ip"], "85.64.12.34")
+        self.assertEqual(data["source"], "eero_cloud")
+
+    async def test_lookup_error_reported_when_all_services_fail_with_no_cached_ip(self):
+        patcher, calls = _responder(None, None, None)
+        with patcher:
+            data = await self.service.resolve("192.168.1.11")
+        self.assertEqual(len(calls), 3)
+        self.assertIsNone(data["public_ip"])
+        self.assertIn("lookup_error", data)
+
+
+class TestNetworkNormalizationBridgeAndDns(unittest.TestCase):
+    def setUp(self):
+        from app.services.eero_client import EeroClient
+        self.client = EeroClient()
+
+    def test_double_nat_extracts_wan_ip_and_cloud_public_ip(self):
+        norm = self.client._normalize_network_details({
+            "wan_ip": "192.168.1.11",
+            "ip": "85.64.12.34",
+            "isp": "HOTnet",
+        })
+        self.assertEqual(norm["public_ip"], "192.168.1.11")
+        self.assertEqual(norm["cloud_public_ip"], "85.64.12.34")
+        self.assertFalse(norm["is_bridge_mode"])
+
+    def test_bridge_mode_clears_stale_custom_dns_servers(self):
+        norm = self.client._normalize_network_details({
+            "connection": {"mode": "bridge"},
+            "dhcp": {"mode": "bridged"},
+            "dns": {"mode": "automatic", "custom": {"ips": ["1.1.1.1", "9.9.9.9"]}},
+        })
+        self.assertTrue(norm["is_bridge_mode"])
+        self.assertEqual(norm["dns_servers"], [])
+
+    def test_automatic_dns_mode_ignores_stale_custom_dns(self):
+        norm = self.client._normalize_network_details({
+            "connection": {"mode": "automatic"},
+            "gateway_ip": "192.168.4.1",
+            "dns": {
+                "mode": "automatic",
+                "parent": {"ips": ["84.116.46.22", "84.116.46.23"]},
+                "custom": {"ips": ["1.1.1.1", "9.9.9.9"]},
+            },
+        })
+        self.assertFalse(norm["is_bridge_mode"])
+        self.assertEqual(norm["dns_servers"], ["84.116.46.22", "84.116.46.23"])
+
+    def test_empty_public_ip_lookup_env_defaults_to_true(self):
+        import os
+        from app.config import Settings
+        with mock.patch.dict(os.environ, {"PUBLIC_IP_LOOKUP": ""}, clear=False):
+            cfg = Settings()
+        self.assertTrue(cfg.public_ip_lookup)
+
 
 class TestPublicIpEndpoint(unittest.IsolatedAsyncioTestCase):
     async def test_endpoint_uses_cached_network_wan_ip(self):
