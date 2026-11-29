@@ -186,9 +186,10 @@ async openConnectedDevices(nodeId = 'all') {
     },
 
 async fetchPublicIp() {
-      // The server caches lookups for 30 minutes; re-ask every 5 or when eero's WAN IP changes.
+      // The server caches lookups for 30 minutes; re-ask every 5 (or 60s when unresolved) or when eero's WAN IP changes.
       const wanChanged = this.publicIpInfo && this.publicIpInfo.eero_wan_ip !== (this.network.public_ip || null);
-      if (this.publicIpInfo && !wanChanged && Date.now() - this.publicIpFetchedAt < 300000) return;
+      const ttlMs = (this.publicIpInfo && this.publicIpInfo.public_ip) ? 300000 : 60000;
+      if (this.publicIpInfo && !wanChanged && Date.now() - this.publicIpFetchedAt < ttlMs) return;
       this.publicIpFetchedAt = Date.now();
       try {
         const res = await fetch('/api/network/public-ip');
@@ -395,6 +396,9 @@ get latestSpeedtest() {
             this.healthDetails = data.data.health_details || null;
             this.lastPollTime = data.data.last_poll_time;
           }
+          this.publicIpInfo = null;
+          this.publicIpFetchedAt = 0;
+          await this.fetchPublicIp();
           await this.fetchAvailableNetworks();
           await this.fetchTopHogs(this.topHogsPeriod);
           this.showToast(this.t('toasts.network_switched'), this.t('toasts.network_switched_desc', { network: networkId }), 'success');

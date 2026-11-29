@@ -3,6 +3,7 @@ Network overview, WAN/LAN settings, guest network, speedtest, port forwards, and
 """
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
+import ipaddress
 import logging
 import random
 import re
@@ -21,10 +22,12 @@ class EeroNetworkMixin:
         data = dict(raw)
         
         # IP Pubblico / WAN IP (Issue #56: nessun placeholder fittizio 0.0.0.0 né fallback a gateway_ip LAN)
+        lease_dhcp = ((data.get("lease") or {}).get("dhcp") or {}) if isinstance(data.get("lease"), dict) else {}
         pub_ip = (
             data.get("public_ip") or 
             data.get("wan_ip") or 
             (data.get("ip_settings") or {}).get("public_ip") or 
+            (lease_dhcp.get("ip") if isinstance(lease_dhcp, dict) else None) or
             None
         )
         if pub_ip:
@@ -32,6 +35,22 @@ class EeroNetworkMixin:
             data["public_ip"] = pub_ip_str if pub_ip_str not in ("0.0.0.0", "None", "") else None
         else:
             data["public_ip"] = None
+
+        # Cloud-observed external IP for this specific network (Issue #115: works per-network even behind Double NAT)
+        geo_ip_obj = raw.get("geo_ip") if isinstance(raw.get("geo_ip"), dict) else {}
+        cloud_pub_ip = None
+        for cand in (raw.get("ip"), geo_ip_obj.get("ip"), geo_ip_obj.get("address"), raw.get("external_ip")):
+            if not cand:
+                continue
+            cand_str = str(cand).strip()
+            try:
+                ip_obj = ipaddress.ip_address(cand_str)
+                if ip_obj.is_global and not (ip_obj.version == 4 and ip_obj in ipaddress.ip_network("100.64.0.0/10")):
+                    cloud_pub_ip = cand_str
+                    break
+            except ValueError:
+                continue
+        data["cloud_public_ip"] = cloud_pub_ip
 
         # Gateway IP & Gateway Network Metadata (Issue #56: nessun default 192.168.4.1 hardcoded)
         gw_ip = (
@@ -100,64 +119,93 @@ class EeroNetworkMixin:
         # Stato Connessione WAN: SEMPRE online quando la rete risponde
         data["status"] = "online"
 
+        # Rilevamento Bridge Mode (Issue #115 follow-up: in Bridge Mode le eero non assegnano DHCP né DNS)
+        conn_obj = raw.get("connection") if isinstance(raw.get("connection"), dict) else {}
+        dhcp_obj = raw.get("dhcp") if isinstance(raw.get("dhcp"), dict) else {}
+        dns_obj = raw.get("dns") if isinstance(raw.get("dns"), dict) else {}
+        conn_mode = str(conn_obj.get("mode") or raw.get("connection_mode") or raw.get("network_mode") or "").strip().lower()
+        dhcp_mode = str(dhcp_obj.get("mode") or raw.get("dhcp_mode") or "").strip().lower()
+        dns_top_mode = str(dns_obj.get("mode") or "").strip().lower()
+        is_bridge_mode = (
+            "bridge" in conn_mode
+            or "bridge" in dhcp_mode
+            or dns_top_mode in ("bridge", "bridged")
+            or raw.get("bridge_mode") is True
+            or raw.get("bridged") is True
+        )
+        data["is_bridge_mode"] = bool(is_bridge_mode)
+
         # DNS Servers (Supporta array, dizionario {'ips': [...]}, {'custom': {'nameservers': [...]}}, stringhe e liste annidate - Issue #30)
-        dns_candidates = []
-        for candidate in [
-            data.get("dns"),
-            data.get("dns_servers"),
-            data.get("dns_nameservers"),
-            data.get("wan_dns"),
-            (data.get("dhcp") or {}).get("dns") if isinstance(data.get("dhcp"), dict) else None,
-        ]:
-            if candidate:
-                dns_candidates.append(candidate)
-
-        extracted_ips = []
-
-        def _collect_ips(val):
-            if not val:
-                return
-            if isinstance(val, str):
-                found_ips = re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", val)
-                if found_ips:
-                    extracted_ips.extend(found_ips)
-                else:
-                    val_strip = val.strip()
-                    if val_strip and not val_strip.startswith(("{", "[")):
-                        extracted_ips.append(val_strip)
-            elif isinstance(val, list):
-                for item in val:
-                    _collect_ips(item)
-            elif isinstance(val, dict):
-                # Priorità a configurazioni custom e nameservers esplicite
-                for k in ["custom", "nameservers", "ips", "servers", "primary", "secondary", "dns"]:
-                    if k in val and val[k]:
-                        _collect_ips(val[k])
-                # Se ancora nulla, ispeziona ricorsivamente gli altri campi escludendo flag non-IP
-                if not any(re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", str(x).strip()) for x in extracted_ips):
-                    for k, v in val.items():
-                        if k not in ["parental", "zscaler", "caching", "mode", "policy", "block_malware"]:
-                            _collect_ips(v)
-
-        for raw in dns_candidates:
-            _collect_ips(raw)
-
         clean_dns = []
-        for ip_str in extracted_ips:
-            ip_clean = str(ip_str).strip().strip("'\"")
-            if ip_clean and re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", ip_clean):
-                try:
-                    octets = [int(o) for o in ip_clean.split(".")]
-                    if len(octets) == 4 and all(0 <= o <= 255 for o in octets):
-                        if ip_clean not in clean_dns:
-                            clean_dns.append(ip_clean)
-                except Exception:
-                    pass
+        if not is_bridge_mode:
+            dns_candidates = []
+            for candidate in [
+                data.get("dns"),
+                data.get("dns_servers"),
+                data.get("dns_nameservers"),
+                data.get("wan_dns"),
+                dhcp_obj.get("dns") if dhcp_obj else None,
+            ]:
+                if candidate:
+                    dns_candidates.append(candidate)
 
-        if not clean_dns:
-            gw_fallback = data.get("gateway_ip")
-            if gw_fallback:
-                clean_dns = [gw_fallback]
+            extracted_ips = []
+
+            def _collect_ips(val):
+                if not val:
+                    return
+                if isinstance(val, str):
+                    found_ips = re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", val)
+                    if found_ips:
+                        extracted_ips.extend(found_ips)
+                    else:
+                        val_strip = val.strip()
+                        if val_strip and not val_strip.startswith(("{", "[")):
+                            extracted_ips.append(val_strip)
+                elif isinstance(val, list):
+                    for item in val:
+                        _collect_ips(item)
+                elif isinstance(val, dict):
+                    val_mode = str(val.get("mode") or "").strip().lower()
+                    custom_sub = val.get("custom")
+                    custom_inactive = (
+                        val_mode in ("automatic", "auto", "isp", "default", "bridge", "bridged")
+                        or (isinstance(custom_sub, dict) and (custom_sub.get("enabled") is False or custom_sub.get("active") is False))
+                    )
+                    priority_keys = (
+                        ["parent", "upstream", "isp", "wan", "nameservers", "ips", "servers", "primary", "secondary", "dns"]
+                        if custom_inactive
+                        else ["custom", "nameservers", "ips", "servers", "primary", "secondary", "parent", "dns"]
+                    )
+                    for k in priority_keys:
+                        if k in val and val[k]:
+                            _collect_ips(val[k])
+                    if not any(re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", str(x).strip()) for x in extracted_ips):
+                        skip_keys = {"parental", "zscaler", "caching", "mode", "policy", "block_malware"}
+                        if custom_inactive:
+                            skip_keys.add("custom")
+                        for k, v in val.items():
+                            if k not in skip_keys:
+                                _collect_ips(v)
+
+            for cand_item in dns_candidates:
+                _collect_ips(cand_item)
+
+            for ip_str in extracted_ips:
+                ip_clean = str(ip_str).strip().strip("'\"")
+                if ip_clean and re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", ip_clean):
+                    try:
+                        octets = [int(o) for o in ip_clean.split(".")]
+                        if len(octets) == 4 and all(0 <= o <= 255 for o in octets):
+                            if ip_clean not in clean_dns:
+                                clean_dns.append(ip_clean)
+                    except Exception:
+                        pass
+
+            if not clean_dns:
+                gw_fallback = data.get("gateway_ip")
+                if gw_fallback:
+                    clean_dns = [gw_fallback]
 
         data["dns_servers"] = clean_dns
 

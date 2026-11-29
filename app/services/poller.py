@@ -1154,7 +1154,18 @@ class BackgroundPoller:
 
             # 5. Aggiornamento Cache RAM
             if network_details:
-                self.cached_network = _without_wifi_passwords(network_details)
+                net_clean = _without_wifi_passwords(network_details)
+                physical_nodes = [n for n in (eeros or []) if isinstance(n, dict) and not n.get("is_echo_node")]
+                if (
+                    not net_clean.get("is_bridge_mode")
+                    and physical_nodes
+                    and any("gateway" in n for n in physical_nodes)
+                    and all(n.get("gateway") is False for n in physical_nodes if "gateway" in n)
+                    and not net_clean.get("gateway_ip")
+                ):
+                    net_clean["is_bridge_mode"] = True
+                    net_clean["dns_servers"] = []
+                self.cached_network = net_clean
             self.cached_eeros = eeros
             self.cached_devices = enriched_devices
             self.cached_profiles = profiles

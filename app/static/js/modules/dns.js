@@ -30,6 +30,7 @@ function createDnsModule() {
     adguardSyncing: false,
 
 formatDnsServers(dns) {
+      if (this.network?.is_bridge_mode) return '';
       const fallbackIp = this.network?.gateway_ip || '192.168.4.1';
       if (!dns) return fallbackIp;
       const cleanIps = [];
@@ -38,12 +39,20 @@ formatDnsServers(dns) {
         if (Array.isArray(val)) {
           val.forEach(extract);
         } else if (typeof val === 'object') {
-          if (val.custom) extract(val.custom);
+          const mode = String(val.mode || '').trim().toLowerCase();
+          const customInactive = ['automatic', 'auto', 'isp', 'default', 'bridge', 'bridged'].includes(mode) ||
+            (val.custom && typeof val.custom === 'object' && !Array.isArray(val.custom) && (val.custom.enabled === false || val.custom.active === false));
+          if (!customInactive && val.custom) extract(val.custom);
+          if (val.parent) extract(val.parent);
           if (val.nameservers) extract(val.nameservers);
           if (val.ips) extract(val.ips);
           if (val.servers) extract(val.servers);
-          if (!val.custom && !val.nameservers && !val.ips && !val.servers) {
-            Object.values(val).forEach(extract);
+          if ((customInactive || !val.custom) && !val.parent && !val.nameservers && !val.ips && !val.servers) {
+            Object.entries(val).forEach(([k, v]) => {
+              if (!(customInactive && k === 'custom') && !['parental', 'zscaler', 'caching', 'mode', 'policy', 'block_malware'].includes(k)) {
+                extract(v);
+              }
+            });
           }
         } else if (typeof val === 'string') {
           const matches = val.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g);

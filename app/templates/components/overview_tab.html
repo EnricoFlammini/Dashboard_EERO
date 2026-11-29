@@ -322,7 +322,7 @@
               <span x-text="t('dashboard.subnet')"></span>
               <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="network.subnet_mask"></span>
             </div>
-            <div class="truncate">DNS: <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="formatDnsServers(network.dns_servers || network.dns)"></span></div>
+            <div class="truncate" x-show="!network.is_bridge_mode && ((Array.isArray(network.dns_servers) && network.dns_servers.length > 0) || (!Array.isArray(network.dns_servers) && (network.dns || network.gateway_ip)))">DNS: <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="formatDnsServers(Array.isArray(network.dns_servers) ? network.dns_servers : network.dns)"></span></div>
             <div class="flex items-center space-x-1" x-show="gatewayNode.os_version">
               <span x-text="t('dashboard.firmware')"></span>
               <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="gatewayNode.os_version"></span>
