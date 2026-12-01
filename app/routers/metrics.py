@@ -153,6 +153,8 @@ async def get_top_bandwidth_hogs(
             "custom_icon": item.get("custom_icon", "device"),
             "category": item.get("category", "Altro"),
             "total_bytes": tot_b,
+            "download_bytes": rx_b,
+            "upload_bytes": tx_b,
             "total_gb": round(tot_gb, 2) if tot_gb >= 0.01 else round(tot_mb / 1024.0, 4),
             "display_consumption": disp_tot,
             "rx_display": disp_rx,

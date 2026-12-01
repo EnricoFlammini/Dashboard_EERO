@@ -381,20 +381,26 @@ async def get_top_bandwidth_hogs(limit: int = 5, period: str = "daily"):
     try:
         curr_net = eero_client.current_network_id
         is_demo_flag = 1 if getattr(eero_client, "is_demo_mode", False) else 0
-        hogs = await db_service.get_top_bandwidth_hogs(network_id=curr_net, limit=limit, period=period, is_demo=is_demo_flag)
+        raw_hogs = await db_service.get_top_bandwidth_hogs(network_id=curr_net, limit=limit, period=period, is_demo=is_demo_flag)
+        hogs = []
         
         # Fallback dai dispositivi attualmente in cache se lo storico è ancora scarso
-        if not hogs:
+        if not raw_hogs:
             cached_devs = background_poller.cached_devices or []
             demo_factor = 1.0 if (period == "daily" or not is_demo_flag) else (4.2 if period == "weekly" else 14.8)
             sorted_devs = sorted(
                 cached_devs,
                 key=lambda d: float(d.get("rx_bytes") or 0) + float(d.get("tx_bytes") or 0),
                 reverse=True
-            )[:limit]
+            )
             for d in sorted_devs:
                 rx_b = round(float(d.get("rx_bytes") or 0) * demo_factor, 1)
                 tx_b = round(float(d.get("tx_bytes") or 0) * demo_factor, 1)
+                tot_b = rx_b + tx_b
+                avg_dl = float(d.get("download_rate_mbps") or 0)
+                avg_ul = float(d.get("upload_rate_mbps") or 0)
+                if tot_b < 1024 and avg_dl <= 0 and avg_ul <= 0:
+                    continue
                 d_name = d.get("custom_name") or d.get("nickname") or d.get("hostname") or d.get("mac")
                 hogs.append({
                     "mac": d.get("mac"),
@@ -408,14 +414,17 @@ async def get_top_bandwidth_hogs(limit: int = 5, period: str = "daily"):
                     "ip": d.get("ip"),
                     "rx_bytes": rx_b,
                     "tx_bytes": tx_b,
-                    "download_bytes": tx_b,
-                    "upload_bytes": rx_b,
-                    "total_bytes": rx_b + tx_b,
-                    "avg_down_mbps": float(d.get("download_rate_mbps") or 0),
-                    "avg_up_mbps": float(d.get("upload_rate_mbps") or 0),
+                    "download_bytes": rx_b,
+                    "upload_bytes": tx_b,
+                    "total_bytes": tot_b,
+                    "avg_down_mbps": avg_dl,
+                    "avg_up_mbps": avg_ul,
                 })
+                if len(hogs) >= limit:
+                    break
         else:
-            # Arricchimento puntuale dei Top Hogs con i metadati live (nickname personalizzato, icone, categoria)
+            # Filtra i dispositivi < 1 KB (0 B nel periodo) come in /api/metrics/top-hogs (#151)
+            # senza ricadere nel fallback dei contatori lifetime.
             cached_by_mac: Dict[str, Dict[str, Any]] = {}
             for d in (background_poller.cached_devices or []):
                 m = str(d.get("mac") or d.get("mac_address") or "").lower().strip()
@@ -424,7 +433,15 @@ async def get_top_bandwidth_hogs(limit: int = 5, period: str = "daily"):
 
             meta_by_mac = await db_service.get_all_device_metadata()
 
-            for h in hogs:
+            for h in raw_hogs:
+                rx_val = float(h.get("rx_bytes") or 0)
+                tx_val = float(h.get("tx_bytes") or 0)
+                tot_val = float(h.get("total_bytes") if h.get("total_bytes") is not None else (rx_val + tx_val))
+                if tot_val < 1024 and not is_demo_flag:
+                    continue
+                h.setdefault("download_bytes", rx_val)
+                h.setdefault("upload_bytes", tx_val)
+
                 m = str(h.get("mac") or "").lower().strip()
                 cached_dev = cached_by_mac.get(m)
                 meta = meta_by_mac.get(m)
@@ -459,6 +476,8 @@ async def get_top_bandwidth_hogs(limit: int = 5, period: str = "daily"):
                         h["category"] = meta.get("category") or "Altro"
                     if not h.get("custom_icon") or h.get("custom_icon") == "device":
                         h["custom_icon"] = meta.get("custom_icon") or "device"
+
+                hogs.append(h)
 
         return {
             "status": "success",

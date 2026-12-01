@@ -38,6 +38,11 @@ def counter_delta(curr: float, hwm: float) -> tuple[float, float]:
     return 0.0, hwm
 
 
+def _normalize_ts(ts: Any) -> str:
+    """Normalize mixed SQLite/ISO timestamps ('YYYY-MM-DD HH:MM:SS' and '...T...Z') for chronological sorting."""
+    return str(ts or "").replace("T", " ").replace("Z", "")
+
+
 def _anomaly_description_map(row: Dict[str, Any]) -> Dict[str, str]:
     """Returns the {lang: description} map of an anomaly payload or SQLite row.
 
@@ -1700,15 +1705,12 @@ class DBService:
 
         if period == "weekly":
             cutoff = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
-            cutoff_z = (now - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
             resolution_minutes = max(resolution_minutes, 120)
         elif period == "monthly":
             cutoff = (now - timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
-            cutoff_z = (now - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
             resolution_minutes = max(resolution_minutes, 720)
         else: # daily
             cutoff = (now - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
-            cutoff_z = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
             if resolution_minutes not in (10, 15, 20, 30):
                 resolution_minutes = 15
 
@@ -1717,13 +1719,17 @@ class DBService:
                 """
                 SELECT timestamp, rx_bytes, tx_bytes, download_mbps, upload_mbps
                 FROM device_usage_history
-                WHERE mac_address = ? AND (timestamp >= ? OR timestamp >= ?) AND is_demo = ?
-                ORDER BY timestamp ASC
+                WHERE mac_address = ?
+                  AND is_demo = ?
+                  AND replace(replace(timestamp, 'T', ' '), 'Z', '') >= ?
+                ORDER BY replace(replace(timestamp, 'T', ' '), 'Z', '') ASC
                 """,
-                (mac, cutoff, cutoff_z, is_demo)
+                (mac, is_demo, cutoff)
             )
             rows = await cursor.fetchall()
             points = [dict(r) for r in rows]
+            if len(points) > 1:
+                points.sort(key=lambda p: _normalize_ts(p.get("timestamp")))
 
             # Se i campioni grezzi sono insufficienti o già compattati dal Tier 1, interroga device_usage_hourly
             if len(points) < 2 and period in ("weekly", "monthly") and is_demo == 0:
@@ -1862,13 +1868,14 @@ class DBService:
                     cur_tx = s_last["tx_bytes"]
                     cur_epoch = s_last["epoch"]
 
-                    d_rx = max(0.0, cur_rx - prev_rx) if cur_rx >= prev_rx else 0.0
-                    d_tx = max(0.0, cur_tx - prev_tx) if cur_tx >= prev_tx else 0.0
+                    d_rx, prev_rx = counter_delta(cur_rx, prev_rx)
+                    d_tx, prev_tx = counter_delta(cur_tx, prev_tx)
                     dt = max(30.0, cur_epoch - prev_epoch)
 
-                    # Note: from eero AP perspective, tx is client download and rx is client upload
-                    calc_down = round((d_tx * 8.0) / (dt * 1_000_000.0), 2)
-                    calc_up = round((d_rx * 8.0) / (dt * 1_000_000.0), 2)
+                    # eero reports rx_bytes/tx_bytes from the client device's perspective:
+                    # rx_bytes = client download, tx_bytes = client upload (see #151).
+                    calc_down = round((d_rx * 8.0) / (dt * 1_000_000.0), 2)
+                    calc_up = round((d_tx * 8.0) / (dt * 1_000_000.0), 2)
 
                     avg_sample_down = sum(s["download_mbps"] for s in samples_in_b) / len(samples_in_b)
                     avg_sample_up = sum(s["upload_mbps"] for s in samples_in_b) / len(samples_in_b)
@@ -1876,8 +1883,6 @@ class DBService:
                     final_down = max(calc_down, round(avg_sample_down, 2))
                     final_up = max(calc_up, round(avg_sample_up, 2))
 
-                    prev_rx = cur_rx
-                    prev_tx = cur_tx
                     prev_epoch = cur_epoch
                 else:
                     final_down = 0.0
@@ -1913,14 +1918,14 @@ class DBService:
             "summary": {
                 "rx_bytes": rx_val,
                 "tx_bytes": tx_val,
-                "download_bytes": tx_val,
-                "upload_bytes": rx_val,
+                "download_bytes": rx_val,
+                "upload_bytes": tx_val,
                 "total_bytes": tot_val
             },
             "total_rx_bytes": rx_val,
             "total_tx_bytes": tx_val,
-            "download_bytes": tx_val,
-            "upload_bytes": rx_val,
+            "download_bytes": rx_val,
+            "upload_bytes": tx_val,
             "total_bytes": tot_val,
         }
 
@@ -1936,7 +1941,6 @@ class DBService:
         now = datetime.now(timezone.utc)
         calc_hours = hours if hours is not None else (24 if period == "daily" else (168 if period == "weekly" else 720))
         cutoff = (now - timedelta(hours=calc_hours)).strftime("%Y-%m-%d %H:%M:%S")
-        cutoff_z = (now - timedelta(hours=calc_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         # Routing veloce: per weekly e monthly, verifica prima la tabella aggregata device_usage_hourly
         if period in ("weekly", "monthly") and is_demo == 0 and hours is None:
@@ -1981,8 +1985,8 @@ class DBService:
                             "custom_icon": hr["custom_icon"] or "device",
                             "rx_bytes": f_rx,
                             "tx_bytes": f_tx,
-                            "download_bytes": f_tx,
-                            "upload_bytes": f_rx,
+                            "download_bytes": f_rx,
+                            "upload_bytes": f_tx,
                             "total_bytes": f_rx + f_tx,
                             "total_rx_bytes": f_rx,
                             "total_tx_bytes": f_tx,
@@ -1993,95 +1997,141 @@ class DBService:
                         })
                     return results
 
+        # Per period="daily" (o hours esplicito / fallback senza rollup orari), scorre i campioni
+        # grezzi per dispositivo in ordine cronologico normalizzato con counter_delta() e ordina
+        # in Python sul delta effettivo del periodo, anziché su MAX(counter) lifetime (issue #151).
         async with self.get_connection() as db:
+            m_cur = await db.execute(
+                "SELECT LOWER(mac_address) as mac_key, custom_name, category, custom_icon FROM device_metadata"
+            )
+            meta_rows = await m_cur.fetchall()
+            meta_map: Dict[str, Dict[str, Any]] = {
+                str(mr["mac_key"]): {
+                    "custom_name": mr["custom_name"],
+                    "category": mr["category"],
+                    "custom_icon": mr["custom_icon"],
+                }
+                for mr in meta_rows
+                if mr["mac_key"]
+            }
+
             query = """
                 SELECT h.mac_address,
-                       COALESCE(m.custom_name, h.hostname, h.mac_address) as hostname,
-                       m.custom_name,
-                       m.category,
-                       m.custom_icon,
-                       MAX(h.rx_bytes) as max_rx, MAX(h.tx_bytes) as max_tx,
-                       MIN(h.rx_bytes) as min_rx, MIN(h.tx_bytes) as min_tx,
-                       AVG(h.download_mbps) as avg_down, AVG(h.upload_mbps) as avg_up
+                       h.timestamp,
+                       h.hostname,
+                       h.rx_bytes,
+                       h.tx_bytes,
+                       h.download_mbps,
+                       h.upload_mbps
                 FROM device_usage_history h
-                LEFT JOIN device_metadata m ON LOWER(m.mac_address) = LOWER(h.mac_address)
-                WHERE (h.timestamp >= ? OR h.timestamp >= ?) AND h.is_demo = ?
+                WHERE replace(replace(h.timestamp, 'T', ' '), 'Z', '') >= ? AND h.is_demo = ?
             """
-            params: List[Any] = [cutoff, cutoff_z, is_demo]
+            params: List[Any] = [cutoff, is_demo]
             if network_id:
                 query += " AND h.network_id = ?"
                 params.append(str(network_id))
 
-            query += " GROUP BY h.mac_address ORDER BY (MAX(h.rx_bytes) + MAX(h.tx_bytes)) DESC LIMIT ?"
-            params.append(limit)
+            query += " ORDER BY h.mac_address, replace(replace(h.timestamp, 'T', ' '), 'Z', '') ASC"
 
             cursor = await db.execute(query, tuple(params))
             rows = await cursor.fetchall()
 
-            # Controllo profondità temporale dello storico nel database
-            span_cursor = await db.execute(
-                "SELECT MIN(timestamp) as min_ts, MAX(timestamp) as max_ts FROM device_usage_history WHERE is_demo = ?",
-                (is_demo,)
-            )
-            span_row = await span_cursor.fetchone()
-            has_deep_history = False
-            if span_row and span_row["min_ts"] and span_row["max_ts"]:
-                try:
-                    t_min = datetime.fromisoformat(str(span_row["min_ts"]).replace("Z", "+00:00"))
-                    t_max = datetime.fromisoformat(str(span_row["max_ts"]).replace("Z", "+00:00"))
-                    if (t_max - t_min).total_seconds() >= 43200: # almeno 12 ore di storico registrato
-                        has_deep_history = True
-                except Exception:
-                    has_deep_history = False
+        per_device: Dict[str, List[tuple]] = {}
+        for r in rows:
+            mac_addr = r[0]
+            if not mac_addr:
+                continue
+            per_device.setdefault(mac_addr, []).append((
+                _normalize_ts(r[1]),
+                float(r[3] or 0.0),
+                float(r[4] or 0.0),
+                float(r[5] or 0.0),
+                float(r[6] or 0.0),
+                r[2],
+            ))
 
         results = []
-        for r in rows:
-            m_rx = float(r["max_rx"] or 0)
-            m_tx = float(r["max_tx"] or 0)
-            min_rx = float(r["min_rx"] or 0)
-            min_tx = float(r["min_tx"] or 0)
+        for mac_addr, samples in per_device.items():
+            if len(samples) > 1:
+                samples.sort(key=lambda s: s[0])
+
+            cnt = len(samples)
+            sum_dl = 0.0
+            sum_ul = 0.0
+            latest_hostname = None
 
             if is_demo == 1:
+                max_rx = 0.0
+                max_tx = 0.0
+                for s in samples:
+                    if s[1] > max_rx:
+                        max_rx = s[1]
+                    if s[2] > max_tx:
+                        max_tx = s[2]
+                    sum_dl += s[3]
+                    sum_ul += s[4]
+                    if s[5]:
+                        latest_hostname = s[5]
                 factor = 1.0 if period == "daily" else (4.2 if period == "weekly" else 14.8)
-                final_rx = round(m_rx * factor, 1)
-                final_tx = round(m_tx * factor, 1)
-            elif has_deep_history and min_rx > 0 and m_rx >= min_rx:
-                d_rx = m_rx - min_rx
-                d_tx = m_tx - min_tx
-                # Nessun fallback al contatore lifetime quando il delta e' 0:
-                # un contatore fermo significa 0 byte trasferiti (issue #136).
-                final_rx = d_rx
-                final_tx = d_tx
+                final_rx = round(max_rx * factor, 1)
+                final_tx = round(max_tx * factor, 1)
             else:
-                # Stesso criterio del ramo con storico profondo: mai riportare
-                # il contatore lifetime come uso del periodo (issue #136).
-                # Con un solo campione il delta e' 0 (nessun uso misurato).
-                final_rx = m_rx - min_rx
-                final_tx = m_tx - min_tx
+                rx_hwm = samples[0][1]
+                tx_hwm = samples[0][2]
+                delta_rx = 0.0
+                delta_tx = 0.0
+                sum_dl = samples[0][3]
+                sum_ul = samples[0][4]
+                if samples[0][5]:
+                    latest_hostname = samples[0][5]
 
-            resolved_name = r["custom_name"] or r["hostname"] or r["mac_address"]
+                for s in samples[1:]:
+                    d_rx, rx_hwm = counter_delta(s[1], rx_hwm)
+                    delta_rx += d_rx
+                    d_tx, tx_hwm = counter_delta(s[2], tx_hwm)
+                    delta_tx += d_tx
+                    sum_dl += s[3]
+                    sum_ul += s[4]
+                    if s[5]:
+                        latest_hostname = s[5]
+
+                final_rx = delta_rx
+                final_tx = delta_tx
+
+            avg_down = round(sum_dl / cnt, 2) if cnt else 0.0
+            avg_up = round(sum_ul / cnt, 2) if cnt else 0.0
+
+            meta = meta_map.get(str(mac_addr).lower(), {})
+            custom_name = meta.get("custom_name")
+            resolved_name = custom_name or latest_hostname or mac_addr
+
             results.append({
-                "mac": r["mac_address"],
-                "mac_address": r["mac_address"],
+                "mac": mac_addr,
+                "mac_address": mac_addr,
                 "hostname": resolved_name,
                 "nickname": resolved_name,
                 "display_name": resolved_name,
-                "custom_name": r["custom_name"],
-                "category": r["category"] or "Altro",
-                "custom_icon": r["custom_icon"] or "device",
+                "custom_name": custom_name,
+                "category": meta.get("category") or "Altro",
+                "custom_icon": meta.get("custom_icon") or "device",
                 "rx_bytes": final_rx,
                 "tx_bytes": final_tx,
-                "download_bytes": final_tx,
-                "upload_bytes": final_rx,
+                "download_bytes": final_rx,
+                "upload_bytes": final_tx,
                 "total_bytes": final_rx + final_tx,
                 "total_rx_bytes": final_rx,
                 "total_tx_bytes": final_tx,
-                "avg_down_mbps": round(float(r["avg_down"] or 0), 2),
-                "avg_up_mbps": round(float(r["avg_up"] or 0), 2),
-                "avg_download_rate": round(float(r["avg_down"] or 0), 2),
-                "avg_upload_rate": round(float(r["avg_up"] or 0), 2),
+                "avg_down_mbps": avg_down,
+                "avg_up_mbps": avg_up,
+                "avg_download_rate": avg_down,
+                "avg_upload_rate": avg_up,
             })
-        return results
+
+        results.sort(
+            key=lambda item: (item["total_bytes"], item["avg_down_mbps"] + item["avg_up_mbps"]),
+            reverse=True,
+        )
+        return results[:limit]
 
     # ----------------- RETENTION CLEANUP -----------------
     async def cleanup_old_data(self, retention_days: Optional[int] = None) -> Dict[str, int]:
