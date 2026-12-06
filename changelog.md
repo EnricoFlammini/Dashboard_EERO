@@ -4,6 +4,22 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.0 Build 1] - 2026-12-06
+
+### Architettura Modulare & Clean Refactoring (Fasi 1–3)
+* **Separazione Fixture Demo & Stato Simulato (`demo_fixtures.py`):**
+  * Estratti i dati e lo stato simulato della modalità Demo in `app/services/demo_fixtures.py`, alleggerendo il client API live e mantenendo piena isolamento delle sessioni.
+* **Modularizzazione Backend `eero_client` per Domini (`app/services/eero/`):**
+  * Scomposto il monolite `eero_client.py` nei mixin di dominio sotto `app/services/eero/` (`auth.py`, `base.py`, `devices.py`, `network.py`, `client.py`, ecc.) con dispatcher DRY unificato e retrocompatibilità al 100% degli import esistenti.
+* **Componentizzazione Template Jinja2 (`app/templates/components/`, `app/templates/modals/`):**
+  * Suddiviso il monolite `app/templates/index.html` in componenti e modali modulari Jinja2, rendendo più rapida e sicura la manutenzione dell'interfaccia web.
+* **Modularizzazione Frontend Alpine.js (`app/static/js/modules/`):**
+  * Scomposto `app/static/js/app.js` in moduli di dominio e utilità sotto `app/static/js/modules/` mantenendo il 100% di parità funzionale e di sicurezza rispetto a `v1.7.0 Build 10`.
+
+### Embed Homelab Dashboard (`FRAME_ANCESTORS` CSP - Issue #116 parte 1, PR #147 - @todddube, @stevehoek)
+* **Supporto Configurabile iFrame CSP (`FRAME_ANCESTORS`):**
+  * Aggiunta la variabile d'ambiente opzionale `FRAME_ANCESTORS` per configurare l'header `Content-Security-Policy: frame-ancestors` e consentire l'embed sicuro della dashboard all'interno di homelab dashboard (Homarr, Dashy, Glance, Flame), mantenendo `'self'` come impostazione predefinita sicura.
+
 ## [1.7.0 Build 10] - 2026-12-06
 
 ### Calcolo `counter_delta()` su 24h, Ranking per Delta Effettivo, Direzione DL/UL Client & Filtro < 1 KB (Issue #151, follow-up #136/#144 - @RowdyAtl)
