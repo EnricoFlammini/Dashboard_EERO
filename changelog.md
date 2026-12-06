@@ -4,6 +4,37 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.7.0 Build 10] - 2026-12-06
+
+### Calcolo `counter_delta()` su 24h, Ranking per Delta Effettivo, Direzione DL/UL Client & Filtro < 1 KB (Issue #151, follow-up #136/#144 - @RowdyAtl)
+* **Calcolo Reset-Safe & Ranking su Delta Effettivo nella Finestra "Ultime 24h" (`db.py`):**
+  * Sostituito il calcolo `MAX(counter) - MIN(counter)` e l'ordinamento SQL basato sul contatore lifetime (`ORDER BY MAX(rx_bytes) + MAX(tx_bytes)`) nel ramo `period="daily"` di `get_top_bandwidth_hogs()` con lo scorrimento cronologico per singolo dispositivo tramite `counter_delta()`, ordinando e applicando `LIMIT` in Python esclusivamente sul delta effettivo del periodo (`total_bytes`).
+  * Prevenuta sia la sovrastima dovuta a singoli reset hardware durante la finestra 24h sia la sottostima causata da reset multipli (roaming Wi-Fi o riconnessioni), impedendo ai dispositivi inattivi con contatori lifetime elevati di scalzare i reali Top Hogs del giorno.
+* **Normalizzazione dei Timestamp Misti ISO / SQLite (`db.py`):**
+  * Introdotto `_normalize_ts()` e l'espressione SQL `replace(replace(timestamp, 'T', ' '), 'Z', '')` nei filtri di cutoff e nell'ordinamento sia di `get_top_bandwidth_hogs()` sia di `get_device_usage_history()`, eliminando l'inversione lessicografica ASCII tra `' '` e `'T'` su serie miste `"YYYY-MM-DD HH:MM:SS"` e ISO `"...T...Z"`.
+* **Allineamento Direzione Download/Upload alla Prospettiva Client (`db.py`, `poller.py`, `network.py`, `metrics.py`, `app.js`, `index.html`):**
+  * Riallineata la mappatura alla semantica reale verificata empiricamente su hardware eero (`download_bytes = rx_bytes`, `upload_bytes = tx_bytes`) in tutto il backend (throughput real-time nel poller, serie storiche e riepiloghi `get_device_usage_history()`, classifica `get_top_bandwidth_hogs()` daily/hourly, endpoint `/api/network/top-hogs` e `/api/metrics/top-hogs`) e nel frontend (ordinamento colonne, card dispositivi, tabella e modali dettaglio/consumo), aggiornando `tests/test_issue_144_direction.py`.
+* **Filtro `< 1 KB` su `/api/network/top-hogs` & Suite di Regressione (`network.py`, `tests/test_issue_151_top_hogs_daily.py`):**
+  * Applicato il filtro `< 1024 B` anche su `/api/network/top-hogs` (in parità con `/api/metrics/top-hogs`) per escludere i dispositivi a `0 B` senza ricadere nei contatori lifetime in cache quando lo storico DB esiste ma tutti i dispositivi hanno `0 B` nella finestra.
+  * Aggiunta la suite di test dedicata `tests/test_issue_151_top_hogs_daily.py` a copertura di reset singoli/multipli, ranking delta vs lifetime, timestamp misti e filtro `< 1 KB`.
+* **Allineamento Documentazione & Crediti Community:**
+  * Aggiornati `changelog.md`, `changelog_summary.md` (EN/IT), `README.md`, `docs/EERO_DASHBOARD_KNOWLEDGE_BASE.md` e il modale *About & Crediti* in tutte le 9 lingue con il riepilogo delle build e tutti i contributori della release `v1.7.0`.
+
+## [1.7.0 Build 9] - 2026-11-29
+
+### Soppressione DNS Stantii in Bridge/Auto Mode & Lookup IP Pubblico Cloud Per-Rete (Issue #115 - @BaRaD5)
+* **Pulizia DNS Stantii in Bridge Mode e Router Mode Automatico (`eero_client.py`, `index.html`):**
+  * Impostato `is_bridge_mode: true` sulle reti in Bridge Mode e ignorati i server `dns.custom` residui restituiti dal cloud eero sia in Bridge Mode sia in Router Mode con `dns.mode` impostato su `automatic` / `isp`.
+  * Nascosta la riga `DNS:` nella card *Primary Gateway* quando la rete opera in Bridge Mode (coerentemente con la gestione di `Subnet`).
+* **Risoluzione IP Pubblico Per-Rete via `eero_cloud` & Diagnostica (`public_ip.py`, `config.py`, `app.js`, `network.py`):**
+  * Privilegiato il campo IP esterno osservato dal cloud eero per la specifica rete attiva (`ip` / `geo_ip`, sorgente `eero_cloud`) prima del fallback HTTPS esterno, garantendo il corretto rilevamento anche su configurazioni multi-rete.
+  * Aggiunto refresh immediato dell'IP pubblico al cambio rete nel selettore header, correzione di `PUBLIC_IP_LOOKUP=` vuoto in `.env` (ora `true` di default), esposizione del campo diagnostico `lookup_error` in `/api/network/public-ip` e relativi test in `tests/test_issue_115_public_ip.py`.
+
+### Fix Salvataggio Toggle Amazon Echo "eero Built-in" (Issue #135, PR #149, PR #150 - @todddube, @markharrison)
+* **Refresh Mesh Topology & Controllo Statico Metodi Frontend (`app.js`, `tests/test_issue_135_echo_nodes.py`):**
+  * Sostituita la chiamata inesistente `this.fetchMeshNodes()` con `this.fetchOverview()` in `saveDeviceMetadata()`, eliminando il toast di errore `"Save Error: this.fetchMeshNodes is not a function"` al salvataggio del toggle `🔊 Built-in Echo Extender` e aggiornando immediatamente i nodi nella topologia mesh.
+  * Aggiunto il test automatizzato `TestIssue135FrontendMethodCalls` per verificare che ogni chiamata `this.<metodo>()` in `app.js` corrisponda a un metodo definito.
+
 ## [1.7.0 Build 8] - 2026-11-25
 
 ### Gestione Cookie di Sessione Scaduti & Consistenza Header Bearer (PR #148 - @todddube)
@@ -21,12 +52,12 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 
 ## [1.7.0 Build 5] - 2026-11-24
 
-### Direzione Upload/Download Client & Resilienza Contatori Traffico (Issues #136, #144, PR #137 - @rvs007, @SecurityJon, @jpatchMC, @Huyvux12)
+### Direzione Upload/Download Client & Resilienza Contatori Traffico (Issues #136, #144, PR #137 - @rvs007, @SecurityJon, @jpatchMC, @RowdyAtl, @Huyvux12)
 * **Normalizzazione Prospettiva Radio AP vs Dispositivo Client (`poller.py`, `db.py`, `network.py`, `app.js`, `index.html` - Issue #144):**
   * Risolta l'inversione tra Download e Upload causata dalla prospettiva hardware delle interfacce radio dei nodi eero (dove `tx_bytes` rappresenta i dati trasmessi dall'AP verso il client, cioè il **Download** del dispositivo, e `rx_bytes` i dati ricevuti dal client, cioè l'**Upload** del dispositivo).
   * Introdotti i campi espliciti `download_bytes` e `upload_bytes` nelle risposte API e riallineati il calcolo del throughput in tempo reale, la classifica Top Bandwidth Hogs, la tabella e le schede Dispositivi, l'ordinamento per colonne e il riepilogo consumi nel modale dispositivo, preservando intatto lo schema grezzo SQLite (`rx_bytes` / `tx_bytes`).
   * Aggiunti test unitari dedicati (`tests/test_issue_144_direction.py`).
-* **Protezione da Jitter dei Contatori & Prevenzione Falsi Reset (`db.py` - Issue #136, PR #137 - @Huyvux12):**
+* **Protezione da Jitter dei Contatori & Prevenzione Falsi Reset (`db.py` - Issue #136, PR #137 - @RowdyAtl, @Huyvux12):**
   * Nei calcoli delta di consumo (`get_top_bandwidth_hogs`, `get_device_usage_history`), distinte le piccole oscillazioni fisiologiche di telemetria dai veri azzeramenti hardware dei contatori (riavvio nodo/interfaccia), evitando picchi anomali di traffico stimato e garantendo delta zero quando è presente un singolo campione iniziale.
   * Aggiunta suite di test di regressione (`tests/test_issue_136_counter_reset_jitter.py`).
 
@@ -43,7 +74,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
   * Aggiunto il flag persistente `is_echo_builtin` nella tabella `device_metadata` con relativo toggle manuale (`🔊`) nel modale dettagli dispositivo, consentendo di fissare stabilmente nella topologia mesh anche gli estensori Amazon Echo con 0 client connessi.
   * Incrementato `BUILD_NUMBER` a `5` per forzare il refresh automatico dei file di localizzazione nella cache del browser.
 
-### Toolbar Dispositivi Responsive, Sidebar, Fix Modale Login 1Password & Aggiornamenti Synology (Issues #121, #142, PR #138, PR #141 - @todddube, @jonmacdonald)
+### Toolbar Dispositivi Responsive, Sidebar, Fix Modale Login 1Password & Aggiornamenti Synology (Issues #121, #142, PR #138, PR #141 - @todddube, @DannyFeliz, @jonmacdonald)
 * **Toolbar Dispositivi & Navigazione Sidebar (`index.html`, `app.js` - PR #138):**
   * Ottimizzata la barra strumenti della vista Dispositivi per mantenere visibili e accessibili tutti i filtri e selettori anche su tablet e schermi in orientamento verticale (portrait), aggiunte le descrizioni hover sulle voci della sidebar e reso più immediato il selettore del tema.
 * **Compatibilità Password Manager sulla Modale di Login Locale (`index.html` - Issue #142):**
