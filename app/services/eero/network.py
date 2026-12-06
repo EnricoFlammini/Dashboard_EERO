@@ -38,8 +38,9 @@ class EeroNetworkMixin:
 
         # Cloud-observed external IP for this specific network (Issue #115: works per-network even behind Double NAT)
         geo_ip_obj = raw.get("geo_ip") if isinstance(raw.get("geo_ip"), dict) else {}
+        diag_obj = raw.get("diagnostics") if isinstance(raw.get("diagnostics"), dict) else {}
         cloud_pub_ip = None
-        for cand in (raw.get("ip"), geo_ip_obj.get("ip"), geo_ip_obj.get("address"), raw.get("external_ip")):
+        for cand in (raw.get("ip"), geo_ip_obj.get("ip"), geo_ip_obj.get("address"), raw.get("external_ip"), diag_obj.get("ip")):
             if not cand:
                 continue
             cand_str = str(cand).strip()

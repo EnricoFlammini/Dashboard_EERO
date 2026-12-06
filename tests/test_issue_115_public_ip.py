@@ -32,8 +32,13 @@ class TestClassifyIp(unittest.TestCase):
     def test_lookup_parsing(self):
         self.assertEqual(_parse_lookup_response('{"ip":"81.2.69.142"}'), "81.2.69.142")
         self.assertEqual(_parse_lookup_response("81.2.69.142\n"), "81.2.69.142")
+        self.assertEqual(
+            _parse_lookup_response("fl=123\nh=1.1.1.1\nip=81.2.69.142\nts=1700000000\n"),
+            "81.2.69.142",
+        )
         # A lookup must never report a private address as the public one.
         self.assertIsNone(_parse_lookup_response("192.168.1.1"))
+        self.assertIsNone(_parse_lookup_response("ip=192.168.1.1\n"))
         self.assertIsNone(_parse_lookup_response("<html>blocked</html>"))
 
 
@@ -126,10 +131,10 @@ class TestResolve(unittest.IsolatedAsyncioTestCase):
         with patcher:
             await self.service.resolve("192.168.1.1")
         self.service._next_attempt = None  # cache expired
-        patcher, calls = _responder(None, None, None)
+        patcher, calls = _responder(*([None] * len(public_ip_module.LOOKUP_URLS)))
         with patcher:
             data = await self.service.resolve("192.168.1.1")
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(calls), len(public_ip_module.LOOKUP_URLS))
         self.assertEqual(data["public_ip"], "81.2.69.142")
 
     async def test_lookup_disabled_never_calls_out(self):
@@ -152,12 +157,33 @@ class TestResolve(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data["source"], "eero_cloud")
 
     async def test_lookup_error_reported_when_all_services_fail_with_no_cached_ip(self):
-        patcher, calls = _responder(None, None, None)
+        patcher, calls = _responder(*([None] * len(public_ip_module.LOOKUP_URLS)))
         with patcher:
             data = await self.service.resolve("192.168.1.11")
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(calls), len(public_ip_module.LOOKUP_URLS))
         self.assertIsNone(data["public_ip"])
         self.assertIn("lookup_error", data)
+        self.assertIn("1.1.1.1/cdn-cgi/trace", data["lookup_error"])
+        self.assertIn("checkip.amazonaws.com", data["lookup_error"])
+
+    async def test_lookup_passes_ipv4_transport(self):
+        transport = public_ip_module._build_ipv4_transport()
+        self.assertIsInstance(transport, httpx.AsyncHTTPTransport)
+        seen_transports = []
+        real_client = httpx.AsyncClient
+
+        def handler(request):
+            return httpx.Response(200, text="fl=1\nip=81.2.69.142\n")
+
+        def factory(*args, **kwargs):
+            seen_transports.append(kwargs.get("transport"))
+            kwargs["transport"] = httpx.MockTransport(handler)
+            return real_client(*args, **kwargs)
+
+        with mock.patch.object(public_ip_module.httpx, "AsyncClient", side_effect=factory):
+            data = await self.service.resolve("192.168.1.11")
+        self.assertEqual(data["public_ip"], "81.2.69.142")
+        self.assertIsInstance(seen_transports[0], httpx.AsyncHTTPTransport)
 
 
 class TestNetworkNormalizationBridgeAndDns(unittest.TestCase):

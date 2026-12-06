@@ -4,6 +4,16 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.0 Build 2] - 2026-12-06
+
+### Resilienza Lookup IP Pubblico WAN (IPv4-Only + `1.1.1.1` Trace DNS-Free) & Diagnostica Rete (Issue #115 - @BaRaD5)
+* **Trasporto IPv4-Only & Endpoint Senza Dipendenza DNS (`app/services/public_ip.py`):**
+  * Aggiunto come provider primario `https://1.1.1.1/cdn-cgi/trace` (IPv4 letterale, immune da blocklist DNS locali Pi-hole/AdGuard e da routing IPv6 assente sui bridge Docker), supportato il parsing `key=value` e aggiornato `api.ipify.org` a `api4.ipify.org`.
+  * Forzato il binding IPv4 tramite `_build_ipv4_transport()` (`httpx.AsyncHTTPTransport(local_address="0.0.0.0")`) su `httpx.AsyncClient` in `_lookup()`, prevenendo `ConnectError: All connection attempts failed` su container Docker solo IPv4.
+  * Raccolti e concatenati in `lookup_error` tutti gli errori per-URL anziché il solo ultimo provider tentato.
+* **Estrazione Cloud IP & Diagnostica `/api/network/debug-raw` (`app/services/eero/network.py`, `app/routers/network.py`, `tests/test_issue_115_public_ip.py`):**
+  * Estesa l'ispezione `cloud_public_ip` a `diagnostics.ip` ed esposto il blocco non sensibile `network_ip_fields` (`wan_ip`, `public_ip`, `ip`, `external_ip`, `geo_ip`, `ip_settings`, `connection`, `dhcp`, `dns`) in `/api/network/debug-raw`.
+
 ## [1.8.0 Build 1] - 2026-12-06
 
 ### Architettura Modulare & Clean Refactoring (Fasi 1–3)

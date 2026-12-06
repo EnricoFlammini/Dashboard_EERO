@@ -160,6 +160,17 @@ async def get_debug_raw():
             return {
                 "status": "success",
                 "network_keys": list(raw_network.keys()),
+                "network_ip_fields": {
+                    "wan_ip": raw_network.get("wan_ip"),
+                    "public_ip": raw_network.get("public_ip"),
+                    "ip": raw_network.get("ip"),
+                    "external_ip": raw_network.get("external_ip"),
+                    "geo_ip": raw_network.get("geo_ip"),
+                    "ip_settings": raw_network.get("ip_settings"),
+                    "connection": raw_network.get("connection"),
+                    "dhcp": raw_network.get("dhcp"),
+                    "dns": raw_network.get("dns"),
+                },
                 "network_speed": raw_network.get("speed"),
                 "network_rates": raw_network.get("rates"),
                 "network_activity": raw_network.get("activity"),
