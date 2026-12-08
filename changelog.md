@@ -6,6 +6,14 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 
 ## [1.8.0 Build 2] - 2026-12-06
 
+### Canale Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (PR #111, Discussion #109 - @richlilly2004)
+* **Canale In-Process Non-Bloccante (`app/services/notifications.py`, `app/routers/automations.py`, `app/main.py`):**
+  * Integrata la libreria `apprise>=1.9.0,<3.0.0` (`requirements.txt` + variabile opzionale `APPRISE_URLS` nei file `.env.example` e Compose) con import lazy e warm-up asincrono in background all'avvio (`schedule_apprise_warm_up()`) per zero latenza al primo avviso.
+  * Aggiunti `send_apprise_message()` (eseguito via `asyncio.to_thread` con mappatura automatica delle severità `FAILURE`/`SUCCESS`/`WARNING`/`INFO` e conversione HTML → Markdown tramite `_prepare_apprise_body()`) e collegamento in `_dispatch_all_channels()` e `/api/automations/notifications/test`.
+* **UI Modulare, Mascheramento Segreti, Localizzazione & Manuale (`automations_section.html`, `modules/automations.js`, 9 Lingue):**
+  * Aggiunti toggle `apprise_enabled`, campo `apprise_urls` (protetto con mascheramento `••••••••` in `_NOTIFICATION_SECRET_FIELDS`), badge `✓ Apprise` nel Daily Digest e feedback nel toast di test.
+  * Traduzioni complete in tutte le 9 lingue (`log_ops.json`, `locales/*.json`) e documentazione aggiornata nel capitolo 14 del manuale in-app per Microsoft Teams Workflows, Slack, Google Chat e Gotify.
+
 ### Resilienza Lookup IP Pubblico WAN (IPv4-Only + `1.1.1.1` Trace DNS-Free) & Diagnostica Rete (Issue #115 - @BaRaD5)
 * **Trasporto IPv4-Only & Endpoint Senza Dipendenza DNS (`app/services/public_ip.py`):**
   * Aggiunto come provider primario `https://1.1.1.1/cdn-cgi/trace` (IPv4 letterale, immune da blocklist DNS locali Pi-hole/AdGuard e da routing IPv6 assente sui bridge Docker), supportato il parsing `key=value` e aggiornato `api.ipify.org` a `api4.ipify.org`.

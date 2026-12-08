@@ -69,6 +69,9 @@ async def _start_services():
     from app.services.mqtt_client import mqtt_service
     await mqtt_service.start()
 
+    # 6. Pre-import Apprise in background when the channel is configured (first alert without import latency)
+    notification_service.schedule_apprise_warm_up()
+
 
 # A normal startup finishes inside this window, exactly as before. A slower one (SQLite auto-repair,
 # long migrations) keeps running in the background while the API reports maintenance (Issue #117).

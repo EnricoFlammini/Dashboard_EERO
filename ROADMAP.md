@@ -96,7 +96,7 @@ gantt
     Full Regression Test Suite Hardening                :v1_80_clean_tests, after v1_80_clean_tpl, 2d
     section v1.8.1 - Core Foundations, Apprise & Quick Wins
     Path & Runtime Detection (DATA_DIR / MEIPASS) (#118):v1_81_core, after v1_80_clean_tests, 2d
-    Apprise Universal Notifications (#111)              :v1_81_apprise, after v1_81_core, 2d
+    Apprise Universal Notifications (#111)              :done, v1_81_apprise, after v1_81_core, 2d
     Public WAN IP & Double-NAT Detection (#115)         :done, v1_81_wan, after v1_81_apprise, 1d
     Homelab Embed iFrame & Kiosk Mode (#116)            :v1_81_kiosk, after v1_81_wan, 1d
     Maintenance & Housekeeping Mode UI Overlay (#117)   :done, v1_81_maint, after v1_81_kiosk, 1d
@@ -1074,11 +1074,11 @@ gantt
 - [ ] **Vista Kiosk / Widget Compatta (`/kiosk` / `/widget`):** Interfaccia SPA ultra-leggera priva di sidebar ed elementi superflui, ottimizzata per vecchi iPad a parete o display touch (Issue #116).
 - [ ] **Endpoint Summary per Widget:** `GET /api/widget/summary` con metriche essenziali (stato WAN, velocità, numero dispositivi, health score) consumabile direttamente da widget generici (Issue #116).
 
-#### 4. 🔔 Gateway Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (Issue #111 — @richlilly2004)
-- [ ] **Canale `send_apprise_message()` Non-Bloccante in `notifications.py`:**
+#### 4. 🔔 Gateway Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (Issue #111 — @richlilly2004) *(Anticipata in v1.8.0)*
+- [x] **Canale `send_apprise_message()` Non-Bloccante in `notifications.py`:**
   - Integrazione della libreria `apprise` (inclusa di default nell'immagine Docker ed extra `[apprise]`) eseguita in thread separato (`asyncio.to_thread`) con pre-caricamento asincrono all'avvio per latenza zero al primo alert (Issue #111).
   - Supporto diretto ad URL **Microsoft Teams Workflows**, **Slack**, **Google Chat**, **Gotify**, **Matrix** ed **Email**, con mappatura automatica delle severità e conversione HTML localizzato in tutte le lingue supportate (Issue #111).
-- [ ] **Pannello UI, Mascheramento Segreti & Pulsante di Test:**
+- [x] **Pannello UI, Mascheramento Segreti & Pulsante di Test:**
   - Campi `apprise_enabled` e `apprise_urls` (mascherato con `••••••••` nelle API) nella scheda *Notifiche & Webhook* con test immediato e documentazione (Issue #111).
 
 #### 5. 🛠️ Schermata & Banner di Manutenzione Web UI per Operazioni di Background (Issue #117 — @stevehoek, PR #139 — @todddube) *(Anticipata in v1.7.0)*

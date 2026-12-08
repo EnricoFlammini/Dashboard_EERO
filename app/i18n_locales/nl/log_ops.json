@@ -80,5 +80,12 @@
   "dns_instances_load_failed": "Kan dns_instances van SQLite niet laden: {error}",
   "pihole_v6_patch_status": "Pi-hole v6 PATCH /api/config retourneerde HTTP {status}: {response}",
   "pihole_v6_put_host_failed": "Pi-hole v6 PUT-host '{ip} {name}' mislukt ({status}): {response}",
-  "pihole_v5_prune_check_failed": "Pi-hole v5: controle van customdns-snoei mislukt: {error}"
+  "pihole_v5_prune_check_failed": "Pi-hole v5: controle van customdns-snoei mislukt: {error}",
+  "apprise_demo_sent": "[Demomodus] Gesimuleerde Apprise-melding verzonden (titel: {title})",
+  "apprise_sent": "Apprise-melding afgeleverd bij {count} dienst(en)",
+  "apprise_partial_failure": "Apprise kon niet afleveren bij een of meer van de {count} geconfigureerde diensten",
+  "apprise_not_installed": "APPRISE_URLS is ingesteld maar het pakket apprise is niet geïnstalleerd",
+  "apprise_error": "Apprise-meldingsfout: {error}",
+  "apprise_no_valid_urls": "APPRISE_URLS is ingesteld maar bevat geen geldige Apprise-URL's",
+  "apprise_alert_error": "Apprise-waarschuwingsfout: {error}"
 }
