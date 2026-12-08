@@ -62,6 +62,31 @@ def _anomaly_description_map(row: Dict[str, Any]) -> Dict[str, str]:
 
 
 class DBService:
+    # Explicit demo provenance predicate for speedtests (Issue #154: never filter by throughput
+    # or broad real ISP names; narrow legacy strings only clean historical demo fixtures).
+    _SPEEDTEST_DEMO_WHERE = """(
+        COALESCE(is_demo, 0) = 1
+        OR COALESCE(source, '') = 'synthetics'
+        OR COALESCE(server_name, '') LIKE '%Demo%'
+        OR COALESCE(server_name, '') LIKE '%synthetics%'
+        OR COALESCE(server_name, '') LIKE '%Fastweb Milan%'
+        OR COALESCE(server_name, '') LIKE '%Fastweb / Wind Tre%'
+        OR COALESCE(server_name, '') LIKE '%TIM FTTH 1Gbps / 300Mbps%'
+        OR COALESCE(server_name, '') LIKE '%Fastweb FTTH 2.5Gbps / 1Gbps%'
+        OR COALESCE(server_name, '') LIKE '%Ufficio & Studio%'
+    )"""
+    _SPEEDTEST_REAL_WHERE = """(
+        COALESCE(is_demo, 0) = 0
+        AND COALESCE(source, '') != 'synthetics'
+        AND COALESCE(server_name, '') NOT LIKE '%Demo%'
+        AND COALESCE(server_name, '') NOT LIKE '%synthetics%'
+        AND COALESCE(server_name, '') NOT LIKE '%Fastweb Milan%'
+        AND COALESCE(server_name, '') NOT LIKE '%Fastweb / Wind Tre%'
+        AND COALESCE(server_name, '') NOT LIKE '%TIM FTTH 1Gbps / 300Mbps%'
+        AND COALESCE(server_name, '') NOT LIKE '%Fastweb FTTH 2.5Gbps / 1Gbps%'
+        AND COALESCE(server_name, '') NOT LIKE '%Ufficio & Studio%'
+    )"""
+
     def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path or str(settings.db_file_path)
         self._write_lock = asyncio.Lock()
@@ -288,7 +313,8 @@ class DBService:
                     source TEXT DEFAULT 'eero_api',
                     ping_under_load REAL DEFAULT 0,
                     bufferbloat_grade TEXT DEFAULT '',
-                    bufferbloat_delta_ms REAL DEFAULT 0
+                    bufferbloat_delta_ms REAL DEFAULT 0,
+                    is_demo INTEGER DEFAULT 0
                 );
             """)
             await db.execute("CREATE INDEX IF NOT EXISTS idx_speedtests_time ON speedtests(timestamp);")
@@ -302,6 +328,10 @@ class DBService:
                 pass
             try:
                 await db.execute("ALTER TABLE speedtests ADD COLUMN bufferbloat_delta_ms REAL DEFAULT 0;")
+            except Exception:
+                pass
+            try:
+                await db.execute("ALTER TABLE speedtests ADD COLUMN is_demo INTEGER DEFAULT 0;")
             except Exception:
                 pass
 
@@ -739,20 +769,7 @@ class DBService:
 
     async def purge_all_mock_data(self, conn: Optional[aiosqlite.Connection] = None):
         """Elimina completamente tutti i dati mock/demo dai record speedtest."""
-        query = """
-            DELETE FROM speedtests 
-            WHERE server_name LIKE '%Fastweb Milan%' 
-               OR server_name LIKE '%Demo%' 
-               OR server_name LIKE '%synthetics%'
-               OR server_name LIKE '%Fastweb / Wind Tre%'
-               OR server_name LIKE '%TIM FTTH%'
-               OR server_name LIKE '%Fastweb FTTH%'
-               OR server_name LIKE '%Ufficio & Studio%'
-               OR source = 'synthetics'
-               OR (ROUND(download_mbps, 2) = 912.45 AND ROUND(upload_mbps, 2) = 298.10)
-               OR (ROUND(download_mbps, 2) = 2240.50 AND ROUND(upload_mbps, 2) = 980.20)
-               OR download_mbps > 2000;
-        """
+        query = f"DELETE FROM speedtests WHERE {self._SPEEDTEST_DEMO_WHERE};"
         try:
             if conn is not None:
                 await conn.execute(query)
@@ -789,6 +806,7 @@ class DBService:
         ping_under_load: Optional[float] = None,
         bufferbloat_grade: Optional[str] = None,
         bufferbloat_delta_ms: Optional[float] = None,
+        is_demo: int = 0,
     ) -> int:
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         p_load = float(ping_under_load) if ping_under_load is not None else float(ping_ms)
@@ -813,10 +831,10 @@ class DBService:
             cursor = await db.execute(
                 """
                 INSERT INTO speedtests 
-                (timestamp, download_mbps, upload_mbps, ping_ms, jitter, server_name, source, ping_under_load, bufferbloat_grade, bufferbloat_delta_ms)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (timestamp, download_mbps, upload_mbps, ping_ms, jitter, server_name, source, ping_under_load, bufferbloat_grade, bufferbloat_delta_ms, is_demo)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (now, download_mbps, upload_mbps, ping_ms, jitter, server_name, source, p_load, b_grade, b_delta)
+                (now, download_mbps, upload_mbps, ping_ms, jitter, server_name, source, p_load, b_grade, b_delta, 1 if is_demo else 0)
             )
             await db.commit()
             return cursor.lastrowid
@@ -824,20 +842,10 @@ class DBService:
     async def get_speedtests(self, limit: int = 50) -> List[Dict[str, Any]]:
         async with self.get_connection() as db:
             cursor = await db.execute(
-                """
+                f"""
                 SELECT id, timestamp, download_mbps, upload_mbps, ping_ms, jitter, server_name, source, ping_under_load, bufferbloat_grade, bufferbloat_delta_ms
                 FROM speedtests
-                WHERE server_name NOT LIKE '%Fastweb Milan%'
-                  AND server_name NOT LIKE '%Demo%'
-                  AND server_name NOT LIKE '%synthetics%'
-                  AND server_name NOT LIKE '%Fastweb / Wind Tre%'
-                  AND server_name NOT LIKE '%TIM FTTH%'
-                  AND server_name NOT LIKE '%Fastweb FTTH%'
-                  AND server_name NOT LIKE '%Ufficio & Studio%'
-                  AND source != 'synthetics'
-                  AND NOT (ROUND(download_mbps, 2) = 912.45 AND ROUND(upload_mbps, 2) = 298.10)
-                  AND NOT (ROUND(download_mbps, 2) = 2240.50 AND ROUND(upload_mbps, 2) = 980.20)
-                  AND download_mbps <= 2000
+                WHERE {self._SPEEDTEST_REAL_WHERE}
                 ORDER BY timestamp DESC
                 LIMIT ?
                 """,
@@ -849,7 +857,7 @@ class DBService:
     async def get_speedtest_stats(self) -> Dict[str, Any]:
         async with self.get_connection() as db:
             cursor = await db.execute(
-                """
+                f"""
                 SELECT 
                     COUNT(*) as total_tests,
                     AVG(download_mbps) as avg_download,
@@ -859,17 +867,7 @@ class DBService:
                     AVG(ping_ms) as avg_ping,
                     MIN(ping_ms) as min_ping
                 FROM speedtests
-                WHERE server_name NOT LIKE '%Fastweb Milan%'
-                  AND server_name NOT LIKE '%Demo%'
-                  AND server_name NOT LIKE '%synthetics%'
-                  AND server_name NOT LIKE '%Fastweb / Wind Tre%'
-                  AND server_name NOT LIKE '%TIM FTTH%'
-                  AND server_name NOT LIKE '%Fastweb FTTH%'
-                  AND server_name NOT LIKE '%Ufficio & Studio%'
-                  AND source != 'synthetics'
-                  AND NOT (ROUND(download_mbps, 2) = 912.45 AND ROUND(upload_mbps, 2) = 298.10)
-                  AND NOT (ROUND(download_mbps, 2) = 2240.50 AND ROUND(upload_mbps, 2) = 980.20)
-                  AND download_mbps <= 2000
+                WHERE {self._SPEEDTEST_REAL_WHERE}
                 """
             )
             row = await cursor.fetchone()
@@ -943,20 +941,11 @@ class DBService:
 
         async with self.get_connection() as db:
             cursor = await db.execute(
-                """
+                f"""
                 SELECT id, timestamp, download_mbps, upload_mbps, ping_ms, jitter, server_name
                 FROM speedtests
                 WHERE (timestamp >= ? OR timestamp >= ?)
-                  AND server_name NOT LIKE '%Fastweb Milan%'
-                  AND server_name NOT LIKE '%Demo%'
-                  AND server_name NOT LIKE '%synthetics%'
-                  AND server_name NOT LIKE '%TIM FTTH%'
-                  AND server_name NOT LIKE '%Fastweb FTTH%'
-                  AND server_name NOT LIKE '%Ufficio & Studio%'
-                  AND source != 'synthetics'
-                  AND NOT (ROUND(download_mbps, 2) = 912.45 AND ROUND(upload_mbps, 2) = 298.10)
-                  AND NOT (ROUND(download_mbps, 2) = 2240.50 AND ROUND(upload_mbps, 2) = 980.20)
-                  AND download_mbps <= 2000
+                  AND {self._SPEEDTEST_REAL_WHERE}
                 ORDER BY timestamp ASC
                 """,
                 (cutoff, cutoff_z)
@@ -1024,19 +1013,10 @@ class DBService:
 
         async with self.get_connection() as db:
             cursor = await db.execute(
-                """
+                f"""
                 SELECT timestamp, download_mbps, upload_mbps, ping_ms, jitter, server_name, source
                 FROM speedtests
-                WHERE server_name NOT LIKE '%Fastweb Milan%'
-                  AND server_name NOT LIKE '%Demo%'
-                  AND server_name NOT LIKE '%synthetics%'
-                  AND server_name NOT LIKE '%TIM FTTH%'
-                  AND server_name NOT LIKE '%Fastweb FTTH%'
-                  AND server_name NOT LIKE '%Ufficio & Studio%'
-                  AND source != 'synthetics'
-                  AND NOT (ROUND(download_mbps, 2) = 912.45 AND ROUND(upload_mbps, 2) = 298.10)
-                  AND NOT (ROUND(download_mbps, 2) = 2240.50 AND ROUND(upload_mbps, 2) = 980.20)
-                  AND download_mbps <= 2000
+                WHERE {self._SPEEDTEST_REAL_WHERE}
                 ORDER BY timestamp DESC
                 LIMIT ?
                 """,

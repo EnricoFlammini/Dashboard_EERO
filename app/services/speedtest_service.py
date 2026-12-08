@@ -103,14 +103,13 @@ class SpeedtestService:
             # Calcolo indice Bufferbloat
             p_load, delta, grade = compute_bufferbloat(ping, ping_under_load=ping_under_load)
 
-            # Registrazione nel database storico (solo per test reali e account autenticati)
+            # Registrazione nel database storico (esclusivamente in base a provenienza reale/autenticata, mai per velocità > 2 Gbps)
             is_demo = (
-                getattr(eero_client, "is_demo_mode", False) or 
-                (getattr(eero_client, "user_token", "") or "").startswith("demo_") or 
-                settings.demo_mode or
-                down > 2000.0 or
-                (abs(down - 912.45) < 0.05 and abs(up - 298.10) < 0.05) or
-                (abs(down - 2240.50) < 0.05 and abs(up - 980.20) < 0.05)
+                bool(getattr(eero_client, "is_demo_mode", False))
+                or bool(settings.demo_mode)
+                or not bool(getattr(eero_client, "is_authenticated", False))
+                or (getattr(eero_client, "user_token", "") or "").startswith("demo_")
+                or str(getattr(eero_client, "current_network_id", "") or "").startswith("network_demo_")
             )
             if not is_demo:
                 test_id = await db_service.save_speedtest(
@@ -122,7 +121,8 @@ class SpeedtestService:
                     source="eero_cloud",
                     ping_under_load=p_load,
                     bufferbloat_grade=grade,
-                    bufferbloat_delta_ms=delta
+                    bufferbloat_delta_ms=delta,
+                    is_demo=0,
                 )
             else:
                 test_id = 0

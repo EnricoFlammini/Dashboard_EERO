@@ -793,6 +793,7 @@
     "contrib_rvs007": "Pushover & Discord notification UI controls (#100), traffic direction anomaly reporting (#144), and Wi-Fi radio telemetry proposal (#145)",
     "contrib_huyvux12": "Resilient counter_delta() bandwidth counter calculation preventing telemetry jitter from triggering false counter resets (#136, #137)",
     "contrib_rowdyatl": "Telemetry counter jitter/reset discovery (#136), 24h Top Bandwidth Hogs counter_delta() & period-delta ranking analysis, <1 KB filter feedback & empirical client-side DL/UL verification (#151)",
+    "contrib_mcaptur": "Root-cause analysis & regression matrix eliminating the 2 Gbps speed test cap and ISP blacklists via explicit is_demo provenance (#154)",
     "contrib_bug_hunters_desc": "Shoutout to @BaRaD5 (local DNS caching, Public WAN IP & Bridge DNS #115), @davidpshaw (Amazon OAuth2 PKCE #93), @le0-o0o (IPv6 firewall & Ntfy #90), @ncolon & @tef67 (Bridge Mode gateway election #105, #129), @richlilly2004 (Pi-hole RFC 1123 #83 & Apprise PR #111), @phutmacher (primary gateway election), @txrangersxx (network ID resolver), @nextlevel2023 (Amazon login UX), and u/djbills (Docker tag isolation).",
     "close": "Close",
     "crafted_prefix": "Crafted with ❤️ by",

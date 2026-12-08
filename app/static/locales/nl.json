@@ -793,6 +793,7 @@
     "contrib_rvs007": "UI-bediening voor Pushover- & Discord-meldingen (#100), melding van verkeersrichtingsafwijkingen (#144) en voorstel voor Wi-Fi-radiotelemetrie (#145)",
     "contrib_huyvux12": "Veerkrachtige counter_delta()-bandbreedtetellerberekening die voorkomt dat telemetrie-jitter valse teller-resets veroorzaakt (#136, #137)",
     "contrib_rowdyatl": "Ontdekking van teller-jitter/resets (#136), analyse van 24u Top Bandwidth Hogs counter_delta() & perioderangschikking, <1 KB-filterfeedback & empirische client-side DL/UL-verificatie (#151)",
+    "contrib_mcaptur": "Oorzaakanalyse en regressiematrix voor het opheffen van de 2 Gbps-limiet bij snelheidstests via expliciete is_demo-herkomst (#154)",
     "contrib_bug_hunters_desc": "Shoutout naar @BaRaD5 (lokale DNS-caching, Publiek WAN-IP & Bridge-DNS #115), @davidpshaw (Amazon OAuth2 PKCE #93), @le0-o0o (IPv6-firewall & Ntfy #90), @ncolon & @tef67 (Bridge Mode gateway-verkiezing #105, #129), @richlilly2004 (Pi-hole RFC 1123 #83 & Apprise PR #111), @phutmacher (verkiezing van de primaire gateway), @txrangersxx (netwerk-ID-resolver), @nextlevel2023 (Amazon login UX) en u/djbills (Docker-tagisolatie).",
     "close": "Sluit",
     "crafted_prefix": "Gemaakt met ❤️ door",

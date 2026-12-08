@@ -793,6 +793,7 @@
     "contrib_rvs007": "Στοιχεία ελέγχου UI ειδοποιήσεων Pushover & Discord (#100), αναφορά ανωμαλίας κατεύθυνσης κίνησης (#144) και πρόταση τηλεμετρίας ραδιοφώνου Wi-Fi (#145)",
     "contrib_huyvux12": "Ανθεκτικός υπολογισμός counter_delta() μετρητών εύρους ζώνης που αποτρέπει ψευδείς επαναφορές από jitter τηλεμετρίας (#136, #137)",
     "contrib_rowdyatl": "Ανακάλυψη jitter/επαναφοράς μετρητών (#136), ανάλυση counter_delta() 24ώρου & κατάταξης περιόδου στο Top Bandwidth Hogs, ανατροφοδότηση φίλτρου <1 KB & εμπειρική επαλήθευση DL/UL πελάτη (#151)",
+    "contrib_mcaptur": "Ανάλυση βασικής αιτίας και πίνακας παλινδρόμησης για την κατάργηση του ορίου 2 Gbps στις δοκιμές ταχύτητας μέσω ρητής προέλευσης is_demo (#154)",
     "contrib_bug_hunters_desc": "Ευχαριστίες στους @BaRaD5 (τοπική cache DNS, Δημόσια IP WAN & Bridge DNS #115), @davidpshaw (Amazon OAuth2 PKCE #93), @le0-o0o (Τείχος προστασίας IPv6 & Ntfy #90), @ncolon & @tef67 (εκλογή πύλης Bridge Mode #105, #129), @richlilly2004 (Pi-hole RFC 1123 #83 & Apprise PR #111), @phutmacher (κύρια εκλογή πύλης), @txrangersxx (αναλυτής αναγνωριστικού δικτύου), @nextlevel2023 (UX σύνδεσης Amazon) και u/djbills (απομόνωση ετικετών Docker).",
     "close": "Κοντά",
     "crafted_prefix": "Κατασκευασμένο με ❤️ από",

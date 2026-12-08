@@ -4,6 +4,15 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.7.0 Build 11] - 2026-12-08
+
+### Rimozione Soglia 2 Gbps & Provenienza Esplicita `is_demo` per Speed Test Multi-Gigabit (Issue #154 - @mcaptur)
+* **Persistenza & Analisi Speed Test > 2 Gbps (`db.py`, `speedtest_service.py`, `poller.py`):**
+  * Aggiunta la colonna `is_demo INTEGER DEFAULT 0` alla tabella `speedtests` (con migrazione idempotente `ALTER TABLE` su database esistenti) e centralizzati i predicati `_SPEEDTEST_DEMO_WHERE` / `_SPEEDTEST_REAL_WHERE`.
+  * Rimossi ovunque i filtri basati sul throughput (`download_mbps > 2000`, `download_mbps <= 2000`, coppie hardcoded) e ristrette le stringhe legacy demo (`'TIM FTTH 1Gbps / 300Mbps'`, `'Fastweb FTTH 2.5Gbps / 1Gbps'`) in `purge_all_mock_data()`, `get_speedtests()`, `get_speedtest_stats()`, `get_isp_sla_analytics()` e `get_speedtests_for_export()`, impedendo la perdita di record legittimi sopra i 2 Gbps o su ISP reali italiani (`TIM FTTH`, `Fastweb`).
+  * La classificazione `is_demo` / `is_mock_test` in `speedtest_service.py` e `poller.py` si basa ora esclusivamente sullo stato reale/autenticato della sessione eero (`is_demo_mode`, `settings.demo_mode`, `is_authenticated`, prefissi `demo_` / `network_demo_`).
+  * Aggiunta la suite di regressione [tests/test_issue_154_multigig_speedtest.py](tests/test_issue_154_multigig_speedtest.py) (matrice 1–10 Gbps in Live vs Demo Mode, sopravvivenza a `init_db()`/`purge_all_mock_data()`, statistiche, SLA, export CSV/JSON, migrazione da schema precedente e auto-sync del poller).
+
 ## [1.7.0 Build 10] - 2026-12-06
 
 ### Calcolo `counter_delta()` su 24h, Ranking per Delta Effettivo, Direzione DL/UL Client & Filtro < 1 KB (Issue #151, follow-up #136/#144 - @RowdyAtl)
