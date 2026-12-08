@@ -1180,15 +1180,12 @@ class BackgroundPoller:
                 ping_val = round(float(sp.get("ping_ms", 0)), 1)
                 
                 is_mock_test = (
-                    (abs(down_val - 912.45) < 0.05 and abs(up_val - 298.10) < 0.05) or
-                    (abs(down_val - 2240.50) < 0.05 and abs(up_val - 980.20) < 0.05) or
-                    down_val > 2000.0 or
-                    "TIM FTTH" in str(network_details.get("isp", "")) or
-                    "Fastweb FTTH" in str(network_details.get("isp", "")) or
-                    "Fastweb" in str(network_details.get("isp", "")) or
-                    getattr(eero_client, "is_demo_mode", False) or
-                    (getattr(eero_client, "user_token", "") or "").startswith("demo_") or
-                    str(network_details.get("id", "")).startswith("network_demo_")
+                    bool(is_demo_poll)
+                    or bool(getattr(eero_client, "is_demo_mode", False))
+                    or bool(settings.demo_mode)
+                    or not bool(getattr(eero_client, "is_authenticated", False))
+                    or (getattr(eero_client, "user_token", "") or "").startswith("demo_")
+                    or str(network_details.get("id", "")).startswith("network_demo_")
                 )
                 if is_mock_test:
                     # Discard mock/demo speedtest telemetry leaking into SQLite database
@@ -1210,7 +1207,8 @@ class BackgroundPoller:
                             upload_mbps=up_val,
                             ping_ms=ping_val,
                             server_name=f"{network_details.get('isp', 'eero Gateway')} (WAN SpeedTest)",
-                            source="eero_gateway"
+                            source="eero_gateway",
+                            is_demo=0,
                         )
 
             # 7. Arricchimento speedtest in cached_network con metriche Bufferbloat da SQLite

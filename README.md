@@ -480,6 +480,7 @@ A heartfelt thank you to the open-source contributors and community members whos
 * **[@rvs007](https://github.com/rvs007):** Pushover & Discord notification UI controls (#100), traffic direction anomaly reporting (#144), and Wi-Fi radio telemetry proposal (#145).
 * **[@Huyvux12](https://github.com/Huyvux12):** Resilient `counter_delta()` bandwidth counter calculation preventing telemetry jitter from triggering false counter resets (#136, #137).
 * **[@RowdyAtl](https://github.com/RowdyAtl):** Telemetry counter jitter/reset discovery (#136), 24h Top Bandwidth Hogs `counter_delta()` & period-delta ranking analysis, `< 1 KB` filter feedback, and empirical client-perspective DL/UL direction verification (#151).
+* **[@mcaptur](https://github.com/mcaptur):** Root-cause analysis & regression matrix for multi-gigabit (> 2 Gbps) WAN speed test persistence and explicit `is_demo` data provenance (#154).
 * **Bug Hunters & Testers:** Shoutout to **@BaRaD5** (local DNS caching, Public WAN IP & Bridge Mode stale DNS #115), **@davidpshaw** (Amazon OAuth2 PKCE #93), **@le0-o0o** (IPv6 firewall & Ntfy #90), **@ncolon** & **@tef67** (Bridge Mode gateway election #105, #129), **@richlilly2004** (Pi-hole RFC 1123 #83 & Apprise PR #111), **@phutmacher** (gateway election), **@txrangersxx** (network ID resolver), **@nextlevel2023** (Amazon login UX), and **u/djbills** on Reddit (Docker Hub tag isolation).
 
 ---
@@ -851,6 +852,7 @@ Un ringraziamento sincero a tutti gli utenti e contributori open-source che con 
 * **[@rvs007](https://github.com/rvs007):** Controlli UI notifiche Pushover & Discord (#100), segnalazione anomalie direzionali traffico (#144) e proposta telemetria radio Wi-Fi per nodo (#145).
 * **[@Huyvux12](https://github.com/Huyvux12):** Calcolo delta resiliente `counter_delta()` dei contatori di traffico per impedire che il jitter di telemetria causi falsi reset dei consumi (#136, #137).
 * **[@RowdyAtl](https://github.com/RowdyAtl):** Scoperta del jitter/falsi reset nei contatori di traffico (#136), analisi del calcolo `counter_delta()` su 24h, ranking per delta di periodo, filtro `< 1 KB` e verifica empirica della direzione Download/Upload lato client (#151).
+* **[@mcaptur](https://github.com/mcaptur):** Analisi causa radice e matrice di regressione per la persistenza degli speed test WAN multi-gigabit (> 2 Gbps) con provenienza esplicita `is_demo` (#154).
 * **Bug Hunter & Tester:** Un ringraziamento speciale a **@BaRaD5** (caching query DNS, IP pubblico WAN & DNS stantii in Bridge Mode #115), **@davidpshaw** (login Amazon OAuth2 PKCE #93), **@le0-o0o** (firewall IPv6 e Ntfy #90), **@ncolon** e **@tef67** (elezione gateway Bridge Mode #105, #129), **@richlilly2004** (Pi-hole RFC 1123 #83 & PR Apprise #111), **@phutmacher** (elezione primary gateway), **@txrangersxx** (network ID resolver), **@nextlevel2023** (feedback login Amazon) e **u/djbills** su Reddit (isolamento tag Docker Hub).
 
 ---

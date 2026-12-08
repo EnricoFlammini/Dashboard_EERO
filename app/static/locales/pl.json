@@ -798,6 +798,7 @@
     "contrib_rvs007": "Kontrolki UI powiadomień Pushover i Discord (#100), zgłoszenie anomalii kierunku ruchu (#144) oraz propozycja telemetrii radia Wi-Fi (#145)",
     "contrib_huyvux12": "Odporne obliczanie liczników pasma counter_delta() zapobiegające fałszywym resetom wywołanym przez jitter telemetrii (#136, #137)",
     "contrib_rowdyatl": "Odkrycie jittera/resetów liczników (#136), analiza counter_delta() 24h i rankingu w Top Bandwidth Hogs, uwagi o filtrze <1 KB oraz empiryczna weryfikacja DL/UL po stronie klienta (#151)",
+    "contrib_mcaptur": "Analiza przyczyn źródłowych i macierz regresji usuwająca limit 2 Gb/s w testach prędkości dzięki jawnemu oznaczeniu is_demo (#154)",
     "contrib_bug_hunters_desc": "Pozdrowienia dla @BaRaD5 (lokalne buforowanie DNS, publiczne IP WAN i DNS Bridge #115), @davidpshaw (Amazon OAuth2 PKCE #93), @le0-o0o (zapora IPv6 i Ntfy #90), @ncolon i @tef67 (wybór bramy Bridge Mode #105, #129), @richlilly2004 (Pi-hole RFC 1123 #83 i Apprise PR #111), @phutmacher (wybór bramy podstawowej), @txrangersxx (program rozpoznawania identyfikatorów sieci), @nextlevel2023 (UX logowania do Amazon) i u/djbills (izolacja tagów Docker).",
     "close": "Zamknij",
     "crafted_prefix": "Wykonane z ❤️ przez",

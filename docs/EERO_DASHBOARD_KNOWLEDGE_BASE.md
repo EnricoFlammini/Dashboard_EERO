@@ -658,6 +658,7 @@ Storico dei risultati dei test di velocità WAN eseguiti dal gateway eero e rati
 * `ping_under_load` (REAL)
 * `bufferbloat_grade` (TEXT) — A+, A, B, C, D, F
 * `bufferbloat_delta_ms` (REAL)
+* `is_demo` (INTEGER DEFAULT 0) — Provenienza esplicita `1=Demo/Mock`, `0=Reale` (Issue #154)
 
 #### 4. `device_signal_history`
 Campionamenti continui dei parametri radio Wi-Fi dei client connessi.
@@ -1235,6 +1236,11 @@ Questa sezione documenta le cause radice dei bug riscontrati durante lo sviluppo
 * **Sintomo:** Con `REQUIRE_LOCAL_AUTH=false` (default), se nel browser restava un cookie `session_token` scaduto mentre `localStorage` conteneva un token Bearer valido (riscontrato su Synology + Safari), `/api/auth/local/me` mostrava l'utente regolarmente autenticato, ma la pagina Dispositivi e le altre viste apparivano completamente vuote.
 * **Causa Radice:** Le chiamate `fetch` dirette (`/api/devices`, `/api/network/overview`) inviavano solo il cookie senza header `Authorization`, ricevendo `401 Invalid or expired session` da `require_permission`.
 * **Risoluzione:** Il wrapper globale `window.fetch` in `app.js` allega ora il token Bearer salvato a tutte le chiamate same-origin `/api/*`, e `require_permission` in `dependencies.py` ignora ed elimina (`delete_cookie`) i cookie `session_token` non validi quando giungono senza header/query token e `REQUIRE_LOCAL_AUTH` è disattivato.
+
+### Issue #154 — Legitimate Multi-Gigabit (> 2 Gbps) Speed Tests Discarded & Deleted (@mcaptur)
+* **Sintomo:** Su connessioni multi-gigabit > 2.000 Mbps (es. 2,5 Gbps), gli speed test completavano correttamente ma venivano scartati con `id=0`, sparivano dai grafici storici, dalle statistiche, dall'analisi SLA ISP e dagli export CSV/JSON, e venivano eliminati dal DB ad ogni riavvio.
+* **Causa Radice:** `speedtest_service.py` (`down > 2000.0`), `poller.py` (`down_val > 2000.0` e filtri substring `"TIM FTTH"` / `"Fastweb"`) e `db.py` (`purge_all_mock_data()`, `get_speedtests()`, `get_speedtest_stats()`, `get_isp_sla_analytics()`, `get_speedtests_for_export()` con `AND download_mbps <= 2000` / `OR download_mbps > 2000`) classificavano come demo i record reali in base alla velocità misurata anziché alla provenienza della sessione.
+* **Risoluzione:** Aggiunta la colonna `is_demo INTEGER DEFAULT 0` con migrazione `ALTER TABLE` idempotente su `speedtests`, centralizzati i predicati `_SPEEDTEST_DEMO_WHERE` / `_SPEEDTEST_REAL_WHERE` privi di limiti di banda e di blacklist ISP generiche, e basata `is_demo` / `is_mock_test` esclusivamente sul contesto reale autenticato (con suite `tests/test_issue_154_multigig_speedtest.py` da 1 a 10 Gbps).
 
 ---
 

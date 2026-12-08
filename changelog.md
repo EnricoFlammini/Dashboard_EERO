@@ -4,7 +4,14 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.0 Build 2] - 2026-12-06
+## [1.8.0 Build 3] - 2026-12-08
+
+### Rimozione Soglia 2 Gbps & Provenienza Esplicita `is_demo` per Speed Test Multi-Gigabit (Issue #154 - @mcaptur)
+* **Persistenza & Analisi Speed Test > 2 Gbps (`app/services/db.py`, `app/services/speedtest_service.py`, `app/services/poller.py`):**
+  * Aggiunta la colonna `is_demo INTEGER DEFAULT 0` alla tabella `speedtests` (con migrazione idempotente `ALTER TABLE` su database esistenti) e centralizzati i predicati `_SPEEDTEST_DEMO_WHERE` / `_SPEEDTEST_REAL_WHERE`.
+  * Rimossi ovunque i filtri basati sul throughput (`download_mbps > 2000`, `download_mbps <= 2000`, coppie hardcoded) e ristrette le stringhe legacy demo (`'TIM FTTH 1Gbps / 300Mbps'`, `'Fastweb FTTH 2.5Gbps / 1Gbps'`) in `purge_all_mock_data()`, `get_speedtests()`, `get_speedtest_stats()`, `get_isp_sla_analytics()` e `get_speedtests_for_export()`, impedendo la perdita di record legittimi sopra i 2 Gbps o su ISP reali italiani (`TIM FTTH`, `Fastweb`).
+  * La classificazione `is_demo` / `is_mock_test` in `speedtest_service.py` e `poller.py` si basa ora esclusivamente sullo stato reale/autenticato della sessione eero (`is_demo_mode`, `settings.demo_mode`, `is_authenticated`, prefissi `demo_` / `network_demo_`).
+  * Aggiunta la suite di regressione [tests/test_issue_154_multigig_speedtest.py](tests/test_issue_154_multigig_speedtest.py) (matrice 1–10 Gbps in Live vs Demo Mode, sopravvivenza a `init_db()`/`purge_all_mock_data()`, statistiche, SLA, export CSV/JSON, migrazione da schema precedente e auto-sync del poller).
 
 ### Canale Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (PR #111, Discussion #109 - @richlilly2004)
 * **Canale In-Process Non-Bloccante (`app/services/notifications.py`, `app/routers/automations.py`, `app/main.py`):**
@@ -14,7 +21,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
   * Aggiunti toggle `apprise_enabled`, campo `apprise_urls` (protetto con mascheramento `••••••••` in `_NOTIFICATION_SECRET_FIELDS`), badge `✓ Apprise` nel Daily Digest e feedback nel toast di test.
   * Traduzioni complete in tutte le 9 lingue (`log_ops.json`, `locales/*.json`) e documentazione aggiornata nel capitolo 14 del manuale in-app per Microsoft Teams Workflows, Slack, Google Chat e Gotify.
 
-### Resilienza Lookup IP Pubblico WAN (IPv4-Only + `1.1.1.1` Trace DNS-Free) & Diagnostica Rete (Issue #115 - @BaRaD5)
+## [1.8.0 Build 2] - 2026-12-06
 * **Trasporto IPv4-Only & Endpoint Senza Dipendenza DNS (`app/services/public_ip.py`):**
   * Aggiunto come provider primario `https://1.1.1.1/cdn-cgi/trace` (IPv4 letterale, immune da blocklist DNS locali Pi-hole/AdGuard e da routing IPv6 assente sui bridge Docker), supportato il parsing `key=value` e aggiornato `api.ipify.org` a `api4.ipify.org`.
   * Forzato il binding IPv4 tramite `_build_ipv4_transport()` (`httpx.AsyncHTTPTransport(local_address="0.0.0.0")`) su `httpx.AsyncClient` in `_lookup()`, prevenendo `ConnectError: All connection attempts failed` su container Docker solo IPv4.
