@@ -10,7 +10,7 @@ summary: Puntuación de salud de red, tarjetas de estado de nodos y acciones rá
 * **Tarjetas de Resumen:**
   - *Estado WAN:* IP pública, proveedor, IPv6, barra de salud y última actualización.
   - *Puerta de Enlace Principal:* Modelo, IP local, subred, DNS, firmware y nodos en línea.
-  - *Clientes Conectados:* Total y desglose en 6 GHz / 5 GHz / 2.4 GHz / Cableado, conocidos, invitados y nuevos.
+  - *Clientes Conectados:* Total y desglose en 6 GHz / 5 GHz / 2.4 GHz / Cableado, conocidos, invitados y nuevos. Haz clic en el número de invitados para ver solo los dispositivos de la red de invitados.
   - *Último Test de Velocidad:* Velocidad de bajada/subida, ping, calificación bufferbloat y gráficos recientes.
 * **Topología de Nodos eero:**
   - *Nodo Pasarela (Gateway):* Nodo principal conectado directamente al módem u ONT.

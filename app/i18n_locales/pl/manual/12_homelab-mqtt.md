@@ -15,10 +15,12 @@ Aplikacja integruje się bezpośrednio z systemami automatyki domowej za pośred
     - `eero WAN Ping` (opóźnienie w milisekundach).
     - `eero Network Health` (ogólna ocena kondycji 0-100).
     - `eero Connected Clients` (liczba połączonych klientów).
+    - `eero Guest Clients` (urządzenia połączone z Wi-Fi dla gości; rośnie powyżej 0, gdy przychodzi gość – przydatne w automatyzacjach „gość przyjechał”).
     - `eero Mesh Nodes Online` (liczba sprawnych węzłów eero).
   - **Śledzenie Obecności Urządzeń (`device_tracker`):**
     - Tworzenie encji dla każdego urządzenia ze stanem `home` / `not_home`.
     - Szczegółowe atrybuty: lokalny IP, MAC, powiązany węzeł, pasmo Wi-Fi oraz znacznik czasu `last_seen_connected`.
+    - Atrybuty `is_guest` (`true` / `false`) i `network_type` (`guest` / `main`), dzięki którym automatyzacje odróżniają klientów Wi-Fi dla gości od sieci głównej.
     - Automatyczna ponowna publikacja konfiguracji w momencie ustalenia właściwej nazwy hosta.
 * **Telemetria na Żywo o Wysokiej Częstotliwości (`MQTT_LIVE_INTERVAL`):**
   - Osobny, krótki interwał (np. 5 sekund) do publikacji przepustowości WAN i liczby klientów bez obciążania brokera.

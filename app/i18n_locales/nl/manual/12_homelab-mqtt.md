@@ -15,10 +15,12 @@ De applicatie integreert naadloos met domoticasystemen via het MQTT-protocol:
     - `eero WAN Ping` (latentie in milliseconden).
     - `eero Network Health` (gezondheidsscore van 0 tot 100).
     - `eero Connected Clients` (totaalaantal verbonden apparaten).
+    - `eero Guest Clients` (apparaten verbonden met de gast-wifi; stijgt boven 0 zodra er een gast arriveert, handig voor "gast is aangekomen"-automatiseringen).
     - `eero Mesh Nodes Online` (aantal actieve eero-punten).
   - **Aanwezigheidsdetectie (`device_tracker`):**
     - Automatische aanmaak van entiteiten per client met status `home` / `not_home`.
     - Volledige attributen: Lokaal IP, MAC-adres, verbonden knooppunt, Wi-Fi-band en tijdstempel `last_seen_connected`.
+    - Attributen `is_guest` (`true` / `false`) en `network_type` (`guest` / `main`), zodat automatiseringen gast-wifi-clients van het hoofdnetwerk kunnen onderscheiden.
     - Automatische herpublicatie van de configuratie zodra een apparaat zijn echte computernaam verkrijgt.
 * **Hoogfrequente live-telemetrie (`MQTT_LIVE_INTERVAL`):**
   - Mogelijkheid voor een apart snel publicatie-interval (bijv. 5 seconden) voor WAN-doorvoer en clientaantallen zonder de broker te belasten.

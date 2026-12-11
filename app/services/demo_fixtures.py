@@ -385,6 +385,38 @@ class DemoFixturesMixin:
                     "rx_bytes": 18500200100,
                     "tx_bytes": 3400100200,
                     "paused": False,
+                },
+                {
+                    # Visitor on the guest Wi-Fi, online so the Guest badge, filter and
+                    # MQTT guest count are visible in Demo mode (Issue #131)
+                    "id": "dev_12",
+                    "mac": "5C:CB:99:42:13:1A",
+                    "hostname": "Galaxy-S24",
+                    "manufacturer": "Samsung",
+                    "model_name": "Galaxy S24",
+                    "nickname": "Smartphone Ospite",
+                    "is_guest": True,
+                    "ip": "192.168.4.170",
+                    "connected": True,
+                    "wireless": True,
+                    "connection_type": "wireless",
+                    "wireless_band": "2.4GHz",
+                    "frequency_band": "2.4 GHz",
+                    "channel": 6,
+                    "signal_rssi": -61,
+                    "rx_bitrate": "72.2 MBit/s",
+                    "phy_rate": "72.2 MBit/s",
+                    "phy_type": "WIFI6",
+                    "channel_width": "20 MHZ",
+                    # eero's own shape for the node a client is on (what the normalizer reads)
+                    "source": {"location": "Gateway Soggiorno", "url": "/2.2/eeros/eero_01_gateway"},
+                    "connected_eero_id": "eero_01_gateway",
+                    "connected_eero_name": "Gateway Soggiorno",
+                    "download_rate_mbps": 0.8,
+                    "upload_rate_mbps": 0.2,
+                    "rx_bytes": 210400500,
+                    "tx_bytes": 48200100,
+                    "paused": False,
                 }
             ],
             "reservations": [

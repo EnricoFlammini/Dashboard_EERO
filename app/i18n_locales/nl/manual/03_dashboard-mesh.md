@@ -10,7 +10,7 @@ summary: Netwerkgezondheidsscore, knooppuntkaarten en snelle acties.
 * **Overzichtskaarten:**
   - *WAN-status:* Publiek IP, provider, IPv6, gezondheidsbalk en laatste synchronisatie.
   - *Hoofdgateway:* Model, lokaal IP, subnet, DNS, firmware en online knooppunten.
-  - *Verbonden apparaten:* Totaal en verdeling over 6 GHz / 5 GHz / 2.4 GHz / bekabeld, bekende apparaten, gasten en nieuwkomers.
+  - *Verbonden apparaten:* Totaal en verdeling over 6 GHz / 5 GHz / 2.4 GHz / bekabeld, bekende apparaten, gasten en nieuwkomers. Klik op het aantal gasten om alleen de apparaten op het gastnetwerk te zien.
   - *Laatste snelheidstest:* Download/upload, ping, bufferbloat-score en recente trends.
 * **eero-knooppuntentopologie:**
   - *Gateway-knooppunt:* Het hoofdknooppunt dat rechtstreeks op het modem of glasvezel-ONT is aangesloten.

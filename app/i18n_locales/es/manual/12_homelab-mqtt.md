@@ -15,10 +15,12 @@ La suite se integra de forma nativa con entornos domóticos a través del protoc
     - `eero WAN Ping` (latencia en milisegundos).
     - `eero Network Health` (puntuación de salud de 0 a 100).
     - `eero Connected Clients` (recuento total de dispositivos conectados).
+    - `eero Guest Clients` (dispositivos conectados al Wi-Fi de invitados; supera 0 cuando llega un invitado, útil para automatizaciones de "ha llegado un invitado").
     - `eero Mesh Nodes Online` (número de nodos eero activos).
   - **Seguimiento de Dispositivos (`device_tracker`):**
     - Creación automática de entidades para cada cliente con estados `home` / `not_home`.
     - Atributos completos: IP local, dirección MAC, nodo conectado, banda Wi-Fi y marca temporal `last_seen_connected`.
+    - Atributos `is_guest` (`true` / `false`) y `network_type` (`guest` / `main`), para que las automatizaciones distingan los clientes del Wi-Fi de invitados de la red principal.
     - Republicación automática de la configuración en cuanto el equipo adquiere su nombre de host real.
 * **Telemetría en Vivo de Alta Frecuencia (`MQTT_LIVE_INTERVAL`):**
   - Permite configurar un intervalo rápido (ej. 5 segundos) para publicar el ancho de banda WAN y clientes activos sin sobrecargar el broker.

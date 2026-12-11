@@ -10,7 +10,7 @@ summary: Score de santé du réseau, cartes d'état des nœuds et actions rapide
 * **Cartes de synthèse :**
   - *État WAN :* Adresse IP publique, fournisseur d'accès, IPv6, barre de santé et dernière actualisation.
   - *Passerelle principale :* Modèle, adresse IP LAN, sous-réseau, DNS, firmware et nombre de nœuds en ligne.
-  - *Clients connectés :* Total et répartition 6 GHz / 5 GHz / 2.4 GHz / Câblé, appareils connus, invités et nouveaux.
+  - *Clients connectés :* Total et répartition 6 GHz / 5 GHz / 2.4 GHz / Câblé, appareils connus, invités et nouveaux. Cliquez sur le nombre d'invités pour n'afficher que les appareils du réseau invités.
   - *Dernier test de vitesse :* Débit montant/descendant, ping, score bufferbloat et historique récent.
 * **Topologie des nœuds eero :**
   - *Nœud passerelle :* Le nœud principal relié directement au modem ou à l'ONT opérateur.
