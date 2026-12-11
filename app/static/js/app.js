@@ -120,6 +120,30 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
     closeMobileMenu() {
       this.showMobileMenu = false;
     },
+    // Escape closes the topmost open dialog, exactly like its X / Close button. Nested dialogs come
+    // first. Left alone on purpose: the first-run admin setup and eero sign-in (no X, required),
+    // the maintenance overlay, and dialogs in the middle of an operation (update, log clearing).
+    closeTopDialog() {
+      const dialogs = [
+        ['showUsageInfoModal', () => { this.showUsageInfoModal = false; }],
+        ['showLogoutModal', () => { this.showLogoutModal = false; }],
+        ['showClearLogsModal', () => { if (!this.isClearingLogs) this.closeClearLogsModal(); }],
+        ['showLocalLoginModal', () => { this.showLocalLoginModal = false; }],
+        ['showUpdateModal', () => { if (!this.isTriggeringUpdate) this.showUpdateModal = false; }],
+        ['showChangelogModal', () => { this.showChangelogModal = false; }],
+        ['showHelpModal', () => { this.showHelpModal = false; }],
+        ['showScheduleModal', () => { this.showScheduleModal = false; }],
+        ['showMqttModal', () => { this.closeMqttModal(); }],
+        ['showUsersModal', () => { this.showUsersModal = false; }],
+        ['showBackupModal', () => { this.showBackupModal = false; }],
+        ['showHealthModal', () => { this.showHealthModal = false; }],
+        ['showAboutModal', () => { this.showAboutModal = false; }],
+        ['showDeviceModal', () => { this.showDeviceModal = false; }],
+        ['showMobileMenu', () => { this.closeMobileMenu(); }]
+      ];
+      const open = dialogs.find(([flag]) => this[flag]);
+      if (open) open[1]();
+    },
     toggleSidebar() {
       if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
         this.toggleMobileMenu();
