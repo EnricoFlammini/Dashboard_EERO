@@ -22,6 +22,9 @@ Aplikacja integruje się bezpośrednio z systemami automatyki domowej za pośred
     - Szczegółowe atrybuty: lokalny IP, MAC, powiązany węzeł, pasmo Wi-Fi oraz znacznik czasu `last_seen_connected`.
     - Atrybuty `is_guest` (`true` / `false`) i `network_type` (`guest` / `main`), dzięki którym automatyzacje odróżniają klientów Wi-Fi dla gości od sieci głównej.
     - Automatyczna ponowna publikacja konfiguracji w momencie ustalenia właściwej nazwy hosta.
+* **Widget dla dashboardów Homelab (`GET /api/widget/summary`):**
+  - Jeden kompaktowy JSON dla kafelków w Homarr, Dashy, Glance, Homepage i podobnych: `internet`, `cloud_status`, `health_score`, bieżące `download_mbps` / `upload_mbps`, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` i `updated_at`.
+  - Dane pochodzą z pamięci podręcznej dashboardu, więc odpytywanie nigdy nie wywołuje chmury eero. Dostęp jak w reszcie API: domyślnie otwarty; przy `REQUIRE_LOCAL_AUTH=true` wymagany jest zalogowany użytkownik lokalny (jak dla `/metrics`).
 * **Telemetria na Żywo o Wysokiej Częstotliwości (`MQTT_LIVE_INTERVAL`):**
   - Osobny, krótki interwał (np. 5 sekund) do publikacji przepustowości WAN i liczby klientów bez obciążania brokera.
 * **Niezawodność i Ponowne Łączenie:**

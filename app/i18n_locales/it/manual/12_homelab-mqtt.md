@@ -26,6 +26,9 @@ La dashboard si integra nativamente nel tuo ambiente HomeLab tramite il protocol
     - Attributi `is_guest` (`true` / `false`) e `network_type` (`guest` / `main`), per distinguere nelle automazioni i client della rete ospiti da quelli della rete principale.
     - Ri-pubblicazione automatica e istantanea della configurazione discovery non appena un dispositivo acquisisce il suo hostname reale.
     - Vengono pubblicati fino a 1000 dispositivi per ciclo; oltre tale soglia i restanti vengono ignorati e viene registrato un avviso una sola volta.
+* **Widget per Dashboard Homelab (`GET /api/widget/summary`):**
+  - Un unico JSON compatto per i riquadri di Homarr, Dashy, Glance, Homepage e simili: `internet`, `cloud_status`, `health_score`, `download_mbps` / `upload_mbps` correnti, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` e `updated_at`.
+  - Servito dalla cache in memoria della dashboard: interrogarlo non chiama mai il cloud eero. L'accesso segue il resto delle API: aperto di default; con `REQUIRE_LOCAL_AUTH=true` serve un utente locale autenticato (come per `/metrics`).
 * **Telemetria Live ad Alta Frequenza (`MQTT_LIVE_INTERVAL`):**
   - Consente di impostare un intervallo separato rapido (es. 5 secondi) per pubblicare solo le velocità WAN e i client attivi sul topic `{base_topic}/live` senza sovraccaricare il broker con l'intero catalogo dei device tracker.
 * **Configurazione Broker & Affidabilità:**
