@@ -408,8 +408,6 @@ class DemoFixturesMixin:
                     "phy_rate": "72.2 MBit/s",
                     "phy_type": "WIFI6",
                     "channel_width": "20 MHZ",
-                    # eero's own shape for the node a client is on (what the normalizer reads)
-                    "source": {"location": "Gateway Soggiorno", "url": "/2.2/eeros/eero_01_gateway"},
                     "connected_eero_id": "eero_01_gateway",
                     "connected_eero_name": "Gateway Soggiorno",
                     "download_rate_mbps": 0.8,
@@ -697,6 +695,18 @@ class DemoFixturesMixin:
                 }
             ]
         }
+
+        # Real eero devices name their mesh node in a "source" object (url + location), and that is
+        # the only shape the normalizer (eero/devices.py) reads. Derive it from each demo device's
+        # connected_eero_id / _name so demo clients map to the node the fixture puts them on.
+        for demo_net in (net1, net2):
+            for demo_dev in demo_net["devices"]:
+                eero_id = demo_dev.get("connected_eero_id")
+                if eero_id and not demo_dev.get("source"):
+                    demo_dev["source"] = {
+                        "location": demo_dev.get("connected_eero_name") or "",
+                        "url": f"/2.2/eeros/{eero_id}",
+                    }
 
         self._demo_networks_store = {
             "network_demo_mesh_01": net1,
