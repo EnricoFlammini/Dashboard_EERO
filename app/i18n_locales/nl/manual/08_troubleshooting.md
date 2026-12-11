@@ -27,3 +27,5 @@ summary: Veelgestelde vragen over telemetrie, Docker auto-update, beveiliging, b
   - Configureer de omgevingsvariabelen `CUSTOM_DNS_SERVERS` en `CUSTOM_DNS_DOMAINS` om interne domeinen direct via lokale DNS-servers op te lossen.
 * **Hoe werkt automatisch SQLite-herstel?**
   - Bij databasefouten door onverwachte stroomuitval voert het systeem een herstelprocedure in 3 stappen uit (`REINDEX`, tabelherstel, reconstructie) en bewaart een kopie `.corrupt.bak`.
+* **Er verschijnen geen eero-nodes of apparaten, terwijl andere eero-apps wel werken?**
+  - Waarschijnlijk bereikt de container de eero-cloud niet via DNS. De meegeleverde compose-bestanden forceren geen publieke resolvers meer (`1.1.1.1`, `8.8.8.8`, `9.9.9.9`), dus de container gebruikt de DNS van je host / LAN. Staat er in je eigen compose-bestand nog een `dns:`-blok en blokkeert of omleidt je netwerk uitgaand DNS (Pi-hole, AdGuard Home, firewallregels), verwijder het dan en voer `docker compose up -d` uit. Voeg `dns:` alleen terug toe als je LAN-DNS de eero-cloud niet kan resolven.

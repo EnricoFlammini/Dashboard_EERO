@@ -27,3 +27,5 @@ summary: Perguntas frequentes sobre telemetria, atualização automática Docker
   - Defina as variáveis de ambiente `CUSTOM_DNS_SERVERS` e `CUSTOM_DNS_DOMAINS` para resolver domínios locais diretamente através dos seus servidores DNS internos.
 * **Como funciona a autorrecuperação SQLite?**
   - Perante falhas de ficheiro decorrentes de cortes repentinos de energia, a rotina de 3 fases (`REINDEX`, reconstrução de tabelas e ficheiros) restaura a base de dados mantendo uma cópia `.corrupt.bak`.
+* **Não aparecem nós eero nem dispositivos, mas as outras apps eero funcionam?**
+  - Provavelmente o contentor não consegue chegar à cloud eero por DNS. Os ficheiros compose fornecidos já não forçam resolvers públicos (`1.1.1.1`, `8.8.8.8`, `9.9.9.9`), pelo que o contentor usa o DNS do anfitrião / da LAN. Se o seu compose ainda tiver um bloco `dns:` e a sua rede bloquear ou redirecionar o DNS de saída (Pi-hole, AdGuard Home, regras de firewall), remova-o e execute `docker compose up -d`. Só volte a adicionar `dns:` se o DNS da LAN não resolver a cloud eero.
