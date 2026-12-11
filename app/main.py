@@ -20,7 +20,7 @@ from app.services.demo_i18n import is_demo_source_language, localize_demo_payloa
 from app.routers.dependencies import get_current_user_optional, require_permission
 from app.routers import (
     analytics, auth, automations, devices, local_auth, logs, manual,
-    metrics, network, profiles, schedules, speedtest, system, users
+    metrics, network, profiles, schedules, speedtest, system, users, widget
 )
 from app.services.db import db_service
 from app.services.maintenance import STAGE_STARTING, STAGE_STARTUP_FAILED, maintenance_state
@@ -359,6 +359,7 @@ app.include_router(manual.router)
 app.include_router(system.router)
 app.include_router(logs.router)
 app.include_router(analytics.router)
+app.include_router(widget.router)
 
 
 @app.get("/api/health")

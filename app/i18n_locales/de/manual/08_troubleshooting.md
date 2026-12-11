@@ -27,3 +27,5 @@ summary: Häufige Fragen zur Telemetrie, Docker-Auto-Update, Sicherheit, Backups
   - Setzen Sie die Umgebungsvariablen `CUSTOM_DNS_SERVERS` und `CUSTOM_DNS_DOMAINS`, um lokale Domänen direkt über interne Nameserver aufzulösen.
 * **Wie funktioniert die automatische SQLite-Selbstreparatur?**
   - Bei Dateibeschädigungen durch plötzliche Stromunterbrechungen repariert die 3-Stufen-Routine (`REINDEX`, Tabellenreparatur, Neuerstellung) die Datenbank und sichert eine Kopie `.corrupt.bak`.
+* **Es erscheinen keine eero-Knoten oder Geräte, andere eero-Apps funktionieren aber?**
+  - Vermutlich erreicht der Container die eero-Cloud per DNS nicht. Die mitgelieferten Compose-Dateien erzwingen keine öffentlichen Resolver mehr (`1.1.1.1`, `8.8.8.8`, `9.9.9.9`); der Container nutzt also den DNS deines Hosts / LANs. Enthält deine eigene Compose-Datei noch einen `dns:`-Block und blockiert oder leitet dein Netz ausgehendes DNS um (Pi-hole, AdGuard Home, Firewall-Regeln), entferne ihn und führe `docker compose up -d` aus. Füge `dns:` nur wieder hinzu, wenn dein LAN-DNS die eero-Cloud nicht auflösen kann.

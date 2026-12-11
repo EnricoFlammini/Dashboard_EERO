@@ -174,11 +174,11 @@ getEeroProductImage(node) {
       return `${statusLabel} • ${healthLabel}`;
     },
 
-async openConnectedDevices(nodeId = 'all') {
+async openConnectedDevices(nodeId = 'all', category = 'all') {
       this.deviceSearchQuery = '';
       this.selectedBandFilter = 'all';
       this.selectedNodeFilter = nodeId || 'all';
-      this.selectedCategoryFilter = 'all';
+      this.selectedCategoryFilter = category || 'all';
       this.selectedProfileFilter = 'all';
       this.selectedIpTypeFilter = 'all';
       this.showConnectedOnly = true;

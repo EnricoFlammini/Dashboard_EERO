@@ -11,10 +11,13 @@ services:
         GIT_COMMIT: ${GIT_COMMIT:-}
     container_name: eero_custom_dashboard_dev
     restart: unless-stopped
-    dns:
-      - 1.1.1.1
-      - 8.8.8.8
-      - 9.9.9.9
+    # DNS: by default the container uses Docker's resolver, i.e. your host / LAN DNS (router,
+    # Pi-hole, AdGuard Home). Uncomment only if that DNS can't resolve the eero cloud. Forcing
+    # public resolvers breaks networks that block or redirect outbound DNS (Issue #153).
+    # dns:
+    #   - 1.1.1.1
+    #   - 8.8.8.8
+    #   - 9.9.9.9
     ports:
       - "${HOST_PORT:-8084}:8000"
     volumes:

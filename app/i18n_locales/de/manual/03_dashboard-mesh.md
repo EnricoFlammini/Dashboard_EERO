@@ -10,7 +10,7 @@ summary: Netzwerk-Gesundheitswert, Knotenkarten und Schnellaktionen.
 * **Übersichtskarten:**
   - *WAN-Status:* Öffentliche IP, Provider, IPv6, Gesundheitsbalken und letztes Update.
   - *Haupt-Gateway:* Modell, lokale IP, Subnetz, DNS, Firmware und Online-Knoten.
-  - *Verbundene Clients:* Gesamtzahl und Aufteilung nach 6 GHz / 5 GHz / 2.4 GHz / LAN, bekannte Geräte, Gäste und Neuankömmlinge.
+  - *Verbundene Clients:* Gesamtzahl und Aufteilung nach 6 GHz / 5 GHz / 2.4 GHz / LAN, bekannte Geräte, Gäste und Neuankömmlinge. Ein Klick auf die Anzahl der Gäste zeigt nur die Geräte im Gastnetzwerk.
   - *Letzter Geschwindigkeitstest:* Download/Upload, Ping, Bufferbloat-Bewertung und Verlaufsdaten.
 * **eero-Knoten-Topologie:**
   - *Gateway-Knoten:* Der direkt mit dem Modem oder Glasfaser-ONT verbundene Hauptknoten.

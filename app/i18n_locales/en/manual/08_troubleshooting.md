@@ -32,3 +32,5 @@ summary: Frequently asked questions regarding telemetry, in-app Docker auto-upda
   - The suite includes an automatic 3-stage self-healing engine (`repair_if_malformed`): it first attempts `REINDEX`, then rebuilds damaged tables, and if the file header itself is corrupt, transparently salvages all configuration/devices and reconstructs a clean database while preserving a `.corrupt.bak` backup.
 * **Rate Limiting Protection:**
   - The system polls eero cloud at controlled intervals (default 10s-30s) and serves all web client queries directly from RAM, completely eliminating the risk of cloud API blocks.
+* **No eero nodes or devices show up, but other eero apps work?**
+  - The container probably can't reach the eero cloud over DNS. The shipped compose files no longer force public resolvers (`1.1.1.1`, `8.8.8.8`, `9.9.9.9`), so the container uses your host / LAN DNS. If your own compose file still has a `dns:` block and your network blocks or redirects outbound DNS (Pi-hole, AdGuard Home, firewall rules), remove it, then `docker compose up -d`. Only add `dns:` back if your LAN DNS can't resolve the eero cloud.

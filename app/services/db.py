@@ -717,7 +717,7 @@ class DBService:
                     '18:b4:30:11:22:33', 'e0:4f:43:aa:bb:cc', 'dc:a6:32:88:77:66',
                     '7c:49:eb:12:34:78', '3c:22:fb:99:88:77', '70:ee:50:66:77:88',
                     'a4:c3:f0:12:34:56', '94:b9:7e:11:22:33', 'aa:bb:cc:dd:ee:01',
-                    'aa:bb:cc:dd:ee:02', '00:1a:2b:3c:4d:5e'
+                    'aa:bb:cc:dd:ee:02', '00:1a:2b:3c:4d:5e', '5c:cb:99:42:13:1a'
                 ) OR hostname IN (
                     'MacBook Pro Lavoro', 'Home NAS & Media Server', 'iPhone Personale',
                     'Smart TV OLED 65"', 'PS5 Pro Console', 'Shelly Domotica Quadro',
@@ -726,7 +726,7 @@ class DBService:
                     'iPhone-15-Pro', 'Sony-Bravia-OLED-4K', 'PlayStation-5',
                     'Shelly-Pro-4PM', 'Nest-Thermostat-E', 'Apple-iPad-Air',
                     'RaspberryPi-HomeAssistant', 'Sonos-Era-300-L', 'Telecamera Giardino',
-                    'iPhone Test', 'Demo Device'
+                    'iPhone Test', 'Demo Device', 'Smartphone Ospite', 'Galaxy-S24'
                 ) OR is_demo = 1;
             """)
 

@@ -52,6 +52,7 @@ DEMO_STRINGS_EN: Dict[str, str] = {
     "Storage ZFS Primario": "Primary ZFS Storage",
     "Tablet Studio & Lettura": "Study & Reading Tablet",
     "Videocitofono Ingresso": "Entrance Video Doorbell",
+    "Smartphone Ospite": "Guest Smartphone",
     "Dev Workstation Linux": "Linux Dev Workstation",
     "Switch PoE 2.5G Rack": "2.5G PoE Rack Switch",
     "Hypervisor Proxmox VE": "Proxmox VE Hypervisor",

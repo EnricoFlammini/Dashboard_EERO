@@ -378,7 +378,11 @@
           <div class="mt-auto pt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span x-text="t('dashboard.clients_known', { count: connectedClientSummary.known })"></span>
             <span class="flex items-center space-x-2">
-              <span x-show="connectedClientSummary.guests > 0" x-text="t('dashboard.clients_guests', { count: connectedClientSummary.guests })"></span>
+              <button type="button" x-show="connectedClientSummary.guests > 0"
+                      @click.stop="openConnectedDevices('all', 'guest')" @keydown.enter.stop @keydown.space.stop
+                      class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold hover:bg-violet-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
+                      :title="t('dashboard.clients_guests_open')"
+                      x-text="t('dashboard.clients_guests', { count: connectedClientSummary.guests })"></button>
               <span x-show="connectedClientSummary.fresh > 0" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold" x-text="t('dashboard.clients_new', { count: connectedClientSummary.fresh })"></span>
             </span>
           </div>
@@ -524,7 +528,10 @@
                         @click="openConnectedDevices(eero.id || eero.name)"
                         class="w-full flex justify-between text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 transition cursor-pointer">
                   <span x-text="t('dashboard.connected_clients')"></span>
-                  <span class="font-bold text-slate-900 dark:text-white" x-text="eero.connected_clients_count !== undefined ? eero.connected_clients_count : ((devices.filter(d => d.connected && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length) || 0)"></span>
+                  <span class="flex items-center gap-1.5">
+                    <span x-show="guestCountForNode(eero) > 0" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300" x-text="t('dashboard.clients_guests', { count: guestCountForNode(eero) })"></span>
+                    <span class="font-bold text-slate-900 dark:text-white" x-text="eero.connected_clients_count !== undefined ? eero.connected_clients_count : ((devices.filter(d => d.connected && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length) || 0)"></span>
+                  </span>
                 </button>
                 <!-- Operating Status -->
                 <div class="flex justify-between text-slate-600 dark:text-slate-400" x-show="eero.status">
@@ -557,6 +564,56 @@
 
           </div>
         </template>
+      </div>
+
+      <!-- Guest Wi-Fi status & guests online right now (Issue #131). Hidden until /api/network/guest answers
+           (it needs the view_guest_wifi permission), so a missing response never reads as "off". -->
+      <div x-show="guestNetwork && guestNetwork.name" x-cloak class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-start gap-5">
+          <div class="md:w-1/3 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.guest_wifi_title')"></span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                    :class="guestNetwork.enabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'"
+                    x-text="guestNetwork.enabled ? t('guests_page.active') : t('guests_page.disabled')"></span>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+              <svg class="w-4 h-4 shrink-0" :class="guestNetwork.enabled ? 'text-violet-500 dark:text-violet-400' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+              <span class="font-bold text-slate-900 dark:text-white truncate" :title="guestNetwork.name" x-text="guestNetwork.name"></span>
+            </div>
+            <p x-show="!guestNetwork.enabled" class="text-xs text-slate-600 dark:text-slate-400" x-text="t('guests_page.disabled_desc')"></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" x-show="guestNetwork.enabled" @click="openConnectedDevices('all', 'guest')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 border border-violet-300/60 dark:border-violet-500/30 transition cursor-pointer"
+                      x-text="t('dashboard.guest_wifi_view_devices')"></button>
+              <button type="button" @click="setTab('guests')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer"
+                      x-text="t('dashboard.guest_wifi_share')"></button>
+            </div>
+          </div>
+          <div x-show="guestNetwork.enabled" class="flex-1 min-w-0 md:border-l md:pl-5 border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-400" x-text="t('dashboard.guest_wifi_connected')"></span>
+              <span class="text-xs font-bold text-violet-700 dark:text-violet-300" x-text="connectedGuestDevices.length"></span>
+            </div>
+            <p x-show="connectedGuestDevices.length === 0" class="text-xs text-slate-500 dark:text-slate-400 py-2" x-text="t('dashboard.guest_wifi_none')"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <template x-for="dev in connectedGuestDevices.slice(0, 6)" :key="dev.mac || dev.id">
+                <button type="button" @click="openDeviceModal(dev)"
+                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-violet-500/5 hover:bg-violet-500/10 border border-violet-300/50 dark:border-violet-500/20 text-left transition cursor-pointer min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-semibold text-slate-900 dark:text-white truncate" x-text="dev.custom_name || dev.nickname || dev.hostname || t('devices.generic_device')"></span>
+                    <span class="block text-[11px] text-slate-600 dark:text-slate-400 truncate" x-text="[dev.connected_eero_name, dev.wireless === false ? t('devices.wired_tag') : (dev.wireless_band || dev.frequency_band), dev.ip].filter(Boolean).join(' · ')"></span>
+                  </span>
+                </button>
+              </template>
+            </div>
+            <button type="button" x-show="connectedGuestDevices.length > 6" @click="openConnectedDevices('all', 'guest')"
+                    class="mt-2 text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline cursor-pointer"
+                    x-text="t('dashboard.guest_wifi_more', { count: connectedGuestDevices.length - 6 })"></button>
+          </div>
+        </div>
       </div>
 
       <!-- =================================================================== -->

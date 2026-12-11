@@ -10,7 +10,7 @@ summary: Wskaźnik kondycji sieci, karty stanu węzłów i szybkie działania.
 * **Karty Podsumowania:**
   - *Stan WAN:* Publiczny IP, dostawca, IPv6, pasek kondycji i czas ostatniej aktualizacji.
   - *Główna Brama:* Model, lokalny adres IP, podsieć, DNS, wersja oprogramowania i aktywne węzły.
-  - *Połączone Urządzenia:* Łączna liczba i podział na 6 GHz / 5 GHz / 2.4 GHz / Przewodowe, urządzenia znane, goście i nowe.
+  - *Połączone Urządzenia:* Łączna liczba i podział na 6 GHz / 5 GHz / 2.4 GHz / Przewodowe, urządzenia znane, goście i nowe. Kliknij liczbę gości, aby zobaczyć tylko urządzenia w sieci gości.
   - *Ostatni Test Prędkości:* Pobieranie/wysyłanie, ping, ocena bufferbloat oraz wykres ostatnich wyników.
 * **Topologia Węzłów eero:**
   - *Węzeł Bramy (Gateway):* Główny węzeł połączony bezpośrednio z modemem lub terminalem ONT.

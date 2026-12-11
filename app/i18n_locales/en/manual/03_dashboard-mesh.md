@@ -10,7 +10,7 @@ summary: Network Health Score, node status cards, and one-click actions.
 * **Summary Cards:**
   - *WAN Status:* Public IP, ISP, IPv6, health score bar and last update. Click to open the Network Health details.
   - *Primary Gateway:* Model, LAN IP, subnet, DNS, firmware and how many mesh nodes are online.
-  - *Connected Clients:* Total plus a 6 / 5 / 2.4 GHz and wired split, known devices, guests and new devices. Click to open Devices filtered to connected clients.
+  - *Connected Clients:* Total plus a 6 / 5 / 2.4 GHz and wired split, known devices, guests and new devices. Click to open Devices filtered to connected clients. Click the guests count to see only the devices on the guest network.
   - *Last Speed Test:* Download/upload, ping, bufferbloat grade, recent download trend and overall averages. Click to open the Speed Test page.
 * **eero Mesh Nodes Topology:**
   - *Gateway Node:* The primary node connected directly to your modem/ONT.

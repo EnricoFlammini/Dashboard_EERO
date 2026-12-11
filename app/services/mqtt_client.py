@@ -289,6 +289,19 @@ class MQTTService:
                     "device": dev
                 }
             },
+            # Guest Clients Count (Issue #131): rises above 0 when a guest joins the guest Wi-Fi
+            {
+                "topic": f"{self._ha_prefix}/sensor/{base}/guest_clients/config",
+                "payload": {
+                    "name": "eero Guest Clients",
+                    "unique_id": "eero_guest_clients_count",
+                    "state_topic": f"{base}/sensor/guest_clients/state",
+                    "unit_of_measurement": "clients",
+                    "state_class": "measurement",
+                    "icon": "mdi:account-multiple-outline",
+                    "device": dev
+                }
+            },
             # Mesh Nodes Online
             {
                 "topic": f"{self._ha_prefix}/sensor/{base}/nodes_online/config",
@@ -371,12 +384,14 @@ class MQTTService:
         """Extracts live WAN throughput and connected client count from cached state."""
         devices = state.get("devices", [])
         connected_devs = [d for d in devices if d.get("connected")]
+        guest_count = sum(1 for d in connected_devs if d.get("is_guest"))
         total_dl = round(sum(float(d.get("download_rate_mbps", 0)) for d in connected_devs), 2)
         total_ul = round(sum(float(d.get("upload_rate_mbps", 0)) for d in connected_devs), 2)
         return {
             "devices": devices,
             "connected_devs": connected_devs,
             "connected_count": len(connected_devs),
+            "guest_count": guest_count,
             "total_dl": total_dl,
             "total_ul": total_ul,
         }
@@ -392,11 +407,13 @@ class MQTTService:
         await self._publish_message(client, f"{base}/sensor/wan_download/state", live["total_dl"])
         await self._publish_message(client, f"{base}/sensor/wan_upload/state", live["total_ul"])
         await self._publish_message(client, f"{base}/sensor/clients_count/state", live["connected_count"])
+        await self._publish_message(client, f"{base}/sensor/guest_clients/state", live["guest_count"])
         await self._publish_message(client, f"{base}/live", {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "download_mbps": live["total_dl"],
             "upload_mbps": live["total_ul"],
             "connected_clients": live["connected_count"],
+            "guest_clients": live["guest_count"],
         }, retain=False)
 
     async def publish_telemetry(self, client: Any, telemetry_data: Optional[Dict[str, Any]] = None):
@@ -426,6 +443,7 @@ class MQTTService:
         await self._publish_message(client, f"{base}/sensor/wan_upload/state", total_ul)
         await self._publish_message(client, f"{base}/sensor/health_score/state", health)
         await self._publish_message(client, f"{base}/sensor/clients_count/state", len(connected_devs))
+        await self._publish_message(client, f"{base}/sensor/guest_clients/state", live["guest_count"])
         await self._publish_message(client, f"{base}/sensor/nodes_online/state", max(1, nodes_online))
         await self._publish_message(client, f"{base}/sensor/bufferbloat_grade/state", bb_grade)
         await self._publish_message(client, f"{base}/binary_sensor/internet/state", "ONLINE" if health > 20 else "OFFLINE")
@@ -438,6 +456,7 @@ class MQTTService:
             "upload_mbps": total_ul,
             "health_score": health,
             "connected_clients": len(connected_devs),
+            "guest_clients": live["guest_count"],
             "mesh_nodes_online": nodes_online,
             "bufferbloat_grade": bb_grade,
         }
@@ -511,6 +530,9 @@ class MQTTService:
                     "wireless": dev.get("wireless", True),
                     "band": dev.get("wireless_band", "5 GHz") if is_connected else "None",
                     "last_seen_connected": dev.get("last_active"),
+                    # Issue #131: lets Home Assistant automations tell guest Wi-Fi clients from the main network
+                    "is_guest": bool(dev.get("is_guest")),
+                    "network_type": "guest" if dev.get("is_guest") else "main",
                 }, retain=False)
 
                 # Pacing delicato ogni 10 dispositivi per proteggere broker con risorse limitate
