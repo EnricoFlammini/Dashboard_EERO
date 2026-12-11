@@ -38,6 +38,9 @@
 
 document.addEventListener('alpine:init', () => {
   Alpine.data('eeroApp', () => {
+    // Startup local-session check (kept outside Alpine's reactive state). setTab() waits on it so a
+    // click that lands before it resolves isn't treated as "logged out" and bounced to /guests.
+    let initialSessionCheck = null;
     const merge = (typeof EeroUtils !== 'undefined' && EeroUtils.mergeModules)
       || function(target, ...sources) {
         for (const source of sources) {
@@ -190,7 +193,8 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
       ]);
       // The dashboard reloads once maintenance ends; skip the login prompt and data loads meanwhile.
       if (this.maintenance) return;
-      await this.checkLocalAuthSession();
+      initialSessionCheck = this.checkLocalAuthSession();
+      await initialSessionCheck;
       await this.loadSessionTimeoutSetting();
       this.initInactivityWatchdog();
 
@@ -554,6 +558,9 @@ tabFromPath() {
     },
 
 async setTab(tab, updateUrl = true) {
+      if (!this.currentUser && initialSessionCheck) {
+        try { await initialSessionCheck; } catch (e) {}
+      }
       // Se non autenticato, sono permesse solo la visualizzazione Wi-Fi ospiti (QR code) e note di rilascio
       if (!this.currentUser && tab !== 'guests' && tab !== 'news') {
         this.showToast(
