@@ -101,7 +101,7 @@ gantt
     Homelab Embed iFrame & Kiosk Mode (#116)            :v1_81_kiosk, after v1_81_wan, 1d
     Maintenance & Housekeeping Mode UI Overlay (#117)   :done, v1_81_maint, after v1_81_kiosk, 1d
     In-App Step-by-Step Guides for Non-Tech Users       :v1_81_guides, after v1_81_maint, 2d
-    Guest Network Device Separation & MQTT (#131)       :v1_81_guest, after v1_81_guides, 2d
+    Guest Network Device Separation & MQTT (#131)       :done, v1_81_guest, after v1_81_guides, 2d
     Native eero Settings, LED Brightness & Port Forwards (#152) :v1_81_eero_settings, after v1_81_guest, 3d
     section v1.8.2 - NAS & Proxmox Community
     Unraid Community Apps XML Template (#120)           :v1_82_unraid, after v1_81_eero_settings, 2d
@@ -1069,10 +1069,10 @@ gantt
 - [x] **Rilevamento Deterministico True Public IP:** Meccanismo leggero di lookup IP pubblico HTTPS multi-provider (`ipify` / `icanhazip` / AWS `checkip` in `public_ip.py`, `PUBLIC_IP_LOOKUP=true`) quando l'eero si trova in bridge o in cascata dietro router operatore con IP WAN privato RFC 1918 o CGNAT (`100.64.0.0/10`) (Issue #115).
 - [x] **Endpoint Dedicato & Card Overview:** Esposizione su `GET /api/network/public-ip` con cache a basso rate-limit (30m) e visualizzazione affiancata dell'IP WAN locale ed esterno nella panoramica di rete (Issue #115).
 
-#### 3. 🖥️ Supporto Embed Dashboard Homelab & Vista Kiosk (Issue #116 — @stevehoek, PR #147 — @todddube)
+#### 3. 🖥️ Supporto Embed Dashboard Homelab & Vista Kiosk (Issue #116 — @stevehoek, PR #147, PR #155 — @todddube)
 - [x] **Configurazione Flessibile iFrame (`X-Frame-Options` / CSP `frame-ancestors`):** Introduzione della variabile d'ambiente `FRAME_ANCESTORS` per consentire l'embed sicuro in dashboard esterne come Homarr, Dashy, Flame o Glance mantenendo `SameSite=Lax` e protezione anti-injection CSP (Issue #116, PR #147).
-- [ ] **Vista Kiosk / Widget Compatta (`/kiosk` / `/widget`):** Interfaccia SPA ultra-leggera priva di sidebar ed elementi superflui, ottimizzata per vecchi iPad a parete o display touch (Issue #116).
-- [ ] **Endpoint Summary per Widget:** `GET /api/widget/summary` con metriche essenziali (stato WAN, velocità, numero dispositivi, health score) consumabile direttamente da widget generici (Issue #116).
+- [ ] **Vista Kiosk / Widget Compatta (`/kiosk` / `/widget`):** Interfaccia SPA ultra-leggera priva di sidebar ed elementi superflui, ottimizzata per vecchi iPad a parete o display touch, con valutazione di un token opzionale read-only `WIDGET_TOKEN` (condivisibile con `/metrics`) quando `REQUIRE_LOCAL_AUTH=true` (Issue #116).
+- [x] **Endpoint Summary per Widget:** `GET /api/widget/summary` con metriche essenziali (stato WAN, velocità download/upload, clienti/ospiti, nodi online, health score e ultimo speed test) servito dalla cache RAM del poller senza chiamate cloud e documentato in README e manuale (Issue #116, PR #155).
 
 #### 4. 🔔 Gateway Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (Issue #111 — @richlilly2004) *(Anticipata in v1.8.0)*
 - [x] **Canale `send_apprise_message()` Non-Bloccante in `notifications.py`:**
@@ -1098,13 +1098,13 @@ gantt
 - [ ] **Arricchimento del Manuale Utente Multilingua in-app:**
   - Espansione dei 16 capitoli del manuale utente in tutte le 9 lingue (`app/i18n_locales/<lang>/manual/`) con sezioni "Guida Passo-Passo" e illustrazioni pratiche per tutte le funzionalità operative della suite.
 
-#### 7. 👥 Riconoscimento & Separazione Dispositivi Rete Ospiti (Guest Network) (Issue #131 — @SecurityJon)
-- [ ] **Estrazione & Normalizzazione `is_guest` nei Dispositivi (`eero_client.py`):**
+#### 7. 👥 Riconoscimento & Separazione Dispositivi Rete Ospiti (Guest Network) (Issue #131 — @SecurityJon, PR #155 — @todddube) *(Anticipata in v1.8.0)*
+- [x] **Estrazione & Normalizzazione `is_guest` nei Dispositivi (`eero_client.py`):**
   - Mappatura sistematica del flag booleano `is_guest: true/false` fornito dagli endpoint `/devices` e `/networks/{id}/devices` di eero Cloud all'interno di `_normalize_device()`.
-- [ ] **Badge Visivo & Filtro Rete nella Tabella e Schede Dispositivi (`index.html` & `app.js`):**
-  - Distintivo visivo dedicato (*Ospite* / *Guest*) sui client collegati al Wi-Fi ospiti e nuovo filtro rapido per isolare o visualizzare esclusivamente i dispositivi ospiti rispetto alla rete principale.
-- [ ] **Attributo `is_guest` & Automazioni Home Assistant via MQTT (`mqtt_client.py`):**
-  - Esposizione del campo booleano `"is_guest"` e `"network_type": "guest" | "home"` nel payload degli attributi MQTT (`{base_topic}/device/{mac}/attributes`), consentendo ad automazioni di Home Assistant di rilevare immediatamente quando un ospite si unisce alla rete.
+- [x] **Badge Visivo, Card Guest Wi-Fi & Filtro Rete (`overview_tab.html`, `devices_section.html`, `modules/devices.js`):**
+  - Distintivo visivo dedicato (*Ospite* / *Guest*) in tabella e card, pillola cliccabile `"Guests: N"` nella card Client Connessi, card dedicata **Guest Wi-Fi** in Panoramica (stato on/off, SSID senza password, lista ospiti online e QR code), conteggio ospiti per nodo e filtro `?category=guest` (PR #155).
+- [x] **Attributo `is_guest`, Sensore `eero Guest Clients` & Automazioni Home Assistant via MQTT (`mqtt_client.py`):**
+  - Esposizione di `"is_guest"` e `"network_type": "guest" | "home"` negli attributi dei device tracker MQTT e del nuovo sensore **`eero Guest Clients`** (`guest_clients` in telemetria full + live), consentendo automazioni immediate in Home Assistant all'accesso di ospiti (Issue #131, PR #155).
 
 #### 8. 🎛️ Controllo Nativo Impostazioni eero, Luminosità LED & Hub Port Forwarding Centralizzato (Issue #152 — @lnlyssg)
 - [ ] **Impostazioni Native Rete & eero Labs (`PUT /2.2/networks/{id}/settings`):**
@@ -1115,6 +1115,8 @@ gantt
   - Endpoint REST dedicato (`PUT /api/network/eeros/{eero_id}/led-brightness` + controllo globale) e slider 0–100% nella UI della topologia nodi eero.
 - [ ] **Hub Centralizzato Port Forwarding & Prenotazioni DHCP (Vista Unificata):**
   - Nuova vista tabellare unificata (ricercabile e filtrabile per dispositivo, porta o protocollo) alimentata dall'endpoint `GET /api/devices/rules/forwards` già esistente, per consultare e gestire in un unico posto tutte le regole di Port Forwarding e le prenotazioni IP statiche dell'intera rete con aggiunta ed eliminazione inline (`add_port_forward`, `delete_port_forward`, `add_reservation`, `delete_reservation`), affiancando la configurazione per singolo dispositivo.
+- [ ] **Vista Dedicata & Gestione Completa Profili eero:**
+  - Nuova scheda/vista dedicata per consultare, creare, rinominare, mettere in pausa ed eliminare i profili eero e assegnare dispositivi in blocco (sfruttando le API CRUD già presenti in `app/routers/profiles.py`, su feedback di `@lnlyssg` in Issue #152).
 - [ ] **Parità Demo Mode, Localizzazione (9 Lingue) & Test di Regressione:**
   - Stato simulato completo in `app/services/eero/fixtures.py` per tutti i toggle eero, luminosità LED e regole forwarding/DHCP, chiavi i18n complete in tutte le 9 lingue e test `unittest` dedicati (incluse verifiche Bridge Mode e RBAC).
 

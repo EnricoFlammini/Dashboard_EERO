@@ -4,6 +4,19 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.0 Build 4] - 2026-12-13
+
+### Rete Ospiti, Widget Homelab API, Fix Compose DNS, Chiusura `Esc` & Prometheus `/metrics` (PR #155, Issues #116, #131, #153, #156 - @todddube, @SecurityJon, @stevehoek)
+* **Separazione Dispositivi Rete Ospiti & Telemetria MQTT (Issue #131, PR #155):**
+  * Introdotti filtro `"👥 Guest network"` (`?category=guest`), badge **Guest** anche in tabella, pillola cliccabile `"Guests: N"`, nuova card **Guest Wi-Fi** in Panoramica (stato on/off, SSID senza password, elenco ospiti online e QR code), conteggio ospiti sui nodi mesh, dispositivo ospite demo (`dev_12`), nuovo sensore Home Assistant `eero Guest Clients` (`guest_clients` + live telemetry) e attributi `is_guest`/`network_type` sui device tracker (9 lingue).
+* **Endpoint Widget Homelab `GET /api/widget/summary` (Issue #116 parte 2, PR #155):**
+  * Nuovo endpoint leggero (`app/routers/widget.py`, permesso `view_topology`) servito dalla cache RAM del poller e dall'ultimo speed test per tile Homarr/Dashy/Glance/Homepage, documentato nel README (EN/IT) e nel manuale in-app (9 lingue).
+* **Fix DNS nei Compose & Interfaccia Web (Issues #153, #156, PR #155):**
+  * Commentato il blocco `dns:` forzato in tutti i 4 file Compose (`docker-compose*.yml`, `deploy/synology/`) per evitare timeout verso il cloud eero su reti con Pi-hole/AdGuard o regole DNS rigorose (con nuova FAQ in 9 lingue e test di guardia).
+  * Aggiunta chiusura delle modali tramite tasto **`Esc`** (`@keydown.escape.window`), eliminato il redirect spurio verso `/guests` durante i click immediati all'avvio (`checkLocalAuthSession()`) e derivato correttamente il nodo mesh `source` per i client Demo (`7 / 3 / 1`).
+* **Accuratezza Metriche Prometheus `/metrics` (`app/routers/metrics.py`, `tests/test_prometheus_metrics.py`):**
+  * Corretto `generate_prometheus_metrics()` per leggere `network["name"]` (con escaping Prometheus), `network["speedtest"]` (`eero_wan_ping_ms` + fallback bufferbloat), nodi online con stato `"green"` e `cloud_status` reale su `eero_cloud_connected`, senza valori sintetici fittizi.
+
 ## [1.8.0 Build 3] - 2026-12-08
 
 ### Rimozione Soglia 2 Gbps & Provenienza Esplicita `is_demo` per Speed Test Multi-Gigabit (Issue #154 - @mcaptur)

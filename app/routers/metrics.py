@@ -1,7 +1,7 @@
 import logging
 import random
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Optional
 from fastapi import APIRouter, Depends, Query, Response
 
 from app.config import settings
@@ -337,9 +337,15 @@ async def get_device_signal_history(
         }
 
 
+def _prom_label_escape(val: Any) -> str:
+    """Escapes backslash, double quote, and newline per Prometheus text exposition format."""
+    return str(val or "").replace("\\", "\\\\").replace("\n", "\\n").replace('"', '\\"')
+
+
 async def generate_prometheus_metrics() -> str:
     """Generates standard Prometheus / OpenMetrics formatted text for eero dashboard."""
     cached = background_poller.get_cached_state()
+    network = cached.get("network") if isinstance(cached.get("network"), dict) else {}
     devices = cached.get("devices", [])
     
     connected_devs = [d for d in devices if d.get("connected")]
@@ -358,21 +364,39 @@ async def generate_prometheus_metrics() -> str:
     
     nodes = cached.get("eeros", [])
     nodes_total = len(nodes) if nodes else 1
-    nodes_online = sum(1 for n in nodes if n.get("status") in ("online", "active")) if nodes else 1
+    nodes_online = (
+        sum(1 for n in nodes if str(n.get("status") or "").lower() in ("online", "active", "green"))
+        if nodes else 1
+    )
     
-    bb = cached.get("bufferbloat", {})
-    bb_grade_str = str(bb.get("grade") or "A").upper()
+    raw_speed = network.get("speedtest") if isinstance(network.get("speedtest"), dict) and network.get("speedtest") else cached.get("speed")
+    speed = raw_speed if isinstance(raw_speed, dict) else {}
+    wan_ping = float(speed.get("ping_ms") or 0.0)
+
+    bb = cached.get("bufferbloat") if isinstance(cached.get("bufferbloat"), dict) else {}
+    bb_grade_str = str(bb.get("grade") or speed.get("bufferbloat_grade") or "A").upper()
     grade_map = {"A+": 5, "A": 4, "B": 3, "C": 2, "D": 1, "F": 0}
     bb_grade_num = grade_map.get(bb_grade_str, 4)
-    bb_unloaded = float(bb.get("unloaded_latency_ms", 12.0))
-    bb_dl = float(bb.get("download_latency_ms", 15.0))
-    bb_ul = float(bb.get("upload_latency_ms", 14.0))
+    bb_unloaded = float(
+        bb["unloaded_latency_ms"] if bb.get("unloaded_latency_ms") is not None else (speed.get("ping_ms") or 0.0)
+    )
+    bb_dl = float(
+        bb["download_latency_ms"] if bb.get("download_latency_ms") is not None else (
+            speed["ping_under_load"] if speed.get("ping_under_load") is not None else bb_unloaded
+        )
+    )
+    bb_ul = float(
+        bb["upload_latency_ms"] if bb.get("upload_latency_ms") is not None else (
+            speed["ping_under_load"] if speed.get("ping_under_load") is not None else bb_unloaded
+        )
+    )
     
-    speed = cached.get("speed", {})
-    wan_ping = float(speed.get("ping_ms", 10.0))
-    
-    is_cloud_ok = 0 if getattr(eero_client, "is_cloud_unreachable", False) else 1
-    net_name = cached.get("network_name", "eero-network")
+    cloud_status = cached.get("cloud_status")
+    if cloud_status is not None:
+        is_cloud_ok = 1 if cloud_status == "connected" else 0
+    else:
+        is_cloud_ok = 0 if getattr(eero_client, "is_cloud_unreachable", False) else 1
+    net_name = _prom_label_escape(network.get("name") or cached.get("network_name") or "eero-network")
 
     lines = [
         "# HELP eero_info Metadata and version information for eero dashboard",
