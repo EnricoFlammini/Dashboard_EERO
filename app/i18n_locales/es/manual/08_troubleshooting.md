@@ -27,3 +27,5 @@ summary: Preguntas frecuentes sobre telemetría, actualización automática Dock
   - Configure las variables `CUSTOM_DNS_SERVERS` y `CUSTOM_DNS_DOMAINS` para resolver dominios locales mediante sus servidores DNS internos.
 * **¿Cómo actúa la autorreparación de SQLite?**
   - En caso de corrupción por apagado imprevisto, el motor ejecuta una recuperación en 3 fases (`REINDEX`, recreación de tablas, volcado y reconstrucción) generando un archivo `.corrupt.bak`.
+* **¿No aparecen nodos eero ni dispositivos, pero otras apps de eero funcionan?**
+  - Probablemente el contenedor no puede llegar a la nube de eero por DNS. Los archivos compose incluidos ya no fuerzan resolutores públicos (`1.1.1.1`, `8.8.8.8`, `9.9.9.9`), así que el contenedor usa el DNS del host / de la LAN. Si tu propio compose aún tiene un bloque `dns:` y tu red bloquea o redirige el DNS saliente (Pi-hole, AdGuard Home, reglas de firewall), elimínalo y ejecuta `docker compose up -d`. Vuelve a añadir `dns:` solo si el DNS de tu LAN no resuelve la nube de eero.

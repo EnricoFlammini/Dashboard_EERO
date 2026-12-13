@@ -72,6 +72,7 @@ deviceSearchQuery: '',
       if (this.selectedCategoryFilter === 'all') return this.t('devices.filter_all_categories');
       if (this.selectedCategoryFilter === 'favorites') return this.t('devices.filter_favorites');
       if (this.selectedCategoryFilter === 'new') return this.t('devices.filter_new_devices');
+      if (this.selectedCategoryFilter === 'guest') return this.t('devices.filter_guest_network');
       const map = {
         Computer: this.t('devices.cat_computer'),
         Mobile: this.t('devices.cat_mobile'),
@@ -542,6 +543,9 @@ get filteredDevices() {
             if (!d.is_favorite) return false;
           } else if (this.selectedCategoryFilter === 'new') {
             if (!d.is_new) return false;
+          } else if (this.selectedCategoryFilter === 'guest') {
+            // Issue #131: devices joined to the guest Wi-Fi (eero's is_guest flag)
+            if (!d.is_guest) return false;
           } else if (this.selectedCategoryFilter === 'Altro' || this.selectedCategoryFilter === 'Other') {
             const dc = (d.category || '').toLowerCase();
             if (dc !== 'altro' && dc !== 'other' && dc !== '') return false;
@@ -813,6 +817,20 @@ get filteredDevices() {
         fresh: (this.devices || []).filter(d => d.is_new).length,
         segments
       };
+    },
+
+    // Dashboard Guest Wi-Fi card (Issue #131): guests online right now, sorted by name.
+    get connectedGuestDevices() {
+      const name = d => d.custom_name || d.nickname || d.hostname || '';
+      return (this.devices || [])
+        .filter(d => d.connected && d.is_guest)
+        .sort((a, b) => name(a).localeCompare(name(b)));
+    },
+
+    // Mesh node cards (Issue #131): how many of a node's clients are on the guest Wi-Fi.
+    guestCountForNode(eero) {
+      return (this.devices || []).filter(d => d.connected && d.is_guest
+        && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length;
     },
 
     // Polyline points (viewBox 100x28) for the dashboard card's download trend, oldest test first.

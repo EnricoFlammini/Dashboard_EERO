@@ -38,6 +38,9 @@
 
 document.addEventListener('alpine:init', () => {
   Alpine.data('eeroApp', () => {
+    // Startup local-session check (kept outside Alpine's reactive state). setTab() waits on it so a
+    // click that lands before it resolves isn't treated as "logged out" and bounced to /guests.
+    let initialSessionCheck = null;
     const merge = (typeof EeroUtils !== 'undefined' && EeroUtils.mergeModules)
       || function(target, ...sources) {
         for (const source of sources) {
@@ -117,6 +120,30 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
     closeMobileMenu() {
       this.showMobileMenu = false;
     },
+    // Escape closes the topmost open dialog, exactly like its X / Close button. Nested dialogs come
+    // first. Left alone on purpose: the first-run admin setup and eero sign-in (no X, required),
+    // the maintenance overlay, and dialogs in the middle of an operation (update, log clearing).
+    closeTopDialog() {
+      const dialogs = [
+        ['showUsageInfoModal', () => { this.showUsageInfoModal = false; }],
+        ['showLogoutModal', () => { this.showLogoutModal = false; }],
+        ['showClearLogsModal', () => { if (!this.isClearingLogs) this.closeClearLogsModal(); }],
+        ['showLocalLoginModal', () => { this.showLocalLoginModal = false; }],
+        ['showUpdateModal', () => { if (!this.isTriggeringUpdate) this.showUpdateModal = false; }],
+        ['showChangelogModal', () => { this.showChangelogModal = false; }],
+        ['showHelpModal', () => { this.showHelpModal = false; }],
+        ['showScheduleModal', () => { this.showScheduleModal = false; }],
+        ['showMqttModal', () => { this.closeMqttModal(); }],
+        ['showUsersModal', () => { this.showUsersModal = false; }],
+        ['showBackupModal', () => { this.showBackupModal = false; }],
+        ['showHealthModal', () => { this.showHealthModal = false; }],
+        ['showAboutModal', () => { this.showAboutModal = false; }],
+        ['showDeviceModal', () => { this.showDeviceModal = false; }],
+        ['showMobileMenu', () => { this.closeMobileMenu(); }]
+      ];
+      const open = dialogs.find(([flag]) => this[flag]);
+      if (open) open[1]();
+    },
     toggleSidebar() {
       if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
         this.toggleMobileMenu();
@@ -190,7 +217,8 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
       ]);
       // The dashboard reloads once maintenance ends; skip the login prompt and data loads meanwhile.
       if (this.maintenance) return;
-      await this.checkLocalAuthSession();
+      initialSessionCheck = this.checkLocalAuthSession();
+      await initialSessionCheck;
       await this.loadSessionTimeoutSetting();
       this.initInactivityWatchdog();
 
@@ -554,6 +582,9 @@ tabFromPath() {
     },
 
 async setTab(tab, updateUrl = true) {
+      if (!this.currentUser && initialSessionCheck) {
+        try { await initialSessionCheck; } catch (e) {}
+      }
       // Se non autenticato, sono permesse solo la visualizzazione Wi-Fi ospiti (QR code) e note di rilascio
       if (!this.currentUser && tab !== 'guests' && tab !== 'news') {
         this.showToast(

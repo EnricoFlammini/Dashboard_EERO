@@ -308,6 +308,7 @@
               <option value="all" x-text="t('devices.filter_all_categories')"></option>
               <option value="new" x-text="t('devices.filter_new_devices')"></option>
               <option value="favorites" x-text="t('devices.filter_favorites')"></option>
+              <option value="guest" x-text="t('devices.filter_guest_network')"></option>
               <option value="Computers" x-text="t('devices.cat_computer')"></option>
               <option value="Entertainment" x-text="t('devices.cat_entertainment')"></option>
               <option value="Home and Office" x-text="t('devices.cat_home_office')"></option>
@@ -462,6 +463,13 @@
                   <span x-text="t('devices.filter_new_tag')"></span>
                 </span>
                 <span x-show="selectedCategoryFilter === 'new'" class="text-xs">✓</span>
+              </button>
+              <button type="button" @click="selectedCategoryFilter = 'guest'; closeDeviceDropdowns()" :class="selectedCategoryFilter === 'guest' ? 'is-selected' : ''" class="device-filter-option">
+                <span class="flex items-center gap-1.5">
+                  <span class="inline-block w-2 h-2 rounded-full bg-violet-500"></span>
+                  <span x-text="t('devices.filter_guest_network')"></span>
+                </span>
+                <span x-show="selectedCategoryFilter === 'guest'" class="text-xs">✓</span>
               </button>
               <button type="button" @click="selectedCategoryFilter = 'Computer'; closeDeviceDropdowns()" :class="selectedCategoryFilter === 'Computer' ? 'is-selected' : ''" class="device-filter-option">
                 <span x-text="t('devices.cat_computer')"></span>
@@ -807,6 +815,9 @@
                           </template>
                           <template x-if="dev.is_low_latency_target">
                             <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-500/30" :title="t('devices.badge_gaming_target')" x-text="t('devices.badge_gaming_target')"></span>
+                          </template>
+                          <template x-if="dev.is_guest">
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300 border border-violet-300 dark:border-violet-500/30" :title="t('device_modal.guest_network')" x-text="t('devices.badge_guest')"></span>
                           </template>
                         <div class="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-500 flex-wrap">
                           <span class="truncate" x-text="formatCategoryName(dev.category)"></span>

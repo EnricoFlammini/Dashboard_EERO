@@ -10,7 +10,7 @@ summary: Pontuação de saúde da rede, cartões de estado dos nós e ações r�
 * **Cartões de Resumo:**
   - *Estado WAN:* IP público, operador, IPv6, barra de saúde e hora da última atualização.
   - *Gateway Principal:* Modelo, IP local, sub-rede, DNS, versão de firmware e nós ativos.
-  - *Dispositivos Ligados:* Total e repartição por 6 GHz / 5 GHz / 2.4 GHz / Cabo, conhecidos, convidados e novos.
+  - *Dispositivos Ligados:* Total e repartição por 6 GHz / 5 GHz / 2.4 GHz / Cabo, conhecidos, convidados e novos. Clique no número de convidados para ver apenas os dispositivos da rede de convidados.
   - *Último Teste de Velocidade:* Download/upload, ping, classificação bufferbloat e gráfico recente.
 * **Topologia dos Nós eero:**
   - *Nó Gateway:* O nó principal ligado diretamente ao modem ou terminal de fibra (ONT).
