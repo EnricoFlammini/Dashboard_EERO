@@ -28,9 +28,9 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 | 11 | Dynamic DNS, outage history | `ddns`, health/outages | DDNS read-only done | DDNS read-only done | outage history not started |
 
 ## Open verification (needs a real network)
-* **#3 writes:** `{"upnp": true}` to `/settings` and `{"caching": true}` to `/dns` come from community docs; test one low-risk toggle
-  (DNS caching) on a real network and flip it back before relying on it.
-* **#2 cloud totals:** `GET networks/{id}/transfer` is undocumented. `summarize_transfer()` accepts several plausible shapes and the UI
+* **#3 writes:** verified 2026-12-19 on a real network: `PUT networks/{id}/dns` and `GET .../dns` return 404, so DNS caching is read-only here.
+  `PUT networks/{id}/settings` returns 200 for a no-op body, but a real flip of upnp/band_steering/wpa3/sqm/thread/ipv6_upstream is still unverified.
+* **#2 cloud totals:** `GET networks/{id}/transfer` returned no data on a real Plus network (2026-12-19), so the UI shows summed client counters. `summarize_transfer()` accepts several plausible shapes and the UI
   falls back to summed client counters when it finds none. Call `GET /api/network/transfer?include_raw=true` on a real network to see the payload.
 * Non-English strings for the new cards were written by Claude; a native speaker should review them.
 
@@ -41,5 +41,5 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 **#2** Download/upload follow the client perspective used elsewhere (`rx_bytes` = download). Counters are the ones eero reports for each client, so
 they reset when eero resets them; per-node grouping uses `connected_eero_id`.
 
-**#3** Writable: `upnp`, `band_steering`, `wpa3`, `sqm`, `thread`, `ipv6_upstream`, `dns_caching`. Read-only: `mlo_mode`, `power_saving`,
-`nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `premium_status`.
+**#3** Writable: `upnp`, `band_steering`, `wpa3`, `sqm`, `thread`, `ipv6_upstream`. Read-only: `mlo_mode`, `power_saving`,
+`nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `dns_caching`, `premium_status`.

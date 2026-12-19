@@ -383,6 +383,7 @@ class EeroNetworkMixin:
                 "nat_port_randomization": net.get("nat_port_randomization"),
                 "is_bridge_mode": net.get("is_bridge_mode"),
                 "dns_mode": dns.get("mode"),
+                "dns_caching": caching if isinstance(caching, bool) else None,
                 "premium_status": net.get("premium_status"),
                 "ddns": EeroNetworkMixin._summarize_ddns(net.get("ddns")),
                 "temporary_flags": EeroNetworkMixin._summarize_flags(net.get("temporary_flags")),
@@ -414,6 +415,9 @@ class EeroNetworkMixin:
                         net[legacy] = bool(value)
             return await self.get_network_settings()
 
+        if "dns_caching" in changes:
+            # Verified on a real network (2026-12-19): PUT/GET networks/{id}/dns answer 404.
+            raise ValueError("dns_caching cannot be changed through the eero API")
         net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
         if not net_id:
             raise RuntimeError("No active eero network")

@@ -33,8 +33,7 @@ function createAutomationsModule() {
       { key: 'wpa3', label: 'net_wpa3', desc: 'net_wpa3_desc' },
       { key: 'sqm', label: 'net_sqm', desc: 'net_sqm_desc' },
       { key: 'thread', label: 'net_thread', desc: 'net_thread_desc' },
-      { key: 'ipv6_upstream', label: 'net_ipv6', desc: 'net_ipv6_desc' },
-      { key: 'dns_caching', label: 'net_dns_caching', desc: 'net_dns_caching_desc' }
+      { key: 'ipv6_upstream', label: 'net_ipv6', desc: 'net_ipv6_desc' }
     ],
     guestQrCodeUrlLight: '',
     guestQrCodeUrlDark: '',

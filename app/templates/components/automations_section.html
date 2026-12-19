@@ -34,7 +34,7 @@
         <div x-show="networkSettings && networkSettings.read_only" class="pt-2">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2" x-text="t('controls.net_read_only')"></div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
-            <template x-for="[k, label] in [['mlo_mode','net_mlo'],['power_saving','net_power_saving'],['nat_port_randomization','net_nat_random'],['is_bridge_mode','net_bridge'],['dns_mode','net_dns_mode'],['premium_status','net_plus'],['ddns','net_ddns'],['temporary_flags','net_flags'],['backup_internet','net_backup']]" :key="k">
+            <template x-for="[k, label] in [['mlo_mode','net_mlo'],['power_saving','net_power_saving'],['nat_port_randomization','net_nat_random'],['is_bridge_mode','net_bridge'],['dns_mode','net_dns_mode'],['dns_caching','net_dns_caching'],['premium_status','net_plus'],['ddns','net_ddns'],['temporary_flags','net_flags'],['backup_internet','net_backup']]" :key="k">
               <div class="flex justify-between gap-2 rounded-lg bg-slate-100/60 dark:bg-white/5 px-3 py-2">
                 <span class="text-slate-600 dark:text-slate-400" x-text="t('controls.' + label)"></span>
                 <span class="font-mono text-slate-900 dark:text-white" x-text="formatNetworkReadOnly(networkSettings && networkSettings.read_only ? networkSettings.read_only[k] : null)"></span>

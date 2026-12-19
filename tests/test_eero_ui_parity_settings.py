@@ -77,7 +77,7 @@ class TestUpdate(unittest.TestCase):
         with self.assertRaises(ValueError):
             asyncio.run(c.update_network_settings({"bogus": True}))
 
-    def test_live_routes_to_settings_and_dns(self):
+    def test_live_routes_to_settings_only(self):
         c = EeroClient()
         c.user_token = "tok"
         c.current_network_id = "/2.2/networks/123"
@@ -100,10 +100,14 @@ class TestUpdate(unittest.TestCase):
              mock.patch.object(EeroClient, "_get_headers", lambda self: {}):
             st.demo_mode = False
             c._is_demo_active = False
-            asyncio.run(c.update_network_settings({"sqm": False, "dns_caching": False}))
+            asyncio.run(c.update_network_settings({"sqm": False}))
         urls = {u.rsplit("/networks/", 1)[1]: b for u, b in calls}
         self.assertEqual(urls["123/settings"], {"sqm": False})
-        self.assertEqual(urls["123/dns"], {"caching": False})
+        self.assertNotIn("123/dns", urls)
+        with mock.patch("app.services.eero.network.settings") as st:
+            st.demo_mode = False
+            with self.assertRaises(ValueError):
+                asyncio.run(c.update_network_settings({"dns_caching": False}))
 
 
 if __name__ == "__main__":
