@@ -367,6 +367,25 @@ get latestSpeedtest() {
       return Math.round(((node.download_bytes + node.upload_bytes) / max) * 100);
     },
 
+    // Mesh node cards: client load and traffic helpers
+    nodeClientCount(eero) {
+      if (eero.connected_clients_count !== undefined) return eero.connected_clients_count;
+      return (this.devices || []).filter(d => d.connected && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length;
+    },
+    nodeClientPercent(eero) {
+      const max = Math.max(1, ...(this.eeros || []).map(e => this.nodeClientCount(e)));
+      return Math.round((this.nodeClientCount(eero) / max) * 100);
+    },
+    nodeTraffic(eero) {
+      const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
+      return nodes.find(n => String(n.id) === String(eero.id)) || null;
+    },
+    nodeAccentClass(eero) {
+      if (['online', 'green'].includes(eero.status)) return 'from-emerald-400 via-emerald-500 to-teal-400';
+      if (['rebooting', 'yellow'].includes(eero.status) || String(eero.state || '').toUpperCase() === 'REBOOTING') return 'from-amber-400 to-orange-400';
+      return 'from-rose-500 to-red-400';
+    },
+
     // Per-node download/upload split of the bar, relative to the busiest node (percent of full width).
     transferSplit(node) {
       const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];

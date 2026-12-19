@@ -475,14 +475,15 @@
       <!-- Mesh Nodes Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <template x-for="eero in eeros" :key="eero.id || eero.serial">
-          <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover-glow transition-all flex flex-col justify-between">
+          <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover-glow transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r" :class="nodeAccentClass(eero)"></div>
             <div>
               <!-- Node Header -->
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center space-x-3 min-w-0">
                   <template x-if="getEeroProductImage(eero)">
                     <div
-                      class="w-12 h-12 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center p-1.5 shrink-0 shadow-xs">
+                      class="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center p-1.5 shrink-0 shadow-sm ring-1 ring-black/[0.03]">
                       <img :src="getEeroProductImage(eero)" :alt="eero.model || 'eero'"
                         class="w-full h-full object-contain drop-shadow-xs">
                     </div>
@@ -521,7 +522,7 @@
                 <!-- Backhaul (hide if single gateway node and no mesh backhaul) -->
                 <div class="flex justify-between text-slate-600 dark:text-slate-400" x-show="!eero.is_gateway || eero.backhaul_type || eeros.length > 1">
                   <span x-text="t('dashboard.backhaul')"></span>
-                  <span class="font-semibold" :class="formatBackhaul(eero).includes('6 GHz') ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-600 dark:text-emerald-400'" x-text="formatBackhaul(eero)"></span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border" :class="formatBackhaul(eero).includes('GHz') ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'" x-text="formatBackhaul(eero)"></span>
                 </div>
                 <!-- Connected Clients Count -->
                 <button type="button"
@@ -533,6 +534,17 @@
                     <span class="font-bold text-slate-900 dark:text-white" x-text="eero.connected_clients_count !== undefined ? eero.connected_clients_count : ((devices.filter(d => d.connected && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length) || 0)"></span>
                   </span>
                 </button>
+                <!-- Client load vs busiest node, and traffic carried by this node -->
+                <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden" :title="t('dashboard.node_load')">
+                  <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-violet-500 transition-all duration-700" :style="'width:' + nodeClientPercent(eero) + '%'"></div>
+                </div>
+                <div class="flex justify-between items-center font-mono text-[11px]" x-show="nodeTraffic(eero)">
+                  <span class="text-slate-500 dark:text-slate-400 font-sans" x-text="t('dashboard.node_traffic')"></span>
+                  <span>
+                    <span class="text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(nodeTraffic(eero).download_bytes)"></span>
+                    <span class="text-emerald-600 dark:text-emerald-400 ml-1.5" x-text="'↑ ' + formatBytes(nodeTraffic(eero).upload_bytes)"></span>
+                  </span>
+                </div>
                 <!-- Operating Status -->
                 <div class="flex justify-between text-slate-600 dark:text-slate-400" x-show="eero.status">
                   <span x-text="t('dashboard.status')"></span>
