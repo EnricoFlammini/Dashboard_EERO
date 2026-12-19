@@ -221,7 +221,13 @@
     "wiring_role_uplink": "Uplink",
     "wiring_no_ports": "Brak zgłoszonych portów Ethernet (węzeł bezprzewodowy)",
     "wiring_no_neighbor": "Brak zgłoszonego sąsiada",
-    "wiring_derated": "Obniżona prędkość"
+    "wiring_derated": "Obniżona prędkość",
+    "transfer_title": "Transfer danych",
+    "transfer_sub": "Sumy zgłaszane przez eero dla podłączonych klientów, pogrupowane według węzła",
+    "transfer_download": "Pobieranie",
+    "transfer_upload": "Wysyłanie",
+    "transfer_by_node": "Według węzła eero",
+    "transfer_clients": "klientów"
   },
   "devices": {
     "traffic_dl_total": "Całkowite pobranie:",

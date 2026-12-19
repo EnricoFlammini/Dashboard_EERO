@@ -221,7 +221,13 @@
     "wiring_role_uplink": "Uplink",
     "wiring_no_ports": "Keine Ethernet-Ports gemeldet (WLAN-Knoten)",
     "wiring_no_neighbor": "Kein Nachbar gemeldet",
-    "wiring_derated": "Reduzierte Geschwindigkeit"
+    "wiring_derated": "Reduzierte Geschwindigkeit",
+    "transfer_title": "Datenübertragung",
+    "transfer_sub": "Von eero gemeldete Summen der verbundenen Clients, nach Knoten gruppiert",
+    "transfer_download": "Download",
+    "transfer_upload": "Upload",
+    "transfer_by_node": "Pro eero-Knoten",
+    "transfer_clients": "Clients"
   },
   "devices": {
     "traffic_dl_total": "Gesamtdownload:",

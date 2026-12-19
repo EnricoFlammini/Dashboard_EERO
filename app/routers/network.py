@@ -200,6 +200,22 @@ async def get_debug_raw():
         return {"status": "error", "error": str(e)}
 
 
+@router.get("/transfer", dependencies=[Depends(require_permission("view_topology"))])
+async def get_network_transfer(include_raw: bool = False):
+    """Totali di trasferimento della rete e per nodo mesh (contatori dei client dalla cache RAM + endpoint cloud transfer)."""
+    from app.services.eero.transfer import local_transfer_by_node
+    cached = background_poller.get_cached_state()
+    local = local_transfer_by_node(cached.get("devices") or [], cached.get("eeros") or [])
+    try:
+        cloud = await eero_client.get_network_transfer()
+    except Exception as e:
+        log_event(logger, logging.WARNING, "log_eero.advanced_fetch_failed", error=str(e))
+        cloud = {"supported": False, "totals": None, "raw": None}
+    if not include_raw:
+        cloud = {k: v for k, v in cloud.items() if k != "raw"}
+    return {"status": "success", "local": local, "cloud": cloud}
+
+
 @router.get("/eeros", dependencies=[Depends(require_permission("view_topology"))])
 async def get_mesh_nodes():
     """Restituisce l'elenco e lo stato dei singoli nodi eero mesh."""

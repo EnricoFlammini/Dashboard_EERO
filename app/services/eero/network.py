@@ -293,6 +293,30 @@ class EeroNetworkMixin:
             return {"status": "success", "message": tr("eero.network_reboot_sent")}
 
 
+    async def get_network_transfer(self) -> Dict[str, Any]:
+        """GET networks/{id}/transfer, cached 5 min. Returns {"supported": bool, "totals": {...}|None, "raw": ...}."""
+        import time
+        from app.services.eero.transfer import summarize_transfer
+        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_") or self.is_demo_mode:
+            return {"supported": False, "totals": None, "raw": None}
+        net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
+        if not net_id:
+            return {"supported": False, "totals": None, "raw": None}
+        cached = getattr(self, "_transfer_cache", None)
+        if cached and cached[0] == net_id and time.time() - cached[1] < 300:
+            return cached[2]
+        result: Dict[str, Any] = {"supported": False, "totals": None, "raw": None}
+        try:
+            async with self._client_session() as client:
+                resp = await client.get(f"{EERO_API_BASE}/networks/{net_id}/transfer", headers=self._get_headers())
+                if resp.status_code == 200:
+                    raw = resp.json().get("data")
+                    result = {"supported": True, "totals": summarize_transfer(raw), "raw": raw}
+        except Exception as e:
+            logger.debug(f"Network transfer endpoint unavailable: {e}")
+        self._transfer_cache = (net_id, time.time(), result)
+        return result
+
     # =========================================================================
     # NATIVE eero SETTINGS (UPnP, band steering, WPA3, SQM, Thread, IPv6, DNS caching)
     # =========================================================================

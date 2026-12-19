@@ -1,13 +1,23 @@
 # eero UI parity: feature tracker
 
-Branch: `feat/eero-ui-parity`. Goal: surface eero-app / cloud-API features the dashboard does not show yet.
+Branch: `feat/eero-ui-parity` (from `1.8.0`, build 4).
+
+## Goal
+Show in the dashboard the eero-app / cloud-API features it does not surface yet, starting with the free-tier ones whose
+data we already receive. Rules for this branch:
+* Prefer data eero already returns (no new cloud calls, no extra polling) over new endpoints.
+* Every UI string goes into all 9 locale catalogs; every feature gets unit tests and a demo-mode fixture.
+* Writes to the live network are only enabled once the payload has been verified on a real network.
+* Changelog (IT), release-notes summaries (EN/IT), README (EN/IT) and this tracker are updated with each feature.
+
 Sources: community reverse-engineered API references (eero-client routes, swamp-eero, erikh/eero, eero-go) and the live network object.
 
+## Status
 | # | Feature | API | Backend | UI | Notes |
 |---|---|---|---|---|---|
-| 1 | Per-node wired connections + LLDP topology | `eeros/{id}/connections` | todo | todo | port/LLDP already parsed in `mesh.py`; add a wiring view |
-| 2 | Network + per-device transfer stats | `networks/{id}/transfer`, `devices/{mac}/transfer` | todo | todo | today only `data_usage` is used |
-| 3 | Native settings toggles | `PUT networks/{id}/settings`, `PUT networks/{id}/dns` | **done** | **done** | Settings > Controls & Guests card; `GET/PUT /api/network/settings`; old `POST /advanced` was a stub that never wrote |
+| 1 | Per-node wiring: ports, link, speed, eero/LLDP neighbours | `ethernet_status.statuses` on each eero (no extra call) | **done** | **done** | `app/services/eero/ports.py`; "Wiring & ports" card on the dashboard |
+| 2 | Network + per-node data transfer | client counters (poller cache) + `networks/{id}/transfer` | **done** | **done** | `app/services/eero/transfer.py`, `GET /api/network/transfer`; cloud payload shape unverified, falls back to client counters |
+| 3 | Native settings toggles | `PUT networks/{id}/settings`, `PUT networks/{id}/dns` | **done** | **done** | `GET/PUT /api/network/settings`; card under Settings > Controls & Guests; old `POST /advanced` was a stub |
 | 4 | DNS policies (ad/malware block, content filters) | `dns_policies`, `premium_dns` | - | - | eero Plus only |
 | 5 | Block / unblock device | `blacklist` | - | - | |
 | 6 | Thread / Matter status | `thread` | - | - | |
@@ -17,9 +27,19 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 | 10 | Activity / insights, Wi-Fi password share | `activity`, `insights`, `password` | - | - | Plus-gated |
 | 11 | Dynamic DNS, outage history | `ddns`, health/outages | - | - | |
 
-## #3 details
-Live network object carries: `upnp`, `band_steering`, `sqm`, `thread`, `wpa3`, `ipv6_upstream`, `dns.caching` (writable) and
-`mlo_mode`, `power_saving`, `nat_port_randomization`, `is_bridge_mode`, `premium_status` (read-only).
+## Open verification (needs a real network)
+* **#3 writes:** `{"upnp": true}` to `/settings` and `{"caching": true}` to `/dns` come from community docs; test one low-risk toggle
+  (DNS caching) on a real network and flip it back before relying on it.
+* **#2 cloud totals:** `GET networks/{id}/transfer` is undocumented. `summarize_transfer()` accepts several plausible shapes and the UI
+  falls back to summed client counters when it finds none. Call `GET /api/network/transfer?include_raw=true` on a real network to see the payload.
+* Non-English strings for the new cards were written by Claude; a native speaker should review them.
 
-**Unverified:** the PUT payload shapes (`{"upnp": true}` to `/settings`, `{"caching": true}` to `/dns`) come from community docs and
-have not been exercised against a real network. Verify one toggle on the NAS before shipping the UI.
+## Details
+**#1** eero returns per port: `hasCarrier`, `speed` (`P1000`...), `isWanPort`, `neighbor` (eero node and its port), `lldpInfo`
+(system name/description, management IP, chassis/port ids), `poe`, `bandwidth_usage`, `port_flap_info`, `derated_reason`. Wireless nodes report no ports.
+
+**#2** Download/upload follow the client perspective used elsewhere (`rx_bytes` = download). Counters are the ones eero reports for each client, so
+they reset when eero resets them; per-node grouping uses `connected_eero_id`.
+
+**#3** Writable: `upnp`, `band_steering`, `wpa3`, `sqm`, `thread`, `ipv6_upstream`, `dns_caching`. Read-only: `mlo_mode`, `power_saving`,
+`nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `premium_status`.

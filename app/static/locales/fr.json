@@ -221,7 +221,13 @@
     "wiring_role_uplink": "Uplink",
     "wiring_no_ports": "Aucun port Ethernet signalé (nœud sans fil)",
     "wiring_no_neighbor": "Aucun voisin signalé",
-    "wiring_derated": "Débit réduit"
+    "wiring_derated": "Débit réduit",
+    "transfer_title": "Transfert de données",
+    "transfer_sub": "Totaux communiqués par eero pour les clients connectés, regroupés par nœud",
+    "transfer_download": "Téléchargement",
+    "transfer_upload": "Envoi",
+    "transfer_by_node": "Par nœud eero",
+    "transfer_clients": "clients"
   },
   "devices": {
     "traffic_dl_total": "Téléchargement total :",

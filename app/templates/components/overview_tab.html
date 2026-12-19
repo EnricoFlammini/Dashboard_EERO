@@ -608,6 +608,38 @@
         </div>
       </div>
 
+      <!-- Data transfer (eero UI parity #2): network totals and per-node breakdown from client counters; cloud totals when eero reports them -->
+      <div class="glass-panel rounded-2xl p-6 space-y-4" x-show="networkTransfer && networkTransfer.local && networkTransfer.local.nodes.length">
+        <div class="border-b border-black/[0.06] dark:border-white/5 pb-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('dashboard.transfer_title')"></h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.transfer_sub')"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-sm" x-show="networkTransfer">
+          <div class="rounded-xl bg-slate-100/60 dark:bg-white/5 px-4 py-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_download')"></div>
+            <div class="text-xl font-bold font-mono text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes((networkTransfer && networkTransfer.cloud && networkTransfer.cloud.totals) ? networkTransfer.cloud.totals.download_bytes : networkTransfer.local.download_bytes)"></div>
+          </div>
+          <div class="rounded-xl bg-slate-100/60 dark:bg-white/5 px-4 py-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_upload')"></div>
+            <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400" x-text="'↑ ' + formatBytes((networkTransfer && networkTransfer.cloud && networkTransfer.cloud.totals) ? networkTransfer.cloud.totals.upload_bytes : networkTransfer.local.upload_bytes)"></div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_by_node')"></div>
+          <template x-for="n in (networkTransfer ? networkTransfer.local.nodes : [])" :key="n.id">
+            <div class="text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="font-semibold text-slate-900 dark:text-white truncate" x-text="n.name"></span>
+                <span class="font-mono text-slate-600 dark:text-slate-400 shrink-0" x-text="'↓ ' + formatBytes(n.download_bytes) + '  ↑ ' + formatBytes(n.upload_bytes) + '  · ' + n.clients + ' ' + t('dashboard.transfer_clients')"></span>
+              </div>
+              <div class="mt-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full bg-sky-500" :style="'width:' + transferShare(n) + '%'"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
       <!-- Guest Wi-Fi status & guests online right now (Issue #131). Hidden until /api/network/guest answers
            (it needs the view_guest_wifi permission), so a missing response never reads as "off". -->
       <div x-show="guestNetwork && guestNetwork.name" x-cloak class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800">

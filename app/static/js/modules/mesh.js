@@ -8,6 +8,7 @@ function createMeshModule() {
 network: {},
     // Public WAN IP & double-NAT detection (Issue #115)
     publicIpInfo: null,
+    networkTransfer: null,
     publicIpFetchedAt: 0,
     eeros: [],
 
@@ -340,6 +341,22 @@ get latestSpeedtest() {
 // =========================================================================
     // MULTI-NETWORK FLEET MANAGEMENT (v1.5.0 - Issue #22)
     // =========================================================================
+    async fetchNetworkTransfer() {
+      try {
+        const res = await fetch('/api/network/transfer');
+        const json = await res.json();
+        if (json.status === 'success') this.networkTransfer = json;
+      } catch (err) {
+        console.error("Fetch network transfer error:", err);
+      }
+    },
+
+    transferShare(node) {
+      const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
+      const max = Math.max(1, ...nodes.map(n => n.download_bytes + n.upload_bytes));
+      return Math.round(((node.download_bytes + node.upload_bytes) / max) * 100);
+    },
+
     portNeighborLabel(port) {
       const nb = port.neighbor;
       if (nb && nb.name) return (nb.type === 'EERO' ? 'eero: ' : '') + nb.name + (nb.port ? ' (' + nb.port + ')' : '');
