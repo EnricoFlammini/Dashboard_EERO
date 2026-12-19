@@ -4,7 +4,11 @@
       :class="sidebarCollapsed ? 'w-[68px] sidebar-collapsed' : 'w-64 sidebar-expanded'">
 
       <!-- Top Scrollable Navigation & Tools Items -->
-      <div class="flex-1 overflow-y-auto overflow-x-hidden p-3 sidebar-nav-group space-y-1.5 w-full no-scrollbar min-h-0">
+      <div class="relative flex-1 min-h-0 w-full"
+           x-data="{ more: false, check() { const e = this.$refs.navScroll; if (!e) return; this.more = e.scrollHeight - e.scrollTop - e.clientHeight > 4; } }"
+           x-init="$nextTick(() => { check(); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => check()).observe($refs.navScroll); })"
+           x-effect="sidebarCollapsed; settingsExpanded; currentUser; $nextTick(() => check())">
+      <nav x-ref="navScroll" @scroll.passive="check()" :aria-label="t('nav.main_label')" class="h-full overflow-y-auto overflow-x-hidden p-3 sidebar-nav-group space-y-1 w-full no-scrollbar min-h-0">
 
         <!-- Collapse / Expand Quick Toggle Header in Sidebar (Without Title) -->
         <div class="flex items-center justify-end px-2 py-1 mb-1">
@@ -13,7 +17,9 @@
             @click="toggleSidebar()"
             class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition cursor-pointer flex items-center justify-center"
             :class="sidebarCollapsed ? 'w-10 h-8 mx-auto' : ''"
-            :title="sidebarCollapsed ? t('nav.expand_sidebar') : t('nav.collapse_sidebar')">
+            :aria-label="sidebarCollapsed ? t('nav.expand_sidebar') : t('nav.collapse_sidebar')"
+            :aria-expanded="!sidebarCollapsed"
+            :title="(sidebarCollapsed ? t('nav.expand_sidebar') : t('nav.collapse_sidebar')) + ' ( [ )'">
             <svg x-show="sidebarCollapsed" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
             </svg>
@@ -27,15 +33,17 @@
         <button 
           x-show="currentUser"
           @click="setTab('overview')"
+          :aria-current="currentTab === 'overview' ? 'page' : null"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             currentTab === 'overview'
               ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('nav.dashboard')"
           :title="navTitle(t('nav.dashboard'), 'dashboard')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
@@ -47,15 +55,17 @@
         <button 
           x-show="currentUser"
           @click="setTab('devices')"
+          :aria-current="currentTab === 'devices' ? 'page' : null"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             currentTab === 'devices'
               ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="(t('nav.devices') + ' (' + devices.length + ')')"
           :title="navTitle((t('nav.devices') + ' (' + devices.length + ')'), 'devices')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
@@ -77,15 +87,17 @@
         <button 
           x-show="currentUser"
           @click="setTab('speedtest')"
+          :aria-current="currentTab === 'speedtest' ? 'page' : null"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             currentTab === 'speedtest'
               ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('nav.speedtest_only')"
           :title="navTitle(t('nav.speedtest_only'), 'speedtest')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -96,15 +108,17 @@
         <!-- 4. Ospiti -->
         <button 
           @click="setTab('guests')"
+          :aria-current="currentTab === 'guests' ? 'page' : null"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             currentTab === 'guests'
               ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('nav.guests')"
           :title="navTitle(t('nav.guests'), 'guests')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -119,15 +133,17 @@
         <button 
           x-show="currentUser"
           @click="setTab('quality-analytics')"
+          :aria-current="(currentTab === 'quality-analytics' || currentTab === 'analytics') ? 'page' : null"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             (currentTab === 'quality-analytics' || currentTab === 'analytics')
               ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('nav.quality_analytics')"
           :title="navTitle(t('nav.quality_analytics'), 'quality_analytics')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
@@ -138,17 +154,22 @@
         <!-- 6. Impostazioni (Accordion) -->
         <div x-show="currentUser" class="w-full">
           <button 
-            @click="toggleSettingsMenu()"
+            @click="toggleSettingsMenu($event)"
+            :aria-current="isSettingsTab() ? 'true' : null"
+            :aria-expanded="sidebarCollapsed ? settingsFlyout : settingsExpanded"
+            aria-controls="sidebar-settings-submenu"
+            aria-haspopup="true"
             :class="[
               sidebarCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                ? 'w-10 h-10 mx-auto justify-center p-0' 
                 : 'w-full px-3 py-2.5 justify-start',
               isSettingsTab()
                 ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
             ]"
             class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
-            :title="navTitle(t('nav.settings'), 'settings')">
+            :aria-label="t('nav.settings')"
+          :title="navTitle(t('nav.settings'), 'settings')">
             <div class="w-5 h-5 flex items-center justify-center shrink-0">
               <svg class="w-5 h-5 transition-transform group-hover:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -163,12 +184,14 @@
 
           <!-- Sottomenu Impostazioni -->
           <div 
+            id="sidebar-settings-submenu"
             x-show="settingsExpanded && !sidebarCollapsed" 
             class="pl-4 pr-1 py-1 space-y-1 mt-1 border-l-2 border-slate-200 dark:border-slate-700/80 ml-5 transition-all">
             
             <!-- 6.1 Controlli & Ospiti -->
             <button 
               @click="setTab('settings-controls')"
+              :aria-current="(currentTab === 'settings-controls' || currentTab === 'automations' || currentTab === 'controls') ? 'page' : null"
               :title="t('nav_hints.settings_controls')"
               :class="(currentTab === 'settings-controls' || currentTab === 'automations' || currentTab === 'controls')
                 ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold'
@@ -182,6 +205,7 @@
             <button 
               x-show="can('action_manage_users')"
               @click="setTab('settings-users')"
+              :aria-current="currentTab === 'settings-users' ? 'page' : null"
               :title="t('nav_hints.settings_users')"
               :class="currentTab === 'settings-users'
                 ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold'
@@ -195,6 +219,7 @@
             <button 
               x-show="can('action_system_backup')"
               @click="setTab('settings-backup')"
+              :aria-current="currentTab === 'settings-backup' ? 'page' : null"
               :title="t('nav_hints.settings_backup')"
               :class="currentTab === 'settings-backup'
                 ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold'
@@ -207,6 +232,7 @@
             <!-- 6.4 Download Dati -->
             <button 
               @click="setTab('settings-export')"
+              :aria-current="currentTab === 'settings-export' ? 'page' : null"
               :title="t('nav_hints.settings_export')"
               :class="currentTab === 'settings-export'
                 ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold'
@@ -219,6 +245,7 @@
             <!-- 6.5 Verifica aggiornamenti -->
             <button 
               @click="setTab('settings-updates')"
+              :aria-current="currentTab === 'settings-updates' ? 'page' : null"
               :title="t('nav_hints.settings_updates')"
               :class="currentTab === 'settings-updates'
                 ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold'
@@ -239,15 +266,17 @@
         <!-- Note di Rilascio / eeroOS News (v1.6.0) -->
         <button 
           @click="setTab('news')"
+          :aria-current="currentTab === 'news' ? 'page' : null"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             currentTab === 'news'
               ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold border-[#0067c0]/30 dark:border-sky-500/40 shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('nav.eero_news')"
           :title="navTitle(t('nav.eero_news'), 'eero_news')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -274,14 +303,16 @@
           @click="openHealthModal()"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="(t('dashboard.health_score') + ': ' + healthScore + '/100')"
           :title="navTitle((t('dashboard.health_score') + ': ' + healthScore + '/100'), 'health')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
-            <span class="w-2.5 h-2.5 rounded-full" :class="healthScore >= 90 ? 'bg-emerald-500' : (healthScore >= 70 ? 'bg-amber-500' : 'bg-rose-500')"></span>
+            <span x-show="!sidebarCollapsed" class="w-2.5 h-2.5 rounded-full" :class="healthScore >= 90 ? 'bg-emerald-500' : (healthScore >= 70 ? 'bg-amber-500' : 'bg-rose-500')"></span>
+            <span x-show="sidebarCollapsed" class="text-[13px] font-extrabold font-mono leading-none" :class="healthScore >= 90 ? 'text-emerald-500' : (healthScore >= 70 ? 'text-amber-500' : 'text-rose-500')" x-text="healthScore"></span>
           </div>
           <span x-show="!sidebarCollapsed" class="ml-3 truncate flex-1 text-left" x-text="t('dashboard.health_score')"></span>
           <span x-show="!sidebarCollapsed" class="ml-2 text-xs font-mono font-bold" x-text="healthScore + '/100'"></span>
@@ -292,14 +323,15 @@
           @click="openChangelogModal()"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('nav.changelog')"
           :title="navTitle(t('nav.changelog'), 'changelog')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+            <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
           </div>
           <span x-show="!sidebarCollapsed" class="ml-3 truncate" x-text="t('nav.changelog')"></span>
         </button>
@@ -310,11 +342,12 @@
           @click="openContextHelp('intro')"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="t('header.quick_help')"
           :title="navTitle(t('header.quick_help'), 'quick_help')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -327,11 +360,12 @@
           @click="showAboutModal = true"
           :class="[
             sidebarCollapsed 
-              ? 'w-11 h-11 mx-auto justify-center p-0' 
+              ? 'w-10 h-10 mx-auto justify-center p-0' 
               : 'w-full px-3 py-2.5 justify-start',
             'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] border-transparent'
           ]"
           class="flex items-center rounded-xl text-xs font-semibold border transition-all cursor-pointer group relative"
+          :aria-label="(t('about_modal.title') + ' (v' + fullVersion + ')')"
           :title="navTitle((t('about_modal.title') + ' (v' + fullVersion + ')'), 'about')">
           <div class="w-5 h-5 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -344,9 +378,11 @@
           <button 
             id="btn-gaming-mode"
             @click="toggleFocusMode()"
+            :aria-pressed="focusModeActive"
+            :aria-label="t('nav.gaming_mode')"
             :class="[
               sidebarCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                ? 'w-10 h-10 mx-auto justify-center p-0' 
                 : 'w-full px-3 py-2.5 justify-start',
               focusModeActive 
                 ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30 border-rose-600' 
@@ -370,7 +406,7 @@
               id="btn-demo-mode-active"
               @click="toggleDemoMode(false)"
               :class="sidebarCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                ? 'w-10 h-10 mx-auto justify-center p-0' 
                 : 'w-full px-3 py-2.5 justify-start'"
               class="flex items-center rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 shadow-md shadow-emerald-600/30 transition-all cursor-pointer group relative"
               :title="hasSavedLiveToken ? t('header.live_switch_title') : t('header.live_login_title')">
@@ -394,7 +430,7 @@
               id="btn-demo-mode-inactive"
               @click="toggleDemoMode(true)"
               :class="sidebarCollapsed 
-                ? 'w-11 h-11 mx-auto justify-center p-0' 
+                ? 'w-10 h-10 mx-auto justify-center p-0' 
                 : 'w-full px-3 py-2.5 justify-start'"
               class="flex items-center rounded-xl text-xs font-semibold bg-black/[0.03] hover:bg-amber-500/15 dark:bg-white/[0.05] dark:hover:bg-amber-500/15 text-slate-700 dark:text-slate-300 border border-black/[0.06] dark:border-white/[0.08] hover:border-amber-500/30 transition-all cursor-pointer group relative"
               :title="t('header.demo_switch_title')">
@@ -409,6 +445,11 @@
           </template>
         </div>
 
+      </nav>
+      <!-- Scroll cue: fades in when more items sit below the fold (e.g. Gaming / Demo mode on short screens) -->
+      <div x-show="more" x-cloak x-transition.opacity class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/80 dark:from-[#262626] dark:via-[#262626]/80 to-transparent flex items-end justify-center pb-1.5" aria-hidden="true">
+        <svg class="w-4 h-4 text-slate-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+      </div>
       </div>
 
       <!-- Pinned Bottom Controls (Always visible at bottom) -->
@@ -419,6 +460,8 @@
           <div class="flex items-center bg-black/[0.04] dark:bg-white/[0.06] p-0.5 rounded-lg border border-black/[0.06] dark:border-white/[0.08] shrink-0">
             <button 
               @click="setTheme('light')" 
+              :aria-pressed="currentTheme === 'light'"
+              :aria-label="t('header.theme_light')"
               :class="currentTheme === 'light' ? 'bg-white dark:bg-[#383838] text-[#0067c0] dark:text-[#60cdff] shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400'"
               class="p-1 rounded-md text-xs transition cursor-pointer" 
               :title="t('header.theme_light')">
@@ -426,6 +469,8 @@
             </button>
             <button 
               @click="setTheme('dark')" 
+              :aria-pressed="currentTheme === 'dark'"
+              :aria-label="t('header.theme_dark')"
               :class="currentTheme === 'dark' ? 'bg-white dark:bg-[#383838] text-[#0067c0] dark:text-[#60cdff] shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400'"
               class="p-1 rounded-md text-xs transition cursor-pointer" 
               :title="t('header.theme_dark')">
@@ -433,6 +478,8 @@
             </button>
             <button 
               @click="setTheme('system')" 
+              :aria-pressed="currentTheme === 'system'"
+              :aria-label="t('header.theme_system')"
               :class="currentTheme === 'system' ? 'bg-white dark:bg-[#383838] text-[#0067c0] dark:text-[#60cdff] shadow-sm font-bold' : 'text-slate-500 dark:text-slate-400'"
               class="p-1 rounded-md text-xs transition cursor-pointer" 
               :title="t('header.theme_system')">
@@ -442,6 +489,7 @@
           <!-- Language Selector -->
           <select 
             x-model="currentLanguage" 
+            :aria-label="t('header.switch_language_title')"
             @change="setLanguage($event.target.value)"
             :disabled="currentUser && !can('action_change_language')"
             :class="currentUser && !can('action_change_language') ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
@@ -455,6 +503,7 @@
             x-show="currentUser"
             @click="showLogoutModal = true"
             class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition cursor-pointer shrink-0"
+            :aria-label="t('header.logout')"
             :title="t('header.logout')">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
           </button>
@@ -463,6 +512,7 @@
             x-show="!currentUser"
             @click="openLocalLoginModal()"
             class="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 transition cursor-pointer shrink-0"
+            :aria-label="t('auth_local.login_btn')"
             :title="t('auth_local.login_btn')">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
           </button>
@@ -474,6 +524,7 @@
           <button 
             @click="setTheme(currentTheme === 'light' ? 'dark' : (currentTheme === 'dark' ? 'system' : 'light'))" 
             class="w-10 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition cursor-pointer" 
+            :aria-label="themeCycleTitle()"
             :title="themeCycleTitle()">
             <svg x-show="currentTheme === 'light'" class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             <svg x-show="currentTheme === 'dark'" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
@@ -485,6 +536,7 @@
             :disabled="currentUser && !can('action_change_language')"
             :class="currentUser && !can('action_change_language') ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
             class="w-10 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition" 
+            :aria-label="t('header.switch_language_title')"
             :title="currentUser && !can('action_change_language') ? t('auth_local.no_access') : t('header.switch_language_title')">
             <span x-text="languageFlag(currentLanguage)"></span>
           </button>
@@ -493,6 +545,7 @@
             x-show="currentUser"
             @click="showLogoutModal = true" 
             class="w-10 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-500/10 transition cursor-pointer" 
+            :aria-label="t('header.logout')"
             :title="t('header.logout')">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
           </button>
@@ -501,9 +554,33 @@
             x-show="!currentUser"
             @click="openLocalLoginModal()" 
             class="w-10 h-8 rounded-lg flex items-center justify-center text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition cursor-pointer" 
+            :aria-label="t('auth_local.login_btn')"
             :title="t('auth_local.login_btn')">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
           </button>
         </div>
       </div>
     </aside>
+
+    <!-- Collapsed-sidebar Settings flyout: pick a settings page without having to expand the menu first -->
+    <template x-teleport="body">
+      <div x-show="settingsFlyout && sidebarCollapsed" x-cloak x-transition.opacity.duration.120ms
+           @click.outside="settingsFlyout = false" @keydown.escape.window="settingsFlyout = false"
+           role="menu" :aria-label="t('nav.settings')"
+           class="hidden md:block fixed z-50 w-64 rounded-2xl border border-black/[0.08] dark:border-white/10 bg-white/95 dark:bg-[#2b2b2b]/95 backdrop-blur-xl shadow-2xl p-2"
+           :style="'left:76px;top:' + settingsFlyoutTop + 'px'">
+        <div class="px-2.5 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" x-text="t('nav.settings')"></div>
+        <template x-for="item in settingsNavItems()" :key="item.tab">
+          <button type="button" role="menuitem" x-show="item.show" @click="setTab(item.tab)"
+                  :aria-current="item.active ? 'page' : null"
+                  :class="item.active ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-400 font-bold' : 'text-slate-700 dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/[0.06]'"
+                  class="w-full text-left px-2.5 py-2 rounded-lg text-xs transition cursor-pointer flex items-start gap-2">
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold" x-text="t(item.label)"></span>
+              <span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400" x-text="t(item.hint)"></span>
+            </span>
+            <span x-show="item.badge" class="mt-1 w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+          </button>
+        </template>
+      </div>
+    </template>

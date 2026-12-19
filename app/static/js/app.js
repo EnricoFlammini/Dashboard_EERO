@@ -97,13 +97,27 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
     isSettingsTab() {
       return ['settings-controls', 'settings-users', 'settings-backup', 'settings-export', 'settings-updates'].includes(this.currentTab);
     },
-    toggleSettingsMenu() {
+    settingsFlyout: false,
+    settingsFlyoutTop: 0,
+    // Settings pages, shared by the collapsed-sidebar flyout (the expanded sub-menu keeps its own markup).
+    settingsNavItems() {
+      const cur = this.currentTab;
+      return [
+        { tab: 'settings-controls', label: 'nav.settings_controls', hint: 'nav_hints.settings_controls', show: true, active: ['settings-controls', 'automations', 'controls'].includes(cur) },
+        { tab: 'settings-users', label: 'nav.settings_users', hint: 'nav_hints.settings_users', show: this.can('action_manage_users'), active: cur === 'settings-users' },
+        { tab: 'settings-backup', label: 'nav.settings_backup', hint: 'nav_hints.settings_backup', show: this.can('action_system_backup'), active: cur === 'settings-backup' },
+        { tab: 'settings-export', label: 'nav.settings_export', hint: 'nav_hints.settings_export', show: true, active: cur === 'settings-export' },
+        { tab: 'settings-updates', label: 'nav.settings_updates', hint: 'nav_hints.settings_updates', show: true, active: cur === 'settings-updates', badge: !!(this.updateInfo && this.updateInfo.update_available) },
+      ];
+    },
+    toggleSettingsMenu(ev) {
       if (this.sidebarCollapsed) {
-        this.sidebarCollapsed = false;
-        this.settingsExpanded = true;
-        if (!this.isSettingsTab()) {
-          this.setTab('settings-controls');
-        }
+        // Collapsed: open a flyout next to the icon instead of forcing the whole sidebar open.
+        const btn = ev && ev.currentTarget;
+        const r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+        const maxTop = (typeof window !== 'undefined' ? window.innerHeight : 800) - 360;
+        this.settingsFlyoutTop = Math.max(72, Math.min(r ? r.top : 120, maxTop));
+        this.settingsFlyout = !this.settingsFlyout;
         return;
       }
       this.settingsExpanded = !this.settingsExpanded;
@@ -185,6 +199,15 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
         this.loadDeviceFiltersFromUrl();
       }
       this.initTheme();
+      // "[" collapses / expands the sidebar (ignored while typing or with a modifier key held)
+      if (typeof window !== 'undefined') {
+        window.addEventListener('keydown', (e) => {
+          if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
+          const tag = (e.target && e.target.tagName || '').toLowerCase();
+          if (['input', 'textarea', 'select'].includes(tag) || (e.target && e.target.isContentEditable)) return;
+          this.toggleSidebar();
+        });
+      }
       if (typeof window !== 'undefined' && window.matchMedia) {
         const mql = window.matchMedia('(max-width: 1199px)');
         if (mql && mql.addEventListener) {
@@ -625,6 +648,7 @@ async setTab(tab, updateUrl = true) {
         this.settingsExpanded = true;
       }
       this.showMobileMenu = false;
+      this.settingsFlyout = false;
       if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
         this.sidebarCollapsed = true;
       }
