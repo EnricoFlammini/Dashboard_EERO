@@ -210,7 +210,18 @@
     "public_ip_unknown": "niet beschikbaar",
     "double_nat": "Dubbele NAT",
     "double_nat_tooltip": "eero zit achter een andere router: het WAN-adres is privé, dus het verkeer gaat door twee NAT-lagen. De router van de provider in bridge-modus zetten voorkomt problemen met port forwarding en online gamen.",
-    "cgnat_tooltip": "Je provider gebruikt carrier-grade NAT (100.64.0.0/10): het openbare IP wordt gedeeld met andere klanten, dus inkomende verbindingen en port forwarding werken niet."
+    "cgnat_tooltip": "Je provider gebruikt carrier-grade NAT (100.64.0.0/10): het openbare IP wordt gedeeld met andere klanten, dus inkomende verbindingen en port forwarding werken niet.",
+    "wiring_title": "Bekabeling & poorten",
+    "wiring_sub": "Ethernet-verbindingen per eero-node, zoals gemeld door eero (incl. LLDP-buren)",
+    "wiring_port": "Poort",
+    "wiring_link_up": "Link actief",
+    "wiring_link_down": "Geen link",
+    "wiring_role_wan": "WAN",
+    "wiring_role_lan": "LAN",
+    "wiring_role_uplink": "Uplink",
+    "wiring_no_ports": "Geen ethernet-poorten gemeld (draadloze node)",
+    "wiring_no_neighbor": "Geen buur gemeld",
+    "wiring_derated": "Verlaagde snelheid"
   },
   "devices": {
     "traffic_dl_total": "Totale download:",

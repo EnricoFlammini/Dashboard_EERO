@@ -210,7 +210,18 @@
     "public_ip_unknown": "nicht verfügbar",
     "double_nat": "Doppeltes NAT",
     "double_nat_tooltip": "eero steht hinter einem weiteren Router: Seine WAN-Adresse ist privat, der Datenverkehr läuft also durch zwei NAT-Ebenen. Den Router des Anbieters in den Bridge-Modus zu schalten, vermeidet Probleme mit Portweiterleitung und Online-Spielen.",
-    "cgnat_tooltip": "Dein Anbieter nutzt Carrier-Grade-NAT (100.64.0.0/10): Die öffentliche IP wird mit anderen Kunden geteilt, eingehende Verbindungen und Portweiterleitungen funktionieren daher nicht."
+    "cgnat_tooltip": "Dein Anbieter nutzt Carrier-Grade-NAT (100.64.0.0/10): Die öffentliche IP wird mit anderen Kunden geteilt, eingehende Verbindungen und Portweiterleitungen funktionieren daher nicht.",
+    "wiring_title": "Verkabelung & Ports",
+    "wiring_sub": "Ethernet-Verbindungen je eero-Knoten, wie von eero gemeldet (inkl. LLDP-Nachbarn)",
+    "wiring_port": "Port",
+    "wiring_link_up": "Link aktiv",
+    "wiring_link_down": "Kein Link",
+    "wiring_role_wan": "WAN",
+    "wiring_role_lan": "LAN",
+    "wiring_role_uplink": "Uplink",
+    "wiring_no_ports": "Keine Ethernet-Ports gemeldet (WLAN-Knoten)",
+    "wiring_no_neighbor": "Kein Nachbar gemeldet",
+    "wiring_derated": "Reduzierte Geschwindigkeit"
   },
   "devices": {
     "traffic_dl_total": "Gesamtdownload:",

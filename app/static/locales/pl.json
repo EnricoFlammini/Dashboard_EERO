@@ -210,7 +210,18 @@
     "public_ip_unknown": "niedostępny",
     "double_nat": "Podwójny NAT",
     "double_nat_tooltip": "eero działa za innym routerem: jego adres WAN jest prywatny, więc ruch przechodzi przez dwie warstwy NAT. Przełączenie routera dostawcy w tryb mostu pozwala uniknąć problemów z przekierowaniem portów i grami online.",
-    "cgnat_tooltip": "Twój dostawca używa CGNAT (100.64.0.0/10): publiczny IP jest współdzielony z innymi klientami, więc połączenia przychodzące i przekierowanie portów nie będą działać."
+    "cgnat_tooltip": "Twój dostawca używa CGNAT (100.64.0.0/10): publiczny IP jest współdzielony z innymi klientami, więc połączenia przychodzące i przekierowanie portów nie będą działać.",
+    "wiring_title": "Okablowanie i porty",
+    "wiring_sub": "Połączenia Ethernet dla każdego węzła eero, zgłoszone przez eero (w tym sąsiedzi LLDP)",
+    "wiring_port": "Port",
+    "wiring_link_up": "Link aktywny",
+    "wiring_link_down": "Brak linku",
+    "wiring_role_wan": "WAN",
+    "wiring_role_lan": "LAN",
+    "wiring_role_uplink": "Uplink",
+    "wiring_no_ports": "Brak zgłoszonych portów Ethernet (węzeł bezprzewodowy)",
+    "wiring_no_neighbor": "Brak zgłoszonego sąsiada",
+    "wiring_derated": "Obniżona prędkość"
   },
   "devices": {
     "traffic_dl_total": "Całkowite pobranie:",

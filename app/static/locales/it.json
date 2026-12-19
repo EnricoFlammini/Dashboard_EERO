@@ -210,7 +210,18 @@
     "public_ip_unknown": "non disponibile",
     "double_nat": "Doppio NAT",
     "double_nat_tooltip": "eero è dietro un altro router: il suo indirizzo WAN è privato, quindi il traffico attraversa due livelli di NAT. Mettere il router dell'ISP in modalità bridge evita problemi con port forwarding e giochi online.",
-    "cgnat_tooltip": "Il tuo ISP usa il NAT di classe carrier (100.64.0.0/10): l'IP pubblico è condiviso con altri clienti, quindi le connessioni in ingresso e il port forwarding non funzionano."
+    "cgnat_tooltip": "Il tuo ISP usa il NAT di classe carrier (100.64.0.0/10): l'IP pubblico è condiviso con altri clienti, quindi le connessioni in ingresso e il port forwarding non funzionano.",
+    "wiring_title": "Cablaggio e porte",
+    "wiring_sub": "Collegamenti Ethernet per nodo eero, come riportati da eero (inclusi i vicini LLDP)",
+    "wiring_port": "Porta",
+    "wiring_link_up": "Link attivo",
+    "wiring_link_down": "Nessun link",
+    "wiring_role_wan": "WAN",
+    "wiring_role_lan": "LAN",
+    "wiring_role_uplink": "Uplink",
+    "wiring_no_ports": "Nessuna porta Ethernet riportata (nodo wireless)",
+    "wiring_no_neighbor": "Nessun vicino riportato",
+    "wiring_derated": "Velocità ridotta"
   },
   "devices": {
     "traffic_dl_total": "DL cumulativo:",

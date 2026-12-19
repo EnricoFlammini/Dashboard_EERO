@@ -210,7 +210,18 @@
     "public_ip_unknown": "indisponible",
     "double_nat": "Double NAT",
     "double_nat_tooltip": "eero se trouve derrière un autre routeur : son adresse WAN est privée, le trafic traverse donc deux niveaux de NAT. Passer la box du FAI en mode bridge évite les problèmes de redirection de ports et de jeux en ligne.",
-    "cgnat_tooltip": "Votre FAI utilise le CGNAT (100.64.0.0/10) : l'IP publique est partagée avec d'autres clients, les connexions entrantes et la redirection de ports ne fonctionneront donc pas."
+    "cgnat_tooltip": "Votre FAI utilise le CGNAT (100.64.0.0/10) : l'IP publique est partagée avec d'autres clients, les connexions entrantes et la redirection de ports ne fonctionneront donc pas.",
+    "wiring_title": "Câblage et ports",
+    "wiring_sub": "Liaisons Ethernet par nœud eero, telles que communiquées par eero (voisins LLDP inclus)",
+    "wiring_port": "Port",
+    "wiring_link_up": "Lien actif",
+    "wiring_link_down": "Pas de lien",
+    "wiring_role_wan": "WAN",
+    "wiring_role_lan": "LAN",
+    "wiring_role_uplink": "Uplink",
+    "wiring_no_ports": "Aucun port Ethernet signalé (nœud sans fil)",
+    "wiring_no_neighbor": "Aucun voisin signalé",
+    "wiring_derated": "Débit réduit"
   },
   "devices": {
     "traffic_dl_total": "Téléchargement total :",

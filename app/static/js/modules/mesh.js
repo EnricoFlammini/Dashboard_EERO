@@ -340,6 +340,14 @@ get latestSpeedtest() {
 // =========================================================================
     // MULTI-NETWORK FLEET MANAGEMENT (v1.5.0 - Issue #22)
     // =========================================================================
+    portNeighborLabel(port) {
+      const nb = port.neighbor;
+      if (nb && nb.name) return (nb.type === 'EERO' ? 'eero: ' : '') + nb.name + (nb.port ? ' (' + nb.port + ')' : '');
+      const l = (port.lldp || [])[0];
+      if (l && (l.name || l.ip)) return [l.name, l.ip].filter(Boolean).join(' · ');
+      return this.t('dashboard.wiring_no_neighbor');
+    },
+
     formatBytes(bytes, decimals = 1) {
       if (!bytes || bytes <= 0 || isNaN(bytes)) return '0 B';
       const k = 1024;

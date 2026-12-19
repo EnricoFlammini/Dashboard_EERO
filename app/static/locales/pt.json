@@ -210,7 +210,18 @@
     "public_ip_unknown": "indisponível",
     "double_nat": "NAT duplo",
     "double_nat_tooltip": "O eero está atrás de outro router: o endereço WAN é privado, por isso o tráfego passa por duas camadas de NAT. Colocar o router do ISP em modo bridge evita problemas com reencaminhamento de portas e jogos online.",
-    "cgnat_tooltip": "O seu ISP usa CGNAT (100.64.0.0/10): o IP público é partilhado com outros clientes, por isso as ligações de entrada e o reencaminhamento de portas não funcionam."
+    "cgnat_tooltip": "O seu ISP usa CGNAT (100.64.0.0/10): o IP público é partilhado com outros clientes, por isso as ligações de entrada e o reencaminhamento de portas não funcionam.",
+    "wiring_title": "Cablagem e portas",
+    "wiring_sub": "Ligações Ethernet por nó eero, conforme reportado pela eero (incluindo vizinhos LLDP)",
+    "wiring_port": "Porta",
+    "wiring_link_up": "Ligação ativa",
+    "wiring_link_down": "Sem ligação",
+    "wiring_role_wan": "WAN",
+    "wiring_role_lan": "LAN",
+    "wiring_role_uplink": "Uplink",
+    "wiring_no_ports": "Sem portas Ethernet reportadas (nó sem fios)",
+    "wiring_no_neighbor": "Sem vizinho reportado",
+    "wiring_derated": "Velocidade reduzida"
   },
   "devices": {
     "traffic_dl_total": "Download total:",
