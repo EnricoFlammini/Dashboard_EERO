@@ -784,7 +784,21 @@
     "net_backup": "Internet de respaldo",
     "net_plus": "eero Plus",
     "net_on": "Activado",
-    "net_off": "Desactivado"
+    "net_off": "Desactivado",
+    "hub_title": "Reenvío de puertos y reservas DHCP",
+    "hub_desc": "Todas las reglas configuradas en tu red eero, en un solo lugar",
+    "hub_search": "Buscar reglas…",
+    "hub_refresh": "Actualizar reglas",
+    "hub_forwards": "Reenvíos de puertos",
+    "hub_reservations": "Reservas DHCP",
+    "hub_none_forwards": "No hay reenvíos de puertos configurados",
+    "hub_none_reservations": "No hay reservas DHCP configuradas",
+    "hub_unknown_device": "Dispositivo desconocido",
+    "hub_open_device": "Abrir dispositivo",
+    "hub_delete": "Eliminar regla",
+    "hub_confirm_forward": "¿Eliminar el reenvío de puertos \"{name}\"?",
+    "hub_confirm_reservation": "¿Eliminar la reserva DHCP de \"{name}\"?",
+    "hub_add_hint": "Para añadir una regla, abre un dispositivo y usa su pestaña Reenvíos o IP estática."
   },
   "manual": {
     "title": "Manual de usuario y guía interactiva",

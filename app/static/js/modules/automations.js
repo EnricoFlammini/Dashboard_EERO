@@ -27,6 +27,11 @@ function createAutomationsModule() {
     networkSettings: null,
     networkSettingsLoading: false,
     networkSettingsSaving: '',
+    // Port forwards & DHCP reservations hub (eero UI parity, issue #152)
+    rulesHub: { forwards: [], reservations: [] },
+    rulesHubLoading: false,
+    rulesHubLoaded: false,
+    rulesHubFilter: '',
     networkSettingToggles: [
       { key: 'upnp', label: 'net_upnp', desc: 'net_upnp_desc' },
       { key: 'band_steering', label: 'net_band_steering', desc: 'net_band_steering_desc' },
@@ -168,6 +173,84 @@ function createAutomationsModule() {
       } finally {
         this.networkSettingsSaving = '';
       }
+    },
+
+    async fetchRulesHub() {
+      if (this.rulesHubLoading) return;
+      this.rulesHubLoading = true;
+      try {
+        const res = await fetch('/api/devices/rules/forwards');
+        const json = await res.json();
+        if (json.status === 'success') {
+          this.rulesHub = { forwards: json.forwards || [], reservations: json.reservations || [] };
+        }
+      } catch (err) {
+        console.error('Fetch port forwards error:', err);
+      } finally {
+        this.rulesHubLoaded = true;
+        this.rulesHubLoading = false;
+      }
+    },
+
+    // Friendly device name for an IP / MAC: known device first, then the reservation description.
+    rulesHubDeviceName(ip, mac) {
+      const m = String(mac || '').toLowerCase();
+      const dev = (this.devices || []).find(d => (m && String(d.mac || d.mac_address || '').toLowerCase() === m) || (ip && d.ip === ip));
+      if (dev) return dev.nickname || dev.name || dev.hostname || dev.mac;
+      const r = (this.rulesHub.reservations || []).find(x => (ip && (x.ip || x.ip_address) === ip));
+      return (r && (r.description || r.name)) || '';
+    },
+
+    rulesHubMatches(text) {
+      const q = (this.rulesHubFilter || '').trim().toLowerCase();
+      return !q || String(text || '').toLowerCase().includes(q);
+    },
+
+    get rulesHubForwards() {
+      return (this.rulesHub.forwards || []).filter(f => this.rulesHubMatches(
+        [f.description, f.ip, f.protocol, f.external_port ?? f.port_from, f.internal_port ?? f.port_to, this.rulesHubDeviceName(f.ip, f.mac)].join(' ')));
+    },
+
+    get rulesHubReservations() {
+      return (this.rulesHub.reservations || []).filter(r => this.rulesHubMatches(
+        [r.description, r.name, r.ip || r.ip_address, r.mac || r.mac_address, this.rulesHubDeviceName(r.ip || r.ip_address, r.mac || r.mac_address)].join(' ')));
+    },
+
+    async deleteHubForward(f) {
+      if (!f || !f.id || !this.can('action_manage_rules')) return;
+      if (!window.confirm(this.t('controls.hub_confirm_forward', { name: f.description || f.id }))) return;
+      try {
+        const mac = String(f.mac || f.mac_address || 'rule').toLowerCase();
+        const res = await fetch(`/api/devices/${mac}/forwards/${f.id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') throw new Error(data.detail || data.message || 'error');
+        this.showToast(this.t('toasts.forward_deleted'), this.t('js.delete_device_port_forward.port_forwarding_rule_deleted'), 'info');
+        await this.fetchRulesHub();
+      } catch (err) {
+        this.showToast(this.t('js.delete_device_port_forward.deletion_error'), err.message, 'error');
+      }
+    },
+
+    async deleteHubReservation(r) {
+      const mac = String((r && (r.mac || r.mac_address)) || '').toLowerCase();
+      if (!mac || !this.can('action_manage_rules')) return;
+      if (!window.confirm(this.t('controls.hub_confirm_reservation', { name: r.description || r.name || mac }))) return;
+      try {
+        const res = await fetch(`/api/devices/${mac}/reservation`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') throw new Error(data.detail || data.message || 'error');
+        this.showToast(this.t('toasts.static_removed'), this.t('js.remove_device_reservation.static_ip_reservation_removed'), 'info');
+        await this.fetchRulesHub();
+        if (typeof this.fetchDevices === 'function') this.fetchDevices();
+      } catch (err) {
+        this.showToast(this.t('js.remove_device_reservation.removal_error'), err.message, 'error');
+      }
+    },
+
+    openHubDevice(ip, mac) {
+      const m = String(mac || '').toLowerCase();
+      const dev = (this.devices || []).find(d => (m && String(d.mac || d.mac_address || '').toLowerCase() === m) || (ip && d.ip === ip));
+      if (dev) this.openDeviceModal(dev);
     },
 
     formatNetworkReadOnly(v) {

@@ -22,6 +22,7 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 | 5 | Block / unblock device | `blacklist` | **already existed** | **already existed** | pause/block action in `devices.py` predates this branch; nothing to add |
 | 6 | Thread / Matter status | `thread` | **done** | **done** | read-only card (`GET /api/network/thread`); secrets stripped server-side; toggle is in #3 |
 | 7 | Temporary flags (hide 5 GHz) | `temporary_flags` | read-only done | read-only done | shown in the settings card; writing is not enabled until a payload is verified |
+| 12 | Port forwards & DHCP reservations hub (issue #152) | existing `GET /api/devices/rules/forwards` | no change needed | **done** | card under Settings > Controls & Guests: search, counts, open device, delete with confirm; adding rules stays in the device modal |
 | 8 | Routing table | `routing` | skipped | skipped | endpoint only aggregates reservations, port forwards and pinholes the dashboard already shows |
 | 9 | Diagnostics trigger | `diagnostics`, `burst_reporters` | - | - | |
 | 10 | Activity / insights, Wi-Fi password share | `activity`, `insights`, `password` | - | - | Plus-gated |

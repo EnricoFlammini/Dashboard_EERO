@@ -784,7 +784,21 @@
     "net_backup": "Internet de backup",
     "net_plus": "eero Plus",
     "net_on": "Ligado",
-    "net_off": "Desligado"
+    "net_off": "Desligado",
+    "hub_title": "Encaminhamento de portas e reservas DHCP",
+    "hub_desc": "Todas as regras configuradas na sua rede eero, em um só lugar",
+    "hub_search": "Pesquisar regras…",
+    "hub_refresh": "Atualizar regras",
+    "hub_forwards": "Encaminhamentos de portas",
+    "hub_reservations": "Reservas DHCP",
+    "hub_none_forwards": "Nenhum encaminhamento de porta configurado",
+    "hub_none_reservations": "Nenhuma reserva DHCP configurada",
+    "hub_unknown_device": "Dispositivo desconhecido",
+    "hub_open_device": "Abrir dispositivo",
+    "hub_delete": "Excluir regra",
+    "hub_confirm_forward": "Excluir o encaminhamento de porta \"{name}\"?",
+    "hub_confirm_reservation": "Remover a reserva DHCP de \"{name}\"?",
+    "hub_add_hint": "Para adicionar uma regra, abra um dispositivo e use a aba Encaminhamentos ou IP estático."
   },
   "manual": {
     "title": "Manual do usuário e guia interativo",

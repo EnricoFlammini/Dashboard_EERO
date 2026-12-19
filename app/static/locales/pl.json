@@ -784,7 +784,21 @@
     "net_backup": "Internet zapasowy",
     "net_plus": "eero Plus",
     "net_on": "Włączone",
-    "net_off": "Wyłączone"
+    "net_off": "Wyłączone",
+    "hub_title": "Przekierowania portów i rezerwacje DHCP",
+    "hub_desc": "Wszystkie reguły skonfigurowane w Twojej sieci eero w jednym miejscu",
+    "hub_search": "Szukaj reguł…",
+    "hub_refresh": "Odśwież reguły",
+    "hub_forwards": "Przekierowania portów",
+    "hub_reservations": "Rezerwacje DHCP",
+    "hub_none_forwards": "Brak skonfigurowanych przekierowań portów",
+    "hub_none_reservations": "Brak skonfigurowanych rezerwacji DHCP",
+    "hub_unknown_device": "Nieznane urządzenie",
+    "hub_open_device": "Otwórz urządzenie",
+    "hub_delete": "Usuń regułę",
+    "hub_confirm_forward": "Usunąć przekierowanie portu „{name}”?",
+    "hub_confirm_reservation": "Usunąć rezerwację DHCP dla „{name}”?",
+    "hub_add_hint": "Aby dodać regułę, otwórz urządzenie i użyj karty Przekierowania lub Statyczny IP."
   },
   "manual": {
     "title": "Podręcznik użytkownika i przewodnik interaktywny",

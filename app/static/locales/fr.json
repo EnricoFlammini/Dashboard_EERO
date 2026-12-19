@@ -784,7 +784,21 @@
     "net_backup": "Internet de secours",
     "net_plus": "eero Plus",
     "net_on": "Activé",
-    "net_off": "Désactivé"
+    "net_off": "Désactivé",
+    "hub_title": "Redirections de ports et réservations DHCP",
+    "hub_desc": "Toutes les règles configurées sur votre réseau eero, au même endroit",
+    "hub_search": "Rechercher des règles…",
+    "hub_refresh": "Actualiser les règles",
+    "hub_forwards": "Redirections de ports",
+    "hub_reservations": "Réservations DHCP",
+    "hub_none_forwards": "Aucune redirection de port configurée",
+    "hub_none_reservations": "Aucune réservation DHCP configurée",
+    "hub_unknown_device": "Appareil inconnu",
+    "hub_open_device": "Ouvrir l'appareil",
+    "hub_delete": "Supprimer la règle",
+    "hub_confirm_forward": "Supprimer la redirection de port « {name} » ?",
+    "hub_confirm_reservation": "Supprimer la réservation DHCP de « {name} » ?",
+    "hub_add_hint": "Pour ajouter une règle, ouvrez un appareil et utilisez son onglet Redirections ou IP statique."
   },
   "manual": {
     "title": "Manuel d'utilisation et guide interactif",

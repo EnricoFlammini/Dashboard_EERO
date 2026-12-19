@@ -784,7 +784,21 @@
     "net_backup": "Back-upinternet",
     "net_plus": "eero Plus",
     "net_on": "Aan",
-    "net_off": "Uit"
+    "net_off": "Uit",
+    "hub_title": "Poortdoorsturen & DHCP-reserveringen",
+    "hub_desc": "Alle regels die op je eero-netwerk zijn ingesteld, op één plek",
+    "hub_search": "Regels zoeken…",
+    "hub_refresh": "Regels vernieuwen",
+    "hub_forwards": "Poortdoorsturen",
+    "hub_reservations": "DHCP-reserveringen",
+    "hub_none_forwards": "Geen poortdoorsturen ingesteld",
+    "hub_none_reservations": "Geen DHCP-reserveringen ingesteld",
+    "hub_unknown_device": "Onbekend apparaat",
+    "hub_open_device": "Apparaat openen",
+    "hub_delete": "Regel verwijderen",
+    "hub_confirm_forward": "Poortdoorsturen \"{name}\" verwijderen?",
+    "hub_confirm_reservation": "DHCP-reservering voor \"{name}\" verwijderen?",
+    "hub_add_hint": "Om een regel toe te voegen, open je een apparaat en gebruik je het tabblad Doorsturen of Statisch IP."
   },
   "manual": {
     "title": "Gebruikershandleiding en interactieve gids",

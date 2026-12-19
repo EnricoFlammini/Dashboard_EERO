@@ -784,7 +784,21 @@
     "net_backup": "Backup internet",
     "net_plus": "eero Plus",
     "net_on": "On",
-    "net_off": "Off"
+    "net_off": "Off",
+    "hub_title": "Port forwards & DHCP reservations",
+    "hub_desc": "Every rule configured on your eero network, in one place",
+    "hub_search": "Search rules…",
+    "hub_refresh": "Refresh rules",
+    "hub_forwards": "Port forwards",
+    "hub_reservations": "DHCP reservations",
+    "hub_none_forwards": "No port forwards configured",
+    "hub_none_reservations": "No DHCP reservations configured",
+    "hub_unknown_device": "Unknown device",
+    "hub_open_device": "Open device",
+    "hub_delete": "Delete rule",
+    "hub_confirm_forward": "Delete the port forward \"{name}\"?",
+    "hub_confirm_reservation": "Remove the DHCP reservation for \"{name}\"?",
+    "hub_add_hint": "To add a rule, open a device and use its Port Forwarding or Static IP (DHCP) tab."
   },
   "manual": {
     "title": "User Manual & Interactive Guide",

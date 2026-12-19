@@ -784,7 +784,21 @@
     "net_backup": "Backup-Internet",
     "net_plus": "eero Plus",
     "net_on": "An",
-    "net_off": "Aus"
+    "net_off": "Aus",
+    "hub_title": "Portweiterleitungen & DHCP-Reservierungen",
+    "hub_desc": "Alle in deinem eero-Netzwerk konfigurierten Regeln an einem Ort",
+    "hub_search": "Regeln suchen …",
+    "hub_refresh": "Regeln aktualisieren",
+    "hub_forwards": "Portweiterleitungen",
+    "hub_reservations": "DHCP-Reservierungen",
+    "hub_none_forwards": "Keine Portweiterleitungen eingerichtet",
+    "hub_none_reservations": "Keine DHCP-Reservierungen eingerichtet",
+    "hub_unknown_device": "Unbekanntes Gerät",
+    "hub_open_device": "Gerät öffnen",
+    "hub_delete": "Regel löschen",
+    "hub_confirm_forward": "Portweiterleitung „{name}“ löschen?",
+    "hub_confirm_reservation": "DHCP-Reservierung für „{name}“ entfernen?",
+    "hub_add_hint": "Um eine Regel hinzuzufügen, öffne ein Gerät und nutze den Tab „Weiterleitungen“ bzw. „Statische IP“."
   },
   "manual": {
     "title": "Benutzerhandbuch und interaktiver Leitfaden",
