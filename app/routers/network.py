@@ -199,6 +199,17 @@ async def get_debug_raw():
         return {"status": "error", "error": str(e)}
 
 
+@router.get("/thread", dependencies=[Depends(require_permission("view_topology"))])
+async def get_network_thread():
+    """Stato Thread della rete (sola lettura; master key e credenziali non vengono mai restituite)."""
+    try:
+        data = await eero_client.get_thread_status()
+    except Exception as e:
+        log_event(logger, logging.WARNING, "log_eero.advanced_fetch_failed", error=str(e))
+        data = {"supported": False, "thread": None}
+    return {"status": "success", **data}
+
+
 @router.get("/transfer", dependencies=[Depends(require_permission("view_topology"))])
 async def get_network_transfer():
     """Totali di trasferimento della rete e per nodo mesh (contatori dei client dalla cache RAM)."""

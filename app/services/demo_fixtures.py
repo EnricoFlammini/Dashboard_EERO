@@ -37,6 +37,12 @@ class DemoFixturesMixin:
                 "band_steering_enabled": True,
                 "health_score": 98,
             },
+            "thread": {
+                "enabled": True, "enable_credential_syncing": True, "name": "eero-thread-demo",
+                "channel": 25, "pan_id": "beef", "xpan_id": "0123456789abcdef",
+                "master_key": "DEMO-SECRET-KEY", "commissioning_credential": "DEMO-SECRET",
+                "border_agent": {"ip": "192.168.1.1", "port": 49191},
+            },
             "guest_network": {
                 "enabled": True,
                 "name": "Casa Rossi - Ospiti",
@@ -489,6 +495,12 @@ class DemoFixturesMixin:
                 "upnp_enabled": False,
                 "band_steering_enabled": True,
                 "health_score": 100,
+            },
+            "thread": {
+                "enabled": False, "enable_credential_syncing": True, "name": "eero-thread-office",
+                "channel": 25, "pan_id": "beef", "xpan_id": "0123456789abcdef",
+                "master_key": "DEMO-SECRET-KEY", "commissioning_credential": "DEMO-SECRET",
+                "border_agent": {"ip": "192.168.10.1", "port": 49191},
             },
             "guest_network": {
                 "enabled": False,

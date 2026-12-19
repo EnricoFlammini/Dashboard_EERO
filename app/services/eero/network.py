@@ -293,6 +293,38 @@ class EeroNetworkMixin:
             return {"status": "success", "message": tr("eero.network_reboot_sent")}
 
 
+    # Thread: only these fields leave the server. eero also returns master_key and
+    # commissioning_credential; they are secrets and are never exposed.
+    THREAD_PUBLIC_FIELDS = ("enabled", "enable_credential_syncing", "name", "channel", "pan_id", "xpan_id")
+
+    @classmethod
+    def _sanitize_thread(cls, data: Any) -> Optional[Dict[str, Any]]:
+        if not isinstance(data, dict):
+            return None
+        out: Dict[str, Any] = {k: data.get(k) for k in cls.THREAD_PUBLIC_FIELDS}
+        agent = data.get("border_agent")
+        out["border_agent"] = (
+            {"ip": agent.get("ip"), "port": agent.get("port")} if isinstance(agent, dict) else None
+        )
+        return out
+
+    async def get_thread_status(self) -> Dict[str, Any]:
+        """GET networks/{id}/thread (read-only), con i segreti rimossi."""
+        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_") or self.is_demo_mode:
+            return {"supported": True, "thread": self._sanitize_thread(self._demo_state.get("thread"))}
+        net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
+        if not net_id:
+            return {"supported": False, "thread": None}
+        try:
+            async with self._client_session() as client:
+                resp = await client.get(f"{EERO_API_BASE}/networks/{net_id}/thread", headers=self._get_headers())
+                if resp.status_code == 200:
+                    thread = self._sanitize_thread(resp.json().get("data"))
+                    return {"supported": thread is not None, "thread": thread}
+        except Exception as e:
+            logger.debug(f"Thread endpoint unavailable: {e}")
+        return {"supported": False, "thread": None}
+
     # =========================================================================
     # NATIVE eero SETTINGS (UPnP, band steering, WPA3, SQM, Thread, IPv6)
     # =========================================================================

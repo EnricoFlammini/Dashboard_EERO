@@ -9,6 +9,7 @@ network: {},
     // Public WAN IP & double-NAT detection (Issue #115)
     publicIpInfo: null,
     networkTransfer: null,
+    networkThread: null,
     publicIpFetchedAt: 0,
     eeros: [],
 
@@ -341,6 +342,15 @@ get latestSpeedtest() {
 // =========================================================================
     // MULTI-NETWORK FLEET MANAGEMENT (v1.5.0 - Issue #22)
     // =========================================================================
+    async fetchNetworkThread() {
+      try {
+        const res = await fetch('/api/network/thread');
+        const json = await res.json();
+        if (json.status === 'success') this.networkThread = json;
+      } catch (err) {
+        console.error("Fetch network thread error:", err);
+      }
+    },
     async fetchNetworkTransfer() {
       try {
         const res = await fetch('/api/network/transfer');
@@ -355,6 +365,56 @@ get latestSpeedtest() {
       const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
       const max = Math.max(1, ...nodes.map(n => n.download_bytes + n.upload_bytes));
       return Math.round(((node.download_bytes + node.upload_bytes) / max) * 100);
+    },
+
+    // Per-node download/upload split of the bar, relative to the busiest node (percent of full width).
+    transferSplit(node) {
+      const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
+      const max = Math.max(1, ...nodes.map(n => n.download_bytes + n.upload_bytes));
+      return { down: (node.download_bytes / max) * 100, up: (node.upload_bytes / max) * 100 };
+    },
+
+    // Share of the whole network's traffic carried by this node.
+    transferPercent(node) {
+      const l = this.networkTransfer && this.networkTransfer.local;
+      const total = l ? (l.download_bytes + l.upload_bytes) : 0;
+      return total > 0 ? Math.round(((node.download_bytes + node.upload_bytes) / total) * 100) : 0;
+    },
+
+    // Share of download vs upload for the whole network.
+    transferDownPercent() {
+      const l = this.networkTransfer && this.networkTransfer.local;
+      const total = l ? (l.download_bytes + l.upload_bytes) : 0;
+      return total > 0 ? Math.round((l.download_bytes / total) * 100) : 50;
+    },
+
+    // Colour tier of a port by negotiated speed.
+    portSpeedClass(port) {
+      if (!port.link) return 'text-slate-400 dark:text-slate-500';
+      const m = port.speed_mbps || 0;
+      if (port.derated_reason) return 'text-amber-600 dark:text-amber-400';
+      if (m >= 2500) return 'text-violet-600 dark:text-violet-400';
+      if (m >= 1000) return 'text-emerald-600 dark:text-emerald-400';
+      if (m >= 100) return 'text-amber-600 dark:text-amber-400';
+      return 'text-rose-600 dark:text-rose-400';
+    },
+
+    portTileClass(port) {
+      if (!port.link) return 'border-dashed border-slate-300/70 dark:border-white/10 bg-transparent opacity-70';
+      if (port.derated_reason) return 'border-amber-400/50 bg-amber-500/5';
+      return 'border-emerald-400/30 bg-emerald-500/[0.04]';
+    },
+
+    wiringSummary() {
+      const nodes = this.eeros || [];
+      let total = 0, up = 0, reduced = 0;
+      for (const n of nodes) for (const p of (n.ports || [])) { total++; if (p.link) up++; if (p.link && p.derated_reason) reduced++; }
+      return { nodes: nodes.length, total, up, reduced };
+    },
+
+    nodeKind(node) {
+      if (node.is_gateway || node.gateway) return 'gateway';
+      return (node.ports || []).some(p => p.link && p.role === 'uplink') ? 'wired' : 'wireless';
     },
 
     portNeighborLabel(port) {

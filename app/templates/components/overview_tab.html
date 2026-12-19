@@ -567,74 +567,137 @@
       </div>
 
       <!-- Wiring & ports per node (eero UI parity #1): link state, speed, neighbours and LLDP straight from eero -->
-      <div class="glass-panel rounded-2xl p-6 space-y-4" x-show="eeros.some(n => (n.ports || []).length)">
-        <div class="border-b border-black/[0.06] dark:border-white/5 pb-3">
-          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('dashboard.wiring_title')"></h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.wiring_sub')"></p>
+      <div class="glass-panel rounded-2xl p-6 space-y-5 relative overflow-hidden" x-show="eeros.some(n => (n.ports || []).length)">
+        <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-sky-500/10 blur-3xl"></div>
+        <div class="relative flex flex-col md:flex-row md:items-end md:justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2M7 8h.01M7 16h.01"></path></svg>
+              <span x-text="t('dashboard.wiring_title')"></span>
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.wiring_sub')"></p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-black/[0.06] dark:border-white/10"><span x-text="wiringSummary().nodes"></span> <span x-text="t('dashboard.wiring_sum_nodes')"></span></span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"><span x-text="wiringSummary().up + '/' + wiringSummary().total"></span> <span x-text="t('dashboard.wiring_sum_links')"></span></span>
+            <span x-show="wiringSummary().reduced > 0" class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30"><span x-text="wiringSummary().reduced"></span> <span x-text="t('dashboard.wiring_sum_reduced')"></span></span>
+          </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="relative grid grid-cols-1 xl:grid-cols-2 gap-4">
           <template x-for="node in eeros" :key="node.id">
-            <div class="rounded-xl border border-black/[0.06] dark:border-white/5 p-4 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-semibold text-sm text-slate-900 dark:text-white truncate" x-text="node.name || node.location"></div>
-                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate" x-text="node.backhaul_type || ''"></span>
+            <div class="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-4 space-y-3 transition hover:shadow-lg hover:-translate-y-0.5 hover:border-sky-400/40">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                     :class="nodeKind(node) === 'gateway' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : (nodeKind(node) === 'wired' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400')">
+                  <svg x-show="nodeKind(node) !== 'wireless'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"></path></svg>
+                  <svg x-show="nodeKind(node) === 'wireless'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-sm text-slate-900 dark:text-white truncate" x-text="node.name || node.location"></div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate" x-text="t('dashboard.wiring_kind_' + nodeKind(node))"></div>
+                </div>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 shrink-0" x-show="node.backhaul_type" x-text="node.backhaul_type"></span>
               </div>
               <template x-if="!(node.ports || []).length">
-                <div class="text-xs text-slate-500" x-text="t('dashboard.wiring_no_ports')"></div>
+                <div class="text-xs text-slate-500 rounded-xl border border-dashed border-slate-300/70 dark:border-white/10 px-3 py-3" x-text="t('dashboard.wiring_no_ports')"></div>
               </template>
-              <template x-for="port in (node.ports || [])" :key="port.port">
-                <div class="flex items-start justify-between gap-3 rounded-lg bg-slate-100/60 dark:bg-white/5 px-3 py-2 text-xs">
-                  <div class="flex items-start gap-2 min-w-0">
-                    <span class="mt-1 w-2 h-2 rounded-full shrink-0" :class="port.link ? 'bg-emerald-400' : 'bg-slate-400'" :title="port.link ? t('dashboard.wiring_link_up') : t('dashboard.wiring_link_down')"></span>
-                    <div class="min-w-0">
-                      <div class="font-semibold text-slate-900 dark:text-white">
+              <div class="grid grid-cols-2 gap-2" x-show="(node.ports || []).length">
+                <template x-for="port in (node.ports || [])" :key="port.port">
+                  <div class="rounded-xl border px-3 py-2.5 text-xs transition" :class="portTileClass(port)">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                        <span class="relative flex w-2 h-2">
+                          <span x-show="port.link" class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping"></span>
+                          <span class="relative inline-flex w-2 h-2 rounded-full" :class="port.link ? 'bg-emerald-400' : 'bg-slate-400'"></span>
+                        </span>
                         <span x-text="t('dashboard.wiring_port') + ' ' + port.port"></span>
-                        <span class="ml-1 px-1.5 py-0.5 rounded border text-[10px] font-bold"
-                              :class="port.role === 'wan' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30' : 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30'"
-                              x-text="t('dashboard.wiring_role_' + port.role)"></span>
                       </div>
-                      <div class="text-slate-600 dark:text-slate-400 truncate" x-show="port.link" x-text="portNeighborLabel(port)"></div>
-                      <div class="text-amber-600 dark:text-amber-400" x-show="port.link && port.derated_reason" x-text="t('dashboard.wiring_derated') + ': ' + port.derated_reason"></div>
+                      <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-bold tracking-wide uppercase"
+                            :class="port.role === 'wan' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30' : (port.role === 'uplink' ? 'bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/30' : 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30')"
+                            x-text="t('dashboard.wiring_role_' + port.role)"></span>
                     </div>
+                    <div class="mt-1.5 text-lg font-extrabold font-mono leading-none" :class="portSpeedClass(port)" x-text="port.link ? (port.speed_label || '-') : t('dashboard.wiring_link_down')"></div>
+                    <div class="mt-1.5 flex items-center gap-1 text-slate-600 dark:text-slate-400 truncate" x-show="port.link">
+                      <svg class="w-3 h-3 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                      <span class="truncate" :title="portNeighborLabel(port)" x-text="portNeighborLabel(port)"></span>
+                    </div>
+                    <div class="mt-1 text-amber-600 dark:text-amber-400 font-semibold" x-show="port.link && port.derated_reason" x-text="'⚠ ' + t('dashboard.wiring_derated') + ': ' + port.derated_reason"></div>
+                    <div class="mt-1 font-mono text-slate-500" x-show="port.link && port.tx_bytes" x-text="'↑ ' + formatBytes(port.tx_bytes)"></div>
                   </div>
-                  <div class="text-right shrink-0 font-mono">
-                    <div class="font-bold text-slate-900 dark:text-white" x-text="port.link ? (port.speed_label || '-') : t('dashboard.wiring_link_down')"></div>
-                    <div class="text-slate-500" x-show="port.link && port.tx_bytes" x-text="'↑ ' + formatBytes(port.tx_bytes)"></div>
-                  </div>
-                </div>
-              </template>
+                </template>
+              </div>
             </div>
           </template>
         </div>
       </div>
 
       <!-- Data transfer (eero UI parity #2): network totals and per-node breakdown from client counters -->
-      <div class="glass-panel rounded-2xl p-6 space-y-4" x-show="networkTransfer && networkTransfer.local && networkTransfer.local.nodes.length">
-        <div class="border-b border-black/[0.06] dark:border-white/5 pb-3">
-          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('dashboard.transfer_title')"></h3>
+      <div class="glass-panel rounded-2xl p-6 space-y-5 relative overflow-hidden" x-show="networkTransfer && networkTransfer.local && networkTransfer.local.nodes.length">
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+        <div class="relative border-b border-black/[0.06] dark:border-white/5 pb-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+            <span x-text="t('dashboard.transfer_title')"></span>
+          </h3>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.transfer_sub')"></p>
         </div>
-        <div class="grid grid-cols-2 gap-3 text-sm" x-show="networkTransfer">
-          <div class="rounded-xl bg-slate-100/60 dark:bg-white/5 px-4 py-3">
-            <div class="text-[11px] uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_download')"></div>
-            <div class="text-xl font-bold font-mono text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(networkTransfer.local.download_bytes)"></div>
+        <div class="relative space-y-3" x-show="networkTransfer">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-gradient-to-br from-sky-500/15 to-sky-500/[0.03] border border-sky-400/20 px-4 py-3">
+              <div class="text-[11px] uppercase tracking-wider text-sky-700/80 dark:text-sky-300/80 font-semibold" x-text="t('dashboard.transfer_download')"></div>
+              <div class="text-2xl font-extrabold font-mono text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(networkTransfer.local.download_bytes)"></div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/[0.03] border border-emerald-400/20 px-4 py-3">
+              <div class="text-[11px] uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80 font-semibold" x-text="t('dashboard.transfer_upload')"></div>
+              <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400" x-text="'↑ ' + formatBytes(networkTransfer.local.upload_bytes)"></div>
+            </div>
           </div>
-          <div class="rounded-xl bg-slate-100/60 dark:bg-white/5 px-4 py-3">
-            <div class="text-[11px] uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_upload')"></div>
-            <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400" x-text="'↑ ' + formatBytes(networkTransfer.local.upload_bytes)"></div>
+          <div class="h-2 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800" :title="transferDownPercent() + '% / ' + (100 - transferDownPercent()) + '%'">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-sky-500 transition-all duration-700" :style="'width:' + transferDownPercent() + '%'"></div>
+            <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700" :style="'width:' + (100 - transferDownPercent()) + '%'"></div>
           </div>
         </div>
-        <div class="space-y-2">
+        <div class="relative space-y-3">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_by_node')"></div>
-          <template x-for="n in (networkTransfer ? networkTransfer.local.nodes : [])" :key="n.id">
-            <div class="text-xs">
-              <div class="flex justify-between gap-2">
-                <span class="font-semibold text-slate-900 dark:text-white truncate" x-text="n.name"></span>
-                <span class="font-mono text-slate-600 dark:text-slate-400 shrink-0" x-text="'↓ ' + formatBytes(n.download_bytes) + '  ↑ ' + formatBytes(n.upload_bytes) + '  · ' + n.clients + ' ' + t('dashboard.transfer_clients')"></span>
+          <template x-for="(n, i) in (networkTransfer ? networkTransfer.local.nodes : [])" :key="n.id">
+            <div class="text-xs group">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-bold flex items-center justify-center text-slate-600 dark:text-slate-400 shrink-0" x-text="i + 1"></span>
+                  <span class="font-semibold text-slate-900 dark:text-white truncate" x-text="n.name"></span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-mono text-slate-600 dark:text-slate-400 shrink-0" x-text="transferPercent(n) + '%'"></span>
+                </div>
+                <span class="font-mono text-slate-600 dark:text-slate-400 shrink-0">
+                  <span class="text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(n.download_bytes)"></span>
+                  <span class="text-emerald-600 dark:text-emerald-400 ml-1" x-text="'↑ ' + formatBytes(n.upload_bytes)"></span>
+                  <span class="ml-1" x-text="'· ' + n.clients + ' ' + t('dashboard.transfer_clients')"></span>
+                </span>
               </div>
-              <div class="mt-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                <div class="h-full rounded-full bg-sky-500" :style="'width:' + transferShare(n) + '%'"></div>
+              <div class="mt-1.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-sky-500 transition-all duration-700" :style="'width:' + transferSplit(n).down + '%'"></div>
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700" :style="'width:' + transferSplit(n).up + '%'"></div>
               </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Thread network (eero UI parity #6): read-only; the master key and commissioning credential are never sent to the browser -->
+      <div class="glass-panel rounded-2xl p-6 space-y-3" x-show="networkThread && networkThread.supported && networkThread.thread">
+        <div class="flex items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2"><svg class="w-5 h-5 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 7h10v10H7z"></path></svg><span x-text="t('dashboard.thread_title')"></span></h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.thread_sub')"></p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                :class="networkThread.thread.enabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'"
+                ><span class="inline-block w-1.5 h-1.5 rounded-full mr-1 align-middle" :class="networkThread.thread.enabled ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'"></span><span x-text="networkThread.thread.enabled ? t('dashboard.thread_enabled') : t('dashboard.thread_disabled')"></span></span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+          <template x-for="[label, val] in [['thread_name', networkThread.thread.name], ['thread_channel', networkThread.thread.channel], ['thread_pan', networkThread.thread.pan_id], ['thread_border_agent', networkThread.thread.border_agent ? (networkThread.thread.border_agent.ip + ':' + networkThread.thread.border_agent.port) : null], ['thread_sync', networkThread.thread.enable_credential_syncing === null ? null : (networkThread.thread.enable_credential_syncing ? t('controls.net_on') : t('controls.net_off'))]]" :key="label">
+            <div class="flex justify-between gap-2 rounded-lg bg-slate-100/60 dark:bg-white/5 px-3 py-2">
+              <span class="text-slate-600 dark:text-slate-400" x-text="t('dashboard.' + label)"></span>
+              <span class="font-mono text-slate-900 dark:text-white truncate" x-text="(val === null || val === undefined || val === '') ? t('controls.net_not_reported') : val"></span>
             </div>
           </template>
         </div>

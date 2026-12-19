@@ -75,6 +75,10 @@ def normalize_node_ports(node: Dict[str, Any]) -> List[Dict[str, Any]]:
         if name is None:
             num = _int_or_none(st.get("interfaceNumber", st.get("interface_number")))
             name = str(num + 1) if num is not None else str(idx + 1)
+        neighbor = _normalize_neighbor(st.get("neighbor"))
+        # A WAN-facing port cabled to another eero is the node's wired uplink, not an ISP link.
+        if is_wan and neighbor and str(neighbor.get("type") or "").upper() == "EERO":
+            is_wan, uplink = False, True
         ports.append({
             "port": str(name),
             "link": link,
@@ -82,7 +86,7 @@ def normalize_node_ports(node: Dict[str, Any]) -> List[Dict[str, Any]]:
             "speed_label": _speed_label(mbps),
             "role": "wan" if is_wan else ("uplink" if uplink else "lan"),
             "is_lte": bool(st.get("isLte") or st.get("is_lte")),
-            "neighbor": _normalize_neighbor(st.get("neighbor")),
+            "neighbor": neighbor,
             "lldp": _normalize_lldp(st.get("lldpInfo", st.get("lldp_info"))),
             "poe": st.get("poe") or None,
             "tx_bytes": _int_or_none(usage.get("tx_bytes")) or 0,

@@ -41,7 +41,8 @@ class TestNormalizePorts(unittest.TestCase):
 
     def test_eero_neighbor_and_derating(self):
         p = normalize_node_ports(DOWNSTREAM)[0]
-        self.assertEqual(p["role"], "wan")
+        # eero flags the port as WAN, but it is cabled to another eero: that is the node's wired uplink
+        self.assertEqual(p["role"], "uplink")
         self.assertEqual(p["neighbor"], {"type": "EERO", "name": "Main Gateway", "port": "1", "node_id": "100001"})
         self.assertEqual(p["derated_reason"], "cable")
         self.assertEqual(p["original_speed_label"], "2.5 Gbps")

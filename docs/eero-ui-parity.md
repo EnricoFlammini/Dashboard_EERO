@@ -18,11 +18,11 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 | 1 | Per-node wiring: ports, link, speed, eero/LLDP neighbours | `ethernet_status.statuses` on each eero (no extra call) | **done** | **done** | `app/services/eero/ports.py`; "Wiring & ports" card on the dashboard |
 | 2 | Network + per-node data transfer | client counters (poller cache) | **done** | **done** | `app/services/eero/transfer.py`, `GET /api/network/transfer`; cloud `transfer` endpoint dropped (returns nothing useful) |
 | 3 | Native settings toggles | `PUT networks/{id}/settings`, `PUT networks/{id}/dns` | **done** | **done** | `GET/PUT /api/network/settings`; card under Settings > Controls & Guests; old `POST /advanced` was a stub |
-| 4 | DNS policies (ad/malware block, content filters) | `dns_policies`, `premium_dns` | - | - | eero Plus only |
+| 4 | DNS policies (ad/malware block, content filters) | `dns_policies`, `premium_dns` | dropped | dropped | endpoint returns 404 on a Plus network |
 | 5 | Block / unblock device | `blacklist` | **already existed** | **already existed** | pause/block action in `devices.py` predates this branch; nothing to add |
-| 6 | Thread / Matter status | `thread` | toggle done (#3) | toggle done (#3) | Thread border-router detail not started |
+| 6 | Thread / Matter status | `thread` | **done** | **done** | read-only card (`GET /api/network/thread`); secrets stripped server-side; toggle is in #3 |
 | 7 | Temporary flags (hide 5 GHz) | `temporary_flags` | read-only done | read-only done | shown in the settings card; writing is not enabled until a payload is verified |
-| 8 | Routing table | `routing` | - | - | |
+| 8 | Routing table | `routing` | skipped | skipped | endpoint only aggregates reservations, port forwards and pinholes the dashboard already shows |
 | 9 | Diagnostics trigger | `diagnostics`, `burst_reporters` | - | - | |
 | 10 | Activity / insights, Wi-Fi password share | `activity`, `insights`, `password` | - | - | Plus-gated |
 | 11 | Dynamic DNS, outage history | `ddns`, health/outages | DDNS read-only done | DDNS read-only done | outage history not started |
