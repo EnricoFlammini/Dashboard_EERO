@@ -23,6 +23,19 @@ function createAutomationsModule() {
       password: ''
     },
     guestQrCodeUrl: '',
+    // Native eero settings (eero UI parity #3)
+    networkSettings: null,
+    networkSettingsLoading: false,
+    networkSettingsSaving: '',
+    networkSettingToggles: [
+      { key: 'upnp', label: 'net_upnp', desc: 'net_upnp_desc' },
+      { key: 'band_steering', label: 'net_band_steering', desc: 'net_band_steering_desc' },
+      { key: 'wpa3', label: 'net_wpa3', desc: 'net_wpa3_desc' },
+      { key: 'sqm', label: 'net_sqm', desc: 'net_sqm_desc' },
+      { key: 'thread', label: 'net_thread', desc: 'net_thread_desc' },
+      { key: 'ipv6_upstream', label: 'net_ipv6', desc: 'net_ipv6_desc' },
+      { key: 'dns_caching', label: 'net_dns_caching', desc: 'net_dns_caching_desc' }
+    ],
     guestQrCodeUrlLight: '',
     guestQrCodeUrlDark: '',
     get activeGuestQrCodeUrl() {
@@ -123,6 +136,47 @@ function createAutomationsModule() {
 // =========================================================================
     // CONTROLS & AUTOMATIONS
     // =========================================================================
+    async fetchNetworkSettings() {
+      if (this.networkSettingsLoading) return;
+      this.networkSettingsLoading = true;
+      try {
+        const res = await fetch('/api/network/settings');
+        const json = await res.json();
+        if (json.status === 'success') this.networkSettings = json;
+      } catch (err) {
+        console.error("Fetch network settings error:", err);
+      } finally {
+        this.networkSettingsLoading = false;
+      }
+    },
+
+    async toggleNetworkSetting(key) {
+      if (!this.networkSettings || this.networkSettingsSaving) return;
+      const next = !this.networkSettings[key];
+      this.networkSettingsSaving = key;
+      try {
+        const res = await fetch('/api/network/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [key]: next })
+        });
+        const json = await res.json();
+        if (!res.ok || json.status !== 'success') throw new Error(json.detail || res.statusText);
+        this.networkSettings = { ...this.networkSettings, ...json.settings };
+        this.showToast(this.t('toasts.net_setting_saved'), this.t('controls.' + (this.networkSettingToggles.find(x => x.key === key) || {}).label), "info");
+      } catch (err) {
+        this.showToast(this.t('toasts.net_setting_error'), err.message, "error");
+      } finally {
+        this.networkSettingsSaving = '';
+      }
+    },
+
+    formatNetworkReadOnly(v) {
+      if (v === null || v === undefined || v === '') return this.t('controls.net_not_reported');
+      if (typeof v === 'boolean') return this.t(v ? 'controls.net_on' : 'controls.net_off');
+      return String(v);
+    },
+
     async fetchGuestNetwork() {
       try {
         const res = await fetch('/api/network/guest');

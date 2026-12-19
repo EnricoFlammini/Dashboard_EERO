@@ -3,6 +3,47 @@
     <!-- =================================================================== -->
     <div x-show="currentTab === 'settings-controls' || currentTab === 'automations' || currentTab === 'controls'" class="space-y-6 animate-fade-in" style="display: none;">
       
+      <!-- 0. Native eero network settings (eero UI parity #3) -->
+      <div class="glass-panel rounded-2xl p-6 space-y-4"
+           x-show="can('view_rules')"
+           x-effect="if (['settings-controls','automations','controls'].includes(currentTab) && isAuthenticated && !networkSettings) fetchNetworkSettings()">
+        <div class="border-b border-black/[0.06] dark:border-white/5 pb-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.net_settings_title')"></h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('controls.net_settings_desc')"></p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" x-show="networkSettings">
+          <template x-for="item in networkSettingToggles" :key="item.key">
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-black/[0.06] dark:border-white/5 p-3"
+                 x-show="networkSettings && networkSettings[item.key] !== null && networkSettings[item.key] !== undefined">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white" x-text="t('controls.' + item.label)"></div>
+                <div class="text-xs text-slate-600 dark:text-slate-400" x-text="t('controls.' + item.desc)"></div>
+              </div>
+              <button type="button" role="switch" :aria-checked="!!networkSettings[item.key]"
+                      :aria-label="t('controls.' + item.label)"
+                      :disabled="!can('action_manage_rules') || networkSettingsSaving !== ''"
+                      @click="toggleNetworkSetting(item.key)"
+                      class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      :class="[networkSettings[item.key] ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700', (!can('action_manage_rules') || networkSettingsSaving !== '') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer']">
+                <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition"
+                      :class="networkSettings[item.key] ? 'translate-x-5' : 'translate-x-0.5'"></span>
+              </button>
+            </div>
+          </template>
+        </div>
+        <div x-show="networkSettings && networkSettings.read_only" class="pt-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2" x-text="t('controls.net_read_only')"></div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+            <template x-for="[k, label] in [['mlo_mode','net_mlo'],['power_saving','net_power_saving'],['nat_port_randomization','net_nat_random'],['is_bridge_mode','net_bridge'],['dns_mode','net_dns_mode'],['premium_status','net_plus']]" :key="k">
+              <div class="flex justify-between gap-2 rounded-lg bg-slate-100/60 dark:bg-white/5 px-3 py-2">
+                <span class="text-slate-600 dark:text-slate-400" x-text="t('controls.' + label)"></span>
+                <span class="font-mono text-slate-900 dark:text-white" x-text="formatNetworkReadOnly(networkSettings && networkSettings.read_only ? networkSettings.read_only[k] : null)"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         <!-- 1. Smart Guest Wi-Fi & Dynamic QR Code (Top-Left) -->

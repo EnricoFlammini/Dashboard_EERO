@@ -7,7 +7,7 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 |---|---|---|---|---|---|
 | 1 | Per-node wired connections + LLDP topology | `eeros/{id}/connections` | todo | todo | port/LLDP already parsed in `mesh.py`; add a wiring view |
 | 2 | Network + per-device transfer stats | `networks/{id}/transfer`, `devices/{mac}/transfer` | todo | todo | today only `data_usage` is used |
-| 3 | Native settings toggles | `PUT networks/{id}/settings`, `PUT networks/{id}/dns` | **done** | todo | `GET/PUT /api/network/settings`; old `POST /advanced` was a stub that never wrote |
+| 3 | Native settings toggles | `PUT networks/{id}/settings`, `PUT networks/{id}/dns` | **done** | **done** | Settings > Controls & Guests card; `GET/PUT /api/network/settings`; old `POST /advanced` was a stub that never wrote |
 | 4 | DNS policies (ad/malware block, content filters) | `dns_policies`, `premium_dns` | - | - | eero Plus only |
 | 5 | Block / unblock device | `blacklist` | - | - | |
 | 6 | Thread / Matter status | `thread` | - | - | |

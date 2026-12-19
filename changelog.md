@@ -10,7 +10,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Toggle nativi eero via API (`app/services/eero/network.py`, `app/routers/network.py`, `tests/test_eero_ui_parity_settings.py`):**
   * Corretto `POST /api/network/advanced`, che era uno stub: rispondeva `success` senza scrivere nulla sul cloud eero. Ora applica davvero le modifiche.
   * Nuovi `GET /api/network/settings` e `PUT /api/network/settings` per UPnP, Band Steering, WPA3, SQM, Thread, IPv6 upstream e DNS caching (`PUT networks/{id}/settings` e `PUT networks/{id}/dns`), con campi in sola lettura (`mlo_mode`, `power_saving`, `nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `premium_status`). Gli alias legacy (`ipv6_enabled`, `upnp_enabled`, `band_steering_enabled`) restano accettati.
-  * Da verificare: i payload di scrittura derivano da documentazione della community e non sono ancora stati provati su una rete reale. Pannello UI, vista cablaggio per nodo (LLDP) e statistiche di trasferimento sono in lavorazione.
+  * Da verificare: i payload di scrittura derivano da documentazione della community e non sono ancora stati provati su una rete reale. Aggiunta in Impostazioni > Controlli & Ospiti la card **Impostazioni rete eero** (interruttori accessibili con permesso `action_manage_rules`, campi eero in sola lettura, 9 lingue). Vista cablaggio per nodo (LLDP) e statistiche di trasferimento sono in lavorazione.
 
 ## [1.8.0 Build 4] - 2026-12-13
 
