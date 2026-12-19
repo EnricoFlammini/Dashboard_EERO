@@ -372,9 +372,44 @@ get latestSpeedtest() {
       if (eero.connected_clients_count !== undefined) return eero.connected_clients_count;
       return (this.devices || []).filter(d => d.connected && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length;
     },
-    nodeClientPercent(eero) {
-      const max = Math.max(1, ...(this.eeros || []).map(e => this.nodeClientCount(e)));
-      return Math.round((this.nodeClientCount(eero) / max) * 100);
+    // Connected clients of a node: ring share of the whole network + one dot per client coloured by link type.
+    nodeClientBreakdown(eero) {
+      const mine = (this.devices || []).filter(d => d.connected
+        && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name));
+      const kindOf = (d) => {
+        if (d.is_guest) return 'guest';
+        if (d.connection_type === 'wired' || d.wireless === false) return 'wired';
+        const f = String((d.interface && d.interface.frequency) || '');
+        if (f.startsWith('6')) return 'wifi6';
+        if (f.startsWith('5')) return 'wifi5';
+        if (f.startsWith('2')) return 'wifi24';
+        return 'wifi';
+      };
+      const order = ['wired', 'wifi6', 'wifi5', 'wifi24', 'wifi', 'guest'];
+      const counts = {};
+      mine.forEach(d => { const k = kindOf(d); counts[k] = (counts[k] || 0) + 1; });
+      const reported = eero.connected_clients_count !== undefined ? eero.connected_clients_count : mine.length;
+      const totalAll = (this.devices || []).filter(d => d.connected).length;
+      const MAX_DOTS = 24;
+      const dots = [];
+      order.forEach(k => { for (let n = 0; n < (counts[k] || 0); n++) dots.push(k); });
+      return {
+        total: reported,
+        share: totalAll > 0 ? Math.min(100, Math.round((reported / totalAll) * 100)) : 0,
+        dots: dots.slice(0, MAX_DOTS),
+        more: Math.max(0, dots.length - MAX_DOTS),
+        legend: order.filter(k => counts[k]).map(k => ({ kind: k, count: counts[k] })),
+      };
+    },
+    clientDotClass(kind) {
+      return ({
+        wired: 'bg-emerald-400',
+        wifi6: 'bg-violet-500',
+        wifi5: 'bg-sky-500',
+        wifi24: 'bg-amber-400',
+        wifi: 'bg-slate-400',
+        guest: 'bg-transparent ring-2 ring-fuchsia-400',
+      })[kind] || 'bg-slate-400';
     },
     nodeTraffic(eero) {
       const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
