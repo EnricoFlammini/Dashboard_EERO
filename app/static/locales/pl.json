@@ -756,6 +756,9 @@
     "net_nat_random": "Randomizacja portów NAT",
     "net_bridge": "Tryb bridge",
     "net_dns_mode": "Tryb DNS",
+    "net_ddns": "Dynamiczny DNS",
+    "net_flags": "Flagi tymczasowe",
+    "net_backup": "Internet zapasowy",
     "net_plus": "eero Plus",
     "net_on": "Wł.",
     "net_off": "Wył."

@@ -334,6 +334,29 @@ class EeroNetworkMixin:
     }
 
     @staticmethod
+    def _summarize_ddns(v: Any) -> Optional[str]:
+        """Dynamic DNS: 'subdomain (on/off)' tollerante alla forma (bool o dict)."""
+        if isinstance(v, bool):
+            return "on" if v else "off"
+        if isinstance(v, dict):
+            name = v.get("subdomain") or v.get("hostname") or v.get("domain")
+            en = v.get("enabled")
+            state = "on" if en is True else "off" if en is False else None
+            parts = [str(x) for x in (name, state) if x]
+            return " - ".join(parts) or None
+        return None
+
+    @staticmethod
+    def _summarize_flags(v: Any) -> Optional[str]:
+        """temporary_flags (es. hide_5ghz): elenca i flag attivi."""
+        if isinstance(v, dict):
+            active = [str(k) for k, val in v.items() if val not in (False, None, 0, "", {}, [])]
+            return ", ".join(active) if active else "none"
+        if isinstance(v, list):
+            return ", ".join(str(x) for x in v) if v else "none"
+        return None
+
+    @staticmethod
     def _extract_network_settings(net: Dict[str, Any]) -> Dict[str, Any]:
         """Estrae i toggle nativi dal network object (None = campo non riportato da eero)."""
         def _flag(*keys: str) -> Optional[bool]:
@@ -361,6 +384,9 @@ class EeroNetworkMixin:
                 "is_bridge_mode": net.get("is_bridge_mode"),
                 "dns_mode": dns.get("mode"),
                 "premium_status": net.get("premium_status"),
+                "ddns": EeroNetworkMixin._summarize_ddns(net.get("ddns")),
+                "temporary_flags": EeroNetworkMixin._summarize_flags(net.get("temporary_flags")),
+                "backup_internet": net.get("backup_internet_enabled") if isinstance(net.get("backup_internet_enabled"), bool) else None,
             },
         }
 

@@ -756,6 +756,9 @@
     "net_nat_random": "Randomizzazione porte NAT",
     "net_bridge": "Modalità bridge",
     "net_dns_mode": "Modalità DNS",
+    "net_ddns": "DNS dinamico",
+    "net_flags": "Flag temporanei",
+    "net_backup": "Internet di backup",
     "net_plus": "eero Plus",
     "net_on": "Attivo",
     "net_off": "Disattivo"

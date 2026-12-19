@@ -756,6 +756,9 @@
     "net_nat_random": "Τυχαιοποίηση θυρών NAT",
     "net_bridge": "Λειτουργία bridge",
     "net_dns_mode": "Λειτουργία DNS",
+    "net_ddns": "Δυναμικό DNS",
+    "net_flags": "Προσωρινές σημαίες",
+    "net_backup": "Εφεδρικό διαδίκτυο",
     "net_plus": "eero Plus",
     "net_on": "Ενεργό",
     "net_off": "Ανενεργό"

@@ -6,6 +6,8 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 
 ## [Non rilasciato] - in sviluppo (branch `feat/eero-ui-parity`)
 
+- **Impostazioni di rete (sola lettura)**: la scheda mostra anche DNS dinamico, flag temporanei (es. nascondi 5 GHz) e Internet di backup, se riportati da eero.
+
 ### Parità UI con l'app eero: impostazioni native di rete (tracker: [docs/eero-ui-parity.md](docs/eero-ui-parity.md))
 * **Toggle nativi eero via API (`app/services/eero/network.py`, `app/routers/network.py`, `tests/test_eero_ui_parity_settings.py`):**
   * Corretto `POST /api/network/advanced`, che era uno stub: rispondeva `success` senza scrivere nulla sul cloud eero. Ora applica davvero le modifiche.

@@ -30,6 +30,20 @@ class TestExtract(unittest.TestCase):
         self.assertIs(s["dns_caching"], True)
         self.assertEqual(s["read_only"]["premium_status"], "active")
 
+    def test_ddns_flags_backup(self):
+        s = EeroClient._extract_network_settings({
+            "ddns": {"enabled": True, "subdomain": "home.eero.online"},
+            "temporary_flags": {"hide_5ghz": True, "other": False},
+            "backup_internet_enabled": True,
+        })
+        ro = s["read_only"]
+        self.assertEqual(ro["ddns"], "home.eero.online - on")
+        self.assertEqual(ro["temporary_flags"], "hide_5ghz")
+        self.assertIs(ro["backup_internet"], True)
+        empty = EeroClient._extract_network_settings({})["read_only"]
+        self.assertIsNone(empty["ddns"])
+        self.assertIsNone(empty["temporary_flags"])
+
     def test_legacy_demo_keys_and_missing(self):
         s = EeroClient._extract_network_settings({"upnp_enabled": False, "ipv6_enabled": True})
         self.assertIs(s["upnp"], False)
