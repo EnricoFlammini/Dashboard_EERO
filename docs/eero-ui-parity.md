@@ -29,7 +29,7 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 
 ## Open verification (needs a real network)
 * **#3 writes:** verified 2026-12-19 on a real network: `PUT networks/{id}/dns` and `GET .../dns` return 404, so DNS caching is read-only here.
-  `PUT networks/{id}/settings` returns 200 for a no-op body, but a real flip of upnp/band_steering/wpa3/sqm/thread/ipv6_upstream is still unverified.
+  `PUT networks/{id}/settings` returns 200 for a no-op body, and a real flip of `band_steering` (off, re-read, back on) round-tripped correctly on 2026-12-19. upnp/wpa3/sqm/thread/ipv6_upstream use the same route but are not individually verified.
 * **#2 cloud totals:** `GET networks/{id}/transfer` returned no data on a real Plus network (2026-12-19), so the UI shows summed client counters. `summarize_transfer()` accepts several plausible shapes and the UI
   falls back to summed client counters when it finds none. Call `GET /api/network/transfer?include_raw=true` on a real network to see the payload.
 * Non-English strings for the new cards were written by Claude; a native speaker should review them.
