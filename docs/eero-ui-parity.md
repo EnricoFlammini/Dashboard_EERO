@@ -6,7 +6,7 @@ Branch: `feat/eero-ui-parity` (from `1.8.0`, build 4).
 Show in the dashboard the eero-app / cloud-API features it does not surface yet, starting with the free-tier ones whose
 data we already receive. Rules for this branch:
 * Prefer data eero already returns (no new cloud calls, no extra polling) over new endpoints.
-* New UI strings are English-only for now (other languages fall back to English); every feature gets unit tests and a demo-mode fixture.
+* Every UI string goes into all 9 locale catalogs; every feature gets unit tests and a demo-mode fixture.
 * Writes to the live network are only enabled once the payload has been verified on a real network.
 * Changelog (IT), release-notes summaries (EN/IT), README (EN/IT) and this tracker are updated with each feature.
 
@@ -30,7 +30,7 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 ## Open verification (needs a real network)
 * **#3 writes:** verified 2026-12-19 on a real network: `PUT networks/{id}/dns` and `GET .../dns` return 404, so DNS caching was dropped as a toggle and is shown read-only.
   `PUT networks/{id}/settings` returns 200 for a no-op body, and a real flip of `band_steering` (off, re-read, back on) round-tripped correctly on 2026-12-19. upnp/wpa3/sqm/thread/ipv6_upstream use the same route but are not individually verified.
-* **Locales:** the new strings exist in English only. Other languages fall back to English until they are translated.
+* **Locales:** all new strings are in the 9 catalogs. The non-English wording was written by Claude and needs a native-speaker review.
 
 ## Details
 **#1** eero returns per port: `hasCarrier`, `speed` (`P1000`...), `isWanPort`, `neighbor` (eero node and its port), `lldpInfo`
