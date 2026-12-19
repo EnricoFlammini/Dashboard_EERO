@@ -293,36 +293,11 @@ class EeroNetworkMixin:
             return {"status": "success", "message": tr("eero.network_reboot_sent")}
 
 
-    async def get_network_transfer(self) -> Dict[str, Any]:
-        """GET networks/{id}/transfer, cached 5 min. Returns {"supported": bool, "totals": {...}|None, "raw": ...}."""
-        import time
-        from app.services.eero.transfer import summarize_transfer
-        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_") or self.is_demo_mode:
-            return {"supported": False, "totals": None, "raw": None}
-        net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
-        if not net_id:
-            return {"supported": False, "totals": None, "raw": None}
-        cached = getattr(self, "_transfer_cache", None)
-        if cached and cached[0] == net_id and time.time() - cached[1] < 300:
-            return cached[2]
-        result: Dict[str, Any] = {"supported": False, "totals": None, "raw": None}
-        try:
-            async with self._client_session() as client:
-                resp = await client.get(f"{EERO_API_BASE}/networks/{net_id}/transfer", headers=self._get_headers())
-                if resp.status_code == 200:
-                    raw = resp.json().get("data")
-                    result = {"supported": True, "totals": summarize_transfer(raw), "raw": raw}
-        except Exception as e:
-            logger.debug(f"Network transfer endpoint unavailable: {e}")
-        self._transfer_cache = (net_id, time.time(), result)
-        return result
-
     # =========================================================================
-    # NATIVE eero SETTINGS (UPnP, band steering, WPA3, SQM, Thread, IPv6, DNS caching)
+    # NATIVE eero SETTINGS (UPnP, band steering, WPA3, SQM, Thread, IPv6)
     # =========================================================================
     # Boolean toggles the eero app exposes. Key = name used by the dashboard API and by the
-    # eero network object; value = where the write goes. "settings" -> PUT /networks/{id}/settings,
-    # "dns" -> PUT /networks/{id}/dns (the caching flag lives under network.dns).
+    # eero network object; value = where the write goes ("settings" -> PUT /networks/{id}/settings).
     NETWORK_SETTING_TARGETS: Dict[str, str] = {
         "upnp": "settings",
         "band_steering": "settings",
@@ -330,7 +305,6 @@ class EeroNetworkMixin:
         "sqm": "settings",
         "thread": "settings",
         "ipv6_upstream": "settings",
-        "dns_caching": "dns",
     }
 
     @staticmethod
@@ -367,7 +341,6 @@ class EeroNetworkMixin:
             return None
 
         dns = net.get("dns") if isinstance(net.get("dns"), dict) else {}
-        caching = dns.get("caching")
         return {
             "upnp": _flag("upnp", "upnp_enabled"),
             "band_steering": _flag("band_steering", "band_steering_enabled"),
@@ -375,7 +348,6 @@ class EeroNetworkMixin:
             "sqm": _flag("sqm"),
             "thread": _flag("thread"),
             "ipv6_upstream": _flag("ipv6_upstream", "ipv6_enabled"),
-            "dns_caching": caching if isinstance(caching, bool) else None,
             # Sola lettura: riportati da eero ma non modificabili da qui
             "read_only": {
                 "mlo_mode": net.get("mlo_mode"),
@@ -383,7 +355,6 @@ class EeroNetworkMixin:
                 "nat_port_randomization": net.get("nat_port_randomization"),
                 "is_bridge_mode": net.get("is_bridge_mode"),
                 "dns_mode": dns.get("mode"),
-                "dns_caching": caching if isinstance(caching, bool) else None,
                 "premium_status": net.get("premium_status"),
                 "ddns": EeroNetworkMixin._summarize_ddns(net.get("ddns")),
                 "temporary_flags": EeroNetworkMixin._summarize_flags(net.get("temporary_flags")),
@@ -405,9 +376,7 @@ class EeroNetworkMixin:
         if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_"):
             net = self._demo_state["network"]
             for key, value in changes.items():
-                if key == "dns_caching":
-                    net.setdefault("dns", {})["caching"] = bool(value)
-                else:
+                if True:
                     net[key] = bool(value)
                     # chiavi legacy dei fixture demo
                     legacy = {"upnp": "upnp_enabled", "band_steering": "band_steering_enabled", "ipv6_upstream": "ipv6_enabled"}.get(key)
@@ -415,16 +384,12 @@ class EeroNetworkMixin:
                         net[legacy] = bool(value)
             return await self.get_network_settings()
 
-        if "dns_caching" in changes:
-            # Verified on a real network (2026-12-19): PUT/GET networks/{id}/dns answer 404.
-            raise ValueError("dns_caching cannot be changed through the eero API")
         net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
         if not net_id:
             raise RuntimeError("No active eero network")
-        payloads: Dict[str, Dict[str, Any]] = {"settings": {}, "dns": {}}
+        payloads: Dict[str, Dict[str, Any]] = {"settings": {}}
         for key, value in changes.items():
-            target = self.NETWORK_SETTING_TARGETS[key]
-            payloads[target]["caching" if key == "dns_caching" else key] = bool(value)
+            payloads[self.NETWORK_SETTING_TARGETS[key]][key] = bool(value)
 
         async with self._client_session() as client:
             for target, body in payloads.items():

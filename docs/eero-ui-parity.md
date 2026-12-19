@@ -6,7 +6,7 @@ Branch: `feat/eero-ui-parity` (from `1.8.0`, build 4).
 Show in the dashboard the eero-app / cloud-API features it does not surface yet, starting with the free-tier ones whose
 data we already receive. Rules for this branch:
 * Prefer data eero already returns (no new cloud calls, no extra polling) over new endpoints.
-* Every UI string goes into all 9 locale catalogs; every feature gets unit tests and a demo-mode fixture.
+* New UI strings are English-only for now (other languages fall back to English); every feature gets unit tests and a demo-mode fixture.
 * Writes to the live network are only enabled once the payload has been verified on a real network.
 * Changelog (IT), release-notes summaries (EN/IT), README (EN/IT) and this tracker are updated with each feature.
 
@@ -16,7 +16,7 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 | # | Feature | API | Backend | UI | Notes |
 |---|---|---|---|---|---|
 | 1 | Per-node wiring: ports, link, speed, eero/LLDP neighbours | `ethernet_status.statuses` on each eero (no extra call) | **done** | **done** | `app/services/eero/ports.py`; "Wiring & ports" card on the dashboard |
-| 2 | Network + per-node data transfer | client counters (poller cache) + `networks/{id}/transfer` | **done** | **done** | `app/services/eero/transfer.py`, `GET /api/network/transfer`; cloud payload shape unverified, falls back to client counters |
+| 2 | Network + per-node data transfer | client counters (poller cache) | **done** | **done** | `app/services/eero/transfer.py`, `GET /api/network/transfer`; cloud `transfer` endpoint dropped (returns nothing useful) |
 | 3 | Native settings toggles | `PUT networks/{id}/settings`, `PUT networks/{id}/dns` | **done** | **done** | `GET/PUT /api/network/settings`; card under Settings > Controls & Guests; old `POST /advanced` was a stub |
 | 4 | DNS policies (ad/malware block, content filters) | `dns_policies`, `premium_dns` | - | - | eero Plus only |
 | 5 | Block / unblock device | `blacklist` | **already existed** | **already existed** | pause/block action in `devices.py` predates this branch; nothing to add |
@@ -28,11 +28,9 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 | 11 | Dynamic DNS, outage history | `ddns`, health/outages | DDNS read-only done | DDNS read-only done | outage history not started |
 
 ## Open verification (needs a real network)
-* **#3 writes:** verified 2026-12-19 on a real network: `PUT networks/{id}/dns` and `GET .../dns` return 404, so DNS caching is read-only here.
+* **#3 writes:** verified 2026-12-19 on a real network: `PUT networks/{id}/dns` and `GET .../dns` return 404, so DNS caching was dropped as a toggle and is shown read-only.
   `PUT networks/{id}/settings` returns 200 for a no-op body, and a real flip of `band_steering` (off, re-read, back on) round-tripped correctly on 2026-12-19. upnp/wpa3/sqm/thread/ipv6_upstream use the same route but are not individually verified.
-* **#2 cloud totals:** `GET networks/{id}/transfer` returned no data on a real Plus network (2026-12-19), so the UI shows summed client counters. `summarize_transfer()` accepts several plausible shapes and the UI
-  falls back to summed client counters when it finds none. Call `GET /api/network/transfer?include_raw=true` on a real network to see the payload.
-* Non-English strings for the new cards were written by Claude; a native speaker should review them.
+* **Locales:** the new strings exist in English only. Other languages fall back to English until they are translated.
 
 ## Details
 **#1** eero returns per port: `hasCarrier`, `speed` (`P1000`...), `isWanPort`, `neighbor` (eero node and its port), `lldpInfo`
@@ -42,4 +40,4 @@ Sources: community reverse-engineered API references (eero-client routes, swamp-
 they reset when eero resets them; per-node grouping uses `connected_eero_id`.
 
 **#3** Writable: `upnp`, `band_steering`, `wpa3`, `sqm`, `thread`, `ipv6_upstream`. Read-only: `mlo_mode`, `power_saving`,
-`nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `dns_caching`, `premium_status`.
+`nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `dns_caching`, `premium_status`, `ddns`, `temporary_flags`, `backup_internet`.

@@ -747,8 +747,6 @@
     "net_thread_desc": "Smart-home mesh (Thread / Matter)",
     "net_ipv6": "IPv6",
     "net_ipv6_desc": "Use IPv6 from your ISP",
-    "net_dns_caching": "DNS caching",
-    "net_dns_caching_desc": "Cache DNS answers on the gateway",
     "net_not_reported": "Not reported",
     "net_read_only": "Reported by eero (read only)",
     "net_mlo": "MLO mode",

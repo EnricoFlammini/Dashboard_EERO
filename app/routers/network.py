@@ -41,7 +41,6 @@ class AdvancedSettingsRequest(BaseModel):
     wpa3: Optional[bool] = None
     sqm: Optional[bool] = None
     thread: Optional[bool] = None
-    dns_caching: Optional[bool] = None
     ipv6_enabled: Optional[bool] = None
     upnp_enabled: Optional[bool] = None
     band_steering_enabled: Optional[bool] = None
@@ -201,19 +200,12 @@ async def get_debug_raw():
 
 
 @router.get("/transfer", dependencies=[Depends(require_permission("view_topology"))])
-async def get_network_transfer(include_raw: bool = False):
-    """Totali di trasferimento della rete e per nodo mesh (contatori dei client dalla cache RAM + endpoint cloud transfer)."""
+async def get_network_transfer():
+    """Totali di trasferimento della rete e per nodo mesh (contatori dei client dalla cache RAM)."""
     from app.services.eero.transfer import local_transfer_by_node
     cached = background_poller.get_cached_state()
     local = local_transfer_by_node(cached.get("devices") or [], cached.get("eeros") or [])
-    try:
-        cloud = await eero_client.get_network_transfer()
-    except Exception as e:
-        log_event(logger, logging.WARNING, "log_eero.advanced_fetch_failed", error=str(e))
-        cloud = {"supported": False, "totals": None, "raw": None}
-    if not include_raw:
-        cloud = {k: v for k, v in cloud.items() if k != "raw"}
-    return {"status": "success", "local": local, "cloud": cloud}
+    return {"status": "success", "local": local}
 
 
 @router.get("/eeros", dependencies=[Depends(require_permission("view_topology"))])
@@ -344,7 +336,7 @@ async def generate_random_guest_password():
 @router.get("/advanced", dependencies=[Depends(require_permission("view_rules"))])
 @router.get("/settings", dependencies=[Depends(require_permission("view_rules"))])
 async def get_advanced_settings():
-    """Toggle nativi eero (UPnP, Band Steering, WPA3, SQM, Thread, IPv6, DNS caching) piu' campi in sola lettura."""
+    """Toggle nativi eero (UPnP, Band Steering, WPA3, SQM, Thread, IPv6) piu' campi in sola lettura."""
     try:
         current = await eero_client.get_network_settings()
         return {

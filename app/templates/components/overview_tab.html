@@ -608,7 +608,7 @@
         </div>
       </div>
 
-      <!-- Data transfer (eero UI parity #2): network totals and per-node breakdown from client counters; cloud totals when eero reports them -->
+      <!-- Data transfer (eero UI parity #2): network totals and per-node breakdown from client counters -->
       <div class="glass-panel rounded-2xl p-6 space-y-4" x-show="networkTransfer && networkTransfer.local && networkTransfer.local.nodes.length">
         <div class="border-b border-black/[0.06] dark:border-white/5 pb-3">
           <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('dashboard.transfer_title')"></h3>
@@ -617,11 +617,11 @@
         <div class="grid grid-cols-2 gap-3 text-sm" x-show="networkTransfer">
           <div class="rounded-xl bg-slate-100/60 dark:bg-white/5 px-4 py-3">
             <div class="text-[11px] uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_download')"></div>
-            <div class="text-xl font-bold font-mono text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes((networkTransfer && networkTransfer.cloud && networkTransfer.cloud.totals) ? networkTransfer.cloud.totals.download_bytes : networkTransfer.local.download_bytes)"></div>
+            <div class="text-xl font-bold font-mono text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(networkTransfer.local.download_bytes)"></div>
           </div>
           <div class="rounded-xl bg-slate-100/60 dark:bg-white/5 px-4 py-3">
             <div class="text-[11px] uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_upload')"></div>
-            <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400" x-text="'↑ ' + formatBytes((networkTransfer && networkTransfer.cloud && networkTransfer.cloud.totals) ? networkTransfer.cloud.totals.upload_bytes : networkTransfer.local.upload_bytes)"></div>
+            <div class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400" x-text="'↑ ' + formatBytes(networkTransfer.local.upload_bytes)"></div>
           </div>
         </div>
         <div class="space-y-2">

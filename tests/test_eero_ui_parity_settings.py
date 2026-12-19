@@ -27,7 +27,6 @@ class TestExtract(unittest.TestCase):
         s = EeroClient._extract_network_settings(LIVE)
         self.assertIs(s["upnp"], True)
         self.assertIs(s["thread"], False)
-        self.assertIs(s["dns_caching"], True)
         self.assertEqual(s["read_only"]["premium_status"], "active")
 
     def test_ddns_flags_backup(self):
@@ -49,7 +48,6 @@ class TestExtract(unittest.TestCase):
         self.assertIs(s["upnp"], False)
         self.assertIs(s["ipv6_upstream"], True)
         self.assertIsNone(s["wpa3"])
-        self.assertIsNone(s["dns_caching"])
 
 
 class TestRequestAliases(unittest.TestCase):
@@ -67,9 +65,8 @@ class TestUpdate(unittest.TestCase):
         c._is_demo_active = True
         with mock.patch("app.services.eero.network.settings") as st:
             st.demo_mode = True
-            out = asyncio.run(c.update_network_settings({"wpa3": True, "dns_caching": False, "upnp": False}))
+            out = asyncio.run(c.update_network_settings({"wpa3": True, "upnp": False}))
         self.assertIs(out["wpa3"], True)
-        self.assertIs(out["dns_caching"], False)
         self.assertIs(out["upnp"], False)
 
     def test_unknown_key_rejected(self):
@@ -104,10 +101,6 @@ class TestUpdate(unittest.TestCase):
         urls = {u.rsplit("/networks/", 1)[1]: b for u, b in calls}
         self.assertEqual(urls["123/settings"], {"sqm": False})
         self.assertNotIn("123/dns", urls)
-        with mock.patch("app.services.eero.network.settings") as st:
-            st.demo_mode = False
-            with self.assertRaises(ValueError):
-                asyncio.run(c.update_network_settings({"dns_caching": False}))
 
 
 if __name__ == "__main__":
