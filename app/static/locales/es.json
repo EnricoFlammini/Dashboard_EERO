@@ -1846,5 +1846,23 @@
     "stage_startup_failed": "Error al iniciar. Revisa los registros del contenedor y reinicia el panel.",
     "auto_reload": "Esta página se recarga sola en cuanto el panel esté listo.",
     "elapsed": "En curso desde hace {seconds}s"
+  },
+  "kiosk": {
+    "online": "En línea",
+    "offline": "Sin conexión",
+    "stale": "Desactualizado",
+    "health": "Índice de salud",
+    "download": "Descarga",
+    "upload": "Subida",
+    "clients": "Clientes",
+    "guests": "Invitados",
+    "mesh_nodes": "Nodos Mesh",
+    "last_speedtest": "Último test de velocidad",
+    "no_speedtest": "Sin resultados",
+    "updated": "Actualizado",
+    "offline_error": "Error de conexión",
+    "open_full": "Abrir panel completo →",
+    "auth_title": "Autenticación requerida",
+    "auth_desc": "Configura WIDGET_TOKEN y añade ?token=TU_TOKEN en la URL, o inicia sesión en el panel principal."
   }
 }

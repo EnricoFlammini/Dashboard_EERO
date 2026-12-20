@@ -70,6 +70,8 @@ try:
         cors_origins: str = os.getenv("CORS_ORIGINS", "")
         # Extra origins allowed to embed the dashboard in an iframe (CSP frame-ancestors, Issue #116)
         frame_ancestors: str = os.getenv("FRAME_ANCESTORS", "")
+        # Optional read-only token allowing /api/widget/summary and /metrics when REQUIRE_LOCAL_AUTH=true (Issue #116)
+        widget_token: str = os.getenv("WIDGET_TOKEN", "")
 
         # Auto-Update & Docker Integration
         docker_socket_path: str = os.getenv("DOCKER_SOCKET_PATH", "/var/run/docker.sock")
@@ -204,6 +206,7 @@ except ImportError:
             self.update_check_interval_hours = int(os.getenv("UPDATE_CHECK_INTERVAL_HOURS", "6"))
             self.cors_origins = os.getenv("CORS_ORIGINS", "")
             self.frame_ancestors = os.getenv("FRAME_ANCESTORS", "")
+            self.widget_token = os.getenv("WIDGET_TOKEN", "")
             self.admin_user = os.getenv("ADMIN_USER", "admin")
             self.admin_password = os.getenv("ADMIN_PASSWORD", "")
             self.require_local_auth = os.getenv("REQUIRE_LOCAL_AUTH", "false").lower() in ("true", "1", "yes")

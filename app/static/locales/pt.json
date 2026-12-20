@@ -1846,5 +1846,23 @@
     "stage_startup_failed": "Falha ao iniciar. Verifique os registos do contentor e reinicie o painel.",
     "auto_reload": "Esta página recarrega sozinha assim que o painel estiver pronto.",
     "elapsed": "Em curso há {seconds}s"
+  },
+  "kiosk": {
+    "online": "Online",
+    "offline": "Offline",
+    "stale": "Desatualizado",
+    "health": "Índice de Saúde",
+    "download": "Download",
+    "upload": "Upload",
+    "clients": "Clientes",
+    "guests": "Convidados",
+    "mesh_nodes": "Nós Mesh",
+    "last_speedtest": "Último teste de velocidade",
+    "no_speedtest": "Sem resultado",
+    "updated": "Atualizado",
+    "offline_error": "Erro de ligação",
+    "open_full": "Abrir painel completo →",
+    "auth_title": "Autenticação necessária",
+    "auth_desc": "Defina WIDGET_TOKEN e passe ?token=SEU_TOKEN no URL, ou inicie sessão no painel principal."
   }
 }

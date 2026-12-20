@@ -17,7 +17,12 @@ from app import i18n
 from app.i18n import log_event
 from app.config import settings
 from app.services.demo_i18n import is_demo_source_language, localize_demo_payload
-from app.routers.dependencies import get_current_user_optional, require_permission
+from app.routers.dependencies import (
+    get_current_user_optional,
+    is_valid_widget_token_request,
+    require_permission,
+    require_widget_or_permission,
+)
 from app.routers import (
     analytics, auth, automations, devices, local_auth, logs, manual,
     metrics, network, profiles, schedules, speedtest, system, users, widget
@@ -302,6 +307,8 @@ async def enforce_local_auth(request: Request, call_next):
     if getattr(settings, "require_local_auth", False):
         path = request.url.path
         if (path.startswith("/api/") or path == "/metrics") and (request.method, path) not in _LOCAL_AUTH_PUBLIC_ROUTES:
+            if is_valid_widget_token_request(request):
+                return await call_next(request)
             user = await get_current_user_optional(request)
             if not user:
                 return JSONResponse(
@@ -394,12 +401,30 @@ async def get_iot_night_anomalies_root_alias(limit: int = 50, days: int = 7):
     return await get_iot_night_anomalies(limit=limit, days=days)
 
 
-@app.get("/metrics", dependencies=[Depends(require_permission("view_topology"))])
+@app.get("/metrics", dependencies=[Depends(require_widget_or_permission("view_topology"))])
 async def prometheus_metrics_root():
     """Endpoint standard Prometheus / OpenMetrics per lo scraping dei dati di telemetria."""
     from app.routers.metrics import generate_prometheus_metrics
     content = await generate_prometheus_metrics()
     return Response(content=content, media_type="text/plain; version=0.0.4; charset=utf-8")
+
+
+@app.get("/kiosk", response_class=HTMLResponse)
+@app.get("/widget", response_class=HTMLResponse)
+async def kiosk_page(request: Request):
+    """Serve the ultra-lightweight Kiosk / Wall-Display / iFrame widget view (Issue #116)."""
+    return templates.TemplateResponse(
+        request=request,
+        name="kiosk.html",
+        context={
+            "app_name": settings.app_name,
+            "app_version": settings.app_version,
+            "build_number": settings.build_number,
+            "full_version": settings.full_version,
+            "default_language": i18n.get_system_language(),
+            "supported_languages": list(i18n.SUPPORTED_LANGUAGES),
+        },
+    )
 
 
 @app.get("/settings/updates", response_class=HTMLResponse)

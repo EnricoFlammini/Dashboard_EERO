@@ -5,6 +5,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.1 Build 1] - In sviluppo
+### Vista Kiosk / Widget Compatta & Token Read-Only `WIDGET_TOKEN` (Issue #116)
+* **Nuova vista `/kiosk` e `/widget` (`app/templates/kiosk.html`, `app/main.py`, 9 lingue):** Pagina HTML ultra-leggera priva di sidebar/modali ottimizzata per tablet/iPad a parete e iframe (`?compact=1`, `?refresh=5..300`, `?theme=dark|light`, `?lang=`, `?token=`), alimentata da `GET /api/widget/summary` (zero chiamate cloud) con gestione chiara dello stato `401`.
+* **Token opzionale read-only `WIDGET_TOKEN` (`app/config.py`, `app/routers/dependencies.py`, `app/main.py`, `app/routers/widget.py`, `app/routers/metrics.py`):** Quando `REQUIRE_LOCAL_AUTH=true`, consente l'accesso in sola lettura tramite `Authorization: Bearer`, `X-Widget-Token` o `?token=` esclusivamente alle rotte in allowlist (`/api/widget/summary`, `/metrics`, `/api/metrics/prometheus`, `/api/metrics/export`) con confronto constant-time `hmac.compare_digest` (`tests/test_issue_116_kiosk_and_token.py`).
+
 ### Fondamenta Multi-Piattaforma Core (`sys._MEIPASS`, `DATA_DIR` OS-standard & Rilevamento Runtime - Issue #118)
 * **Risoluzione centralizzata dei percorsi (`app/paths.py`, `app/config.py`, `app/main.py`, `app/i18n.py`, `app/services/updater.py`):** Supporto trasparente ai bundle PyInstaller (`sys.frozen` / `sys._MEIPASS`) per `static/`, `templates/`, `i18n_locales/`, `BUILD_NUMBER` e `changelog.md`, evitando `mkdir()` su directory read-only in modalità frozen.
 * **Directory dati standard per sistema operativo (`get_default_data_dir()`):** Fallback automatico quando `DATA_DIR` non è impostato (priorità: `DATA_DIR` → container `/data` HA Add-on o `/app/data` → `./data` locale esistente → `%APPDATA%\eero-dashboard` su Windows, `~/Library/Application Support/eero-dashboard` su macOS, `/var/lib/eero-dashboard` se scrivibile sotto `systemd` oppure `$XDG_DATA_HOME/eero-dashboard` / `~/.local/share/eero-dashboard` su Linux).

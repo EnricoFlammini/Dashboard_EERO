@@ -1846,5 +1846,23 @@
     "stage_startup_failed": "Avvio non riuscito. Controlla i log del container, poi riavvia la dashboard.",
     "auto_reload": "La pagina si ricarica da sola appena la dashboard è pronta.",
     "elapsed": "In corso da {seconds}s"
+  },
+  "kiosk": {
+    "online": "Online",
+    "offline": "Offline",
+    "stale": "Dati obsoleti",
+    "health": "Indice di Salute",
+    "download": "Download",
+    "upload": "Upload",
+    "clients": "Client",
+    "guests": "Ospiti",
+    "mesh_nodes": "Nodi Mesh",
+    "last_speedtest": "Ultimo Speed Test",
+    "no_speedtest": "Nessun risultato",
+    "updated": "Aggiornato",
+    "offline_error": "Errore di connessione",
+    "open_full": "Apri dashboard completa →",
+    "auth_title": "Autenticazione richiesta",
+    "auth_desc": "Imposta WIDGET_TOKEN e passa ?token=IL_TUO_TOKEN nell'URL, oppure accedi alla dashboard principale."
   }
 }

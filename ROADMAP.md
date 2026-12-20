@@ -1071,7 +1071,7 @@ gantt
 
 #### 3. 🖥️ Supporto Embed Dashboard Homelab & Vista Kiosk (Issue #116 — @stevehoek, PR #147, PR #155 — @todddube)
 - [x] **Configurazione Flessibile iFrame (`X-Frame-Options` / CSP `frame-ancestors`):** Introduzione della variabile d'ambiente `FRAME_ANCESTORS` per consentire l'embed sicuro in dashboard esterne come Homarr, Dashy, Flame o Glance mantenendo `SameSite=Lax` e protezione anti-injection CSP (Issue #116, PR #147).
-- [ ] **Vista Kiosk / Widget Compatta (`/kiosk` / `/widget`):** Interfaccia SPA ultra-leggera priva di sidebar ed elementi superflui, ottimizzata per vecchi iPad a parete o display touch, con valutazione di un token opzionale read-only `WIDGET_TOKEN` (condivisibile con `/metrics`) quando `REQUIRE_LOCAL_AUTH=true` (Issue #116).
+- [x] **Vista Kiosk / Widget Compatta (`/kiosk` / `/widget`):** Interfaccia SPA ultra-leggera (`app/templates/kiosk.html`) priva di sidebar ed elementi superflui, ottimizzata per vecchi iPad a parete, display touch e iframe (`?compact=1`, `?refresh=`, `?theme=`, `?lang=`, 9 lingue), con token opzionale read-only **`WIDGET_TOKEN`** (header `Authorization: Bearer`, `X-Widget-Token` o `?token=`) condiviso tra `/api/widget/summary`, `/metrics`, `/api/metrics/prometheus` e `/api/metrics/export` quando `REQUIRE_LOCAL_AUTH=true` (Issue #116).
 - [x] **Endpoint Summary per Widget:** `GET /api/widget/summary` con metriche essenziali (stato WAN, velocità download/upload, clienti/ospiti, nodi online, health score e ultimo speed test) servito dalla cache RAM del poller senza chiamate cloud e documentato in README e manuale (Issue #116, PR #155).
 
 #### 4. 🔔 Gateway Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (Issue #111 — @richlilly2004) *(Anticipata in v1.8.0)*

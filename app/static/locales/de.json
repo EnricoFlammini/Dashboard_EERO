@@ -1846,5 +1846,23 @@
     "stage_startup_failed": "Start fehlgeschlagen. Prüfe die Container-Logs und starte das Dashboard neu.",
     "auto_reload": "Diese Seite lädt automatisch neu, sobald das Dashboard bereit ist.",
     "elapsed": "Läuft seit {seconds}s"
+  },
+  "kiosk": {
+    "online": "Online",
+    "offline": "Offline",
+    "stale": "Veraltet",
+    "health": "Zustandsindex",
+    "download": "Download",
+    "upload": "Upload",
+    "clients": "Clients",
+    "guests": "Gäste",
+    "mesh_nodes": "Mesh-Knoten",
+    "last_speedtest": "Letzter Speedtest",
+    "no_speedtest": "Noch kein Ergebnis",
+    "updated": "Aktualisiert",
+    "offline_error": "Verbindungsfehler",
+    "open_full": "Vollständiges Dashboard öffnen →",
+    "auth_title": "Authentifizierung erforderlich",
+    "auth_desc": "Setze WIDGET_TOKEN und übergebe ?token=DEIN_TOKEN in der URL oder melde dich im Haupt-Dashboard an."
   }
 }

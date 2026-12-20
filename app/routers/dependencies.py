@@ -3,6 +3,7 @@ Dependency Injection per autenticazione locale e controllo accessi RBAC (v1.6.0 
 Fornisce get_current_user, require_admin e require_permission(perm_key).
 """
 
+import hmac
 import logging
 from typing import Any, Callable, Dict, Optional
 from fastapi import Depends, HTTPException, Request, Response, status
@@ -35,6 +36,28 @@ def _extract_token_from_request(request: Request) -> Optional[str]:
         return query_token.strip()
 
     return None
+
+
+# Read-only endpoints accessible via WIDGET_TOKEN when REQUIRE_LOCAL_AUTH=true (Issue #116)
+_WIDGET_TOKEN_ALLOWED_ROUTES = {
+    ("GET", "/api/widget/summary"),
+    ("GET", "/metrics"),
+    ("GET", "/api/metrics/prometheus"),
+    ("GET", "/api/metrics/export"),
+}
+
+
+def is_valid_widget_token_request(request: Request) -> bool:
+    """Returns True iff WIDGET_TOKEN is configured, route is allowlisted, and the supplied token matches."""
+    configured = str(getattr(settings, "widget_token", "") or "").strip()
+    if not configured:
+        return False
+    if (request.method, request.url.path) not in _WIDGET_TOKEN_ALLOWED_ROUTES:
+        return False
+    candidate = (request.headers.get("X-Widget-Token") or "").strip() or _extract_token_from_request(request)
+    if not candidate:
+        return False
+    return hmac.compare_digest(candidate.encode("utf-8"), configured.encode("utf-8"))
 
 
 def _token_is_cookie_only(request: Request) -> bool:
@@ -173,5 +196,18 @@ def require_permission(perm_key: str) -> Callable:
             )
 
         return None
+
+    return _dependency
+
+
+def require_widget_or_permission(perm_key: str) -> Callable:
+    """Allows read-only access via valid WIDGET_TOKEN on allowlisted routes, else delegates to require_permission."""
+    perm_dep = require_permission(perm_key)
+
+    async def _dependency(request: Request, response: Response) -> Optional[Dict[str, Any]]:
+        if is_valid_widget_token_request(request):
+            return {"username": "widget_token", "is_admin": False, "permissions": [perm_key], "is_widget_token": True}
+        user = await get_current_user_optional(request)
+        return await perm_dep(request, response, user)
 
     return _dependency

@@ -3,6 +3,7 @@
 Below is a summary of the main release highlights. The complete changelog with all technical details is available on GitHub.
 
 ## v1.8.1
+* **Compact Kiosk View & Read-Only `WIDGET_TOKEN` (Issue #116):** Added lightweight `/kiosk` and `/widget` views (no sidebar, `?compact=1`, `?refresh=`, `?theme=`, `?lang=`, `?token=`, 9 languages) backed by `GET /api/widget/summary`, plus optional constant-time `WIDGET_TOKEN` env authentication scoped strictly to `/api/widget/summary`, `/metrics`, `/api/metrics/prometheus`, and `/api/metrics/export` when `REQUIRE_LOCAL_AUTH=true`.
 * **Core Multi-Platform Foundations (Issue #118):** Added centralized `app/paths.py` supporting PyInstaller frozen bundles (`sys._MEIPASS`) and OS-standard `DATA_DIR` defaults (Linux XDG / `systemd`, Windows `%APPDATA%`, macOS `Application Support`, HA Add-on `/data`, Docker `/app/data`); extended runtime detection (`docker`, `kubernetes`, `synology`, `unraid`, `ha_addon`, `systemd`, `desktop`, `pypi`, `local`) with tailored update instructions, data directory display, and 9-language UI strings on the Updates page.
 
 ## v1.8.0

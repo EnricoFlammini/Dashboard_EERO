@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="{{ default_language }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>eero Kiosk</title>
+
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var urlTheme = params.get('theme');
+        var t = (urlTheme === 'dark' || urlTheme === 'light') ? urlTheme : (localStorage.getItem('eero_theme') || 'system');
+        var d = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', d);
+        document.documentElement.style.colorScheme = d ? 'dark' : 'light';
+        var supported = {{ supported_languages | tojson }};
+        var l = params.get('lang') || localStorage.getItem('eero_lang');
+        if (supported.indexOf(l) === -1) {
+          l = supported.indexOf('{{ default_language }}') !== -1 ? '{{ default_language }}' : 'en';
+        }
+        document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230067c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.55a11 11 0 0 1 14.08 0'/><path d='M1.42 9a16 16 0 0 1 21.16 0'/><path d='M8.53 16.11a6 6 0 0 1 6.95 0'/><line x1='12' y1='20' x2='12.01' y2='20'/></svg>">
+  <meta name="theme-color" content="#0067c0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="eero Kiosk">
+
+  <link rel="stylesheet" href="/static/css/fonts.css?v={{ app_version }}.b{{ build_number }}">
+  <script src="/static/vendor/tailwind.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .kiosk-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .compact .hide-compact { display: none !important; }
+    .compact main { padding: 0.75rem !important; gap: 0.75rem !important; }
+    .compact .kpi-value { font-size: 1.75rem !important; line-height: 2rem !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors">
+  <div id="kioskRoot" class="min-h-screen flex flex-col">
+    <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col justify-center gap-4 sm:gap-6">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="networkName" class="text-lg sm:text-2xl font-bold tracking-tight truncate">eero Network</h1>
+            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="statusText">--</span>
+              </span>
+              <span id="staleBadge" class="hidden px-2 py-0.5 rounded-full font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30" data-i18n="stale">Stale</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 hide-compact">
+          <button id="refreshBtn" type="button" class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer" title="Refresh">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button id="themeBtn" type="button" class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer" title="Theme">
+            <span id="themeIcon" class="text-sm leading-none">🌓</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Auth Required Banner -->
+      <div id="authErrorBox" class="hidden kiosk-card rounded-2xl p-6 bg-amber-500/10 border border-amber-500/30 text-sm text-amber-900 dark:text-amber-200 space-y-2">
+        <div class="font-bold text-base" data-i18n="auth_title">Authentication required</div>
+        <p class="text-xs sm:text-sm opacity-90" data-i18n="auth_desc">Set WIDGET_TOKEN and pass ?token=YOUR_TOKEN in the URL, or sign in on the main dashboard.</p>
+      </div>
+
+      <!-- KPI Grid -->
+      <section id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <!-- Health Score -->
+        <div class="kiosk-card rounded-2xl p-4 sm:p-6 bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="health">Health Score</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="healthValue" class="kpi-value tabular text-4xl sm:text-5xl font-extrabold text-emerald-600 dark:text-emerald-400">--</span>
+            <span class="text-sm font-semibold text-slate-400">/100</span>
+          </div>
+        </div>
+
+        <!-- Download Throughput -->
+        <div class="kiosk-card rounded-2xl p-4 sm:p-6 bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="download">Download</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="dlValue" class="kpi-value tabular text-4xl sm:text-5xl font-extrabold text-sky-600 dark:text-sky-400">--</span>
+            <span class="text-sm font-semibold text-slate-400">Mbps</span>
+          </div>
+        </div>
+
+        <!-- Upload Throughput -->
+        <div class="kiosk-card rounded-2xl p-4 sm:p-6 bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="upload">Upload</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="ulValue" class="kpi-value tabular text-4xl sm:text-5xl font-extrabold text-violet-600 dark:text-violet-400">--</span>
+            <span class="text-sm font-semibold text-slate-400">Mbps</span>
+          </div>
+        </div>
+
+        <!-- Connected Clients -->
+        <div class="kiosk-card rounded-2xl p-4 sm:p-6 bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="clients">Clients</div>
+          <div class="flex items-baseline justify-between gap-2 flex-wrap">
+            <span id="clientsValue" class="kpi-value tabular text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">--</span>
+            <span id="guestsBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-500/25"></span>
+          </div>
+        </div>
+
+        <!-- Mesh Nodes -->
+        <div class="kiosk-card rounded-2xl p-4 sm:p-6 bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="mesh_nodes">Mesh Nodes</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="nodesOnline" class="kpi-value tabular text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">--</span>
+            <span id="nodesTotal" class="text-lg font-semibold text-slate-400">/--</span>
+          </div>
+        </div>
+
+        <!-- Last Speed Test -->
+        <div class="kiosk-card rounded-2xl p-4 sm:p-6 bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="last_speedtest">Last Speed Test</div>
+          <div class="space-y-1">
+            <div id="stRates" class="tabular text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">--</div>
+            <div id="stPing" class="tabular text-xs font-mono text-slate-500 dark:text-slate-400"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="hide-compact flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
+        <div class="flex items-center gap-2 font-mono">
+          <span id="updatedAt">--</span>
+          <span id="errorDot" class="hidden text-rose-500 font-sans font-semibold" data-i18n="offline_error">Connection error</span>
+        </div>
+        <a href="/dashboard" class="text-sky-600 dark:text-sky-400 hover:underline font-medium" data-i18n="open_full">Open full dashboard →</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const token = (params.get('token') || '').trim();
+      const refreshSec = Math.min(300, Math.max(5, parseInt(params.get('refresh') || '15', 10) || 15));
+      if (params.get('compact') === '1' || params.get('compact') === 'true') {
+        document.getElementById('kioskRoot').classList.add('compact');
+      }
+
+      const fallbackStrings = {
+        online: 'Online',
+        offline: 'Offline',
+        stale: 'Stale',
+        health: 'Health Score',
+        download: 'Download',
+        upload: 'Upload',
+        clients: 'Clients',
+        guests: 'Guests',
+        mesh_nodes: 'Mesh Nodes',
+        last_speedtest: 'Last Speed Test',
+        no_speedtest: 'No result yet',
+        updated: 'Updated',
+        offline_error: 'Connection error',
+        open_full: 'Open full dashboard →',
+        auth_title: 'Authentication required',
+        auth_desc: 'Set WIDGET_TOKEN and pass ?token=YOUR_TOKEN in the URL, or sign in on the main dashboard.'
+      };
+      let strings = Object.assign({}, fallbackStrings);
+
+      function applyStrings() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (strings[key]) el.textContent = strings[key];
+        });
+      }
+
+      async function loadLocale() {
+        const lang = document.documentElement.lang || 'en';
+        try {
+          const res = await fetch('/static/locales/' + encodeURIComponent(lang) + '.json');
+          if (!res.ok) return;
+          const catalog = await res.json();
+          if (catalog && catalog.kiosk) {
+            strings = Object.assign({}, fallbackStrings, catalog.kiosk);
+            applyStrings();
+          }
+        } catch (e) {}
+      }
+
+      function updateThemeIcon() {
+        const isDark = document.documentElement.classList.contains('dark');
+        document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      }
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        document.documentElement.style.colorScheme = nextDark ? 'dark' : 'light';
+        try { localStorage.setItem('eero_theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+        updateThemeIcon();
+      });
+
+      function fmtRate(v) {
+        const n = Number(v || 0);
+        return n >= 100 ? n.toFixed(0) : n.toFixed(1);
+      }
+
+      async function fetchSummary() {
+        const headers = {};
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        try {
+          const res = await fetch('/api/widget/summary', { headers, cache: 'no-store' });
+          if (res.status === 401 || res.status === 403) {
+            document.getElementById('authErrorBox').classList.remove('hidden');
+            document.getElementById('kpiGrid').classList.add('opacity-40');
+            return;
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          document.getElementById('authErrorBox').classList.add('hidden');
+          document.getElementById('kpiGrid').classList.remove('opacity-40');
+          document.getElementById('errorDot').classList.add('hidden');
+
+          document.getElementById('networkName').textContent = data.network_name || 'eero Network';
+          const online = data.internet === 'online';
+          const badge = document.getElementById('statusBadge');
+          const dot = document.getElementById('statusDot');
+          badge.className = online
+            ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+            : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+          dot.className = online ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse' : 'w-2 h-2 rounded-full bg-rose-500';
+          document.getElementById('statusText').textContent = online ? strings.online : strings.offline;
+          document.getElementById('staleBadge').classList.toggle('hidden', !data.data_stale);
+
+          const score = data.health_score != null ? Math.round(data.health_score) : null;
+          const hEl = document.getElementById('healthValue');
+          hEl.textContent = score != null ? score : '--';
+          hEl.className = 'kpi-value tabular text-4xl sm:text-5xl font-extrabold ' + (
+            score == null ? 'text-slate-400' :
+            score >= 85 ? 'text-emerald-600 dark:text-emerald-400' :
+            score >= 60 ? 'text-amber-500 dark:text-amber-400' :
+            'text-rose-600 dark:text-rose-400'
+          );
+
+          document.getElementById('dlValue').textContent = fmtRate(data.download_mbps);
+          document.getElementById('ulValue').textContent = fmtRate(data.upload_mbps);
+
+          const clients = data.clients || {};
+          document.getElementById('clientsValue').textContent = clients.connected ?? 0;
+          const gBadge = document.getElementById('guestsBadge');
+          if ((clients.guests || 0) > 0) {
+            gBadge.textContent = strings.guests + ': ' + clients.guests;
+            gBadge.classList.remove('hidden');
+          } else {
+            gBadge.classList.add('hidden');
+          }
+
+          const mesh = data.mesh || {};
+          document.getElementById('nodesOnline').textContent = mesh.nodes_online ?? 0;
+          document.getElementById('nodesTotal').textContent = '/' + (mesh.nodes_total ?? 0);
+
+          const st = data.last_speedtest;
+          if (st && st.download_mbps != null) {
+            document.getElementById('stRates').textContent = '↓ ' + fmtRate(st.download_mbps) + '  ↑ ' + fmtRate(st.upload_mbps);
+            document.getElementById('stPing').textContent = (st.ping_ms != null ? st.ping_ms.toFixed(1) + ' ms' : '');
+          } else {
+            document.getElementById('stRates').textContent = strings.no_speedtest;
+            document.getElementById('stPing').textContent = '';
+          }
+
+          const ts = data.updated_at ? new Date(data.updated_at) : new Date();
+          document.getElementById('updatedAt').textContent = strings.updated + ' · ' + ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch (err) {
+          document.getElementById('errorDot').classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', fetchSummary);
+      updateThemeIcon();
+      loadLocale().finally(() => {
+        fetchSummary();
+        setInterval(fetchSummary, refreshSec * 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

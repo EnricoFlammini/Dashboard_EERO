@@ -1846,5 +1846,23 @@
     "stage_startup_failed": "Uruchomienie nie powiodło się. Sprawdź logi kontenera i uruchom panel ponownie.",
     "auto_reload": "Strona odświeży się sama, gdy panel będzie gotowy.",
     "elapsed": "Trwa od {seconds}s"
+  },
+  "kiosk": {
+    "online": "Online",
+    "offline": "Offline",
+    "stale": "Nieaktualne",
+    "health": "Ocena kondycji",
+    "download": "Pobieranie",
+    "upload": "Wysyłanie",
+    "clients": "Klienci",
+    "guests": "Goście",
+    "mesh_nodes": "Węzły Mesh",
+    "last_speedtest": "Ostatni test prędkości",
+    "no_speedtest": "Brak wyniku",
+    "updated": "Zaktualizowano",
+    "offline_error": "Błąd połączenia",
+    "open_full": "Otwórz pełny panel →",
+    "auth_title": "Wymagane uwierzytelnienie",
+    "auth_desc": "Ustaw WIDGET_TOKEN i przekaż ?token=TWÓJ_TOKEN w adresie URL lub zaloguj się w głównym panelu."
   }
 }
