@@ -284,6 +284,26 @@ async fetchPublicIp() {
       }
     },
 
+    dedupeEeros(list) {
+      const out = [];
+      const byKey = new Map();
+      for (const item of (Array.isArray(list) ? list : [])) {
+        if (!item || typeof item !== 'object') continue;
+        const key = String(item.id || item.serial || item.mac_address || item.name || '').trim().toLowerCase();
+        if (!key) {
+          out.push(item);
+          continue;
+        }
+        if (byKey.has(key)) {
+          out[byKey.get(key)] = item;
+        } else {
+          byKey.set(key, out.length);
+          out.push(item);
+        }
+      }
+      return out;
+    },
+
     syncGlobalLedBrightness() {
       if (this.ledBrightnessSaving) return;
       const levels = (this.eeros || [])
@@ -613,7 +633,7 @@ get latestSpeedtest() {
           this.activeNetworkId = data.active_network_id;
           if (data.data) {
             this.network = data.data.network || {};
-            this.eeros = data.data.eeros || [];
+            this.eeros = this.dedupeEeros(data.data.eeros || []);
             this.syncGlobalLedBrightness();
             this.devices = data.data.devices || [];
             this.profiles = data.data.profiles || [];

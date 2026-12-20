@@ -247,6 +247,89 @@ class TestIssue135EchoNodes(unittest.TestCase):
         self.assertEqual(harmony_node["mac_address"], "fc:e9:d8:e6:71:ac")
         self.assertTrue(harmony_node["is_echo_node"])
 
+    def test_echo_builtin_rename_deduplicates_by_id_and_uses_custom_name(self):
+        """Regression: renaming an Echo Built-in device must not emit duplicate nodes with the same ID."""
+        base_eeros = [
+            {"id": "11853450", "name": "Soggiorno", "is_gateway": True, "status": "online", "mac_address": "d0:16:7c:9d:78:a0"},
+        ]
+        stale_known_specs = {
+            "none": {
+                "name": "none",
+                "id": "689fd43a6020",
+                "ip": "192.168.4.38",
+                "mac": "68:9f:d4:3a:60:20",
+                "model": "Amazon Echo (eero Built-in)",
+                "status": "online",
+            }
+        }
+        devices = [
+            {
+                "id": "689fd43a6020",
+                "hostname": "none",
+                "nickname": "none",
+                "custom_name": "Eco Dot",
+                "mac": "68:9f:d4:3a:60:20",
+                "ip": "192.168.4.38",
+                "model": "Amazon Echo (eero Built-in)",
+                "connected": True,
+                "connected_eero_name": "Soggiorno",
+                "is_echo_builtin": True,
+            }
+        ]
+        result = BackgroundPoller.reconcile_echo_extender_nodes(
+            base_eeros, devices, network_details={}, known_specs=stale_known_specs
+        )
+        echo_nodes = [n for n in result if n.get("is_echo_node")]
+        self.assertEqual(len(echo_nodes), 1, f"Expected exactly 1 Echo node, got {echo_nodes}")
+        self.assertEqual(echo_nodes[0]["name"], "Eco Dot")
+        self.assertEqual(echo_nodes[0]["id"], "689fd43a6020")
+        ids = [n["id"] for n in result]
+        self.assertEqual(len(ids), len(set(ids)), f"Duplicate node IDs found: {ids}")
+        self.assertNotIn("none", stale_known_specs)
+        self.assertIn("eco dot", stale_known_specs)
+
+    def test_update_cached_device_metadata_rename_and_disable_echo_builtin(self):
+        poller = BackgroundPoller()
+        poller.cached_network = {}
+        poller.cached_devices = [
+            {
+                "id": "689fd43a6020",
+                "hostname": "none",
+                "nickname": "none",
+                "custom_name": "none",
+                "mac": "68:9f:d4:3a:60:20",
+                "ip": "192.168.4.38",
+                "model": "Amazon Echo (eero Built-in)",
+                "connected": True,
+                "is_echo_builtin": True,
+            }
+        ]
+        poller._known_echo_specs = {
+            "none": {
+                "name": "none",
+                "id": "689fd43a6020",
+                "ip": "192.168.4.38",
+                "mac": "68:9f:d4:3a:60:20",
+                "model": "Amazon Echo (eero Built-in)",
+                "status": "online",
+            }
+        }
+        poller.cached_eeros = [
+            {"id": "11853450", "name": "Soggiorno", "is_gateway": True, "status": "online"},
+            {"id": "689fd43a6020", "name": "none", "is_echo_node": True, "status": "online"},
+        ]
+
+        # Rename: stale "none" disappears and only "Eco Dot" remains
+        poller.update_cached_device_metadata("68:9f:d4:3a:60:20", {"custom_name": "Eco Dot", "is_echo_builtin": True})
+        echo_after_rename = [n for n in poller.cached_eeros if n.get("is_echo_node")]
+        self.assertEqual([n["name"] for n in echo_after_rename], ["Eco Dot"])
+        self.assertEqual(list(poller._known_echo_specs.keys()), ["eco dot"])
+
+        # Disable: Echo node is cleanly removed from cached_eeros and _known_echo_specs
+        poller.update_cached_device_metadata("68:9f:d4:3a:60:20", {"is_echo_builtin": False})
+        self.assertEqual([n for n in poller.cached_eeros if n.get("is_echo_node")], [])
+        self.assertEqual(poller._known_echo_specs, {})
+
 
 
 class TestIssue135FrontendMethodCalls(unittest.TestCase):

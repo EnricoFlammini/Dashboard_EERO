@@ -4,7 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.1 Build 4] - In sviluppo
+## [1.8.1 Build 5] - In sviluppo
+### Fix Nodi Echo Built-in Duplicati & Rinomina `custom_name` (Crash Alpine `x-for` - Issue #135)
+* **Deduplicazione per ID/MAC & priorità `custom_name` (`app/services/poller.py`, `tests/test_issue_135_echo_nodes.py`):** Rinominando un dispositivo Amazon Echo marcato come *eero Built-in* (es. da `"none"` a `"Eco Dot"`), `_known_echo_specs` conservava la voce precedente e la sezione `2b` ignorava `custom_name`, generando **due nodi virtuali con identico `id`/`serial`** che mandavano in crash tutti i loop Alpine `x-for="eero in eeros"` (spostando/nascondendo le card). Ora `reconcile_echo_extender_nodes()` dà priorità a `custom_name`, deduplica per ID e MAC sia in `_known_echo_specs` sia in uscita, e `update_cached_device_metadata()` rimuove subito gli alias obsoleti su rinomina o disattivazione del toggle.
+* **Protezione difensiva frontend (`app/static/js/modules/mesh.js`, `app/static/js/app.js`):** Aggiunto `dedupeEeros()` su `fetchOverview()` e switch rete per evitare chiavi duplicate nei cicli `x-for`. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b5`.
+
 ### Fix Luminosità & Toggle LED su Singolo Nodo (`resources.led_action` - Issue #152)
 * **Risoluzione URL reale `resources.led_action` per singolo nodo (`app/services/eero/mesh.py`, `app/routers/network.py`, `tests/test_issue_152_led_and_profiles.py`):** Mentre *"Tutti i LED"* funzionava già perché passava il nodo completo (`node=e`) con `resources.led_action`, le chiamate su singolo nodo cadevano sul path hardcoded `/2.2/eeros/{id}/led_action` restituendo HTTP `404` sul cloud eero reale. Ora `toggle_eero_led` e `update_eero_led_brightness` inoltrano il nodo dalla cache (`_find_cached_eero`, zero GET extra), e `set_eero_led` / `set_eero_led_brightness` fanno comunque fallback su `get_eeros()` se il nodo non è fornito. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b4`.
 

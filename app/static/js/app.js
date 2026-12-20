@@ -789,7 +789,7 @@ async setTab(tab, updateUrl = true) {
         if (json.status === 'success') {
           this.network = json.data.network || {};
           this.fetchPublicIp();
-          this.eeros = json.data.eeros || [];
+          this.eeros = this.dedupeEeros(json.data.eeros || []);
           this.syncGlobalLedBrightness();
           this.fetchNetworkTransfer();
           this.fetchNetworkThread();
