@@ -4,7 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.1 Build 3] - In sviluppo
+## [1.8.1 Build 4] - In sviluppo
+### Fix Luminosità & Toggle LED su Singolo Nodo (`resources.led_action` - Issue #152)
+* **Risoluzione URL reale `resources.led_action` per singolo nodo (`app/services/eero/mesh.py`, `app/routers/network.py`, `tests/test_issue_152_led_and_profiles.py`):** Mentre *"Tutti i LED"* funzionava già perché passava il nodo completo (`node=e`) con `resources.led_action`, le chiamate su singolo nodo cadevano sul path hardcoded `/2.2/eeros/{id}/led_action` restituendo HTTP `404` sul cloud eero reale. Ora `toggle_eero_led` e `update_eero_led_brightness` inoltrano il nodo dalla cache (`_find_cached_eero`, zero GET extra), e `set_eero_led` / `set_eero_led_brightness` fanno comunque fallback su `get_eeros()` se il nodo non è fornito. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b4`.
+
 ### Fix Controllo Luminosità LED su eero Cloud Reale & Cache Topologia In-Place (Issue #152)
 * **Endpoint `PUT /2.2/eeros/{id}/led_action` (`app/services/eero/mesh.py`):** Rimosso il fallback a `PUT /eeros/{id}` nudo (che sul cloud eero reale rispondeva `200 OK` ignorando silenziosamente `led_brightness`) e instradate le chiamate luminosità/toggle verso `resources.led_action` (`PUT /2.2/eeros/{id}/led_action` con `{"led_brightness": level}` per `1–100%` e `{"led_on": false}` per `0%`, più riaccensione automatica `{"led_on": true}` se il nodo risultava spento). `set_all_leds_brightness()` ora solleva errore invece di restituire un falso `status: "success"` con `count: 0` quando tutti i nodi falliscono.
 * **Aggiornamento cache in-place senza scomparsa dei nodi (`app/services/poller.py`, `app/routers/network.py`):** Aggiunto `background_poller.patch_cached_eero_led()` al posto di `invalidate_cache()` negli endpoint LED così i nodi mesh non spariscono più temporaneamente durante il cambio luminosità.

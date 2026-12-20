@@ -256,11 +256,29 @@ async def reboot_single_eero(eero_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+def _find_cached_eero(eero_id: str) -> Optional[dict]:
+    """Recupera il nodo eero dalla cache del poller senza chiamate cloud aggiuntive."""
+    target = str(eero_id or "").strip().split("/")[-1]
+    if not target:
+        return None
+    for node in background_poller.cached_eeros or []:
+        if not isinstance(node, dict):
+            continue
+        node_ids = {
+            str(node.get("id") or "").strip().split("/")[-1],
+            str(node.get("serial") or "").strip(),
+            str(node.get("url") or "").strip().split("/")[-1],
+        }
+        if target in node_ids:
+            return node
+    return None
+
+
 @router.post("/eeros/{eero_id}/led", dependencies=[Depends(require_permission("action_edit_devices"))])
 async def toggle_eero_led(eero_id: str, payload: ToggleLEDRequest):
     """Accende o spegne il LED di un singolo nodo eero."""
     try:
-        res = await eero_client.set_eero_led(eero_id, payload.led_on)
+        res = await eero_client.set_eero_led(eero_id, payload.led_on, node=_find_cached_eero(eero_id))
         background_poller.patch_cached_eero_led(eero_id, payload.led_on)
         return res
     except Exception as e:
@@ -284,7 +302,11 @@ async def toggle_all_leds(payload: ToggleLEDRequest):
 async def update_eero_led_brightness(eero_id: str, payload: LEDBrightnessRequest):
     """Regola la luminosità LED frontale (0-100%) di un singolo nodo eero (Issue #152)."""
     try:
-        res = await eero_client.set_eero_led_brightness(eero_id, payload.brightness)
+        res = await eero_client.set_eero_led_brightness(
+            eero_id,
+            payload.brightness,
+            node=_find_cached_eero(eero_id),
+        )
         background_poller.patch_cached_eero_led(eero_id, payload.brightness > 0, payload.brightness)
         return res
     except ValueError as e:

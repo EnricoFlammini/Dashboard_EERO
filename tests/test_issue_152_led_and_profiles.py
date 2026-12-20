@@ -199,5 +199,65 @@ class TestIssue152LedAndProfiles(unittest.TestCase):
             background_poller.cached_eeros = orig_cached
 
 
+    def test_single_node_led_resolves_resources_led_action_from_get_eeros_and_cache(self):
+        from contextlib import asynccontextmanager
+        from unittest.mock import AsyncMock, patch
+        from app.services.poller import background_poller
+
+        class _FakeResp:
+            status_code = 200
+            text = '{"data":{"led_on":true,"led_brightness":40}}'
+
+            def json(self):
+                return {"data": {"led_on": True, "led_brightness": 40}}
+
+        calls = []
+
+        class _FakeClient:
+            async def put(self, url, json=None, headers=None):
+                calls.append(("PUT", url, json))
+                return _FakeResp()
+
+            async def post(self, url, json=None, headers=None):
+                calls.append(("POST", url, json))
+                return _FakeResp()
+
+        @asynccontextmanager
+        async def _fake_session():
+            yield _FakeClient()
+
+        node_with_custom_url = {
+            "id": "11853450",
+            "serial": "SER123",
+            "resources": {"led_action": "/2.2/eeros/11853450/led"},
+        }
+        orig_demo = settings.demo_mode
+        orig_demo_active = eero_client._is_demo_active
+        orig_tok = eero_client.user_token
+        orig_cached = background_poller.cached_eeros
+        try:
+            settings.demo_mode = False
+            eero_client._is_demo_active = False
+            eero_client.user_token = "live_test_token"
+            with patch.object(eero_client, "get_eeros", AsyncMock(return_value=[node_with_custom_url])), \
+                 patch.object(eero_client, "_client_session", _fake_session):
+                res = asyncio.run(eero_client.set_eero_led_brightness("11853450", 40))
+            self.assertEqual(res["led_brightness"], 40)
+            self.assertEqual(calls[0], ("PUT", "https://api-user.e2ro.com/2.2/eeros/11853450/led", {"led_brightness": 40}))
+
+            # FastAPI route forwards cached node from background_poller.cached_eeros without extra get_eeros()
+            calls.clear()
+            background_poller.cached_eeros = [dict(node_with_custom_url)]
+            with patch.object(eero_client, "set_eero_led_brightness", AsyncMock(return_value={"status": "success", "led_brightness": 55, "led_on": True})) as mock_set:
+                api_res = self.client.put("/api/network/eeros/11853450/led-brightness", json={"brightness": 55})
+            self.assertEqual(api_res.status_code, 200)
+            mock_set.assert_awaited_once_with("11853450", 55, node=background_poller.cached_eeros[0])
+        finally:
+            settings.demo_mode = orig_demo
+            eero_client._is_demo_active = orig_demo_active
+            eero_client.user_token = orig_tok
+            background_poller.cached_eeros = orig_cached
+
+
 if __name__ == "__main__":
     unittest.main()
