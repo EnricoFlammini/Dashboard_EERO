@@ -1,0 +1,940 @@
+      <!-- =================================================================== -->
+      <!-- TAB 1: OVERVIEW & MESH TOPOLOGY -->
+      <!-- =================================================================== -->
+      <div x-show="currentTab === 'overview'" class="space-y-6 animate-fade-in">
+      
+      <!-- Dashboard View Mode Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-black/[0.05] dark:border-white/[0.05]">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight" x-text="dashboardViewMode === 'simple' ? t('dashboard.view_simple_title') : t('dashboard.view_advanced_title')"></h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('dashboard.mesh_topology_sub')"></p>
+        </div>
+        <div class="inline-flex p-1 bg-slate-200/70 dark:bg-slate-800/80 rounded-xl border border-slate-300/50 dark:border-slate-700/60 shadow-xs text-xs self-start sm:self-auto">
+          <button 
+            type="button"
+            @click="setDashboardViewMode('simple')"
+            :class="dashboardViewMode === 'simple' ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-sm font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'"
+            class="px-3.5 py-1.5 rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+            :title="t('dashboard.view_simple_title')">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <span x-text="t('dashboard.view_simple')"></span>
+          </button>
+          <button 
+            type="button"
+            @click="setDashboardViewMode('advanced')"
+            :class="dashboardViewMode === 'advanced' ? 'bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-sm font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'"
+            class="px-3.5 py-1.5 rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer"
+            :title="t('dashboard.view_advanced_title')">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <span x-text="t('dashboard.view_advanced')"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VISTA SEMPLIFICATA (BASIC USERS) -->
+      <!-- =================================================================== -->
+      <div x-show="dashboardViewMode === 'simple'" class="space-y-6">
+
+        <!-- 4 Card Semplificate -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+          <!-- 1. Stato Internet WAN Semplificato (Cliccabile come in avanzata per aprire Salute Rete) -->
+          <div class="glass-panel rounded-2xl p-5 relative overflow-hidden flex flex-col cursor-pointer hover-glow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+               role="button" tabindex="0" :title="t('health_modal.health_tooltip')"
+               @click="openHealthModal()"
+               @keydown.enter.prevent="openHealthModal()"
+               @keydown.space.prevent="openHealthModal()">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.wan_status')"></span>
+              <span class="w-2.5 h-2.5 rounded-full" :class="['online', 'green'].includes(network.status) ? 'bg-emerald-400 shadow-lg shadow-emerald-500/50' : 'bg-rose-500 shadow-lg shadow-rose-500/50'"></span>
+            </div>
+            <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight" x-text="['online', 'green'].includes(network.status) ? t('devices.status_online') : t('devices.status_offline')"></div>
+            <div class="mt-2 text-xs text-slate-600 dark:text-slate-400 truncate" x-text="network.isp || t('dashboard.isp_connected')"></div>
+
+            <!-- Salute Rete -->
+            <div class="mt-auto pt-4">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                <span x-text="t('dashboard.health_short')"></span>
+                <span class="font-mono font-semibold"
+                      :class="healthScore >= 85 ? 'text-emerald-600 dark:text-emerald-400' : (healthScore >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')"
+                      x-text="healthScore + '/100'"></span>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700/70 overflow-hidden">
+                <div class="h-full rounded-full transition-all"
+                     :class="healthScore >= 85 ? 'bg-emerald-500' : (healthScore >= 60 ? 'bg-amber-500' : 'bg-rose-500')"
+                     :style="`width: ${Math.max(0, Math.min(100, healthScore))}%`"></div>
+              </div>
+              <div class="mt-2 flex items-center space-x-1 text-[10px] text-slate-500 dark:text-slate-400" x-show="lastPollTime">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span x-text="formatFirstSeenRelative(lastPollTime)"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Stato Rete & Nodi Semplificato -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.mesh_nodes_status')"></span>
+              <svg class="w-4 h-4 text-sky-500 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            </div>
+            <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight" x-text="onlineNodeCount + ' / ' + (eeros.length || 1)"></div>
+            <div class="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-snug" x-text="onlineNodeCount === eeros.length ? t('dashboard.all_nodes_online') : t('dashboard.nodes_count_label', { online: onlineNodeCount, total: eeros.length })"></div>
+
+            <!-- Nodi Mesh Indicatori -->
+            <div class="mt-auto pt-4 flex items-center justify-between text-[11px]" x-show="eeros.length">
+              <span class="text-slate-500 dark:text-slate-400" x-text="t('dashboard.nodes_online', { online: onlineNodeCount, total: eeros.length })"></span>
+              <span class="flex items-center space-x-1">
+                <template x-for="node in eeros" :key="node.id || node.serial">
+                  <span class="w-2.5 h-2.5 rounded-full" :title="node.name"
+                        :class="['online', 'green'].includes(node.status) ? 'bg-emerald-400' : (['rebooting', 'yellow'].includes(node.status) ? 'bg-amber-400' : 'bg-rose-500')"></span>
+                </template>
+              </span>
+            </div>
+          </div>
+
+          <!-- 3. Client Connessi Semplificato (Cliccabile come in avanzata per aprire Dispositivi) -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col cursor-pointer hover-glow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+               role="button" tabindex="0"
+               @click="openConnectedDevices()"
+               @keydown.enter.prevent="openConnectedDevices()"
+               @keydown.space.prevent="openConnectedDevices()">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.connected_devices')"></span>
+              <svg class="w-4 h-4 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" x-text="devices.filter(d=>d.connected).length || realtimeMetrics.connected_clients_count"></div>
+            <div class="mt-1 text-xs text-slate-600 dark:text-slate-400" x-text="t('dashboard.active_in_mesh')"></div>
+
+            <!-- Footer con link visuale a tutti i dispositivi -->
+            <div class="mt-auto pt-4 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span x-text="t('dashboard.clients_known', { count: connectedClientSummary.known })"></span>
+              <span class="text-sky-600 dark:text-sky-400 font-semibold flex items-center space-x-1">
+                <span x-text="t('nav.devices')"></span>
+                <span>→</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 4. Ultimo Speedtest Semplificato -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-col cursor-pointer hover-glow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+               role="button" tabindex="0" :title="t('dashboard.speedtest_open')"
+               @click="setTab('speedtest')"
+               @keydown.enter.prevent="setTab('speedtest')"
+               @keydown.space.prevent="setTab('speedtest')">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.last_speedtest')"></span>
+              <div class="flex items-center space-x-2">
+                <span class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" x-show="latestSpeedtest.timestamp" x-text="formatFirstSeenRelative(latestSpeedtest.timestamp)"></span>
+                <svg class="w-4 h-4 text-amber-500 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              </div>
+            </div>
+
+            <template x-if="Number(latestSpeedtest.download_mbps) > 0">
+              <div class="flex flex-col flex-1">
+                <div class="flex items-baseline space-x-2">
+                  <span class="text-2xl font-bold text-sky-600 dark:text-sky-400 font-mono" x-text="Number(latestSpeedtest.download_mbps || 0).toFixed(0)"></span>
+                  <span class="text-xs text-slate-600 dark:text-slate-400">↓ Mbps</span>
+                  <span class="text-slate-400">/</span>
+                  <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono" x-text="Number(latestSpeedtest.upload_mbps || 0).toFixed(0)"></span>
+                  <span class="text-xs text-slate-600 dark:text-slate-400">↑ Mbps</span>
+                </div>
+
+                <div class="mt-2 flex items-center justify-between text-xs">
+                  <span class="text-slate-600 dark:text-slate-400">
+                    <span x-text="t('dashboard.speedtest_ping')"></span>
+                    <span class="font-mono font-semibold text-violet-600 dark:text-violet-400" x-text="Number(latestSpeedtest.ping_ms || 0).toFixed(0) + ' ms'"></span>
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold"
+                        :class="getBufferbloatGrade(latestSpeedtest).class"
+                        :title="getBufferbloatGrade(latestSpeedtest).label"
+                        x-text="getBufferbloatGrade(latestSpeedtest).grade"></span>
+                </div>
+
+                <svg x-show="speedtestSparkline" class="mt-3 w-full h-7 text-sky-500 dark:text-sky-400" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" :aria-label="t('dashboard.speedtest_trend')">
+                  <polyline fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" :points="speedtestSparkline"></polyline>
+                </svg>
+
+                <div class="mt-auto pt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400" x-show="Number(speedtestStats.total_tests) > 0">
+                  <span>
+                    <span x-text="t('dashboard.speedtest_avg')"></span>
+                    <span class="font-mono font-semibold text-slate-700 dark:text-slate-300" x-text="'↓' + Number(speedtestStats.avg_download || 0).toFixed(0) + ' ↑' + Number(speedtestStats.avg_upload || 0).toFixed(0)"></span>
+                  </span>
+                  <span x-text="t('dashboard.speedtest_count', { count: speedtestStats.total_tests })"></span>
+                </div>
+              </div>
+            </template>
+
+            <template x-if="!(Number(latestSpeedtest.download_mbps) > 0)">
+              <div class="flex-1 flex flex-col justify-center">
+                <div class="text-sm font-semibold text-slate-700 dark:text-slate-300" x-text="t('dashboard.speedtest_none')"></div>
+                <div class="mt-1 text-xs text-sky-600 dark:text-sky-400" x-text="t('dashboard.speedtest_open') + ' →'"></div>
+              </div>
+            </template>
+          </div>
+
+        </div>
+
+        <!-- Topologia Nodi Mesh Semplificata (Immagini Dispositivi Ingrandite & Visuali) -->
+        <div class="space-y-4">
+          <div class="flex items-center space-x-2 pt-2">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white"><span x-text="t('dashboard.mesh_topology')"></span> (<span x-text="eeros.length"></span>)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="eero in eeros" :key="eero.id || eero.serial">
+              <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover-glow transition-all flex flex-col justify-between">
+                <div>
+                  <!-- Node Header -->
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center space-x-4 min-w-0">
+                      <!-- Immagine Dispositivo Ingrandita & Più Visuale (w-20 h-20) -->
+                      <template x-if="getEeroProductImage(eero)">
+                        <div class="w-20 h-20 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center p-2 shrink-0 shadow-sm">
+                          <img :src="getEeroProductImage(eero)" :alt="eero.model || 'eero'" class="w-full h-full object-contain drop-shadow-md">
+                        </div>
+                      </template>
+                      <template x-if="!getEeroProductImage(eero) && eero.is_echo_node">
+                        <div class="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-3xl shrink-0 shadow-sm">
+                          🔊
+                        </div>
+                      </template>
+                      <template x-if="!getEeroProductImage(eero) && !eero.is_echo_node">
+                        <div class="w-20 h-20 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-500 shrink-0 shadow-sm">
+                          <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        </div>
+                      </template>
+
+                      <div class="min-w-0">
+                        <div class="flex items-center space-x-2">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="['online', 'green'].includes(eero.status) ? 'bg-emerald-400 shadow-md shadow-emerald-500/40' : (['rebooting', 'yellow'].includes(eero.status) || String(eero.state || '').toUpperCase() === 'REBOOTING' ? 'bg-amber-400 animate-pulse' : 'bg-rose-500')"></span>
+                          <h3 class="font-bold text-slate-900 dark:text-white text-lg truncate" x-text="eero.name"></h3>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 truncate font-medium" x-show="eero.model" x-text="eero.model"></p>
+                      </div>
+                    </div>
+
+                    <!-- Badges -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <template x-if="eero.is_gateway">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30 uppercase tracking-wider" x-text="t('common.gateway')"></span>
+                      </template>
+                      <template x-if="eero.is_echo_node">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30 tracking-wider" x-text="t('dashboard.echo_builtin_badge')"></span>
+                      </template>
+                    </div>
+                  </div>
+
+                  <!-- Node Specs Semplificate (Solo Client Connessi e Stato) -->
+                  <div class="mt-5 space-y-2.5 border-t border-slate-200 dark:border-slate-800/80 pt-3.5 text-xs">
+                    <!-- Connected clients: ring = share of the whole network, dots = one per client coloured by link type -->
+                    <button type="button" @click="openConnectedDevices(eero.id || eero.name)" class="relative w-full flex items-center gap-3 rounded-xl px-2 py-2 -mx-2 hover:bg-sky-500/5 transition cursor-pointer">
+                      <div class="relative w-12 h-12 shrink-0">
+                        <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+                        <circle cx="22" cy="22" r="18" fill="none" stroke-width="4" class="stroke-slate-200 dark:stroke-slate-700"></circle>
+                        <circle cx="22" cy="22" r="18" fill="none" stroke-width="4" stroke-linecap="round" class="stroke-sky-500 transition-all duration-700"
+                                :stroke-dasharray="(nodeClientBreakdown(eero).share * 1.131) + ' 113.1'"></circle>
+                      </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-lg font-extrabold text-slate-900 dark:text-white leading-none" x-text="nodeClientBreakdown(eero).total"></span></div>
+                      </div>
+                      <div class="min-w-0 flex-1 text-left">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" x-text="t('dashboard.connected_clients')"></span>
+                          <span class="text-[10px] font-mono text-slate-500" :title="t('dashboard.node_share_hint')" x-text="nodeClientBreakdown(eero).share + '%'"></span>
+                        </div>
+                        <div class="mt-1.5 flex flex-wrap gap-1">
+                          <template x-for="(k, idx) in nodeClientBreakdown(eero).dots" :key="idx">
+                            <span class="w-2 h-2 rounded-full" :class="clientDotClass(k)"></span>
+                          </template>
+                          <span x-show="nodeClientBreakdown(eero).more > 0" class="text-[10px] leading-none font-mono text-slate-500 self-center ml-0.5" x-text="'+' + nodeClientBreakdown(eero).more"></span>
+                          <span x-show="nodeClientBreakdown(eero).total === 0" class="text-[11px] text-slate-400" x-text="t('dashboard.node_no_clients')"></span>
+                        </div>
+                        <div class="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                          <template x-for="l in nodeClientBreakdown(eero).legend" :key="l.kind">
+                            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" :class="clientDotClass(l.kind)"></span><span x-text="l.count + '× ' + t('dashboard.client_kind_' + l.kind)"></span></span>
+                          </template>
+                        </div>
+                      </div>
+                    </button>
+                    
+                    <!-- Operating Status -->
+                    <div class="flex justify-between items-center text-slate-600 dark:text-slate-400" x-show="eero.status">
+                      <span x-text="t('dashboard.status')"></span>
+                      <span :class="['online', 'green'].includes(eero.status) ? 'text-emerald-600 dark:text-emerald-400' : (['rebooting', 'yellow'].includes(eero.status) || String(eero.state || '').toUpperCase() === 'REBOOTING' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')" class="font-semibold" x-text="formatNodeStatus(eero)"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VISTA AVANZATA (DEFAULT / TECNICA) -->
+      <!-- =================================================================== -->
+      <div x-show="dashboardViewMode === 'advanced'" class="space-y-6">
+      <!-- WAN Status & Summary Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        
+        <!-- WAN Card -->
+        <div class="glass-panel rounded-2xl p-5 relative overflow-hidden flex flex-col cursor-pointer hover-glow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+             role="button" tabindex="0" :title="t('health_modal.health_tooltip')"
+             @click="openHealthModal()"
+             @keydown.enter.prevent="openHealthModal()"
+             @keydown.space.prevent="openHealthModal()">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.wan_status')"></span>
+            <span class="w-2.5 h-2.5 rounded-full" :class="['online', 'green'].includes(network.status) ? 'bg-emerald-400 shadow-lg shadow-emerald-500/50' : 'bg-rose-500 shadow-lg shadow-rose-500/50'"></span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight" x-text="['online', 'green'].includes(network.status) ? t('devices.status_online') : t('devices.status_offline')"></div>
+            <span x-show="network.ipv6_enabled" class="px-1.5 py-0.5 rounded border text-[10px] font-bold bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30">IPv6</span>
+          </div>
+          <div class="mt-2 text-xs font-mono text-slate-600 dark:text-slate-400 flex items-center space-x-1">
+            <span x-text="t('dashboard.wan_ip')"></span>
+            <span class="text-sky-600 dark:text-sky-400 font-semibold" x-text="network.public_ip || t('dashboard.public_ip_unknown')"></span>
+          </div>
+          <!-- Public IP whenever it differs from the WAN IP eero reports: behind another router, carrier-grade NAT,
+               or when eero gives no WAN IP at all. The badge appears only for double NAT / CGNAT (Issue #115) -->
+          <div x-show="publicIpInfo && (publicIpInfo.double_nat || publicIpInfo.cgnat || (publicIpInfo.public_ip && publicIpInfo.public_ip !== network.public_ip))" x-cloak class="mt-1 text-xs font-mono text-slate-600 dark:text-slate-400 flex items-center flex-wrap gap-x-1 gap-y-1">
+            <span x-text="t('dashboard.public_ip_label')"></span>
+            <span class="text-sky-600 dark:text-sky-400 font-semibold" x-text="(publicIpInfo && publicIpInfo.public_ip) || t('dashboard.public_ip_unknown')"></span>
+            <span x-show="publicIpInfo && (publicIpInfo.double_nat || publicIpInfo.cgnat)"
+              class="ml-1 px-1.5 py-0.5 rounded border font-sans text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 cursor-help"
+              :title="publicIpInfo && publicIpInfo.cgnat ? t('dashboard.cgnat_tooltip') : t('dashboard.double_nat_tooltip')"
+              x-text="publicIpInfo && publicIpInfo.cgnat ? 'CGNAT' : t('dashboard.double_nat')"></span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate" x-text="network.isp || t('dashboard.isp_connected')"></div>
+
+          <!-- Network health score -->
+          <div class="mt-auto pt-3">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+              <span x-text="t('dashboard.health_short')"></span>
+              <span class="font-mono font-semibold"
+                    :class="healthScore >= 85 ? 'text-emerald-600 dark:text-emerald-400' : (healthScore >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')"
+                    x-text="healthScore + '/100'"></span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700/70 overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   :class="healthScore >= 85 ? 'bg-emerald-500' : (healthScore >= 60 ? 'bg-amber-500' : 'bg-rose-500')"
+                   :style="`width: ${Math.max(0, Math.min(100, healthScore))}%`"></div>
+            </div>
+            <div class="mt-2 flex items-center space-x-1 text-[10px] text-slate-500 dark:text-slate-400" x-show="lastPollTime">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span x-text="formatFirstSeenRelative(lastPollTime)"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gateway Node Card -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.node_gateway')"></span>
+            <svg class="w-4 h-4 text-sky-500 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+          </div>
+          <div class="text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate" x-text="gatewayNode.name || t('dashboard.node_gateway')"></div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate" x-show="gatewayNode.model" x-text="gatewayNode.model"></div>
+          <div class="mt-2 space-y-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+            <div class="flex items-center space-x-1">
+              <span x-text="t('dashboard.lan_ip')"></span>
+              <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="gatewayNode.ip || network.gateway_ip || '192.168.4.1'"></span>
+            </div>
+            <div class="flex items-center space-x-1" x-show="network.subnet_mask">
+              <span x-text="t('dashboard.subnet')"></span>
+              <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="network.subnet_mask"></span>
+            </div>
+            <div class="truncate" x-show="!network.is_bridge_mode && ((Array.isArray(network.dns_servers) && network.dns_servers.length > 0) || (!Array.isArray(network.dns_servers) && (network.dns || network.gateway_ip)))">DNS: <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="formatDnsServers(Array.isArray(network.dns_servers) ? network.dns_servers : network.dns)"></span></div>
+            <div class="flex items-center space-x-1" x-show="gatewayNode.os_version">
+              <span x-text="t('dashboard.firmware')"></span>
+              <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="gatewayNode.os_version"></span>
+            </div>
+          </div>
+
+          <!-- Mesh nodes online -->
+          <div class="mt-auto pt-3 flex items-center justify-between text-[11px]" x-show="eeros.length">
+            <span class="text-slate-500 dark:text-slate-400" x-text="t('dashboard.nodes_online', { online: onlineNodeCount, total: eeros.length })"></span>
+            <span class="flex items-center space-x-1">
+              <template x-for="node in eeros" :key="node.id || node.serial">
+                <span class="w-2 h-2 rounded-full" :title="node.name"
+                      :class="['online', 'green'].includes(node.status) ? 'bg-emerald-400' : (['rebooting', 'yellow'].includes(node.status) ? 'bg-amber-400' : 'bg-rose-500')"></span>
+              </template>
+            </span>
+          </div>
+        </div>
+
+        <!-- Connected Clients Count -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col cursor-pointer hover-glow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+             role="button" tabindex="0"
+             @click="openConnectedDevices()"
+             @keydown.enter.prevent="openConnectedDevices()"
+             @keydown.space.prevent="openConnectedDevices()">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.connected_devices')"></span>
+            <svg class="w-4 h-4 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          </div>
+          <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" x-text="devices.filter(d=>d.connected).length || realtimeMetrics.connected_clients_count"></div>
+          <div class="mt-1 text-xs text-slate-600 dark:text-slate-400" x-text="t('dashboard.active_in_mesh')"></div>
+
+          <!-- Band / wired split -->
+          <template x-if="connectedClientSummary.total > 0">
+            <div class="mt-3">
+              <div class="flex h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700/70">
+                <template x-for="seg in connectedClientSummary.segments" :key="seg.key">
+                  <div class="h-full" :class="seg.color" :style="`width: ${seg.count / connectedClientSummary.total * 100}%`" :title="seg.label + ': ' + seg.count"></div>
+                </template>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                <template x-for="seg in connectedClientSummary.segments" :key="seg.key">
+                  <span class="flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full" :class="seg.color"></span>
+                    <span x-text="seg.label"></span>
+                    <span class="font-mono font-semibold text-slate-800 dark:text-slate-200" x-text="seg.count"></span>
+                  </span>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <!-- Known / guests / new -->
+          <div class="mt-auto pt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span x-text="t('dashboard.clients_known', { count: connectedClientSummary.known })"></span>
+            <span class="flex items-center space-x-2">
+              <button type="button" x-show="connectedClientSummary.guests > 0"
+                      @click.stop="openConnectedDevices('all', 'guest')" @keydown.enter.stop @keydown.space.stop
+                      class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 font-semibold hover:bg-violet-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
+                      :title="t('dashboard.clients_guests_open')"
+                      x-text="t('dashboard.clients_guests', { count: connectedClientSummary.guests })"></button>
+              <span x-show="connectedClientSummary.fresh > 0" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold" x-text="t('dashboard.clients_new', { count: connectedClientSummary.fresh })"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Last Speedtest Preview -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col cursor-pointer hover-glow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+             role="button" tabindex="0" :title="t('dashboard.speedtest_open')"
+             @click="setTab('speedtest')"
+             @keydown.enter.prevent="setTab('speedtest')"
+             @keydown.space.prevent="setTab('speedtest')">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.last_speedtest')"></span>
+            <div class="flex items-center space-x-2">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" x-show="latestSpeedtest.timestamp" x-text="formatFirstSeenRelative(latestSpeedtest.timestamp)"></span>
+              <svg class="w-4 h-4 text-amber-500 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+          </div>
+
+          <template x-if="Number(latestSpeedtest.download_mbps) > 0">
+            <div class="flex flex-col flex-1">
+              <!-- Latest download / upload -->
+              <div class="flex items-baseline space-x-2">
+                <span class="text-2xl font-bold text-sky-600 dark:text-sky-400 font-mono" x-text="Number(latestSpeedtest.download_mbps || 0).toFixed(0)"></span>
+                <span class="text-xs text-slate-600 dark:text-slate-400">↓ Mbps</span>
+                <span class="text-slate-400">/</span>
+                <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono" x-text="Number(latestSpeedtest.upload_mbps || 0).toFixed(0)"></span>
+                <span class="text-xs text-slate-600 dark:text-slate-400">↑ Mbps</span>
+              </div>
+
+              <!-- Ping & bufferbloat grade -->
+              <div class="mt-2 flex items-center justify-between text-xs">
+                <span class="text-slate-600 dark:text-slate-400">
+                  <span x-text="t('dashboard.speedtest_ping')"></span>
+                  <span class="font-mono font-semibold text-violet-600 dark:text-violet-400" x-text="Number(latestSpeedtest.ping_ms || 0).toFixed(0) + ' ms'"></span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold"
+                      :class="getBufferbloatGrade(latestSpeedtest).class"
+                      :title="getBufferbloatGrade(latestSpeedtest).label"
+                      x-text="getBufferbloatGrade(latestSpeedtest).grade"></span>
+              </div>
+
+              <!-- Download trend sparkline -->
+              <svg x-show="speedtestSparkline" class="mt-3 w-full h-7 text-sky-500 dark:text-sky-400" viewBox="0 0 100 28" preserveAspectRatio="none" role="img" :aria-label="t('dashboard.speedtest_trend')">
+                <polyline fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" :points="speedtestSparkline"></polyline>
+              </svg>
+
+              <!-- Overall averages -->
+              <div class="mt-auto pt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400" x-show="Number(speedtestStats.total_tests) > 0">
+                <span>
+                  <span x-text="t('dashboard.speedtest_avg')"></span>
+                  <span class="font-mono font-semibold text-slate-700 dark:text-slate-300" x-text="'↓' + Number(speedtestStats.avg_download || 0).toFixed(0) + ' ↑' + Number(speedtestStats.avg_upload || 0).toFixed(0)"></span>
+                </span>
+                <span x-text="t('dashboard.speedtest_count', { count: speedtestStats.total_tests })"></span>
+              </div>
+            </div>
+          </template>
+
+          <template x-if="!(Number(latestSpeedtest.download_mbps) > 0)">
+            <div class="flex-1 flex flex-col justify-center">
+              <div class="text-sm font-semibold text-slate-700 dark:text-slate-300" x-text="t('dashboard.speedtest_none')"></div>
+              <div class="mt-1 text-xs text-sky-600 dark:text-sky-400" x-text="t('dashboard.speedtest_open') + ' →'"></div>
+            </div>
+          </template>
+        </div>
+
+      </div>
+
+      <!-- Quick Actions Header & Topology -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
+        <div class="flex items-center space-x-2">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white"><span x-text="t('dashboard.mesh_topology')"></span> (<span x-text="eeros.length"></span>)</h2>
+          <button @click="openContextHelp('dashboard-mesh')" class="text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 transition" :title="t('dashboard.mesh_topology_sub')">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </button>
+        </div>
+        
+        <!-- Global Actions -->
+        <div class="flex items-center space-x-3">
+          <button 
+            x-show="can('action_reboot_nodes')"
+            @click="rebootNetwork()"
+            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 border border-rose-300 dark:bg-rose-600/20 dark:hover:bg-rose-600/30 dark:text-rose-400 dark:border-rose-500/30 transition flex items-center space-x-1.5 shadow-sm dark:shadow-none cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <span x-text="t('dashboard.restart_network_btn')"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mesh Nodes Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <template x-for="eero in eeros" :key="eero.id || eero.serial">
+          <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover-glow transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r" :class="nodeAccentClass(eero)"></div>
+            <div>
+              <!-- Node Header -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center space-x-3 min-w-0">
+                  <template x-if="getEeroProductImage(eero)">
+                    <div
+                      class="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center p-1.5 shrink-0 shadow-sm ring-1 ring-black/[0.03]">
+                      <img :src="getEeroProductImage(eero)" :alt="eero.model || 'eero'"
+                        class="w-full h-full object-contain drop-shadow-xs">
+                    </div>
+                  </template>
+                  <template x-if="!getEeroProductImage(eero) && eero.is_echo_node">
+                    <div
+                      class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-xl shrink-0">
+                      🔊
+                    </div>
+                  </template>
+                  <div class="min-w-0">
+                    <div class="flex items-center space-x-2">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="['online', 'green'].includes(eero.status) ? 'bg-emerald-400' : (['rebooting', 'yellow'].includes(eero.status) || String(eero.state || '').toUpperCase() === 'REBOOTING' ? 'bg-amber-400 animate-pulse' : 'bg-rose-500')"></span>
+                      <h3 class="font-bold text-slate-900 dark:text-white text-base truncate" x-text="eero.name"></h3>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate" x-show="eero.model" x-text="eero.model"></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <template x-if="eero.is_gateway">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 dark:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30 uppercase tracking-wider" x-text="t('common.gateway')"></span>
+                  </template>
+                  <template x-if="eero.is_echo_node">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30 tracking-wider" x-text="t('dashboard.echo_builtin_badge')"></span>
+                  </template>
+                </div>
+              </div>
+
+              <!-- Node Specs & Info -->
+              <div class="mt-4 space-y-2 border-t border-b border-slate-200 dark:border-slate-800/80 py-3 text-xs">
+                <!-- IP Address -->
+                <div class="flex justify-between text-slate-600 dark:text-slate-400" x-show="eero.ip || eero.is_gateway">
+                  <span x-text="t('dashboard.ip_address')"></span>
+                  <span class="font-mono text-slate-900 dark:text-slate-200 font-semibold" x-text="eero.ip || 'DHCP'"></span>
+                </div>
+                <!-- Backhaul (hide if single gateway node and no mesh backhaul) -->
+                <div class="flex justify-between text-slate-600 dark:text-slate-400" x-show="!eero.is_gateway || eero.backhaul_type || eeros.length > 1">
+                  <span x-text="t('dashboard.backhaul')"></span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border" :class="formatBackhaul(eero).includes('GHz') ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'" x-text="formatBackhaul(eero)"></span>
+                </div>
+                <!-- Connected clients: ring = share of the whole network, dots = one per client coloured by link type -->
+                <button type="button" @click="openConnectedDevices(eero.id || eero.name)" class="relative w-full flex items-center gap-3 rounded-xl px-2 py-2 -mx-2 hover:bg-sky-500/5 transition cursor-pointer">
+                  <div class="relative w-12 h-12 shrink-0">
+                    <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+                    <circle cx="22" cy="22" r="18" fill="none" stroke-width="4" class="stroke-slate-200 dark:stroke-slate-700"></circle>
+                    <circle cx="22" cy="22" r="18" fill="none" stroke-width="4" stroke-linecap="round" class="stroke-sky-500 transition-all duration-700"
+                            :stroke-dasharray="(nodeClientBreakdown(eero).share * 1.131) + ' 113.1'"></circle>
+                  </svg>
+                    <div class="absolute inset-0 flex items-center justify-center"><span class="text-lg font-extrabold text-slate-900 dark:text-white leading-none" x-text="nodeClientBreakdown(eero).total"></span></div>
+                  </div>
+                  <div class="min-w-0 flex-1 text-left">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" x-text="t('dashboard.connected_clients')"></span>
+                      <span class="text-[10px] font-mono text-slate-500" :title="t('dashboard.node_share_hint')" x-text="nodeClientBreakdown(eero).share + '%'"></span>
+                    </div>
+                    <div class="mt-1.5 flex flex-wrap gap-1">
+                      <template x-for="(k, idx) in nodeClientBreakdown(eero).dots" :key="idx">
+                        <span class="w-2 h-2 rounded-full" :class="clientDotClass(k)"></span>
+                      </template>
+                      <span x-show="nodeClientBreakdown(eero).more > 0" class="text-[10px] leading-none font-mono text-slate-500 self-center ml-0.5" x-text="'+' + nodeClientBreakdown(eero).more"></span>
+                      <span x-show="nodeClientBreakdown(eero).total === 0" class="text-[11px] text-slate-400" x-text="t('dashboard.node_no_clients')"></span>
+                    </div>
+                    <div class="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                      <template x-for="l in nodeClientBreakdown(eero).legend" :key="l.kind">
+                        <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" :class="clientDotClass(l.kind)"></span><span x-text="l.count + '× ' + t('dashboard.client_kind_' + l.kind)"></span></span>
+                      </template>
+                    </div>
+                  </div>
+                </button>
+                
+                <div class="flex justify-between items-center font-mono text-[11px]" x-show="nodeTraffic(eero)">
+                  <span class="text-slate-500 dark:text-slate-400 font-sans" x-text="t('dashboard.node_traffic')"></span>
+                  <span>
+                    <span class="text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(nodeTraffic(eero).download_bytes)"></span>
+                    <span class="text-emerald-600 dark:text-emerald-400 ml-1.5" x-text="'↑ ' + formatBytes(nodeTraffic(eero).upload_bytes)"></span>
+                  </span>
+                </div>
+                <!-- Operating Status -->
+                <div class="flex justify-between text-slate-600 dark:text-slate-400" x-show="eero.status">
+                  <span x-text="t('dashboard.status')"></span>
+                  <span :class="['online', 'green'].includes(eero.status) ? 'text-emerald-600 dark:text-emerald-400' : (['rebooting', 'yellow'].includes(eero.status) || String(eero.state || '').toUpperCase() === 'REBOOTING' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400')" class="font-semibold" x-text="formatNodeStatus(eero)"></span>
+                </div>
+                <!-- Firmware OS Version -->
+                <div class="flex justify-between text-slate-600 dark:text-slate-400">
+                  <span x-text="t('dashboard.firmware')"></span>
+                  <span class="font-mono text-slate-800 dark:text-slate-300 text-[11px] font-medium" x-text="eero.os_version || t('dashboard.updated')"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Node Controls -->
+            <div class="mt-4 flex items-center justify-between pt-2">
+              <span class="text-[11px] text-slate-600 dark:text-slate-500 flex items-center space-x-1 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
+                <span x-text="t('dashboard.mesh_active')"></span>
+              </span>
+
+              <button 
+                x-show="can('action_reboot_nodes') && !eero.is_echo_node"
+                @click="rebootEero(eero)"
+                class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-xs font-semibold text-slate-700 hover:text-rose-600 border border-slate-300 dark:bg-slate-800 dark:hover:bg-rose-950/40 dark:text-slate-300 dark:hover:text-rose-400 dark:border-slate-700 transition flex items-center space-x-1 shadow-sm dark:shadow-none cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span x-text="t('dashboard.restart_node_btn')"></span>
+              </button>
+            </div>
+
+          </div>
+        </template>
+      </div>
+
+      <!-- Wiring & ports per node (eero UI parity #1): link state, speed, neighbours and LLDP straight from eero -->
+      <div class="glass-panel rounded-2xl p-6 space-y-5 relative overflow-hidden" x-show="eeros.some(n => (n.ports || []).length)">
+        <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-sky-500/10 blur-3xl"></div>
+        <div class="relative flex flex-col md:flex-row md:items-end md:justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2">
+              <svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2M7 8h.01M7 16h.01"></path></svg>
+              <span x-text="t('dashboard.wiring_title')"></span>
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.wiring_sub')"></p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-black/[0.06] dark:border-white/10"><span x-text="wiringSummary().nodes"></span> <span x-text="t('dashboard.wiring_sum_nodes')"></span></span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"><span x-text="wiringSummary().up + '/' + wiringSummary().total"></span> <span x-text="t('dashboard.wiring_sum_links')"></span></span>
+            <span x-show="wiringSummary().reduced > 0" class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30"><span x-text="wiringSummary().reduced"></span> <span x-text="t('dashboard.wiring_sum_reduced')"></span></span>
+          </div>
+        </div>
+        <div class="relative grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <template x-for="node in eeros" :key="node.id">
+            <div class="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] p-4 space-y-3 transition hover:shadow-lg hover:-translate-y-0.5 hover:border-sky-400/40">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                     :class="nodeKind(node) === 'gateway' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : (nodeKind(node) === 'wired' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400')">
+                  <svg x-show="nodeKind(node) !== 'wireless'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"></path></svg>
+                  <svg x-show="nodeKind(node) === 'wireless'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-sm text-slate-900 dark:text-white truncate" x-text="node.name || node.location"></div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate" x-text="t('dashboard.wiring_kind_' + nodeKind(node))"></div>
+                </div>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 shrink-0" x-show="node.backhaul_type" x-text="node.backhaul_type"></span>
+              </div>
+              <template x-if="!(node.ports || []).length">
+                <div class="text-xs text-slate-500 rounded-xl border border-dashed border-slate-300/70 dark:border-white/10 px-3 py-3" x-text="t('dashboard.wiring_no_ports')"></div>
+              </template>
+              <div class="grid grid-cols-2 gap-2" x-show="(node.ports || []).length">
+                <template x-for="port in (node.ports || [])" :key="port.port">
+                  <div class="rounded-xl border px-3 py-2.5 text-xs transition" :class="portTileClass(port)">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                        <span class="relative flex w-2 h-2">
+                          <span x-show="port.link" class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping"></span>
+                          <span class="relative inline-flex w-2 h-2 rounded-full" :class="port.link ? 'bg-emerald-400' : 'bg-slate-400'"></span>
+                        </span>
+                        <span x-text="t('dashboard.wiring_port') + ' ' + port.port"></span>
+                      </div>
+                      <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-bold tracking-wide uppercase"
+                            :class="port.role === 'wan' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30' : (port.role === 'uplink' ? 'bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/30' : 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30')"
+                            x-text="t('dashboard.wiring_role_' + port.role)"></span>
+                    </div>
+                    <div class="mt-1.5 text-lg font-extrabold font-mono leading-none" :class="portSpeedClass(port)" x-text="port.link ? (port.speed_label || '-') : t('dashboard.wiring_link_down')"></div>
+                    <div class="mt-1.5 flex items-center gap-1 text-slate-600 dark:text-slate-400 truncate" x-show="port.link">
+                      <svg class="w-3 h-3 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                      <span class="truncate" :title="portNeighborLabel(port)" x-text="portNeighborLabel(port)"></span>
+                    </div>
+                    <div class="mt-1 text-amber-600 dark:text-amber-400 font-semibold" x-show="port.link && port.derated_reason" x-text="'⚠ ' + t('dashboard.wiring_derated') + ': ' + port.derated_reason"></div>
+                    <div class="mt-1 font-mono text-slate-500" x-show="port.link && port.tx_bytes" x-text="'↑ ' + formatBytes(port.tx_bytes)"></div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Data transfer (eero UI parity #2): network totals and per-node breakdown from client counters -->
+      <div class="glass-panel rounded-2xl p-6 space-y-5 relative overflow-hidden" x-show="networkTransfer && networkTransfer.local && networkTransfer.local.nodes.length">
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+        <div class="relative border-b border-black/[0.06] dark:border-white/5 pb-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+            <span x-text="t('dashboard.transfer_title')"></span>
+          </h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.transfer_sub')"></p>
+        </div>
+        <div class="relative space-y-3" x-show="networkTransfer">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-gradient-to-br from-sky-500/15 to-sky-500/[0.03] border border-sky-400/20 px-4 py-3">
+              <div class="text-[11px] uppercase tracking-wider text-sky-700/80 dark:text-sky-300/80 font-semibold" x-text="t('dashboard.transfer_download')"></div>
+              <div class="text-2xl font-extrabold font-mono text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(networkTransfer.local.download_bytes)"></div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/[0.03] border border-emerald-400/20 px-4 py-3">
+              <div class="text-[11px] uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80 font-semibold" x-text="t('dashboard.transfer_upload')"></div>
+              <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400" x-text="'↑ ' + formatBytes(networkTransfer.local.upload_bytes)"></div>
+            </div>
+          </div>
+          <div class="h-2 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800" :title="transferDownPercent() + '% / ' + (100 - transferDownPercent()) + '%'">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-sky-500 transition-all duration-700" :style="'width:' + transferDownPercent() + '%'"></div>
+            <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700" :style="'width:' + (100 - transferDownPercent()) + '%'"></div>
+          </div>
+        </div>
+        <div class="relative space-y-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500" x-text="t('dashboard.transfer_by_node')"></div>
+          <template x-for="(n, i) in (networkTransfer ? networkTransfer.local.nodes : [])" :key="n.id">
+            <div class="text-xs group">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-bold flex items-center justify-center text-slate-600 dark:text-slate-400 shrink-0" x-text="i + 1"></span>
+                  <span class="font-semibold text-slate-900 dark:text-white truncate" x-text="n.name"></span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-mono text-slate-600 dark:text-slate-400 shrink-0" x-text="transferPercent(n) + '%'"></span>
+                </div>
+                <span class="font-mono text-slate-600 dark:text-slate-400 shrink-0">
+                  <span class="text-sky-600 dark:text-sky-400" x-text="'↓ ' + formatBytes(n.download_bytes)"></span>
+                  <span class="text-emerald-600 dark:text-emerald-400 ml-1" x-text="'↑ ' + formatBytes(n.upload_bytes)"></span>
+                  <span class="ml-1" x-text="'· ' + n.clients + ' ' + t('dashboard.transfer_clients')"></span>
+                </span>
+              </div>
+              <div class="mt-1.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-sky-500 transition-all duration-700" :style="'width:' + transferSplit(n).down + '%'"></div>
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700" :style="'width:' + transferSplit(n).up + '%'"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Thread network (eero UI parity #6): read-only; the master key and commissioning credential are never sent to the browser -->
+      <div class="glass-panel rounded-2xl p-6 space-y-3" x-show="networkThread && networkThread.supported && networkThread.thread">
+        <div class="flex items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2"><svg class="w-5 h-5 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 7h10v10H7z"></path></svg><span x-text="t('dashboard.thread_title')"></span></h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('dashboard.thread_sub')"></p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                :class="networkThread.thread.enabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'"
+                ><span class="inline-block w-1.5 h-1.5 rounded-full mr-1 align-middle" :class="networkThread.thread.enabled ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'"></span><span x-text="networkThread.thread.enabled ? t('dashboard.thread_enabled') : t('dashboard.thread_disabled')"></span></span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+          <template x-for="[label, val] in [['thread_name', networkThread.thread.name], ['thread_channel', networkThread.thread.channel], ['thread_pan', networkThread.thread.pan_id], ['thread_border_agent', networkThread.thread.border_agent ? (networkThread.thread.border_agent.ip + ':' + networkThread.thread.border_agent.port) : null], ['thread_sync', networkThread.thread.enable_credential_syncing === null ? null : (networkThread.thread.enable_credential_syncing ? t('controls.net_on') : t('controls.net_off'))]]" :key="label">
+            <div class="flex justify-between gap-2 rounded-lg bg-slate-100/60 dark:bg-white/5 px-3 py-2">
+              <span class="text-slate-600 dark:text-slate-400" x-text="t('dashboard.' + label)"></span>
+              <span class="font-mono text-slate-900 dark:text-white truncate" x-text="(val === null || val === undefined || val === '') ? t('controls.net_not_reported') : val"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Guest Wi-Fi status & guests online right now (Issue #131). Hidden until /api/network/guest answers
+           (it needs the view_guest_wifi permission), so a missing response never reads as "off". -->
+      <div x-show="guestNetwork && guestNetwork.name" x-cloak class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-start gap-5">
+          <div class="md:w-1/3 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" x-text="t('dashboard.guest_wifi_title')"></span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                    :class="guestNetwork.enabled ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'"
+                    x-text="guestNetwork.enabled ? t('guests_page.active') : t('guests_page.disabled')"></span>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+              <svg class="w-4 h-4 shrink-0" :class="guestNetwork.enabled ? 'text-violet-500 dark:text-violet-400' : 'text-slate-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+              <span class="font-bold text-slate-900 dark:text-white truncate" :title="guestNetwork.name" x-text="guestNetwork.name"></span>
+            </div>
+            <p x-show="!guestNetwork.enabled" class="text-xs text-slate-600 dark:text-slate-400" x-text="t('guests_page.disabled_desc')"></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" x-show="guestNetwork.enabled" @click="openConnectedDevices('all', 'guest')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 border border-violet-300/60 dark:border-violet-500/30 transition cursor-pointer"
+                      x-text="t('dashboard.guest_wifi_view_devices')"></button>
+              <button type="button" @click="setTab('guests')"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 transition cursor-pointer"
+                      x-text="t('dashboard.guest_wifi_share')"></button>
+            </div>
+          </div>
+          <div x-show="guestNetwork.enabled" class="flex-1 min-w-0 md:border-l md:pl-5 border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-400" x-text="t('dashboard.guest_wifi_connected')"></span>
+              <span class="text-xs font-bold text-violet-700 dark:text-violet-300" x-text="connectedGuestDevices.length"></span>
+            </div>
+            <p x-show="connectedGuestDevices.length === 0" class="text-xs text-slate-500 dark:text-slate-400 py-2" x-text="t('dashboard.guest_wifi_none')"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <template x-for="dev in connectedGuestDevices.slice(0, 6)" :key="dev.mac || dev.id">
+                <button type="button" @click="openDeviceModal(dev)"
+                        class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-violet-500/5 hover:bg-violet-500/10 border border-violet-300/50 dark:border-violet-500/20 text-left transition cursor-pointer min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-semibold text-slate-900 dark:text-white truncate" x-text="dev.custom_name || dev.nickname || dev.hostname || t('devices.generic_device')"></span>
+                    <span class="block text-[11px] text-slate-600 dark:text-slate-400 truncate" x-text="[dev.connected_eero_name, dev.wireless === false ? t('devices.wired_tag') : (dev.wireless_band || dev.frequency_band), dev.ip].filter(Boolean).join(' · ')"></span>
+                  </span>
+                </button>
+              </template>
+            </div>
+            <button type="button" x-show="connectedGuestDevices.length > 6" @click="openConnectedDevices('all', 'guest')"
+                    class="mt-2 text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline cursor-pointer"
+                    x-text="t('dashboard.guest_wifi_more', { count: connectedGuestDevices.length - 6 })"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TOP BANDWIDTH HOGS (v1.5.0 - Device Insights Suite) -->
+      <!-- =================================================================== -->
+      <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-500 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="t('top_hogs.title')"></h3>
+              <p class="text-xs text-slate-500" x-text="t('top_hogs.subtitle')"></p>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs self-start sm:self-auto">
+            <button 
+              type="button"
+              @click="fetchTopHogs('daily')" 
+              class="px-3 py-1 rounded-lg font-medium transition cursor-pointer"
+              :class="topHogsPeriod === 'daily' ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              x-text="t('top_hogs.period_daily')">
+            </button>
+            <button 
+              type="button"
+              @click="fetchTopHogs('weekly')" 
+              class="px-3 py-1 rounded-lg font-medium transition cursor-pointer"
+              :class="topHogsPeriod === 'weekly' ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              x-text="t('top_hogs.period_weekly')">
+            </button>
+            <button 
+              type="button"
+              @click="fetchTopHogs('monthly')" 
+              class="px-3 py-1 rounded-lg font-medium transition cursor-pointer"
+              :class="topHogsPeriod === 'monthly' ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              x-text="t('top_hogs.period_monthly')">
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 3 Multi-Filters Bar (Issue #48) -->
+        <div class="flex flex-wrap items-center gap-2 mb-3.5 pb-3 border-b border-black/[0.05] dark:border-white/[0.05] text-xs">
+          <!-- Category Filter -->
+          <div class="flex items-center space-x-1.5">
+            <span class="text-slate-500 font-semibold text-[11px]" x-text="t('top_hogs.filter_category')"></span>
+            <select x-model="hogsCategoryFilter" class="bg-black/[0.03] dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs focus:outline-none">
+              <option value="all" x-text="t('top_hogs.filter_all')"></option>
+              <template x-for="cat in availableCategories" :key="cat">
+                <option :value="cat" x-text="formatCategoryName(cat)"></option>
+              </template>
+            </select>
+          </div>
+
+          <!-- Frequency Band Filter -->
+          <div class="flex items-center space-x-1.5">
+            <span class="text-slate-500 font-semibold text-[11px]" x-text="t('top_hogs.filter_band')"></span>
+            <select x-model="hogsBandFilter" class="bg-black/[0.03] dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs focus:outline-none">
+              <option value="all" x-text="t('top_hogs.filter_all')"></option>
+              <option value="6ghz">6 GHz</option>
+              <option value="5ghz">5 GHz</option>
+              <option value="2.4ghz">2.4 GHz</option>
+              <option value="wired" x-text="t('top_hogs.filter_wired')"></option>
+            </select>
+          </div>
+
+          <!-- Mesh Node Filter -->
+          <div class="flex items-center space-x-1.5">
+            <span class="text-slate-500 font-semibold text-[11px]" x-text="t('top_hogs.filter_node')"></span>
+            <select x-model="hogsNodeFilter" class="bg-black/[0.03] dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs focus:outline-none max-w-[140px] truncate">
+              <option value="all" x-text="t('top_hogs.filter_all_nodes')"></option>
+              <template x-for="eero in eeros" :key="eero.id">
+                <option :value="eero.id" x-text="eero.location || eero.model || eero.id"></option>
+              </template>
+            </select>
+          </div>
+
+          <!-- Reset Filter Button -->
+          <button 
+            x-show="hogsCategoryFilter !== 'all' || hogsBandFilter !== 'all' || hogsNodeFilter !== 'all'"
+            @click="hogsCategoryFilter = 'all'; hogsBandFilter = 'all'; hogsNodeFilter = 'all'"
+            class="px-2 py-1 rounded-lg text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition cursor-pointer">
+            ✕ <span x-text="t('top_hogs.reset')"></span>
+          </button>
+        </div>
+
+        <!-- Loading state -->
+        <div x-show="topHogsLoading" class="py-8 flex justify-center items-center space-x-2 text-slate-500 text-xs">
+          <svg class="w-5 h-5 animate-spin text-sky-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+          <span x-text="t('top_hogs.loading')"></span>
+        </div>
+
+        <!-- Hogs Table / Cards -->
+        <div x-show="!topHogsLoading" class="overflow-x-auto">
+          <template x-if="getFilteredTopHogs() && getFilteredTopHogs().length > 0">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <template x-for="(hog, index) in getFilteredTopHogs()" :key="hog.mac || index">
+                <div 
+                  @click="openDeviceDetailByMac(hog.mac)"
+                  class="glass-card-subtle p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/40 transition cursor-pointer flex items-center justify-between group">
+                  <div class="flex items-center space-x-3 truncate">
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center font-mono font-bold text-xs"
+                      :class="index === 0 ? 'bg-amber-500 text-white' : (index === 1 ? 'bg-slate-300 dark:bg-slate-600 text-slate-800 dark:text-white' : (index === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'))"
+                      x-text="index + 1">
+                    </div>
+                    <div class="truncate">
+                      <div class="font-bold text-xs text-slate-900 dark:text-white group-hover:text-sky-500 transition truncate" x-text="hog.nickname || hog.hostname || hog.mac"></div>
+                      <div class="text-[10px] font-mono text-slate-500 truncate" x-text="hog.mac"></div>
+                    </div>
+                  </div>
+                  <div class="text-right flex-shrink-0 ml-2 space-y-0.5">
+                    <div class="text-xs font-mono font-bold text-sky-600 dark:text-sky-400 flex items-center justify-end space-x-1" :title="t('devices.col_download')">
+                      <span class="text-slate-400 text-[10px] font-normal">DL</span>
+                      <span>↓</span>
+                      <span x-text="formatBytes(hog.download_bytes ?? hog.rx_bytes)"></span>
+                    </div>
+                    <div class="text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400 flex items-center justify-end space-x-1" :title="t('devices.col_upload')">
+                      <span class="text-slate-400 text-[10px] font-normal">UL</span>
+                      <span>↑</span>
+                      <span x-text="formatBytes(hog.upload_bytes ?? hog.tx_bytes)"></span>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template x-if="!getFilteredTopHogs() || getFilteredTopHogs().length === 0">
+            <div class="text-center py-6 text-slate-400 text-xs" x-text="t('top_hogs.no_data')"></div>
+          </template>
+        </div>
+      </div>
+
+      </div>
+    </div>
+

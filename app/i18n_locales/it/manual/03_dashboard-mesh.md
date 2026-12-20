@@ -10,7 +10,7 @@ summary: Interpretazione dello Health Score, stato dei nodi e controlli rapidi.
 * **Schede di Riepilogo:**
   - *Stato WAN:* IP pubblico, provider, IPv6, barra del punteggio di salute e ultimo aggiornamento. Clic per aprire i dettagli Salute Rete.
   - *Gateway Principale:* Modello, IP LAN, subnet, DNS, firmware e numero di nodi mesh online.
-  - *Client Connessi:* Totale con ripartizione 6 / 5 / 2.4 GHz e cablati, dispositivi noti, ospiti e nuovi. Clic per aprire Dispositivi filtrati sui client connessi.
+  - *Client Connessi:* Totale con ripartizione 6 / 5 / 2.4 GHz e cablati, dispositivi noti, ospiti e nuovi. Clic per aprire Dispositivi filtrati sui client connessi. Clic sul numero di ospiti per vedere solo i dispositivi della rete ospiti.
   - *Ultimo Speed Test:* Download/upload, ping, voto bufferbloat, andamento recente del download e medie complessive. Clic per aprire la pagina Speed Test.
 * **Topologia Nodi eero:**
   - *Gateway Node:* Il nodo principale connesso direttamente al modem/ONT dell'operatore.

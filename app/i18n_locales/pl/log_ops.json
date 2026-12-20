@@ -80,5 +80,12 @@
   "dns_instances_load_failed": "Nie udało się załadować instancji_dns z SQLite: {error}",
   "pihole_v6_patch_status": "PATCH Pi-hole v6 /api/config zwrócił HTTP {status}: {response}",
   "pihole_v6_put_host_failed": "Host Pi-hole v6 PUT „{ip} {name}” nie powiódł się ({status}): {response}",
-  "pihole_v5_prune_check_failed": "Pi-hole v5: sprawdzenie czyszczenia niestandardowego dns nie powiodło się: {error}"
+  "pihole_v5_prune_check_failed": "Pi-hole v5: sprawdzenie czyszczenia niestandardowego dns nie powiodło się: {error}",
+  "apprise_demo_sent": "[Tryb demo] Wysłano symulowane powiadomienie Apprise (tytuł: {title})",
+  "apprise_sent": "Powiadomienie Apprise dostarczone do {count} usług(i)",
+  "apprise_partial_failure": "Apprise nie mógł dostarczyć do jednej lub więcej z {count} skonfigurowanych usług",
+  "apprise_not_installed": "Ustawiono APPRISE_URLS, ale pakiet apprise nie jest zainstalowany",
+  "apprise_error": "Błąd powiadomienia Apprise: {error}",
+  "apprise_no_valid_urls": "Ustawiono APPRISE_URLS, ale nie zawiera prawidłowych adresów URL Apprise",
+  "apprise_alert_error": "Błąd alertu Apprise: {error}"
 }

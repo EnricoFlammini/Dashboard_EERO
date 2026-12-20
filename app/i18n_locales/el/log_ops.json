@@ -80,5 +80,12 @@
   "dns_instances_load_failed": "Αποτυχία φόρτωσης dns_instances από το SQLite: {error}",
   "pihole_v6_patch_status": "Pi-hole v6 PATCH /api/config επέστρεψε HTTP {status}: {response}",
   "pihole_v6_put_host_failed": "Pi-hole v6 PUT host '{ip} {name}' απέτυχε ({status}): {response}",
-  "pihole_v5_prune_check_failed": "Pi-hole v5: ο προσαρμοσμένος έλεγχος κλαδέματος απέτυχε: {error}"
+  "pihole_v5_prune_check_failed": "Pi-hole v5: ο προσαρμοσμένος έλεγχος κλαδέματος απέτυχε: {error}",
+  "apprise_demo_sent": "[Λειτουργία επίδειξης] Προσομοίωση αποστολής ειδοποίησης Apprise (τίτλος: {title})",
+  "apprise_sent": "Η ειδοποίηση Apprise παραδόθηκε σε {count} υπηρεσία/ες",
+  "apprise_partial_failure": "Το Apprise δεν μπόρεσε να παραδώσει σε μία ή περισσότερες από τις {count} ρυθμισμένες υπηρεσίες",
+  "apprise_not_installed": "Το APPRISE_URLS έχει οριστεί αλλά το πακέτο apprise δεν είναι εγκατεστημένο",
+  "apprise_error": "Σφάλμα ειδοποίησης Apprise: {error}",
+  "apprise_no_valid_urls": "Το APPRISE_URLS έχει οριστεί αλλά δεν περιέχει έγκυρα URL Apprise",
+  "apprise_alert_error": "Σφάλμα ειδοποίησης συναγερμού Apprise: {error}"
 }

@@ -35,7 +35,7 @@ try:
     class Settings(BaseSettings):
         """Application settings with environment variable fallbacks."""
         app_name: str = "eero Custom Dashboard & Management Suite"
-        app_version: str = os.getenv("APP_VERSION", "1.7.0")
+        app_version: str = os.getenv("APP_VERSION", "1.8.0")
         build_number: str = _get_default_build_number()
         debug: bool = False
         
@@ -67,6 +67,8 @@ try:
 
         # CORS: origini esterne consentite, separate da virgola (vuoto = solo stessa origine)
         cors_origins: str = os.getenv("CORS_ORIGINS", "")
+        # Extra origins allowed to embed the dashboard in an iframe (CSP frame-ancestors, Issue #116)
+        frame_ancestors: str = os.getenv("FRAME_ANCESTORS", "")
 
         # Auto-Update & Docker Integration
         docker_socket_path: str = os.getenv("DOCKER_SOCKET_PATH", "/var/run/docker.sock")
@@ -113,6 +115,9 @@ try:
         ntfy_topic: str = os.getenv("NTFY_TOPIC", "")
         ntfy_token: str = os.getenv("NTFY_TOKEN", "")
         ntfy_alerts_enabled: bool = os.getenv("NTFY_ALERTS_ENABLED", "false").lower() in ("true", "1", "yes")
+
+        # Apprise: one or more Apprise URLs, comma/space separated (Teams, Slack, Google Chat, Gotify, Matrix, ...)
+        apprise_urls: str = os.getenv("APPRISE_URLS", "")
 
         @field_validator("public_ip_lookup", mode="before")
         @classmethod
@@ -172,7 +177,7 @@ except ImportError:
     class Settings:
         def __init__(self):
             self.app_name = "eero Custom Dashboard & Management Suite"
-            self.app_version = os.getenv("APP_VERSION", "1.7.0")
+            self.app_version = os.getenv("APP_VERSION", "1.8.0")
             self.build_number = _get_default_build_number()
             self.debug = os.getenv("DEBUG", "false").lower() in ("true", "1", "yes")
             self.data_dir = os.getenv("DATA_DIR", "./data")
@@ -191,6 +196,7 @@ except ImportError:
             self.watchtower_url = os.getenv("WATCHTOWER_URL", "")
             self.update_check_interval_hours = int(os.getenv("UPDATE_CHECK_INTERVAL_HOURS", "6"))
             self.cors_origins = os.getenv("CORS_ORIGINS", "")
+            self.frame_ancestors = os.getenv("FRAME_ANCESTORS", "")
             self.admin_user = os.getenv("ADMIN_USER", "admin")
             self.admin_password = os.getenv("ADMIN_PASSWORD", "")
             self.require_local_auth = os.getenv("REQUIRE_LOCAL_AUTH", "false").lower() in ("true", "1", "yes")
@@ -220,6 +226,7 @@ except ImportError:
             self.ntfy_topic = os.getenv("NTFY_TOPIC", "")
             self.ntfy_token = os.getenv("NTFY_TOKEN", "")
             self.ntfy_alerts_enabled = os.getenv("NTFY_ALERTS_ENABLED", "false").lower() in ("true", "1", "yes")
+            self.apprise_urls = os.getenv("APPRISE_URLS", "")
 
         @property
         def full_version(self) -> str:

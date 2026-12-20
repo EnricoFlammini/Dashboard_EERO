@@ -694,6 +694,40 @@ aside.sidebar-collapsed {
   width: 100% !important;
 }
 
+/* Never let the nav items shrink: in a fixed-height column the collapsed 44px icon buttons were being
+   squashed to ~23px whenever the list was taller than the viewport. The list scrolls instead. */
+.sidebar-nav-group > * {
+  flex-shrink: 0 !important;
+}
+
+/* Keyboard focus: always visible, never clipped by the scroll container */
+aside.sidebar-container button:focus-visible,
+aside.sidebar-container select:focus-visible {
+  outline: 2px solid #0067c0 !important;
+  outline-offset: -2px !important;
+}
+html.dark aside.sidebar-container button:focus-visible,
+html.dark aside.sidebar-container select:focus-visible {
+  outline-color: #38bdf8 !important;
+}
+
+/* Active page: a slim accent bar on the left edge, readable at a glance in both sidebar widths */
+.sidebar-nav-group > button[aria-current]:not([aria-current="false"])::before,
+.sidebar-nav-group > div > button[aria-current]:not([aria-current="false"])::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #0067c0;
+}
+html.dark .sidebar-nav-group > button[aria-current]:not([aria-current="false"])::before,
+html.dark .sidebar-nav-group > div > button[aria-current]:not([aria-current="false"])::before {
+  background: #38bdf8;
+}
+
 /* Sidebar Buttons & Centering */
 .sidebar-btn {
   display: flex !important;

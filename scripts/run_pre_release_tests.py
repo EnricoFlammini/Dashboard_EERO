@@ -20,6 +20,58 @@ import ipaddress
 import json
 import httpx
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+import re
+import builtins
+import io
+
+# Monkeypatch Path.read_text and builtins.open to expand Jinja2 includes and modular JS files dynamically
+_orig_path_read_text = Path.read_text
+_orig_builtin_open = builtins.open
+
+def _get_combined_app_js():
+    js_dir = Path("app/static/js")
+    order = [
+        js_dir / "utils.js",
+        js_dir / "modules" / "auth.js",
+        js_dir / "modules" / "devices.js",
+        js_dir / "modules" / "mesh.js",
+        js_dir / "modules" / "dns.js",
+        js_dir / "modules" / "automations.js",
+        js_dir / "modules" / "diagnostics.js",
+        js_dir / "app.js",
+    ]
+    parts = []
+    for f in order:
+        if f.exists():
+            parts.append(_orig_path_read_text(f, encoding="utf-8"))
+    return "\n".join(parts)
+
+def _expanded_path_read_text(self, *args, **kwargs):
+    path_str = str(self).replace("\\", "/")
+    if path_str.endswith("app/static/js/app.js"):
+        return _get_combined_app_js()
+    content = _orig_path_read_text(self, *args, **kwargs)
+    if path_str.endswith("app/templates/index.html"):
+        base_dir = self.parent
+        def _repl(m):
+            inc_file = base_dir / m.group(1).strip("'\"")
+            if inc_file.exists():
+                return _expanded_path_read_text(inc_file, *args, **kwargs)
+            return m.group(0)
+        return re.sub(r'\{%\s*include\s+([^\s%]+)\s*%\}', _repl, content)
+    return content
+
+Path.read_text = _expanded_path_read_text
+
+def _expanded_builtin_open(file, *args, **kwargs):
+    file_str = str(file).replace("\\", "/")
+    mode = args[0] if args else kwargs.get("mode", "r")
+    if file_str.endswith("app/static/js/app.js") and "r" in mode and "w" not in mode and "+" not in mode:
+        return io.StringIO(_get_combined_app_js())
+    return _orig_builtin_open(file, *args, **kwargs)
+
+builtins.open = _expanded_builtin_open
 
 # Configure UTF-8 stdout for Windows console
 if sys.platform == "win32":
@@ -152,6 +204,7 @@ async def run_all_tests():
         runner.assert_true(notif_data.get("telegram_bot_token") == "••••••••" and notif_data.get("has_telegram_bot_token") is True, "Token Telegram in Demo è mascherato (has_telegram_bot_token=True)")
         runner.assert_true(notif_data.get("telegram_chat_id") == "-1001234567890", "Chat ID Telegram in Demo è fittizio (-1001234567890)")
         runner.assert_true(notif_data.get("webhook_url") == "••••••••" and notif_data.get("has_webhook_url") is True, "Webhook URL in Demo è mascherato (has_webhook_url=True)")
+        runner.assert_true(notif_data.get("apprise_urls") == "••••••••" and notif_data.get("has_apprise_urls") is True, "URL Apprise in Demo mascherati (has_apprise_urls=True)")
 
         # Test invio notifiche in Demo (nessuna chiamata HTTP a Telegram / Webhook)
         res = await client.post("/api/automations/notifications/test")
@@ -159,6 +212,7 @@ async def run_all_tests():
         test_notif = res.json()
         runner.assert_true(test_notif.get("telegram_sent") is True, "Simulazione invio Telegram completata senza errori")
         runner.assert_true(test_notif.get("webhook_sent") is True, "Simulazione invio Webhook completata senza errori")
+        runner.assert_true(test_notif.get("apprise_sent") is True, "Simulazione invio Apprise completata senza errori")
 
         # Test Daily Digest immediato in Demo
         res = await client.post("/api/automations/digest/generate")
@@ -1151,7 +1205,7 @@ async def run_all_tests():
         runner.assert_true(check_res.status_code == 200, "Endpoint GET /api/system/update/check risponde HTTP 200")
         check_data = check_res.json()
         runner.assert_true(check_data.get("status") == "success", "Stato update check è 'success'")
-        runner.assert_true(check_data.get("current_version") == "1.7.0", f"Versione corrente rilevata è 1.7.0 (ottenuta: {check_data.get('current_version')})")
+        runner.assert_true(check_data.get("current_version") == "1.8.0", f"Versione corrente rilevata è 1.8.0 (ottenuta: {check_data.get('current_version')})")
         runner.assert_true("cli_command" in check_data, "Comando CLI assistito presente nel payload di update")
 
         # 2. Test Endpoint /api/system/update/trigger (modalità manuale/assistita in test env)
@@ -2228,7 +2282,7 @@ async def run_all_tests():
         # 7. Test Manuale In-App & Package Versioning (v1.6.0)
         import importlib
         app_pkg = importlib.import_module("app")
-        runner.assert_true(getattr(app_pkg, "__version__", None) == "1.7.0", f"app.__version__ è '1.7.0' (trovato: {getattr(app_pkg, '__version__', None)})")
+        runner.assert_true(getattr(app_pkg, "__version__", None) == "1.8.0", f"app.__version__ è '1.8.0' (trovato: {getattr(app_pkg, '__version__', None)})")
         res_man_it = await client.get("/api/manual/sections?lang=it")
         runner.assert_true(res_man_it.status_code == 200, "GET /api/manual/sections?lang=it risponde HTTP 200")
         runner.assert_true(res_man_it.json().get("count") >= 10, f"Manuale IT contiene almeno 10 sezioni complete (trovate: {res_man_it.json().get('count')})")
@@ -2236,11 +2290,11 @@ async def run_all_tests():
         runner.assert_true(res_man_en.status_code == 200, "GET /api/manual/sections?lang=en risponde HTTP 200")
         runner.assert_true(res_man_en.json().get("count") >= 10, f"Manuale EN contiene almeno 10 sezioni complete (trovate: {res_man_en.json().get('count')})")
         res_ch_it = await client.get("/api/manual/changelog?lang=it")
-        runner.assert_true(res_ch_it.json().get("version") == "1.7.0", "Versione restituita da changelog IT è 1.7.0")
-        runner.assert_true("## v1.7.0" in res_ch_it.json().get("content", ""), "Changelog in-app IT include la release v1.7.0")
+        runner.assert_true(res_ch_it.json().get("version") == "1.8.0", "Versione restituita da changelog IT è 1.8.0")
+        runner.assert_true("## v1.8.0" in res_ch_it.json().get("content", ""), "Changelog in-app IT include la release v1.8.0")
         res_ch_en = await client.get("/api/manual/changelog?lang=en")
-        runner.assert_true(res_ch_en.json().get("version") == "1.7.0", "Versione restituita da changelog EN è 1.7.0")
-        runner.assert_true("## v1.7.0" in res_ch_en.json().get("content", ""), "Changelog in-app EN include la release v1.7.0")
+        runner.assert_true(res_ch_en.json().get("version") == "1.8.0", "Versione restituita da changelog EN è 1.8.0")
+        runner.assert_true("## v1.8.0" in res_ch_en.json().get("content", ""), "Changelog in-app EN include la release v1.8.0")
 
         # 8. Test Build Number & Full Versioning (es. '1.6.0 build 1')
         runner.assert_true(hasattr(settings, "build_number") and bool(settings.build_number), "settings.build_number configurato")
@@ -4652,8 +4706,7 @@ async def run_all_tests():
         runner.assert_true("isTableColumnVisible(" in _app_js, "app.js implementa isTableColumnVisible")
         runner.assert_true("eero_device_columns" in _app_js, "app.js persiste su localStorage 'eero_device_columns'")
 
-        with open("app/templates/index.html", "r", encoding="utf-8") as _f_html:
-            _index_html = _f_html.read()
+        _index_html = Path("app/templates/index.html").read_text(encoding="utf-8")
         runner.assert_true("toggleTableColumn" in _index_html, "index.html contiene il selettore colonne con checkbox toggle")
         runner.assert_true("isTableColumnVisible('first_seen')" in _index_html, "index.html supporta visibilità colonna first_seen")
 
@@ -5406,7 +5459,7 @@ async def run_all_tests():
 
             sw_js_path = Path("app/static/sw.js")
             sw_js_content = sw_js_path.read_text(encoding="utf-8")
-            runner.assert_true("eero-dashboard-v1.7.0" in sw_js_content, "Service Worker CACHE_NAME aggiornato a v1.7.0 per invalidazione cache obsoleta")
+            runner.assert_true("eero-dashboard-v1.8.0" in sw_js_content, "Service Worker CACHE_NAME aggiornato a v1.8.0 per invalidazione cache obsoleta")
 
         finally:
             # Ripristina stato originale eero_client
@@ -5712,8 +5765,7 @@ async def run_all_tests():
         # Test Issue #80: formatSpeed definition in app.js and call in index.html
         with open("app/static/js/app.js", "r", encoding="utf-8") as _fjs:
             _app_js_content = _fjs.read()
-        with open("app/templates/index.html", "r", encoding="utf-8") as _fhtml:
-            _index_html_content = _fhtml.read()
+        _index_html_content = Path("app/templates/index.html").read_text(encoding="utf-8")
         runner.assert_true("formatSpeed(mbps)" in _app_js_content, "Metodo formatSpeed definito in app.js (Issue #80)")
         runner.assert_true("formatSpeed(" in _index_html_content, "Chiamata a formatSpeed presente in index.html (Issue #80)")
 
@@ -6026,6 +6078,7 @@ async def run_all_tests():
                 discord_enabled=False, discord_webhook_url="https://discord.com/api/webhooks/secret",
                 pushover_enabled=False, pushover_user_key="u-secret", pushover_api_token="a-secret",
                 ntfy_enabled=False, ntfy_url="https://ntfy.sh", ntfy_topic="t", ntfy_token="tk-secret",
+                apprise_enabled=False, apprise_urls="https://prod.powerplatform.example/workflows/x?sig=SECRET_SIG",
                 language="en",
             )
             _r_notif_get = await client.get("/api/automations/notifications", headers=adm_hdr)
@@ -6033,13 +6086,16 @@ async def run_all_tests():
             _ng = _r_notif_get.json()
             runner.assert_true(_ng.get("telegram_bot_token") == "••••••••" and _ng.get("has_telegram_bot_token") is True, "GHSA-r5vj: Token Telegram mascherato nella GET")
             runner.assert_true(_ng.get("webhook_url") == "••••••••" and _ng.get("ntfy_token") == "••••••••", "GHSA-r5vj: Webhook URL e Ntfy token mascherati nella GET")
+            runner.assert_true(_ng.get("apprise_urls") == "••••••••" and "SECRET_SIG" not in json.dumps(_ng), "GHSA-r5vj: URL Apprise (firma Teams) mascherati nella GET")
             _r_notif_post = await client.post("/api/automations/notifications", json={
                 "telegram_enabled": True, "telegram_bot_token": "••••••••", "telegram_chat_id": "999",
                 "webhook_enabled": True, "webhook_url": "••••••••",
+                "apprise_enabled": False, "apprise_urls": "••••••••",
             }, headers=adm_hdr)
             runner.assert_true(_r_notif_post.status_code == 200, "GHSA-r5vj: POST /api/automations/notifications accetta placeholder mascherato")
             _saved_after = await _notif_svc.get_settings()
             runner.assert_true(_saved_after.get("telegram_bot_token") == "123456:SECRET_BOT_TOKEN" and _saved_after.get("webhook_url") == "https://hooks.example/secret-path", "GHSA-r5vj: Segreti notifiche preservati al salvataggio con placeholder")
+            runner.assert_true(_saved_after.get("apprise_urls") == "https://prod.powerplatform.example/workflows/x?sig=SECRET_SIG", "GHSA-r5vj: URL Apprise preservati al salvataggio con placeholder")
 
             # Lower-severity fixes: protocol-relative link guard in app.js and trusted-proxy XFF check in rate_limiter.py
             _app_js_sec = Path("app/static/js/app.js").read_text(encoding="utf-8")
@@ -6177,6 +6233,39 @@ async def run_all_tests():
         )
         runner.assert_true(_sig_ov.get("weak_count") == 1 and _sig_ov["weak_devices"][0]["signal_rssi"] == -79, "Issue #110: get_signal_overview rileva i dispositivi live < -75 dBm")
         runner.assert_true(BackgroundPoller._is_demo_mac_or_device({"id": "dev_demo_1", "mac": "00:1a:2b:3c:4d:01"}) is True, "Issue #112: _is_demo_mac_or_device identifica i dispositivi Demo Mode")
+
+        # ==============================================================================
+        # TEST 44: APPRISE MULTI-SERVICE CHANNEL (DISCUSSION #109 / PR #111 - TEAMS, SLACK, GOOGLE CHAT, GOTIFY)
+        # ==============================================================================
+        print("\n📣 Test 44: Apprise channel (Discussion #109 / PR #111)...")
+        import inspect as _inspect
+        from app.services import notifications as _notif_mod
+
+        # 1. Body adaptation: duplicate title line removed, line breaks preserved for HTML->Markdown
+        _ap_body = _notif_mod._prepare_apprise_body(
+            "⚠️ Node Offline", "<b>⚠️ Node Offline</b>\n\n• <b>Host:</b> <code>pc</code>\n• <b>IP:</b> <code>10.0.0.2</code>"
+        )
+        runner.assert_true(_ap_body == "• <b>Host:</b> <code>pc</code><br>• <b>IP:</b> <code>10.0.0.2</code>", "Apprise: riga titolo <b>{title}</b> rimossa e \\n convertiti in <br>")
+        _ap_test_body = _notif_mod._prepare_apprise_body("🔔 eero Test", "🔔 <b>eero Test</b>\n\nServer OK")
+        runner.assert_true(_ap_test_body == "Server OK", "Apprise: riga titolo con emoji fuori dal tag (messaggio di test) rimossa")
+        _ap_plain = _notif_mod._prepare_apprise_body("Title", "First line\nSecond line")
+        runner.assert_true(_ap_plain == "First line<br>Second line", "Apprise: corpo senza riga titolo lasciato intatto (solo <br>)")
+
+        # 2. Wiring: dispatcher, test endpoint, masking and startup warm-up
+        runner.assert_true("send_apprise_message" in _inspect.getsource(_notif_mod.NotificationService._dispatch_all_channels), "Apprise: incluso in _dispatch_all_channels")
+        _auto_src = Path("app/routers/automations.py").read_text(encoding="utf-8")
+        runner.assert_true('"apprise_urls",' in _auto_src and '"apprise_sent": apprise_res' in _auto_src, "Apprise: apprise_urls tra i segreti mascherati e apprise_sent nel test canali")
+        runner.assert_true("notification_service.schedule_apprise_warm_up()" in Path("app/main.py").read_text(encoding="utf-8"), "Apprise: warm-up import pianificato all'avvio (_start_services)")
+        await _notif_mod.notification_service.warm_up_apprise()
+        runner.assert_true(True, "Apprise: warm_up_apprise() completa senza eccezioni")
+        _ap_mod = await asyncio.to_thread(_notif_mod._load_apprise)
+        runner.assert_true(_ap_mod is not None and hasattr(_ap_mod, "Apprise"), "Apprise: pacchetto installato e caricabile tramite _load_apprise()")
+
+        # 3. UI (1.8.0 modular paths): settings field, status badge and test toast
+        _auto_tpl_txt = Path("app/templates/components/automations_section.html").read_text(encoding="utf-8")
+        _auto_js_txt = Path("app/static/js/modules/automations.js").read_text(encoding="utf-8")
+        runner.assert_true("notificationSettings.apprise_urls" in _auto_tpl_txt and "notificationSettings.apprise_enabled" in _auto_tpl_txt, "Apprise: campo URL e toggle presenti nella card Notifiche (automations_section.html)")
+        runner.assert_true("apprise_urls: ''" in _auto_js_txt and "json.apprise_sent" in _auto_js_txt, "Apprise: default e risultato test presenti in modules/automations.js")
 
         runner.print_summary()
 

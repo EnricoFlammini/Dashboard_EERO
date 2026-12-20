@@ -15,11 +15,16 @@ De applicatie integreert naadloos met domoticasystemen via het MQTT-protocol:
     - `eero WAN Ping` (latentie in milliseconden).
     - `eero Network Health` (gezondheidsscore van 0 tot 100).
     - `eero Connected Clients` (totaalaantal verbonden apparaten).
+    - `eero Guest Clients` (apparaten verbonden met de gast-wifi; stijgt boven 0 zodra er een gast arriveert, handig voor "gast is aangekomen"-automatiseringen).
     - `eero Mesh Nodes Online` (aantal actieve eero-punten).
   - **Aanwezigheidsdetectie (`device_tracker`):**
     - Automatische aanmaak van entiteiten per client met status `home` / `not_home`.
     - Volledige attributen: Lokaal IP, MAC-adres, verbonden knooppunt, Wi-Fi-band en tijdstempel `last_seen_connected`.
+    - Attributen `is_guest` (`true` / `false`) en `network_type` (`guest` / `main`), zodat automatiseringen gast-wifi-clients van het hoofdnetwerk kunnen onderscheiden.
     - Automatische herpublicatie van de configuratie zodra een apparaat zijn echte computernaam verkrijgt.
+* **Homelab-dashboardwidget (`GET /api/widget/summary`):**
+  - Eén compact JSON-document voor tegels in Homarr, Dashy, Glance, Homepage en vergelijkbare: `internet`, `cloud_status`, `health_score`, actuele `download_mbps` / `upload_mbps`, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` en `updated_at`.
+  - Komt uit de geheugencache van het dashboard, dus opvragen roept nooit de eero-cloud aan. Toegang volgt de rest van de API: standaard open; met `REQUIRE_LOCAL_AUTH=true` is een ingelogde lokale gebruiker nodig (zoals voor `/metrics`).
 * **Hoogfrequente live-telemetrie (`MQTT_LIVE_INTERVAL`):**
   - Mogelijkheid voor een apart snel publicatie-interval (bijv. 5 seconden) voor WAN-doorvoer en clientaantallen zonder de broker te belasten.
 * **Betrouwbaarheid & Herverbinding:**

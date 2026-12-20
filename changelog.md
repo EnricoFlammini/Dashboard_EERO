@@ -4,14 +4,73 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.7.0 Build 11] - 2026-12-08
+## [1.8.0 Build 5] - 2026-12-20
+
+### Parità UI App eero: Impostazioni Native, Cablaggio & Porte, Trasferimento Dati, Thread, Hub Regole & Sidebar (PR #157, Issues #152, #116, #131 - @todddube, @lnlyssg)
+* **Toggle nativi eero via API (`app/services/eero/network.py`, `app/routers/network.py`, `tests/test_eero_ui_parity_settings.py`):**
+  * Corretto `POST /api/network/advanced`, che era uno stub: rispondeva `success` senza scrivere nulla sul cloud eero. Ora applica davvero le modifiche.
+  * Nuovi `GET /api/network/settings` e `PUT /api/network/settings` per UPnP, Band Steering, WPA3, SQM, Thread, IPv6 upstream (`PUT networks/{id}/settings`), con campi in sola lettura (`mlo_mode`, `power_saving`, `nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `premium_status`, DNS dinamico, flag temporanei, Internet di backup). Il DNS caching non è modificabile: l'endpoint `networks/{id}/dns` risponde 404 su una rete reale. Gli alias legacy (`ipv6_enabled`, `upnp_enabled`, `band_steering_enabled`) restano accettati.
+  * Verificato su una rete reale: la scrittura di `band_steering` (off, rilettura, on) funziona; gli altri interruttori usano la stessa rotta ma non sono provati singolarmente. Aggiunta in Impostazioni > Controlli & Ospiti la card **Impostazioni rete eero** (interruttori accessibili con permesso `action_manage_rules`, campi eero in sola lettura, 9 lingue). Esteso inoltre il guard runtime `self.is_demo_mode` in `update_network_settings()`.
+* **Hub Port forwarding e prenotazioni DHCP (issue #152):** nuova card in Impostazioni > Controlli & Ospiti che elenca in un unico posto tutte le regole di inoltro porte e le prenotazioni DHCP della rete, con ricerca, conteggi, apertura rapida del dispositivo e cancellazione (permesso `action_manage_rules`, con conferma). Riusa `GET /api/devices/rules/forwards` e le rotte di cancellazione esistenti; nessuna nuova chiamata cloud. Le regole si aggiungono ancora dalla scheda del dispositivo (9 lingue).
+* **Menu laterale (espanso e compresso), revisione di usabilità:** (1) corretto un bug per cui le icone del menu compresso venivano schiacciate a ~23px quando la lista era più alta della finestra (ora `flex-shrink: 0` e lista scorrevole); (2) indicatore di scorrimento sfumato con freccia quando ci sono voci sotto la piega (es. Modalità Gaming e Demo su schermi bassi), prima nascoste senza alcun segnale; (3) nel menu compresso «Impostazioni» apre un riquadro laterale con le 5 pagine invece di espandere forzatamente tutto il menu (si chiude con Esc o clic fuori); (4) accessibilità: landmark `nav`, `aria-label` su tutti i pulsanti solo icona, `aria-current` sulla pagina attiva, `aria-expanded`/`aria-pressed`, anello di focus visibile da tastiera; (5) barra d'accento sulla voce attiva; (6) icona Changelog diversa da Note di rilascio e punteggio salute numerico nel menu compresso; (7) scorciatoia `[` per comprimere/espandere il menu.
+* **Stato Thread (sola lettura) e grafica rinnovata:** nuova card **Rete Thread** (`GET /api/network/thread`, `tests/test_eero_ui_parity_thread.py`) con stato, nome, canale, PAN ID, border agent e sincronizzazione credenziali; `master_key` e `commissioning_credential` non lasciano mai il server. Le card Cablaggio e porte e Trasferimento dati hanno un nuovo design (porte a tessere colorate per velocità, riepilogo link, barre download/upload a due toni, quota per nodo). Una porta WAN collegata a un altro eero ora è mostrata come **Uplink**.
+* **Card Topologia Mesh rinnovate:** striscia di stato colorata, backhaul come pillola colorata, anello con il numero di client connessi e la loro quota sul totale di rete, più un puntino per client colorato per tipo di collegamento (cablato, 6/5/2.4 GHz, ospite; massimo 24, poi «+N») e traffico ↓/↑ per nodo (dai contatori dei client). Stesso design nella vista semplificata.
+* **Cablaggio e porte per nodo (`app/services/eero/ports.py`, `tests/test_eero_ui_parity_ports.py`):** nuova card **Cablaggio e porte** in Panoramica con, per ogni nodo eero, stato link, velocità negoziata, ruolo (WAN/LAN/Uplink), vicino eero o LLDP (nome, IP), traffico per porta e avviso di velocità ridotta (`derated_reason`). Usa `ethernet_status.statuses` già restituito da eero, quindi nessuna chiamata cloud aggiuntiva; i nodi wireless non mostrano porte. Aggiunti dati di cablaggio ai fixture demo.
+* **Trasferimento dati di rete e per nodo (`app/services/eero/transfer.py`, `GET /api/network/transfer`, `tests/test_eero_ui_parity_transfer.py`):** nuova card **Trasferimento dati** con totali download/upload e ripartizione per nodo mesh dai contatori dei client in cache (zero chiamate cloud). L'endpoint cloud `networks/{id}/transfer` non restituisce dati utili ed è stato rimosso.
+
+## [1.8.0 Build 4] - 2026-12-13
+
+### Rete Ospiti, Widget Homelab API, Fix Compose DNS, Chiusura `Esc` & Prometheus `/metrics` (PR #155, Issues #116, #131, #153, #156 - @todddube, @SecurityJon, @stevehoek)
+* **Separazione Dispositivi Rete Ospiti & Telemetria MQTT (Issue #131, PR #155):**
+  * Introdotti filtro `"👥 Guest network"` (`?category=guest`), badge **Guest** anche in tabella, pillola cliccabile `"Guests: N"`, nuova card **Guest Wi-Fi** in Panoramica (stato on/off, SSID senza password, elenco ospiti online e QR code), conteggio ospiti sui nodi mesh, dispositivo ospite demo (`dev_12`), nuovo sensore Home Assistant `eero Guest Clients` (`guest_clients` + live telemetry) e attributi `is_guest`/`network_type` sui device tracker (9 lingue).
+* **Endpoint Widget Homelab `GET /api/widget/summary` (Issue #116 parte 2, PR #155):**
+  * Nuovo endpoint leggero (`app/routers/widget.py`, permesso `view_topology`) servito dalla cache RAM del poller e dall'ultimo speed test per tile Homarr/Dashy/Glance/Homepage, documentato nel README (EN/IT) e nel manuale in-app (9 lingue).
+* **Fix DNS nei Compose & Interfaccia Web (Issues #153, #156, PR #155):**
+  * Commentato il blocco `dns:` forzato in tutti i 4 file Compose (`docker-compose*.yml`, `deploy/synology/`) per evitare timeout verso il cloud eero su reti con Pi-hole/AdGuard o regole DNS rigorose (con nuova FAQ in 9 lingue e test di guardia).
+  * Aggiunta chiusura delle modali tramite tasto **`Esc`** (`@keydown.escape.window`), eliminato il redirect spurio verso `/guests` durante i click immediati all'avvio (`checkLocalAuthSession()`) e derivato correttamente il nodo mesh `source` per i client Demo (`7 / 3 / 1`).
+* **Accuratezza Metriche Prometheus `/metrics` (`app/routers/metrics.py`, `tests/test_prometheus_metrics.py`):**
+  * Corretto `generate_prometheus_metrics()` per leggere `network["name"]` (con escaping Prometheus), `network["speedtest"]` (`eero_wan_ping_ms` + fallback bufferbloat), nodi online con stato `"green"` e `cloud_status` reale su `eero_cloud_connected`, senza valori sintetici fittizi.
+
+## [1.8.0 Build 3] - 2026-12-08
 
 ### Rimozione Soglia 2 Gbps & Provenienza Esplicita `is_demo` per Speed Test Multi-Gigabit (Issue #154 - @mcaptur)
-* **Persistenza & Analisi Speed Test > 2 Gbps (`db.py`, `speedtest_service.py`, `poller.py`):**
+* **Persistenza & Analisi Speed Test > 2 Gbps (`app/services/db.py`, `app/services/speedtest_service.py`, `app/services/poller.py`):**
   * Aggiunta la colonna `is_demo INTEGER DEFAULT 0` alla tabella `speedtests` (con migrazione idempotente `ALTER TABLE` su database esistenti) e centralizzati i predicati `_SPEEDTEST_DEMO_WHERE` / `_SPEEDTEST_REAL_WHERE`.
   * Rimossi ovunque i filtri basati sul throughput (`download_mbps > 2000`, `download_mbps <= 2000`, coppie hardcoded) e ristrette le stringhe legacy demo (`'TIM FTTH 1Gbps / 300Mbps'`, `'Fastweb FTTH 2.5Gbps / 1Gbps'`) in `purge_all_mock_data()`, `get_speedtests()`, `get_speedtest_stats()`, `get_isp_sla_analytics()` e `get_speedtests_for_export()`, impedendo la perdita di record legittimi sopra i 2 Gbps o su ISP reali italiani (`TIM FTTH`, `Fastweb`).
   * La classificazione `is_demo` / `is_mock_test` in `speedtest_service.py` e `poller.py` si basa ora esclusivamente sullo stato reale/autenticato della sessione eero (`is_demo_mode`, `settings.demo_mode`, `is_authenticated`, prefissi `demo_` / `network_demo_`).
   * Aggiunta la suite di regressione [tests/test_issue_154_multigig_speedtest.py](tests/test_issue_154_multigig_speedtest.py) (matrice 1–10 Gbps in Live vs Demo Mode, sopravvivenza a `init_db()`/`purge_all_mock_data()`, statistiche, SLA, export CSV/JSON, migrazione da schema precedente e auto-sync del poller).
+
+### Canale Notifiche Universale Apprise: Teams, Slack, Google Chat, Gotify & 100+ Servizi (PR #111, Discussion #109 - @richlilly2004)
+* **Canale In-Process Non-Bloccante (`app/services/notifications.py`, `app/routers/automations.py`, `app/main.py`):**
+  * Integrata la libreria `apprise>=1.9.0,<3.0.0` (`requirements.txt` + variabile opzionale `APPRISE_URLS` nei file `.env.example` e Compose) con import lazy e warm-up asincrono in background all'avvio (`schedule_apprise_warm_up()`) per zero latenza al primo avviso.
+  * Aggiunti `send_apprise_message()` (eseguito via `asyncio.to_thread` con mappatura automatica delle severità `FAILURE`/`SUCCESS`/`WARNING`/`INFO` e conversione HTML → Markdown tramite `_prepare_apprise_body()`) e collegamento in `_dispatch_all_channels()` e `/api/automations/notifications/test`.
+* **UI Modulare, Mascheramento Segreti, Localizzazione & Manuale (`automations_section.html`, `modules/automations.js`, 9 Lingue):**
+  * Aggiunti toggle `apprise_enabled`, campo `apprise_urls` (protetto con mascheramento `••••••••` in `_NOTIFICATION_SECRET_FIELDS`), badge `✓ Apprise` nel Daily Digest e feedback nel toast di test.
+  * Traduzioni complete in tutte le 9 lingue (`log_ops.json`, `locales/*.json`) e documentazione aggiornata nel capitolo 14 del manuale in-app per Microsoft Teams Workflows, Slack, Google Chat e Gotify.
+
+## [1.8.0 Build 2] - 2026-12-06
+* **Trasporto IPv4-Only & Endpoint Senza Dipendenza DNS (`app/services/public_ip.py`):**
+  * Aggiunto come provider primario `https://1.1.1.1/cdn-cgi/trace` (IPv4 letterale, immune da blocklist DNS locali Pi-hole/AdGuard e da routing IPv6 assente sui bridge Docker), supportato il parsing `key=value` e aggiornato `api.ipify.org` a `api4.ipify.org`.
+  * Forzato il binding IPv4 tramite `_build_ipv4_transport()` (`httpx.AsyncHTTPTransport(local_address="0.0.0.0")`) su `httpx.AsyncClient` in `_lookup()`, prevenendo `ConnectError: All connection attempts failed` su container Docker solo IPv4.
+  * Raccolti e concatenati in `lookup_error` tutti gli errori per-URL anziché il solo ultimo provider tentato.
+* **Estrazione Cloud IP & Diagnostica `/api/network/debug-raw` (`app/services/eero/network.py`, `app/routers/network.py`, `tests/test_issue_115_public_ip.py`):**
+  * Estesa l'ispezione `cloud_public_ip` a `diagnostics.ip` ed esposto il blocco non sensibile `network_ip_fields` (`wan_ip`, `public_ip`, `ip`, `external_ip`, `geo_ip`, `ip_settings`, `connection`, `dhcp`, `dns`) in `/api/network/debug-raw`.
+
+## [1.8.0 Build 1] - 2026-12-06
+
+### Architettura Modulare & Clean Refactoring (Fasi 1–3)
+* **Separazione Fixture Demo & Stato Simulato (`demo_fixtures.py`):**
+  * Estratti i dati e lo stato simulato della modalità Demo in `app/services/demo_fixtures.py`, alleggerendo il client API live e mantenendo piena isolamento delle sessioni.
+* **Modularizzazione Backend `eero_client` per Domini (`app/services/eero/`):**
+  * Scomposto il monolite `eero_client.py` nei mixin di dominio sotto `app/services/eero/` (`auth.py`, `base.py`, `devices.py`, `network.py`, `client.py`, ecc.) con dispatcher DRY unificato e retrocompatibilità al 100% degli import esistenti.
+* **Componentizzazione Template Jinja2 (`app/templates/components/`, `app/templates/modals/`):**
+  * Suddiviso il monolite `app/templates/index.html` in componenti e modali modulari Jinja2, rendendo più rapida e sicura la manutenzione dell'interfaccia web.
+* **Modularizzazione Frontend Alpine.js (`app/static/js/modules/`):**
+  * Scomposto `app/static/js/app.js` in moduli di dominio e utilità sotto `app/static/js/modules/` mantenendo il 100% di parità funzionale e di sicurezza rispetto a `v1.7.0 Build 10`.
+
+### Embed Homelab Dashboard (`FRAME_ANCESTORS` CSP - Issue #116 parte 1, PR #147 - @todddube, @stevehoek)
+* **Supporto Configurabile iFrame CSP (`FRAME_ANCESTORS`):**
+  * Aggiunta la variabile d'ambiente opzionale `FRAME_ANCESTORS` per configurare l'header `Content-Security-Policy: frame-ancestors` e consentire l'embed sicuro della dashboard all'interno di homelab dashboard (Homarr, Dashy, Glance, Flame), mantenendo `'self'` come impostazione predefinita sicura.
 
 ## [1.7.0 Build 10] - 2026-12-06
 

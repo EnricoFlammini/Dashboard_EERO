@@ -18,9 +18,12 @@ from app.config import settings
 
 logger = logging.getLogger("eero_dashboard.public_ip")
 
-# Plain-text or JSON IPv4 echo services, tried in order.
+# Plain-text, JSON, or key=value IPv4 echo services, tried in order.
+# 1.1.1.1/cdn-cgi/trace uses a literal IPv4 endpoint so it succeeds even when
+# local DNS blocklists (Pi-hole/AdGuard) or broken IPv6 routes block hostnames.
 LOOKUP_URLS = (
-    "https://api.ipify.org?format=json",
+    "https://1.1.1.1/cdn-cgi/trace",
+    "https://api4.ipify.org?format=json",
     "https://ipv4.icanhazip.com",
     "https://checkip.amazonaws.com",
 )
@@ -52,7 +55,25 @@ def _parse_lookup_response(text: str) -> Optional[str]:
             text = str(json.loads(text).get("ip", ""))
         except ValueError:
             return None
+    elif "\n" in text or text.startswith(("fl=", "h=", "ip=")):
+        # Cloudflare /cdn-cgi/trace returns key=value lines (one with ip=<addr>).
+        extracted = ""
+        for line in text.splitlines():
+            if line.startswith("ip="):
+                extracted = line[3:].strip()
+                break
+        if not extracted:
+            return None
+        text = extracted
     return text if classify_ip(text) == "public" else None
+
+
+def _build_ipv4_transport() -> Optional[httpx.AsyncHTTPTransport]:
+    """Bind outbound public-IP probes to IPv4 so IPv4-only Docker bridges skip broken AAAA routes."""
+    try:
+        return httpx.AsyncHTTPTransport(local_address="0.0.0.0")
+    except Exception:
+        return None
 
 
 class PublicIPService:
@@ -69,8 +90,15 @@ class PublicIPService:
         self._last_error = None
 
     async def _lookup(self) -> Optional[str]:
-        last_err: Optional[str] = None
-        async with httpx.AsyncClient(timeout=LOOKUP_TIMEOUT_SECONDS, follow_redirects=True) as client:
+        errors = []
+        client_kwargs: Dict[str, Any] = {
+            "timeout": LOOKUP_TIMEOUT_SECONDS,
+            "follow_redirects": True,
+        }
+        ipv4_transport = _build_ipv4_transport()
+        if ipv4_transport is not None:
+            client_kwargs["transport"] = ipv4_transport
+        async with httpx.AsyncClient(**client_kwargs) as client:
             for url in LOOKUP_URLS:
                 try:
                     res = await client.get(url, headers={"Accept": "application/json, text/plain"})
@@ -79,13 +107,13 @@ class PublicIPService:
                         if ip:
                             self._last_error = None
                             return ip
-                        last_err = f"{url}: non-public response"
+                        errors.append(f"{url}: non-public response")
                     else:
-                        last_err = f"{url}: HTTP {res.status_code}"
+                        errors.append(f"{url}: HTTP {res.status_code}")
                 except httpx.HTTPError as e:
-                    last_err = f"{url}: {type(e).__name__}: {e}"
+                    errors.append(f"{url}: {type(e).__name__}: {e}")
                     logger.debug(f"Public IP lookup via {url} failed: {e}")
-        self._last_error = last_err
+        self._last_error = "; ".join(errors) if errors else None
         return None
 
     async def get_external_ip(self, force: bool = False) -> Optional[str]:

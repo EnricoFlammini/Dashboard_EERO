@@ -1,7 +1,7 @@
-# eero Custom Dashboard & Management Suite — Knowledge Base Completa (v1.7.0)
+# eero Custom Dashboard & Management Suite — Knowledge Base Completa (v1.8.0)
 
 > **Documento di Riferimento per NotebookLM, Sviluppatori e Amministratori di Sistema**  
-> *Versione di riferimento del software:* **v1.7.0 (Build 11)**  
+> *Versione di riferimento del software:* **v1.8.0 (Build 5)**  
 > *Autore e Maintainer:* **Enrico Flammini**  
 > *Licenza:* **MIT (Open Source)**  
 > *Repository Ufficiale:* [GitHub - EnricoFlammini/Dashboard_EERO](https://github.com/EnricoFlammini/Dashboard_EERO)  
@@ -660,7 +660,7 @@ Storico dei risultati dei test di velocità WAN eseguiti dal gateway eero e rati
 * `ping_under_load` (REAL)
 * `bufferbloat_grade` (TEXT) — A+, A, B, C, D, F
 * `bufferbloat_delta_ms` (REAL)
-* `is_demo` (INTEGER DEFAULT 0) — Provenienza esplicita `1=Demo/Mock`, `0=Reale` (#154)
+* `is_demo` (INTEGER DEFAULT 0) — Provenienza esplicita `1=Demo/Mock`, `0=Reale` (Issue #154)
 
 #### 4. `device_signal_history`
 Campionamenti continui dei parametri radio Wi-Fi dei client connessi.
@@ -1242,7 +1242,7 @@ Questa sezione documenta le cause radice dei bug riscontrati durante lo sviluppo
 ### Issue #154 — Legitimate Multi-Gigabit (> 2 Gbps) Speed Tests Discarded & Deleted (@mcaptur)
 * **Sintomo:** Su connessioni multi-gigabit > 2.000 Mbps (es. 2,5 Gbps), gli speed test completavano correttamente ma venivano scartati con `id=0`, sparivano dai grafici storici, dalle statistiche, dall'analisi SLA ISP e dagli export CSV/JSON, e venivano eliminati dal DB ad ogni riavvio.
 * **Causa Radice:** `speedtest_service.py` (`down > 2000.0`), `poller.py` (`down_val > 2000.0` e filtri substring `"TIM FTTH"` / `"Fastweb"`) e `db.py` (`purge_all_mock_data()`, `get_speedtests()`, `get_speedtest_stats()`, `get_isp_sla_analytics()`, `get_speedtests_for_export()` con `AND download_mbps <= 2000` / `OR download_mbps > 2000`) classificavano come demo i record reali in base alla velocità misurata anziché alla provenienza della sessione.
-* **Risoluzione (Build 11):** Aggiunta la colonna `is_demo INTEGER DEFAULT 0` con migrazione `ALTER TABLE` idempotente su `speedtests`, centralizzati i predicati `_SPEEDTEST_DEMO_WHERE` / `_SPEEDTEST_REAL_WHERE` privi di limiti di banda e di blacklist ISP generiche, e basata `is_demo` / `is_mock_test` esclusivamente sul contesto reale autenticato (con suite `tests/test_issue_154_multigig_speedtest.py` da 1 a 10 Gbps).
+* **Risoluzione:** Aggiunta la colonna `is_demo INTEGER DEFAULT 0` con migrazione `ALTER TABLE` idempotente su `speedtests`, centralizzati i predicati `_SPEEDTEST_DEMO_WHERE` / `_SPEEDTEST_REAL_WHERE` privi di limiti di banda e di blacklist ISP generiche, e basata `is_demo` / `is_mock_test` esclusivamente sul contesto reale autenticato (con suite `tests/test_issue_154_multigig_speedtest.py` da 1 a 10 Gbps).
 
 ---
 
@@ -1284,3 +1284,18 @@ R: Le porte Ethernet degli apparati eero funzionano come un normale switch hardw
 
 ### D: Perché nel grafico "Carico Nodi Mesh" alcuni nodi con nomi simili mostravano 0 dispositivi?
 R: Nelle versioni precedenti, il motore di matching utilizzava una ricerca per sottostringa. Se due nodi avevano nomi correlati (es. "Bedroom" e "Issac Bedroom"), i dispositivi venivano raggruppati sul primo nodo trovato. Dalla versione 1.5.0 (Issue #41), il matching è rigoroso ed esatto basandosi su ID univoco cloud, seriale hardware e uguaglianza esatta dei nomi.
+
+---
+
+## Novità v1.8.0 (Build 5) — Architettura Modulare & Parità Funzionale
+
+* **Backend modulare:** Fixture demo estratte in `app/services/demo_fixtures.py`; `eero_client` scomposto nei mixin di dominio `app/services/eero/` (`base.py`, `auth.py`, `devices.py`, `mesh.py`, `network.py`, `diagnostics.py`, `ports.py`, `transfer.py`).
+* **Frontend & template modulari:** `index.html` decomposto in componenti Jinja2 sotto `app/templates/components/` e `app/templates/modals/`; `app/static/js/app.js` suddiviso nei moduli Alpine.js sotto `app/static/js/modules/`.
+* **Nuove API & integrazioni v1.8.0:**
+  - Canale universale **Apprise** (`APPRISE_URLS`, PR #111, Discussion #109) per Teams, Slack, Google Chat, Gotify e 100+ servizi.
+  - Provenienza esplicita `is_demo` sugli speed test (rimosso il limite dei 2 Gbps, Issue #154).
+  - Separazione rete **Guest** (`#131`, PR #155): card Guest Wi-Fi, filtro `?category=guest`, sensore MQTT Home Assistant `eero Guest Clients` e attributi `is_guest`/`network_type`.
+  - Supporto embed homelab `FRAME_ANCESTORS` (PR #147) e endpoint leggero `GET /api/widget/summary` (PR #155, `#116`).
+  - Blocco `dns:` opt-in nei file `docker-compose*.yml` + FAQ multilingua (Issue #153) e chiusura modali con `Esc` / fix redirect `/guests` / mapping nodi demo (Issue #156).
+  - **Parità UI app eero (PR #157, `#152`):** `GET/PUT /api/network/settings` (fix di `POST /api/network/advanced`), hub **Port forwarding e prenotazioni DHCP**, card **Cablaggio e porte**, **Trasferimento dati** (`GET /api/network/transfer`), stato **Thread** sanitizzato (`GET /api/network/thread`), **client constellation** sui nodi mesh e revisione sidebar.
+  - Allineamento metriche Prometheus `/metrics` (`network_name`, ping WAN, bufferbloat, nodi `green`, `eero_cloud_connected`).

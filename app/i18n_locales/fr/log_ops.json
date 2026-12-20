@@ -80,5 +80,12 @@
   "dns_instances_load_failed": "Échec du chargement des dns_instances à partir de SQLite : {error}",
   "pihole_v6_patch_status": "Pi-hole v6 PATCH /api/config a renvoyé HTTP {status} : {response}",
   "pihole_v6_put_host_failed": "L'hôte PUT Pi-hole v6 '{ip} {name}' a échoué ({status}) : {response}",
-  "pihole_v5_prune_check_failed": "Pi-hole v5 : échec de la vérification de l'élagage personnalisé : {error}"
+  "pihole_v5_prune_check_failed": "Pi-hole v5 : échec de la vérification de l'élagage personnalisé : {error}",
+  "apprise_demo_sent": "[Mode démo] Notification Apprise simulée envoyée (titre : {title})",
+  "apprise_sent": "Notification Apprise livrée à {count} service(s)",
+  "apprise_partial_failure": "Apprise n'a pas pu livrer à un ou plusieurs des {count} services configurés",
+  "apprise_not_installed": "APPRISE_URLS est défini mais le paquet apprise n'est pas installé",
+  "apprise_error": "Erreur de notification Apprise : {error}",
+  "apprise_no_valid_urls": "APPRISE_URLS est défini mais ne contient aucune URL Apprise valide",
+  "apprise_alert_error": "Erreur d'alerte Apprise : {error}"
 }
