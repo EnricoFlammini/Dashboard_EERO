@@ -4,7 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.1 Build 1] - In sviluppo
+## [1.8.1 Build 2] - In sviluppo
+### Fix Accordion Impostazioni nel Drawer Mobile (Issue #158 - @Hatton920)
+* **Menu Impostazioni su smartphone (`app/static/js/app.js`, `app/templates/modals/mobile_drawer.html`, `tests/test_issue_158_mobile_settings.py`):** Propagato l'hotfix della `v1.8.0 Build 6`: `toggleSettingsMenu()` espande `settingsExpanded` nel drawer mobile (`< 768px`) invece del flyout desktop nascosto, senza chiudere il drawer; aggiornata la cache PWA a `eero-dashboard-v1.8.1-b2`.
+
 ### Guide Contestuali Step-by-Step & Espansione Manuale in 9 Lingue (`v1.8.1`)
 * **Guide richiudibili nei pannelli tecnici (`app/templates/components/automations_section.html`, 9 lingue):** Aggiunti riquadri *"💡 Guida passo-passo"* con checklist in 3 passaggi per Impostazioni rete eero, DNS Sync (Pi-hole/AdGuard/Technitium), Notifiche (Pushover/Telegram/Discord/Ntfy/Apprise), Home Assistant & MQTT, Regole orarie e Firewall IPv6.
 * **Manuale in-app a 17 capitoli (`app/i18n_locales/<lang>/manual/17_kiosk-profiles-settings.md`, 9 lingue):** Nuovo capitolo dedicato a Impostazioni native, Hub regole, `/profiles`, slider LED 0–100%, `/kiosk` + `WIDGET_TOKEN` e aggiornamenti multi-piattaforma, più checklist rapide aggiunte ai capitoli `03`, `04`, `07` e `12` (`tests/test_inapp_guides_and_manual.py`).
@@ -21,6 +24,12 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Risoluzione centralizzata dei percorsi (`app/paths.py`, `app/config.py`, `app/main.py`, `app/i18n.py`, `app/services/updater.py`):** Supporto trasparente ai bundle PyInstaller (`sys.frozen` / `sys._MEIPASS`) per `static/`, `templates/`, `i18n_locales/`, `BUILD_NUMBER` e `changelog.md`, evitando `mkdir()` su directory read-only in modalità frozen.
 * **Directory dati standard per sistema operativo (`get_default_data_dir()`):** Fallback automatico quando `DATA_DIR` non è impostato (priorità: `DATA_DIR` → container `/data` HA Add-on o `/app/data` → `./data` locale esistente → `%APPDATA%\eero-dashboard` su Windows, `~/Library/Application Support/eero-dashboard` su macOS, `/var/lib/eero-dashboard` se scrivibile sotto `systemd` oppure `$XDG_DATA_HOME/eero-dashboard` / `~/.local/share/eero-dashboard` su Linux).
 * **Rilevamento multi-runtime e UI Aggiornamenti (`app/services/runtime_info.py`, `app/services/updater.py`, `diagnostics.js`, `updates_section.html`, 9 lingue):** Riconoscimento di `ha_addon`, `kubernetes`, `synology`, `unraid`, `docker`, `desktop`, `systemd`, `pypi` e `local` (con override `EERO_RUNTIME`), esposizione di `data_dir`, `is_bundled`, `is_container` e `update_cli_command`, e nuova visualizzazione icone/suggerimenti/percorso dati nella pagina *Verifica aggiornamenti* (`tests/test_issue_118_multiplatform.py`).
+
+## [1.8.0 Build 6] - 2026-12-20
+
+### Fix Accordion Impostazioni nel Drawer Mobile (Issue #158 - @Hatton920)
+* **Menu Impostazioni su smartphone (`app/static/js/app.js`, `app/templates/modals/mobile_drawer.html`, `tests/test_issue_158_mobile_settings.py`):** Corretta una regressione introdotta con il flyout laterale compresso in `v1.8.0`: su viewport mobile (`< 768px`), dove `sidebarCollapsed` è inizializzato a `true`, il tap su **Impostazioni** nel drawer apriva il flyout desktop nascosto (`hidden md:block`) invece di espandere l'accordion (`settingsExpanded`). Ora `toggleSettingsMenu()` rileva la vista mobile / drawer aperto, chiude `settingsFlyout` e commuta direttamente `settingsExpanded` senza chiudere il drawer; aggiunti `type="button"` e `:aria-expanded="settingsExpanded"` sul pulsante mobile e test di regressione Node/Python.
+* **Aggiornamento cache PWA (`app/static/sw.js`):** Bump `CACHE_NAME` a `eero-dashboard-v1.8.0-b6` per forzare l'aggiornamento del bundle JavaScript sui dispositivi mobile/PWA.
 
 ## [1.8.0 Build 5] - 2026-12-20
 
