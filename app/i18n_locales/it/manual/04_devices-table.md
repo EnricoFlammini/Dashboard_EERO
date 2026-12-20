@@ -17,3 +17,8 @@ summary: Elenco e schede live dei client, ordinamento, filtri, badge bande Wi-Fi
 * **Dettagli da Nome o IP:** Nella vista Elenco clicca sul nome o sull'IP (non solo sulla matita) per aprire il dispositivo.
 * **Ricerca Rapida `Ctrl+K` & Dati Produttore:** Cerca per produttore, modello e hostname segnalato, oppure premi **Ctrl+K** / **Cmd+K** per attivare istantaneamente la ricerca da qualsiasi punto della dashboard.
 * **Layout Frequenza Compatto:** Banda radio e canale wireless sono impilati verticalmente (`5 GHz` sopra `CH 36`) per massima leggibilità su ogni risoluzione.
+
+#### Checklist Rapida Passo-Passo
+1. Verifica lo stato di connessione e aggiorna i dati.
+2. Modifica solo l'opzione desiderata e salva.
+3. Controlla che il badge di stato si aggiorni correttamente.

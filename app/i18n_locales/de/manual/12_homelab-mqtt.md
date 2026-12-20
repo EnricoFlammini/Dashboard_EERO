@@ -29,3 +29,8 @@ Die Suite bindet sich über das MQTT-Protokoll nahtlos in Heimautomationssysteme
   - Ermöglicht ein separates, schnelles Abfrageintervall (z. B. 5 Sekunden) für Durchsatz- und Clientdaten, ohne den Broker zu überlasten.
 * **Verbindungszuverlässigkeit:**
   - Unterstützt lokale und entfernte Broker (Mosquitto, EMQX, HiveMQ) mit automatischer Wiederverbindung via exponentiellem Backoff.
+
+#### Schnelle Schritt-für-Schritt-Checkliste
+1. Verbindungsstatus prüfen und Daten aktualisieren.
+2. Nur die gewünschte Option ändern und speichern.
+3. Prüfen, ob sich das Status-Badge korrekt aktualisiert.

@@ -25,3 +25,8 @@ summary: Netwerkgezondheidsscore, knooppuntkaarten en snelle acties.
   - **Officiële productafbeeldingen:** Elk knooppunt toont de officiële hardware-afbeelding van het betreffende model (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot enz.).
   - **Streaming AI-assistent & Plaatsingstest:** Interactieve diagnose via SSE-streaming (`/api/network/assistant`), RF-plaatsingstest en beheer van Guardian VPN.
 * **Dashboardmodus (Basis vs Geavanceerd):** Met een schakelaar rechtsboven kunt u direct schakelen tussen de **Basisweergave** (ontworpen voor gewone gebruikers, met internetstatus, netwerkgezondheid, operationele knooppunten, speedtest en een compact overzicht van online/offline apparaten) en de **Geavanceerde weergave** (compleet met IP-adressen, DNS, subnets, radio-backhaul, firmwareversies en beheeracties).
+
+#### Snelle stapsgewijze checklist
+1. Controleer de verbindingsstatus en vernieuw gegevens.
+2. Pas alleen de gewenste optie aan en sla op.
+3. Controleer of de statusbadge correct wordt bijgewerkt.

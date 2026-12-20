@@ -29,3 +29,8 @@ De applicatie integreert naadloos met domoticasystemen via het MQTT-protocol:
   - Mogelijkheid voor een apart snel publicatie-interval (bijv. 5 seconden) voor WAN-doorvoer en clientaantallen zonder de broker te belasten.
 * **Betrouwbaarheid & Herverbinding:**
   - Ondersteuning voor lokale en externe brokers (Mosquitto, EMQX, HiveMQ) met automatische herverbinding via exponentiële back-off.
+
+#### Snelle stapsgewijze checklist
+1. Controleer de verbindingsstatus en vernieuw gegevens.
+2. Pas alleen de gewenste optie aan en sla op.
+3. Controleer of de statusbadge correct wordt bijgewerkt.

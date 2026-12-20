@@ -5,6 +5,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.1 Build 1] - In sviluppo
+### Guide Contestuali Step-by-Step & Espansione Manuale in 9 Lingue (`v1.8.1`)
+* **Guide richiudibili nei pannelli tecnici (`app/templates/components/automations_section.html`, 9 lingue):** Aggiunti riquadri *"💡 Guida passo-passo"* con checklist in 3 passaggi per Impostazioni rete eero, DNS Sync (Pi-hole/AdGuard/Technitium), Notifiche (Pushover/Telegram/Discord/Ntfy/Apprise), Home Assistant & MQTT, Regole orarie e Firewall IPv6.
+* **Manuale in-app a 17 capitoli (`app/i18n_locales/<lang>/manual/17_kiosk-profiles-settings.md`, 9 lingue):** Nuovo capitolo dedicato a Impostazioni native, Hub regole, `/profiles`, slider LED 0–100%, `/kiosk` + `WIDGET_TOKEN` e aggiornamenti multi-piattaforma, più checklist rapide aggiunte ai capitoli `03`, `04`, `07` e `12` (`tests/test_inapp_guides_and_manual.py`).
+
 ### Luminosità LED (0–100%) & Vista Dedicata Gestione Profili eero (Issue #152)
 * **Controllo luminosità LED per nodo e globale (`app/services/eero/mesh.py`, `app/services/demo_fixtures.py`, `app/routers/network.py`, `overview_tab.html`, `mesh.js`):** Normalizzato `led_brightness` (`0..100`), aggiunti `set_eero_led_brightness()` / `set_all_leds_brightness()`, endpoint `PUT /api/network/eeros/{eero_id}/led-brightness` e `PUT /api/network/leds/brightness` (`action_edit_devices`), e slider 0–100% con toggle LED sui nodi mesh non-Echo e nella barra globale.
 * **Vista dedicata `/profiles` (`app/templates/components/profiles_section.html`, `app/routers/profiles.py`, `app/static/js/modules/devices.js`, sidebar/mobile drawer, 9 lingue):** Nuova schermata completa per cercare, creare inline, rinominare, mettere in pausa/riattivare (`POST /api/profiles/{id}/pause` + `paused` in `PUT /api/profiles/{id}`), eliminare profili e assegnare/rimuovere dispositivi in blocco (`tests/test_issue_152_led_and_profiles.py`).

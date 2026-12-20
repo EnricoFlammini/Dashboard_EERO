@@ -11,6 +11,21 @@
           <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.net_settings_title')"></h3>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('controls.net_settings_desc')"></p>
         </div>
+        <!-- Collapsible Step-by-Step Guide -->
+        <div x-data="{ guideOpen: false }" class="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-3.5 py-2.5 text-xs">
+          <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-sky-700 dark:text-sky-300 cursor-pointer">
+            <span>💡 <span x-text="t('guides.net_settings_title')"></span></span>
+            <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
+          </button>
+          <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-sky-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+            <p x-text="t('guides.net_settings_intro')"></p>
+            <ol class="list-decimal list-inside space-y-1 text-[11px]">
+              <li x-text="t('guides.net_settings_s1')"></li>
+              <li x-text="t('guides.net_settings_s2')"></li>
+              <li x-text="t('guides.net_settings_s3')"></li>
+            </ol>
+          </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3" x-show="networkSettings">
           <template x-for="item in networkSettingToggles" :key="item.key">
             <div class="flex items-center justify-between gap-3 rounded-xl border border-black/[0.06] dark:border-white/5 p-3"
@@ -224,6 +239,21 @@
                 </div>
               </div>
             </div>
+            <!-- Collapsible Step-by-Step Guide -->
+            <div x-data="{ guideOpen: false }" class="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-3.5 py-2.5 text-xs">
+              <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-sky-700 dark:text-sky-300 cursor-pointer">
+                <span>💡 <span x-text="t('guides.dns_title')"></span></span>
+                <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
+              </button>
+              <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-sky-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p x-text="t('guides.dns_intro')"></p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px]">
+                  <li x-text="t('guides.dns_s1')"></li>
+                  <li x-text="t('guides.dns_s2')"></li>
+                  <li x-text="t('guides.dns_s3')"></li>
+                </ol>
+              </div>
+            </div>
 
             <!-- DNS Instances List Container -->
             <div class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
@@ -422,6 +452,21 @@
               </div>
               <button x-show="can('action_manage_rules')" @click="testNotifications()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 dark:text-indigo-300 dark:border-indigo-500/30 text-xs font-semibold transition cursor-pointer" x-text="t('controls.send_test')">
               </button>
+            </div>
+            <!-- Collapsible Step-by-Step Guide -->
+            <div x-data="{ guideOpen: false }" class="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.04] px-3.5 py-2.5 text-xs">
+              <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer">
+                <span>💡 <span x-text="t('guides.notifications_title')"></span></span>
+                <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
+              </button>
+              <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-indigo-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p x-text="t('guides.notifications_intro')"></p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px]">
+                  <li x-text="t('guides.notifications_s1')"></li>
+                  <li x-text="t('guides.notifications_s2')"></li>
+                  <li x-text="t('guides.notifications_s3')"></li>
+                </ol>
+              </div>
             </div>
 
             <div>
@@ -678,6 +723,21 @@
 
             <!-- Description -->
             <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('controls.mqtt_desc')"></p>
+            <!-- Collapsible Step-by-Step Guide -->
+            <div x-data="{ guideOpen: false }" class="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-3.5 py-2.5 text-xs">
+              <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer">
+                <span>💡 <span x-text="t('guides.mqtt_title')"></span></span>
+                <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
+              </button>
+              <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-emerald-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p x-text="t('guides.mqtt_intro')"></p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px]">
+                  <li x-text="t('guides.mqtt_s1')"></li>
+                  <li x-text="t('guides.mqtt_s2')"></li>
+                  <li x-text="t('guides.mqtt_s3')"></li>
+                </ol>
+              </div>
+            </div>
 
             <!-- 4 Parameters / Metrics Quick Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -844,6 +904,21 @@
                 <span>+</span>
                 <span x-text="t('schedules.add_btn')"></span>
               </button>
+            </div>
+          </div>
+          <!-- Collapsible Step-by-Step Guide -->
+          <div x-data="{ guideOpen: false }" class="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-3.5 py-2.5 text-xs">
+            <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-sky-700 dark:text-sky-300 cursor-pointer">
+              <span>💡 <span x-text="t('guides.schedules_title')"></span></span>
+              <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
+            </button>
+            <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-sky-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+              <p x-text="t('guides.schedules_intro')"></p>
+              <ol class="list-decimal list-inside space-y-1 text-[11px]">
+                <li x-text="t('guides.schedules_s1')"></li>
+                <li x-text="t('guides.schedules_s2')"></li>
+                <li x-text="t('guides.schedules_s3')"></li>
+              </ol>
             </div>
           </div>
 
@@ -1318,6 +1393,21 @@
                   </div>
                 </div>
                 <button type="button" @click="fetchIpv6FirewallRules()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs transition cursor-pointer" :title="t('header.refresh')">🔄</button>
+              </div>
+              <!-- Collapsible Step-by-Step Guide -->
+              <div x-data="{ guideOpen: false }" class="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.04] px-3.5 py-2.5 text-xs">
+                <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer">
+                  <span>💡 <span x-text="t('guides.ipv6_title')"></span></span>
+                  <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
+                </button>
+                <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-indigo-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p x-text="t('guides.ipv6_intro')"></p>
+                  <ol class="list-decimal list-inside space-y-1 text-[11px]">
+                    <li x-text="t('guides.ipv6_s1')"></li>
+                    <li x-text="t('guides.ipv6_s2')"></li>
+                    <li x-text="t('guides.ipv6_s3')"></li>
+                  </ol>
+                </div>
               </div>
 
               <!-- Existing IPv6 Rules List -->

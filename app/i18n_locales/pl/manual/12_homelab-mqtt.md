@@ -29,3 +29,8 @@ Aplikacja integruje się bezpośrednio z systemami automatyki domowej za pośred
   - Osobny, krótki interwał (np. 5 sekund) do publikacji przepustowości WAN i liczby klientów bez obciążania brokera.
 * **Niezawodność i Ponowne Łączenie:**
   - Obsługa lokalnych i zdalnych brokerów (Mosquitto, EMQX, HiveMQ) z automatycznym wznawianiem połączenia.
+
+#### Szybka lista kontrolna krok po kroku
+1. Sprawdź stan połączenia i odśwież dane.
+2. Zmień tylko wybraną opcję i zapisz.
+3. Sprawdź, czy wskaźnik stanu zaktualizował się poprawnie.

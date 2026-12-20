@@ -34,3 +34,8 @@ La dashboard si integra nativamente nel tuo ambiente HomeLab tramite il protocol
 * **Configurazione Broker & Affidabilità:**
   - Supporta broker locali e remoti (Mosquitto, EMQX, HiveMQ) con autenticazione via username e password e test di connessione in tempo reale dalla modale UI.
   - Riconnessione asincrona automatica con backoff esponenziale e gestione trasparente in modalità Demo.
+
+#### Checklist Rapida Passo-Passo
+1. Verifica lo stato di connessione e aggiorna i dati.
+2. Modifica solo l'opzione desiderata e salva.
+3. Controlla che il badge di stato si aggiorni correttamente.

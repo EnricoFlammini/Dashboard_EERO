@@ -26,3 +26,8 @@ summary: Network Health Score, node status cards, and one-click actions.
   - **Official eero Product Imagery:** Every mesh node card displays an authentic product photo of its hardware model (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot, etc.) for instant physical recognition.
   - **Streaming AI Assistant & Placement Test:** Interactive SSE streaming mesh diagnostics (`/api/network/assistant`), RF node placement assessment (`Placement Test`), Guardian VPN status, and serial number node onboarding.
 * **Dashboard View Mode (Basic vs Advanced):** A switcher at the top right lets you toggle instantly between the **Basic View** (streamlined for everyday users, featuring WAN status, network health score, operational nodes count, last speed test and a lightweight list of online/offline devices without technical clutter) and the **Advanced View** (complete with IP addresses, DNS servers, subnets, radio backhaul details, firmware versions, bandwidth hog charts and administrative reboot actions).
+
+#### Quick Step-by-Step Checklist
+1. Verify connectivity status and refresh data.
+2. Adjust only the option you need and save changes.
+3. Confirm the live status badge updates cleanly.

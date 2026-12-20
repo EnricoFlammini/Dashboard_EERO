@@ -26,3 +26,8 @@ Het tabblad **Bediening & Gasten-QR** groepeert netwerkgereedschappen in overzic
    - Pauzeert secundair download- en streamingverkeer met één klik om jitter tijdens gaming of videovergaderingen te voorkomen.
 6. **IPv6 Pinhole-firewallregels:**
    - Visueel beheer voor het openen of sluiten van TCP/UDP-poorten op specifieke IPv6-clients.
+
+#### Snelle stapsgewijze checklist
+1. Controleer de verbindingsstatus en vernieuw gegevens.
+2. Pas alleen de gewenste optie aan en sla op.
+3. Controleer of de statusbadge correct wordt bijgewerkt.

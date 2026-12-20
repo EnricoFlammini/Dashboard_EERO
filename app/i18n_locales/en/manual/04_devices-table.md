@@ -17,3 +17,8 @@ summary: Live device list and card view, sorting, filtering, Wi-Fi band badges, 
 * **Open Details from Name or IP:** In List view, click the name or IP (not only the pencil) to open the device.
 * **Quick Search `Ctrl+K` & Vendor Data:** Search across manufacturer, model, and reported hostname, or press **Ctrl+K** / **Cmd+K** anywhere to focus device search instantly.
 * **Compact Band/Channel Stacking:** Frequency band and wireless channel are vertically stacked (`5 GHz` above `CH 36`) to optimize horizontal table space.
+
+#### Quick Step-by-Step Checklist
+1. Verify connectivity status and refresh data.
+2. Adjust only the option you need and save changes.
+3. Confirm the live status badge updates cleanly.

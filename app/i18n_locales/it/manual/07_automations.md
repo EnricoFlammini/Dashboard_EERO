@@ -33,3 +33,8 @@ La scheda **Controlli & QR Ospiti** organizza gli strumenti della tua rete in un
    - Accessibile direttamente dalla barra superiore: sospende con un solo clic i dispositivi in background contrassegnati (streaming/download) per eliminare latenza e jitter nelle postazioni da gioco competitive.
 6. **Regole Firewall IPv6 Pinhole:**
    - Gestione visiva in Impostazioni Rete per creare e revocare regole firewall IPv6 per porte TCP/UDP su singoli client locali, senza dover ricorrere all'app mobile eero.
+
+#### Checklist Rapida Passo-Passo
+1. Verifica lo stato di connessione e aggiorna i dati.
+2. Modifica solo l'opzione desiderata e salva.
+3. Controlla che il badge di stato si aggiorni correttamente.

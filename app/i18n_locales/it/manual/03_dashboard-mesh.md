@@ -26,3 +26,8 @@ summary: Interpretazione dello Health Score, stato dei nodi e controlli rapidi.
   - **Immagini Ufficiali Hardware eero:** Ogni nodo mesh è accompagnato dalla foto ufficiale del modello hardware specifico (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot, ecc.) per un immediato riconoscimento visivo.
   - **Assistente AI Streaming & Placement Test:** Diagnostica interattiva mesh in streaming SSE (`/api/network/assistant`), verifica del posizionamento RF nodi (`Placement Test`), stato Guardian VPN e aggiunta nodi tramite codice seriale.
 * **Modalità Dashboard (Base vs Avanzata):** In alto a destra è disponibile un selettore per passare istantaneamente tra la **Vista Base** (pensata per utenti generici, con stato Internet, salute rete, nodi operativi, speed test e lista minimale di dispositivi online/offline senza dettagli tecnici complessi) e la **Vista Avanzata** (completa di indirizzi IP, DNS, subnet, backhaul radio, versioni firmware, grafici di consumo banda e comandi di amministrazione).
+
+#### Checklist Rapida Passo-Passo
+1. Verifica lo stato di connessione e aggiorna i dati.
+2. Modifica solo l'opzione desiderata e salva.
+3. Controlla che il badge di stato si aggiorni correttamente.

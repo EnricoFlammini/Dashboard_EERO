@@ -15,3 +15,8 @@ summary: Lista i karty urządzeń na żywo, sortowanie, filtry, pasma Wi-Fi i pr
 * **Widok Listy lub Kart:** Przełączaj między tabelą a kompaktowymi kartami urządzeń (3–4 urządzenia w rzędzie z animacją aktywności sieciowej na żywo).
 * **Globalny Skrót `Ctrl+K`:** Błyskawiczne wywołanie paska wyszukiwania urządzeń z dowolnego miejsca w aplikacji.
 * **Kompaktowy Układ Pasma i Kanału:** Pasmo radiowe i numer kanału są ułożone pionowo (`5 GHz` nad `CH 36`) dla maksymalnej czytelności.
+
+#### Szybka lista kontrolna krok po kroku
+1. Sprawdź stan połączenia i odśwież dane.
+2. Zmień tylko wybraną opcję i zapisz.
+3. Sprawdź, czy wskaźnik stanu zaktualizował się poprawnie.

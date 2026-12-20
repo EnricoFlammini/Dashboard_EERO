@@ -25,3 +25,8 @@ summary: Wskaźnik kondycji sieci, karty stanu węzłów i szybkie działania.
   - **Oficjalne Zdjęcia Produktów eero:** Każdy węzeł prezentuje oficjalne zdjęcie swojego modelu sprzętowego (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot itp.).
   - **Asystent AI i Test Rozmieszczenia:** Interaktywna diagnostyka w czasie rzeczywistym przez SSE (`/api/network/assistant`), test propagacji fal radiowych i obsługa Guardian VPN.
 * **Tryb pulpitu (Podstawowy vs Zaawansowany):** Przełącznik w prawym górnym rogu umożliwia natychmiastowe przełączanie między **Widokiem Podstawowym** (stworzonym dla zwykłych użytkowników, ze statusem sieci WAN, kondycją sieci, aktywnymi węzłami, testem prędkości i minimalną listą urządzeń online/offline) a **Widokiem Zaawansowanym** (ze szczegółami IP, DNS, podsieciami, backhaulem radiowym, wersjami oprogramowania i działaniami administracyjnymi).
+
+#### Szybka lista kontrolna krok po kroku
+1. Sprawdź stan połączenia i odśwież dane.
+2. Zmień tylko wybraną opcję i zapisz.
+3. Sprawdź, czy wskaźnik stanu zaktualizował się poprawnie.

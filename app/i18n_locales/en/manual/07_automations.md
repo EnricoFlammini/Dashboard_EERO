@@ -33,3 +33,8 @@ The **Controls & Guest QR** tab organizes your network tools into a clean 2x2 gr
    - Located in the top header: pauses tagged background streaming/downloading devices with a single click to eliminate latency and jitter for competitive gaming setups.
 6. **IPv6 Pinhole Firewall Rules:**
    - Visual controls in Network Settings to create and revoke IPv6 firewall pinhole rules for TCP/UDP ports on specific local devices directly to the internet.
+
+#### Quick Step-by-Step Checklist
+1. Verify connectivity status and refresh data.
+2. Adjust only the option you need and save changes.
+3. Confirm the live status badge updates cleanly.

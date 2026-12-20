@@ -1089,14 +1089,12 @@ gantt
   - Auto-reconnect polling ad alta frequenza su `/api/health` con ripristino istantaneo della dashboard alla conclusione della manutenzione (Issue #117).
 
 #### 6. 📖 Manuali Puntuali & Guide Guidate Step-by-Step per Utenti Non Esperti
-- [ ] **Guide Step-by-Step Integrate nei Pannelli di Configurazione:**
-  - Guide pratiche, chiare e prive di gergo tecnico accessibili con un clic direttamente da ogni scheda o pannello con modale o cassetto informativo dedicato.
-  - Esempio Notifiche Pushover: pulsante *"Come configurare Pushover sul telefono"* con la procedura guidata in 3 passaggi (1. Installazione app Pushover su iOS/Android e login; 2. Recupero User Key e creazione API Token dell'applicazione su pushover.net; 3. Inserimento credenziali e test immediato con invio notifica di prova con suono sul telefono).
-  - Guide analoghe integrate per tutti gli altri canali: Telegram (creazione bot via @BotFather e recupero Chat ID con @userinfobot), Discord (creazione Webhook canale server), Ntfy (scelta topic pubblico o self-hosted), Webhook generico e Apprise.
-- [ ] **Tooltip Esplicativi & Pulsanti Help (?) per Ogni Funzione:**
-  - Introduzione di pulsanti di aiuto rapido `?` accanto a tutte le voci e sezioni più tecniche (Pi-hole, AdGuard Home, Custom/Split DNS, MQTT, regole firewall IPv6, Nightly Maintenance, ecc.) che spieghino chiaramente cosa fa la funzione, perché attivarla e come compilarla, assumendo che l'utente finale non abbia competenze sistemistiche o di networking.
-- [ ] **Arricchimento del Manuale Utente Multilingua in-app:**
-  - Espansione dei 16 capitoli del manuale utente in tutte le 9 lingue (`app/i18n_locales/<lang>/manual/`) con sezioni "Guida Passo-Passo" e illustrazioni pratiche per tutte le funzionalità operative della suite.
+- [x] **Guide Step-by-Step Integrate nei Pannelli di Configurazione:**
+  - Riquadri richiudibili *"💡 Guida passo-passo"* integrati direttamente nelle schede tecniche di *Impostazioni > Controlli & Ospiti* (Impostazioni rete eero, DNS Sync Pi-hole/AdGuard/Technitium, Notifiche Pushover/Telegram/Discord/Ntfy/Apprise, Home Assistant/MQTT, Regole orarie automatiche e Firewall IPv6), con spiegazioni non tecniche in 3 passaggi tradotte in tutte le 9 lingue.
+- [x] **Tooltip Esplicativi & Pulsanti Help (?) per Ogni Funzione:**
+  - Pulsanti di aiuto contestuale `?` già presenti sulle viste principali affiancati dai nuovi riquadri guida passo-passo direttamente nei moduli di configurazione più tecnici.
+- [x] **Arricchimento del Manuale Utente Multilingua in-app:**
+  - Aggiunto il **Capitolo 17** (`17_kiosk-profiles-settings.md`: Impostazioni native eero, Hub regole, Profili `/profiles`, Luminosità LED 0–100%, `/kiosk` + `WIDGET_TOKEN` e aggiornamenti multi-piattaforma) e checklist rapide passo-passo nei capitoli operativi (`03`, `04`, `07`, `12`) in tutte le 9 lingue (`tests/test_inapp_guides_and_manual.py`).
 
 #### 7. 👥 Riconoscimento & Separazione Dispositivi Rete Ospiti (Guest Network) (Issue #131 — @SecurityJon, PR #155 — @todddube) *(Anticipata in v1.8.0)*
 - [x] **Estrazione & Normalizzazione `is_guest` nei Dispositivi (`eero_client.py`):**

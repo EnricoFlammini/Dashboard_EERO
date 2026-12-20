@@ -29,3 +29,8 @@ O sistema integra-se de forma nativa com ambientes de domótica através do prot
   - Permite definir um intervalo rápido independente (ex.: 5 segundos) para publicar o tráfego WAN e clientes sem sobrecarregar o broker.
 * **Fiabilidade e Religação:**
   - Compatível com brokers locais e remotos (Mosquitto, EMQX, HiveMQ) com religação automática por recuo exponencial.
+
+#### Lista rápida passo a passo
+1. Verifique o estado da ligação e atualize os dados.
+2. Ajuste apenas a opção pretendida e guarde.
+3. Confirme que o indicador de estado é atualizado.

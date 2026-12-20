@@ -15,3 +15,8 @@ summary: Liste et cartes en direct des clients, tri, filtres, bandes Wi-Fi et pr
 * **Vue Liste ou Cartes :** Basculez entre la vue tabulaire et la vue cartes compactes (3 à 4 appareils par ligne avec animation live d'activité réseau).
 * **Raccourci global `Ctrl+K` :** Activez la barre de recherche rapide d'appareils depuis n'importe quelle vue de la suite.
 * **Disposition compacte fréquence/canal :** La bande Wi-Fi et le numéro de canal sont superposés verticalement (`5 GHz` au-dessus de `CH 36`) pour un affichage optimisé.
+
+#### Liste rapide étape par étape
+1. Vérifiez l'état de connexion et actualisez les données.
+2. Modifiez uniquement l'option souhaitée puis enregistrez.
+3. Vérifiez que le badge de statut se met à jour.

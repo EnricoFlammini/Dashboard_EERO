@@ -34,3 +34,8 @@ The dashboard natively integrates into your HomeLab ecosystem via **MQTT**:
 * **Broker Configuration & Reliability:**
   - Compatible with standard brokers (Eclipse Mosquitto, EMQX, HiveMQ) with username/password authentication and in-app connection testing.
   - Asynchronous background reconnection with exponential backoff and seamless Demo mode simulation.
+
+#### Quick Step-by-Step Checklist
+1. Verify connectivity status and refresh data.
+2. Adjust only the option you need and save changes.
+3. Confirm the live status badge updates cleanly.

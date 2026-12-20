@@ -15,3 +15,8 @@ summary: Geräteliste und Live-Karten, Sortierung, Filter, WLAN-Bänder und Benu
 * **Listen- oder Kachelansicht:** Umschaltung zwischen der detaillierten Tabelle und kompakten Kacheln (3–4 Geräte pro Reihe mit Live-Netzwerkverkehrsanimation).
 * **Tastenkürzel `Strg+K`:** Öffnet die Geräteschnellsuche aus jedem Bereich des Dashboards.
 * **Kompaktes Frequenzlayout:** Funkband und Kanalnummer sind vertikal angeordnet (`5 GHz` über `CH 36`) für optimale Übersichtlichkeit.
+
+#### Schnelle Schritt-für-Schritt-Checkliste
+1. Verbindungsstatus prüfen und Daten aktualisieren.
+2. Nur die gewünschte Option ändern und speichern.
+3. Prüfen, ob sich das Status-Badge korrekt aktualisiert.

@@ -29,3 +29,8 @@ La suite s'intègre nativement à votre environnement domotique via le protocole
   - Permet d'ajuster un intervalle rapide dédié (ex. 5 secondes) pour publier les débits WAN et le nombre de clients sans surcharger le broker.
 * **Fiabilité & Reconnexion :**
   - Prise en charge des brokers locaux et distants (Mosquitto, EMQX, HiveMQ) avec reconnexion automatique par backoff exponentiel.
+
+#### Liste rapide étape par étape
+1. Vérifiez l'état de connexion et actualisez les données.
+2. Modifiez uniquement l'option souhaitée puis enregistrez.
+3. Vérifiez que le badge de statut se met à jour.

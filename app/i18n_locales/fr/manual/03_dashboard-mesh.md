@@ -25,3 +25,8 @@ summary: Score de santé du réseau, cartes d'état des nœuds et actions rapide
   - **Photos officielles du matériel eero :** Chaque nœud affiche la photo officielle de son modèle matériel (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot, etc.).
   - **Assistant IA & Test de placement :** Diagnostic interactif par streaming SSE (`/api/network/assistant`), test de placement radio RF et gestion du VPN Guardian.
 * **Mode Tableau de bord (Standard vs Avancé) :** Un sélecteur en haut à droite permet de basculer instantanément entre la **Vue Standard** (conçue pour les utilisateurs de base, affichant l'état Internet, le score de santé, les nœuds opérationnels, le test de débit et une liste minimale d'appareils en ligne/hors ligne) et la **Vue Avancée** (avec adresses IP, DNS, sous-réseaux, backhaul radio, versions de micrologiciel et actions d'administration).
+
+#### Liste rapide étape par étape
+1. Vérifiez l'état de connexion et actualisez les données.
+2. Modifiez uniquement l'option souhaitée puis enregistrez.
+3. Vérifiez que le badge de statut se met à jour.

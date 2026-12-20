@@ -29,3 +29,8 @@ La suite se integra de forma nativa con entornos domóticos a través del protoc
   - Permite configurar un intervalo rápido (ej. 5 segundos) para publicar el ancho de banda WAN y clientes activos sin sobrecargar el broker.
 * **Fiabilidad y Conectividad:**
   - Compatible con brokers locales y remotos (Mosquitto, EMQX, HiveMQ) con reconexión automática mediante retroceso exponencial.
+
+#### Lista rápida paso a paso
+1. Verifica el estado de conexión y actualiza los datos.
+2. Ajusta solo la opción necesaria y guarda.
+3. Confirma que la insignia de estado se actualice.
