@@ -95,14 +95,14 @@ gantt
     Template De-monolithing index.html Partials         :done, v1_80_clean_tpl, after v1_80_clean_fe, 2d
     Full Regression Test Suite Hardening                :done, v1_80_clean_tests, after v1_80_clean_tpl, 2d
     section v1.8.1 - Core Foundations, Apprise & Quick Wins
-    Path & Runtime Detection (DATA_DIR / MEIPASS) (#118):v1_81_core, after v1_80_clean_tests, 2d
+    Path & Runtime Detection (DATA_DIR / MEIPASS) (#118):done, v1_81_core, after v1_80_clean_tests, 2d
     Apprise Universal Notifications (#111)              :done, v1_81_apprise, after v1_81_core, 2d
     Public WAN IP & Double-NAT Detection (#115)         :done, v1_81_wan, after v1_81_apprise, 1d
-    Homelab Embed iFrame & Kiosk Mode (#116)            :v1_81_kiosk, after v1_81_wan, 1d
+    Homelab Embed iFrame & Kiosk Mode (#116)            :done, v1_81_kiosk, after v1_81_wan, 1d
     Maintenance & Housekeeping Mode UI Overlay (#117)   :done, v1_81_maint, after v1_81_kiosk, 1d
-    In-App Step-by-Step Guides for Non-Tech Users       :v1_81_guides, after v1_81_maint, 2d
+    In-App Step-by-Step Guides for Non-Tech Users       :done, v1_81_guides, after v1_81_maint, 2d
     Guest Network Device Separation & MQTT (#131)       :done, v1_81_guest, after v1_81_guides, 2d
-    Native eero Settings, LED Brightness & Port Forwards (#152) :v1_81_eero_settings, after v1_81_guest, 3d
+    Native eero Settings, LED Brightness & Port Forwards (#152) :done, v1_81_eero_settings, after v1_81_guest, 3d
     section v1.8.2 - NAS & Proxmox Community
     Unraid Community Apps XML Template (#120)           :v1_82_unraid, after v1_81_eero_settings, 2d
     Synology Container Manager Seamless Update (#121)   :v1_82_syno, after v1_82_unraid, 2d
