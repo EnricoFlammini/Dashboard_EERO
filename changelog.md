@@ -4,6 +4,9 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.1 Build 1] - In sviluppo
+* **Inizializzazione branch `1.8.1`:** Apertura branch di sviluppo `v1.8.1` a partire da `v1.8.0 Build 5` (`18e9919`).
+
 ## [1.8.0 Build 5] - 2026-12-20
 
 ### Parità UI App eero: Impostazioni Native, Cablaggio & Porte, Trasferimento Dati, Thread, Hub Regole & Sidebar (PR #157, Issues #152, #116, #131 - @todddube, @lnlyssg)
