@@ -10,6 +10,8 @@ network: {},
     publicIpInfo: null,
     networkTransfer: null,
     networkThread: null,
+    networkThreadFetchedAt: 0,
+    networkThreadNetId: '',
     publicIpFetchedAt: 0,
     eeros: [],
 
@@ -342,7 +344,13 @@ get latestSpeedtest() {
 // =========================================================================
     // MULTI-NETWORK FLEET MANAGEMENT (v1.5.0 - Issue #22)
     // =========================================================================
-    async fetchNetworkThread() {
+    async fetchNetworkThread(force = false) {
+      const currentNetId = String(this.activeNetworkId || '');
+      if (!force && this.networkThread && this.networkThreadNetId === currentNetId && (Date.now() - this.networkThreadFetchedAt) < 300000) {
+        return;
+      }
+      this.networkThreadFetchedAt = Date.now();
+      this.networkThreadNetId = currentNetId;
       try {
         const res = await fetch('/api/network/thread');
         const json = await res.json();
@@ -537,6 +545,7 @@ get latestSpeedtest() {
           }
           this.publicIpInfo = null;
           this.publicIpFetchedAt = 0;
+          this.networkThreadFetchedAt = 0;
           await this.fetchPublicIp();
           await this.fetchAvailableNetworks();
           await this.fetchTopHogs(this.topHogsPeriod);

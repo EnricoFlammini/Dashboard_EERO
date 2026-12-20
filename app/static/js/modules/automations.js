@@ -167,6 +167,9 @@ function createAutomationsModule() {
         const json = await res.json();
         if (!res.ok || json.status !== 'success') throw new Error(json.detail || res.statusText);
         this.networkSettings = { ...this.networkSettings, ...json.settings };
+        if (key === 'thread' && typeof this.fetchNetworkThread === 'function') {
+          this.fetchNetworkThread(true);
+        }
         this.showToast(this.t('toasts.net_setting_saved'), this.t('controls.' + (this.networkSettingToggles.find(x => x.key === key) || {}).label), "info");
       } catch (err) {
         this.showToast(this.t('toasts.net_setting_error'), err.message, "error");

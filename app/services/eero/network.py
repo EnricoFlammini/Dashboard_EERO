@@ -405,15 +405,14 @@ class EeroNetworkMixin:
         if not changes:
             return await self.get_network_settings()
 
-        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_"):
+        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_") or self.is_demo_mode:
             net = self._demo_state["network"]
             for key, value in changes.items():
-                if True:
-                    net[key] = bool(value)
-                    # chiavi legacy dei fixture demo
-                    legacy = {"upnp": "upnp_enabled", "band_steering": "band_steering_enabled", "ipv6_upstream": "ipv6_enabled"}.get(key)
-                    if legacy:
-                        net[legacy] = bool(value)
+                net[key] = bool(value)
+                # chiavi legacy dei fixture demo
+                legacy = {"upnp": "upnp_enabled", "band_steering": "band_steering_enabled", "ipv6_upstream": "ipv6_enabled"}.get(key)
+                if legacy:
+                    net[legacy] = bool(value)
             return await self.get_network_settings()
 
         net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
