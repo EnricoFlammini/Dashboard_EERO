@@ -90,10 +90,10 @@ gantt
     Devices Card View, Richer Home Cards & Product Images (PR #107):done, v1_7_cards, after v1_7_fixes, 2d
     Simplified Basic Dashboard & RBAC (action_demo, action_lang):done, v1_7_simple, after v1_7_cards, 1d
     section v1.8.0 - Clean Architecture & Modularization
-    Demo Fixtures Extraction & Backend Split            :active, v1_80_clean_be, after v1_7_simple, 3d
-    Modular ESM Split of app.js & Alpine Stores         :v1_80_clean_fe, after v1_80_clean_be, 4d
-    Template De-monolithing index.html Partials         :v1_80_clean_tpl, after v1_80_clean_fe, 2d
-    Full Regression Test Suite Hardening                :v1_80_clean_tests, after v1_80_clean_tpl, 2d
+    Demo Fixtures Extraction & Backend Split            :done, v1_80_clean_be, after v1_7_simple, 3d
+    Modular ESM Split of app.js & Alpine Stores         :done, v1_80_clean_fe, after v1_80_clean_be, 4d
+    Template De-monolithing index.html Partials         :done, v1_80_clean_tpl, after v1_80_clean_fe, 2d
+    Full Regression Test Suite Hardening                :done, v1_80_clean_tests, after v1_80_clean_tpl, 2d
     section v1.8.1 - Core Foundations, Apprise & Quick Wins
     Path & Runtime Detection (DATA_DIR / MEIPASS) (#118):v1_81_core, after v1_80_clean_tests, 2d
     Apprise Universal Notifications (#111)              :done, v1_81_apprise, after v1_81_core, 2d
@@ -1052,7 +1052,7 @@ gantt
 #### 4. 🧪 Blindatura Test Suite & Garanzia di Parità Funzionale (Zero Regressioni)
 - [x] **Garanzia di Parità Funzionale Totale:**
   - 100% di invarianza delle API REST, risposte JSON, contratti frontend e permessi RBAC.
-  - Verifica automatica superata al 100%: 63/63 test `unittest` passati, 1.759/1.759 test pre-release passati.
+  - Verifica automatica superata al 100%: 132/132 test `unittest` passati, 1.773/1.773 test pre-release passati.
 
 ---
 
