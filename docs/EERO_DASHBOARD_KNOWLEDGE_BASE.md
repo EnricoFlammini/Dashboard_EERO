@@ -1,7 +1,7 @@
-# eero Custom Dashboard & Management Suite — Knowledge Base Completa (v1.7.0)
+# eero Custom Dashboard & Management Suite — Knowledge Base Completa (v1.8.0)
 
 > **Documento di Riferimento per NotebookLM, Sviluppatori e Amministratori di Sistema**  
-> *Versione di riferimento del software:* **v1.7.0 (Build 10)**  
+> *Versione di riferimento del software:* **v1.8.0 (Build 5)**  
 > *Autore e Maintainer:* **Enrico Flammini**  
 > *Licenza:* **MIT (Open Source)**  
 > *Repository Ufficiale:* [GitHub - EnricoFlammini/Dashboard_EERO](https://github.com/EnricoFlammini/Dashboard_EERO)  
@@ -1282,3 +1282,18 @@ R: Le porte Ethernet degli apparati eero funzionano come un normale switch hardw
 
 ### D: Perché nel grafico "Carico Nodi Mesh" alcuni nodi con nomi simili mostravano 0 dispositivi?
 R: Nelle versioni precedenti, il motore di matching utilizzava una ricerca per sottostringa. Se due nodi avevano nomi correlati (es. "Bedroom" e "Issac Bedroom"), i dispositivi venivano raggruppati sul primo nodo trovato. Dalla versione 1.5.0 (Issue #41), il matching è rigoroso ed esatto basandosi su ID univoco cloud, seriale hardware e uguaglianza esatta dei nomi.
+
+---
+
+## Novità v1.8.0 (Build 5) — Architettura Modulare & Parità Funzionale
+
+* **Backend modulare:** Fixture demo estratte in `app/services/demo_fixtures.py`; `eero_client` scomposto nei mixin di dominio `app/services/eero/` (`base.py`, `auth.py`, `devices.py`, `mesh.py`, `network.py`, `diagnostics.py`, `ports.py`, `transfer.py`).
+* **Frontend & template modulari:** `index.html` decomposto in componenti Jinja2 sotto `app/templates/components/` e `app/templates/modals/`; `app/static/js/app.js` suddiviso nei moduli Alpine.js sotto `app/static/js/modules/`.
+* **Nuove API & integrazioni v1.8.0:**
+  - Canale universale **Apprise** (`APPRISE_URLS`, PR #111, Discussion #109) per Teams, Slack, Google Chat, Gotify e 100+ servizi.
+  - Provenienza esplicita `is_demo` sugli speed test (rimosso il limite dei 2 Gbps, Issue #154).
+  - Separazione rete **Guest** (`#131`, PR #155): card Guest Wi-Fi, filtro `?category=guest`, sensore MQTT Home Assistant `eero Guest Clients` e attributi `is_guest`/`network_type`.
+  - Supporto embed homelab `FRAME_ANCESTORS` (PR #147) e endpoint leggero `GET /api/widget/summary` (PR #155, `#116`).
+  - Blocco `dns:` opt-in nei file `docker-compose*.yml` + FAQ multilingua (Issue #153) e chiusura modali con `Esc` / fix redirect `/guests` / mapping nodi demo (Issue #156).
+  - **Parità UI app eero (PR #157, `#152`):** `GET/PUT /api/network/settings` (fix di `POST /api/network/advanced`), hub **Port forwarding e prenotazioni DHCP**, card **Cablaggio e porte**, **Trasferimento dati** (`GET /api/network/transfer`), stato **Thread** sanitizzato (`GET /api/network/thread`), **client constellation** sui nodi mesh e revisione sidebar.
+  - Allineamento metriche Prometheus `/metrics` (`network_name`, ping WAN, bufferbloat, nodi `green`, `eero_cloud_connected`).
