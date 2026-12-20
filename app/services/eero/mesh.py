@@ -561,16 +561,26 @@ class EeroMeshMixin:
         # None when the API reports no firmware: the UI renders its own localized placeholder.
         node["os_version"] = str(os_v) if os_v else None
 
-        # LED State (status_light, led_on, led_status, led_action)
+        # LED State (status_light, led_on, led_status, led_action, led_brightness 0-100)
         status_light = node.get("status_light")
+        raw_brightness = None
         if isinstance(status_light, dict):
             node["led_on"] = bool(status_light.get("enabled", True))
-            node["led_brightness"] = status_light.get("brightness", 100)
+            raw_brightness = status_light.get("brightness")
         elif "led_on" in node:
             node["led_on"] = bool(node["led_on"])
+            raw_brightness = node.get("led_brightness")
         else:
             led_st = str(node.get("led_status") or node.get("led_action") or "on").lower()
             node["led_on"] = (led_st not in ("off", "disabled", "false", "0"))
+            raw_brightness = node.get("led_brightness")
+        try:
+            if raw_brightness is not None:
+                node["led_brightness"] = max(0, min(100, int(raw_brightness)))
+            else:
+                node["led_brightness"] = 100 if node["led_on"] else 0
+        except (TypeError, ValueError):
+            node["led_brightness"] = 100 if node["led_on"] else 0
 
         # Serial, ID & URL (ensure id matches url identifier, serial and id are both preserved)
         node_url = str(node.get("url") or "")
@@ -760,6 +770,71 @@ class EeroMeshMixin:
                 except Exception as ex:
                     log_event(logger, logging.WARNING, "log_eero.led_toggle_failed", eero_id=eid, error=ex)
         return {"status": "success", "all_leds_on": led_on, "count": len(results)}
+
+    async def set_eero_led_brightness(self, eero_id: str, brightness: int) -> Dict[str, Any]:
+        """Regola la luminosità LED frontale (0-100%) di un singolo nodo eero (Issue #152)."""
+        try:
+            level = int(brightness)
+        except (TypeError, ValueError):
+            raise ValueError("LED brightness must be between 0 and 100")
+        if level < 0 or level > 100:
+            raise ValueError("LED brightness must be between 0 and 100")
+
+        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_") or self.is_demo_mode:
+            return self._set_demo_eero_led_brightness(eero_id, level)
+
+        clean_id = str(eero_id).split("/")[-1]
+        led_on = level > 0
+        headers = self._get_headers()
+        net_id = self.current_network_id
+
+        attempts = [
+            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}/led_brightness", {"led_brightness": level}),
+            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}/status_light", {"enabled": led_on, "brightness": level}),
+            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}", {"led_on": led_on, "led_brightness": level}),
+        ]
+        if net_id:
+            attempts.append(
+                ("PUT", f"{EERO_API_BASE}/networks/{net_id}/eeros/{clean_id}/led_brightness", {"led_brightness": level})
+            )
+
+        async with self._client_session() as client:
+            last_err = ""
+            for method, url, payload in attempts:
+                try:
+                    resp = await client.put(url, json=payload, headers=headers)
+                    if resp.status_code in (200, 201, 202, 204):
+                        log_event(logger, logging.INFO, "log_eero.led_updated", eero_id=clean_id, method=method, url=url)
+                        return {"status": "success", "eero_id": clean_id, "led_brightness": level, "led_on": led_on}
+                    last_err = f"{method} {url} -> HTTP {resp.status_code}: {resp.text}"
+                except Exception as ex:
+                    last_err = f"{method} {url} -> Exception: {ex}"
+
+            log_event(logger, logging.ERROR, "log_eero.led_update_failed", eero_id=clean_id, error=last_err)
+            raise RuntimeError(tr("eero.led_error", error=last_err))
+
+    async def set_all_leds_brightness(self, brightness: int) -> Dict[str, Any]:
+        """Regola la luminosità LED (0-100%) di tutti i nodi mesh non-Echo (Issue #152)."""
+        try:
+            level = int(brightness)
+        except (TypeError, ValueError):
+            raise ValueError("LED brightness must be between 0 and 100")
+        if level < 0 or level > 100:
+            raise ValueError("LED brightness must be between 0 and 100")
+
+        eeros = await self.get_eeros()
+        results = []
+        for e in eeros:
+            if e.get("is_echo_node"):
+                continue
+            eid = e.get("id") or e.get("serial")
+            if eid:
+                try:
+                    res = await self.set_eero_led_brightness(str(eid), level)
+                    results.append(res)
+                except Exception as ex:
+                    log_event(logger, logging.WARNING, "log_eero.led_toggle_failed", eero_id=eid, error=ex)
+        return {"status": "success", "led_brightness": level, "led_on": level > 0, "count": len(results)}
 
     # =========================================================================
     # GESTIONE DISPOSITIVI (NICKNAME & PAUSE)

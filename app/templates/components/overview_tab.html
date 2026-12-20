@@ -484,7 +484,19 @@
         </div>
         
         <!-- Global Actions -->
-        <div class="flex items-center space-x-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div x-show="can('action_edit_devices') && eeros.some(e => !e.is_echo_node)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+            <span :title="t('dashboard.led_brightness_all')" class="text-amber-500">💡</span>
+            <span class="hidden md:inline text-slate-600 dark:text-slate-300 font-medium" x-text="t('dashboard.led_brightness_all')"></span>
+            <input type="range" min="0" max="100" step="5"
+                   :value="globalLedBrightness"
+                   :disabled="ledBrightnessSaving === '__all__'"
+                   @input="globalLedBrightness = Number($event.target.value)"
+                   @change="setAllLedsBrightness($event.target.value)"
+                   class="w-20 accent-amber-500 cursor-pointer disabled:opacity-50"
+                   :aria-label="t('dashboard.led_brightness_all')">
+            <span class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 w-9 text-right" x-text="globalLedBrightness + '%'"></span>
+          </div>
           <button 
             x-show="can('action_reboot_nodes')"
             @click="rebootNetwork()"
@@ -593,6 +605,22 @@
                 <div class="flex justify-between text-slate-600 dark:text-slate-400">
                   <span x-text="t('dashboard.firmware')"></span>
                   <span class="font-mono text-slate-800 dark:text-slate-300 text-[11px] font-medium" x-text="eero.os_version || t('dashboard.updated')"></span>
+                </div>
+                <!-- LED Toggle & Brightness Slider (Issue #152) -->
+                <div x-show="can('action_edit_devices') && !eero.is_echo_node" class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-800/70">
+                  <button type="button" @click="toggleEeroLed(eero)" class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer shrink-0" :title="t('dashboard.led_brightness')">
+                    <span :class="eero.led_on ? 'text-amber-500' : 'opacity-40 grayscale'">💡</span>
+                    <span x-text="t('dashboard.led_brightness')"></span>
+                  </button>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <input type="range" min="0" max="100" step="5"
+                           :value="eero.led_brightness ?? (eero.led_on ? 100 : 0)"
+                           :disabled="ledBrightnessSaving === String(eero.id || eero.serial)"
+                           @change="setEeroLedBrightness(eero, $event.target.value)"
+                           class="w-20 accent-amber-500 cursor-pointer disabled:opacity-50"
+                           :aria-label="t('dashboard.led_brightness') + ' ' + eero.name">
+                    <span class="font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-300 w-8 text-right" x-text="(eero.led_brightness ?? (eero.led_on ? 100 : 0)) + '%'"></span>
+                  </div>
                 </div>
               </div>
             </div>

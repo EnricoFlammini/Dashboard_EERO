@@ -1,0 +1,188 @@
+    <!-- =================================================================== -->
+    <!-- DEDICATED PROFILES MANAGEMENT VIEW (Issue #152) -->
+    <!-- =================================================================== -->
+    <div x-show="currentTab === 'profiles'" class="space-y-6 animate-fade-in" style="display: none;">
+      <!-- Header Card -->
+      <div class="glass-panel rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span x-text="t('profiles_view.title')"></span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20" x-text="(profiles || []).length"></span>
+              </h2>
+              <p class="text-xs text-slate-600 dark:text-slate-400" x-text="t('profiles_view.subtitle')"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text"
+                   x-model="profileSearch"
+                   :placeholder="t('profiles_view.search_placeholder')"
+                   class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 w-52">
+            <button x-show="can('action_manage_rules')"
+                    @click="showInlineCreateProfile = !showInlineCreateProfile; if (showInlineCreateProfile) newProfileForm = { name: '', selectedDeviceIds: [] }"
+                    class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+              <span>+</span>
+              <span x-text="t('profiles_view.new_profile_btn')"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline New Profile Form -->
+        <div x-show="showInlineCreateProfile" x-cloak class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1" x-text="t('profiles_view.name_label')"></label>
+              <input type="text"
+                     x-model="newProfileForm.name"
+                     :placeholder="t('profiles_view.name_placeholder')"
+                     @keydown.enter.prevent="createInlineProfile()"
+                     class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button"
+                      @click="createInlineProfile()"
+                      :disabled="profileAssigningLoading"
+                      class="flex-1 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                      x-text="t('profiles_view.create_btn')"></button>
+              <button type="button"
+                      @click="showInlineCreateProfile = false"
+                      class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer"
+                      x-text="t('profiles.modal_cancel')"></button>
+            </div>
+          </div>
+          <div class="max-h-40 overflow-y-auto flex flex-wrap gap-1.5 pt-1">
+            <template x-for="d in devices" :key="d.mac || d.id">
+              <button type="button"
+                      @click="toggleDeviceInNewProfile(d)"
+                      class="px-2.5 py-1 rounded-full text-[11px] border transition cursor-pointer"
+                      :class="(newProfileForm.selectedDeviceIds || []).includes(d.id || d.mac)
+                        ? 'bg-violet-600 text-white border-violet-600'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-violet-400'"
+                      x-text="d.nickname || d.name || d.hostname || d.mac"></button>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div x-show="filteredProfiles.length === 0" class="glass-panel rounded-2xl p-10 text-center space-y-2">
+        <div class="text-3xl">👥</div>
+        <p class="text-sm font-bold text-slate-800 dark:text-slate-200" x-text="t('profiles_view.empty_title')"></p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('profiles_view.empty_desc')"></p>
+      </div>
+
+      <!-- Profiles Grid -->
+      <div x-show="filteredProfiles.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <template x-for="profile in filteredProfiles" :key="profile.id">
+          <div class="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col gap-4">
+            <!-- Profile Header -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <template x-if="editingProfileId !== String(profile.id)">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white truncate" x-text="profile.name"></h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border"
+                          :class="profile.paused
+                            ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'"
+                          x-text="profile.paused ? t('profiles_view.status_paused') : t('profiles_view.status_active')"></span>
+                  </div>
+                </template>
+                <template x-if="editingProfileId === String(profile.id)">
+                  <div class="flex items-center gap-1.5">
+                    <input type="text"
+                           x-model="editingProfileName"
+                           @keydown.enter.prevent="saveRenameProfile(profile)"
+                           @keydown.escape.prevent="cancelRenameProfile()"
+                           class="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-violet-500 text-sm text-slate-900 dark:text-white focus:outline-none">
+                    <button type="button" @click="saveRenameProfile(profile)" class="px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold cursor-pointer" x-text="t('device_modal.save_metadata_btn')"></button>
+                    <button type="button" @click="cancelRenameProfile()" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs cursor-pointer">×</button>
+                  </div>
+                </template>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono"
+                   x-text="profileOnlineCount(profile) + ' / ' + profileDevices(profile).length + ' ' + t('profiles_view.devices_online')"></p>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button"
+                        x-show="can('action_pause_devices')"
+                        @click="toggleProfilePause(profile)"
+                        :disabled="profileActionLoading === String(profile.id)"
+                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer disabled:opacity-50"
+                        :class="profile.paused
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
+                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/20'"
+                        x-text="profile.paused ? t('profiles_view.resume_btn') : t('profiles_view.pause_btn')"></button>
+                <button type="button"
+                        x-show="can('action_manage_rules')"
+                        @click="startRenameProfile(profile)"
+                        :title="t('profiles_view.rename_btn')"
+                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-violet-600 cursor-pointer">✏️</button>
+                <button type="button"
+                        x-show="can('action_edit_devices')"
+                        @click="openProfileAssignPicker(profile)"
+                        :title="t('profiles_view.assign_btn')"
+                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-sky-600 cursor-pointer">➕</button>
+                <button type="button"
+                        x-show="can('action_manage_rules')"
+                        @click="deleteProfile(profile)"
+                        :title="t('profiles_view.delete_btn')"
+                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 cursor-pointer">🗑️</button>
+              </div>
+            </div>
+
+            <!-- Assigned Devices -->
+            <div class="space-y-1.5 border-t border-slate-200/70 dark:border-slate-800/80 pt-3">
+              <div x-show="profileDevices(profile).length === 0" class="text-xs text-slate-400 italic" x-text="t('profiles_view.no_devices')"></div>
+              <div class="flex flex-wrap gap-1.5">
+                <template x-for="dev in profileDevices(profile)" :key="dev.mac || dev.id">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="dev.connected ? 'bg-emerald-500' : 'bg-slate-400'"></span>
+                    <button type="button" @click="openDeviceModal(dev)" class="hover:underline cursor-pointer truncate max-w-[160px]" x-text="dev.nickname || dev.name || dev.hostname || dev.mac"></button>
+                    <button type="button"
+                            x-show="can('action_edit_devices')"
+                            @click="assignDeviceToProfile(dev.mac || dev.id, null)"
+                            class="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
+                            :title="t('profiles_view.remove_device')">×</button>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Bulk Assign Picker -->
+            <div x-show="assignPickerProfileId === String(profile.id)" x-cloak class="space-y-2.5 pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <input type="text"
+                       x-model="assignPickerSearch"
+                       :placeholder="t('profiles_view.assign_search')"
+                       class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none">
+                <button type="button"
+                        @click="submitBulkAssign(profile)"
+                        :disabled="assignSelectedDeviceIds.length === 0 || profileActionLoading === String(profile.id)"
+                        class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+                        x-text="t('profiles_view.assign_confirm') + (assignSelectedDeviceIds.length ? ' (' + assignSelectedDeviceIds.length + ')' : '')"></button>
+              </div>
+              <div class="max-h-36 overflow-y-auto flex flex-wrap gap-1.5">
+                <template x-for="cand in assignPickerCandidates" :key="cand.mac || cand.id">
+                  <button type="button"
+                          @click="toggleAssignPickerDevice(cand.mac || cand.id)"
+                          class="px-2.5 py-1 rounded-full text-[11px] border transition cursor-pointer"
+                          :class="assignSelectedDeviceIds.includes(cand.mac || cand.id)
+                            ? 'bg-sky-600 text-white border-sky-600'
+                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-400'"
+                          x-text="cand.nickname || cand.name || cand.hostname || cand.mac"></button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>

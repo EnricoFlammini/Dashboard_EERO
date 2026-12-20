@@ -81,6 +81,19 @@
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 font-mono" x-text="t('common.online_count', { n: devices.length })"></span>
           </button>
 
+          <!-- Profili -->
+          <button 
+            x-show="currentUser"
+            @click="setTab('profiles'); closeMobileMenu()"
+            class="w-full flex items-center justify-between p-3 rounded-xl transition cursor-pointer"
+            :class="currentTab === 'profiles' ? 'bg-[#0067c0]/10 text-[#0067c0] dark:bg-sky-500/15 dark:text-sky-400 font-semibold' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-300'">
+            <div class="flex items-center space-x-3">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="text-sm" x-text="t('nav.profiles')"></span>
+            </div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400 font-mono" x-text="(profiles || []).length"></span>
+          </button>
+
           <!-- 3. Speed test -->
           <button 
             x-show="currentUser"

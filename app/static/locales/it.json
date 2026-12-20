@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Dashboard & Mesh",
     "devices": "Dispositivi",
-    "profiles": "Profili & Utenti",
+    "profiles": "Profili",
     "speedtest": "Speed Test & Qualità",
     "analytics": "Statistiche & Analytics",
     "controls": "Controlli & QR Ospiti",
@@ -63,7 +63,8 @@
     "changelog": "Le novità di ogni versione di questa dashboard.",
     "quick_help": "Guida passo passo e manuale utente completo.",
     "about": "Versione, riconoscimenti e link del progetto.",
-    "theme_cycle": "Tema: {current}. Clicca per passare a {next}."
+    "theme_cycle": "Tema: {current}. Clicca per passare a {next}.",
+    "profiles": "Gestisci i profili eero, metti in pausa internet, rinomina i profili e assegna dispositivi in blocco."
   },
   "guests_page": {
     "title": "Accesso Wi-Fi Ospiti",
@@ -252,7 +253,10 @@
     "thread_channel": "Canale",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Sincronizzazione credenziali"
+    "thread_sync": "Sincronizzazione credenziali",
+    "led_brightness": "LED",
+    "led_brightness_all": "Tutti i LED",
+    "led_brightness_updated": "Luminosità LED di {name} impostata al {level}%"
   },
   "devices": {
     "traffic_dl_total": "DL cumulativo:",
@@ -1864,5 +1868,34 @@
     "open_full": "Apri dashboard completa →",
     "auth_title": "Autenticazione richiesta",
     "auth_desc": "Imposta WIDGET_TOKEN e passa ?token=IL_TUO_TOKEN nell'URL, oppure accedi alla dashboard principale."
+  },
+  "profiles_view": {
+    "title": "Profili eero",
+    "subtitle": "Crea, rinomina, metti in pausa e assegna dispositivi ai profili della rete",
+    "search_placeholder": "Cerca profili o dispositivi…",
+    "new_profile_btn": "Nuovo Profilo",
+    "name_label": "Nome Profilo",
+    "name_placeholder": "es. Bambini, Salotto, Lavoro",
+    "create_btn": "Crea",
+    "empty_title": "Nessun profilo trovato",
+    "empty_desc": "Crea un profilo per raggruppare i dispositivi e mettere in pausa internet con un clic.",
+    "status_active": "Attivo",
+    "status_paused": "In pausa",
+    "devices_online": "online",
+    "pause_btn": "Pausa",
+    "resume_btn": "Riprendi",
+    "rename_btn": "Rinomina profilo",
+    "assign_btn": "Assegna dispositivi",
+    "delete_btn": "Elimina profilo",
+    "no_devices": "Nessun dispositivo assegnato a questo profilo.",
+    "remove_device": "Rimuovi dal profilo",
+    "assign_search": "Filtra dispositivi da assegnare…",
+    "assign_confirm": "Assegna",
+    "paused_toast": "Profilo \"{name}\" in pausa",
+    "resumed_toast": "Profilo \"{name}\" riattivato",
+    "renamed_toast": "Profilo rinominato",
+    "assigned_toast": "Dispositivi assegnati",
+    "assigned_count": "{count} dispositivo/i assegnato/i a \"{name}\"",
+    "action_error": "Operazione sul profilo non riuscita"
   }
 }

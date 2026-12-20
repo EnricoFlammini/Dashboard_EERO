@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Painel e malha",
     "devices": "Dispositivos",
-    "profiles": "Perfis e usuários",
+    "profiles": "Perfis",
     "speedtest": "Teste de velocidade e qualidade",
     "analytics": "Análise e Estatística",
     "controls": "Controles e QR de convidados",
@@ -63,7 +63,8 @@
     "changelog": "O que mudou em cada versão deste painel.",
     "quick_help": "Guia passo a passo e o manual do utilizador completo.",
     "about": "Versão, créditos e ligações do projeto.",
-    "theme_cycle": "Tema: {current}. Clique para mudar para {next}."
+    "theme_cycle": "Tema: {current}. Clique para mudar para {next}.",
+    "profiles": "Gerencie perfis eero, pause a Internet, renomeie perfis e atribua dispositivos em massa."
   },
   "guests_page": {
     "title": "Acesso Wi-Fi para convidados",
@@ -252,7 +253,10 @@
     "thread_channel": "Canal",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Sincronização de credenciais"
+    "thread_sync": "Sincronização de credenciais",
+    "led_brightness": "LED",
+    "led_brightness_all": "Todos os LEDs",
+    "led_brightness_updated": "Brilho do LED de {name} definido para {level}%"
   },
   "devices": {
     "traffic_dl_total": "Download total:",
@@ -1864,5 +1868,34 @@
     "open_full": "Abrir painel completo →",
     "auth_title": "Autenticação necessária",
     "auth_desc": "Defina WIDGET_TOKEN e passe ?token=SEU_TOKEN no URL, ou inicie sessão no painel principal."
+  },
+  "profiles_view": {
+    "title": "Perfis eero",
+    "subtitle": "Crie, renomeie, pause e atribua dispositivos aos perfis da sua rede",
+    "search_placeholder": "Pesquisar perfis ou dispositivos…",
+    "new_profile_btn": "Novo Perfil",
+    "name_label": "Nome do perfil",
+    "name_placeholder": "ex. Crianças, Sala, Trabalho",
+    "create_btn": "Criar",
+    "empty_title": "Nenhum perfil encontrado",
+    "empty_desc": "Crie um perfil para agrupar dispositivos e pausar a Internet com um clique.",
+    "status_active": "Ativo",
+    "status_paused": "Pausado",
+    "devices_online": "online",
+    "pause_btn": "Pausar",
+    "resume_btn": "Retomar",
+    "rename_btn": "Renomear perfil",
+    "assign_btn": "Atribuir dispositivos",
+    "delete_btn": "Eliminar perfil",
+    "no_devices": "Nenhum dispositivo atribuído a este perfil.",
+    "remove_device": "Remover do perfil",
+    "assign_search": "Filtrar dispositivos…",
+    "assign_confirm": "Atribuir",
+    "paused_toast": "Perfil \"{name}\" pausado",
+    "resumed_toast": "Perfil \"{name}\" retomado",
+    "renamed_toast": "Perfil renomeado",
+    "assigned_toast": "Dispositivos atribuídos",
+    "assigned_count": "{count} dispositivo(s) atribuído(s) a \"{name}\"",
+    "action_error": "Falha na ação do perfil"
   }
 }

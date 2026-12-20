@@ -810,7 +810,24 @@ class DemoFixturesMixin:
         for eero in self._demo_state["eeros"]:
             if eero["id"] == eero_id or eero["serial"] == eero_id:
                 eero["led_on"] = led_on
+                eero["led_brightness"] = 100 if led_on else 0
+                if isinstance(eero.get("status_light"), dict):
+                    eero["status_light"]["enabled"] = bool(led_on)
+                    eero["status_light"]["brightness"] = 100 if led_on else 0
         return {"status": "success", "eero_id": eero_id, "led_on": led_on}
+
+    def _set_demo_eero_led_brightness(self, eero_id: str, brightness: int) -> Dict[str, Any]:
+        """Aggiorna la luminosità simulata del LED (0-100) per un nodo demo."""
+        level = max(0, min(100, int(brightness)))
+        led_on = level > 0
+        for eero in self._demo_state["eeros"]:
+            if eero["id"] == eero_id or eero["serial"] == eero_id:
+                eero["led_brightness"] = level
+                eero["led_on"] = led_on
+                if isinstance(eero.get("status_light"), dict):
+                    eero["status_light"]["brightness"] = level
+                    eero["status_light"]["enabled"] = led_on
+        return {"status": "success", "eero_id": eero_id, "led_brightness": level, "led_on": led_on}
 
     def _update_demo_device(
         self,

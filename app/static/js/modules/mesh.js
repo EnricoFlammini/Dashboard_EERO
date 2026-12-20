@@ -13,6 +13,8 @@ network: {},
     networkThreadFetchedAt: 0,
     networkThreadNetId: '',
     publicIpFetchedAt: 0,
+    globalLedBrightness: 100,
+    ledBrightnessSaving: '',
     eeros: [],
 
 availableNetworks: [],
@@ -279,6 +281,67 @@ async fetchPublicIp() {
       } catch (err) {
         const title = this.t('js.toggle_eero_led.led_error');
         this.showToast(title, err.message, "error");
+      }
+    },
+
+    async setEeroLedBrightness(eero, rawValue) {
+      const eid = eero.id || eero.serial;
+      if (!eid) return;
+      const level = Math.max(0, Math.min(100, parseInt(rawValue, 10) || 0));
+      this.ledBrightnessSaving = String(eid);
+      try {
+        const res = await fetch(`/api/network/eeros/${encodeURIComponent(eid)}/led-brightness`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brightness: level })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || this.t('js.toggle_eero_led.failed_to_update_led'));
+        }
+        eero.led_brightness = level;
+        eero.led_on = level > 0;
+        this.showToast(
+          this.t('js.toggle_eero_led.led_updated'),
+          this.t('dashboard.led_brightness_updated', { name: eero.name, level }),
+          'success'
+        );
+      } catch (err) {
+        this.showToast(this.t('js.toggle_eero_led.led_error'), err.message, 'error');
+      } finally {
+        this.ledBrightnessSaving = '';
+      }
+    },
+
+    async setAllLedsBrightness(rawValue) {
+      const level = Math.max(0, Math.min(100, parseInt(rawValue, 10) || 0));
+      this.globalLedBrightness = level;
+      this.ledBrightnessSaving = '__all__';
+      try {
+        const res = await fetch('/api/network/leds/brightness', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brightness: level })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || this.t('js.toggle_all_leds.failed_to_update_all'));
+        }
+        (this.eeros || []).forEach(e => {
+          if (!e.is_echo_node) {
+            e.led_brightness = level;
+            e.led_on = level > 0;
+          }
+        });
+        this.showToast(
+          this.t('js.toggle_all_leds.all_leds'),
+          this.t('dashboard.led_brightness_updated', { name: this.t('dashboard.led_brightness_all'), level }),
+          'success'
+        );
+      } catch (err) {
+        this.showToast(this.t('js.toggle_eero_led.led_error'), err.message, 'error');
+      } finally {
+        this.ledBrightnessSaving = '';
       }
     },
 

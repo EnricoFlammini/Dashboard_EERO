@@ -21,6 +21,11 @@ class CreateProfileRequest(BaseModel):
 class UpdateProfileRequest(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=60, description="Nuovo nome del profilo")
     device_ids: Optional[List[str]] = Field(None, description="Nuova lista completa di dispositivi associati")
+    paused: Optional[bool] = Field(None, description="Stato pausa internet del profilo")
+
+
+class PauseProfileRequest(BaseModel):
+    paused: bool = Field(..., description="True per mettere in pausa internet sul profilo, False per riattivare")
 
 
 class AssignDevicesRequest(BaseModel):
@@ -77,14 +82,35 @@ async def update_profile(profile_id: str, req: UpdateProfileRequest):
         res = await eero_client.update_profile(
             profile_id=profile_id,
             name=req.name,
-            device_ids=req.device_ids
+            device_ids=req.device_ids,
+            paused=req.paused
         )
         cached_p = await eero_client.get_profiles()
         background_poller.update_cached_profiles(cached_p)
+        background_poller.invalidate_cache()
         return {
             "status": "success",
             "message": tr("profiles.updated"),
             "profile": res.get("profile")
+        }
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.profile_update_failed", exc_info=True, profile_id=profile_id, error=e)
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/{profile_id}/pause", dependencies=[Depends(require_permission("action_pause_devices"))])
+async def pause_profile(profile_id: str, req: PauseProfileRequest):
+    """Mette in pausa o riattiva l'accesso internet per tutti i dispositivi del profilo (Issue #152)."""
+    try:
+        res = await eero_client.set_profile_paused(profile_id=profile_id, paused=req.paused)
+        cached_p = await eero_client.get_profiles()
+        background_poller.update_cached_profiles(cached_p)
+        background_poller.invalidate_cache()
+        return {
+            "status": "success",
+            "profile_id": profile_id,
+            "paused": req.paused,
+            "profile": res.get("profile"),
         }
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.profile_update_failed", exc_info=True, profile_id=profile_id, error=e)

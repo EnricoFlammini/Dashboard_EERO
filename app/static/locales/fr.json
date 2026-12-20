@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Tableau de bord et maillage",
     "devices": "Appareils",
-    "profiles": "Profils et utilisateurs",
+    "profiles": "Profils",
     "speedtest": "Test de vitesse et qualité",
     "analytics": "Analyses et statistiques",
     "controls": "Contrôles et QR invité",
@@ -63,7 +63,8 @@
     "changelog": "Les nouveautés de chaque version de ce tableau de bord.",
     "quick_help": "Guide pas à pas et manuel utilisateur complet.",
     "about": "Version, remerciements et liens du projet.",
-    "theme_cycle": "Thème : {current}. Cliquez pour passer à {next}."
+    "theme_cycle": "Thème : {current}. Cliquez pour passer à {next}.",
+    "profiles": "Gérez les profils eero, mettez Internet en pause, renommez les profils et assignez des appareils en masse."
   },
   "guests_page": {
     "title": "Accès Wi-Fi invité",
@@ -252,7 +253,10 @@
     "thread_channel": "Canal",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Synchronisation des identifiants"
+    "thread_sync": "Synchronisation des identifiants",
+    "led_brightness": "LED",
+    "led_brightness_all": "Toutes les LED",
+    "led_brightness_updated": "Luminosité LED de {name} réglée à {level}%"
   },
   "devices": {
     "traffic_dl_total": "Téléchargement total :",
@@ -1864,5 +1868,34 @@
     "open_full": "Ouvrir le tableau de bord complet →",
     "auth_title": "Authentification requise",
     "auth_desc": "Définissez WIDGET_TOKEN et passez ?token=VOTRE_TOKEN dans l'URL, ou connectez-vous au tableau de bord principal."
+  },
+  "profiles_view": {
+    "title": "Profils eero",
+    "subtitle": "Créez, renommez, mettez en pause et assignez des appareils aux profils réseau",
+    "search_placeholder": "Rechercher profils ou appareils…",
+    "new_profile_btn": "Nouveau Profil",
+    "name_label": "Nom du profil",
+    "name_placeholder": "ex. Enfants, Salon, Travail",
+    "create_btn": "Créer",
+    "empty_title": "Aucun profil trouvé",
+    "empty_desc": "Créez un profil pour regrouper vos appareils et couper Internet en un clic.",
+    "status_active": "Actif",
+    "status_paused": "En pause",
+    "devices_online": "en ligne",
+    "pause_btn": "Pause",
+    "resume_btn": "Reprendre",
+    "rename_btn": "Renommer le profil",
+    "assign_btn": "Assigner des appareils",
+    "delete_btn": "Supprimer le profil",
+    "no_devices": "Aucun appareil assigné à ce profil.",
+    "remove_device": "Retirer du profil",
+    "assign_search": "Filtrer les appareils…",
+    "assign_confirm": "Assigner",
+    "paused_toast": "Profil « {name} » en pause",
+    "resumed_toast": "Profil « {name} » réactivé",
+    "renamed_toast": "Profil renommé",
+    "assigned_toast": "Appareils assignés",
+    "assigned_count": "{count} appareil(s) assigné(s) à « {name} »",
+    "action_error": "Échec de l'action sur le profil"
   }
 }

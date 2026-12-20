@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Dashboard & Mesh",
     "devices": "Geräte",
-    "profiles": "Profile und Benutzer",
+    "profiles": "Profile",
     "speedtest": "Geschwindigkeitstest und Qualität",
     "analytics": "Analytik und Statistik",
     "controls": "Steuerelemente und Gast-QR",
@@ -63,7 +63,8 @@
     "changelog": "Was sich in jeder Version dieses Dashboards geändert hat.",
     "quick_help": "Schritt-für-Schritt-Anleitung und vollständiges Benutzerhandbuch.",
     "about": "Version, Danksagungen und Projektlinks.",
-    "theme_cycle": "Design: {current}. Klicken, um zu {next} zu wechseln."
+    "theme_cycle": "Design: {current}. Klicken, um zu {next} zu wechseln.",
+    "profiles": "Verwalte eero-Profile, pausiere Internet, benenne Profile um und weise Geräte gebündelt zu."
   },
   "guests_page": {
     "title": "Gast-WLAN-Zugang",
@@ -252,7 +253,10 @@
     "thread_channel": "Kanal",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Anmeldedaten-Synchronisierung"
+    "thread_sync": "Anmeldedaten-Synchronisierung",
+    "led_brightness": "LED",
+    "led_brightness_all": "Alle LEDs",
+    "led_brightness_updated": "LED-Helligkeit von {name} auf {level}% gesetzt"
   },
   "devices": {
     "traffic_dl_total": "Gesamtdownload:",
@@ -1864,5 +1868,34 @@
     "open_full": "Vollständiges Dashboard öffnen →",
     "auth_title": "Authentifizierung erforderlich",
     "auth_desc": "Setze WIDGET_TOKEN und übergebe ?token=DEIN_TOKEN in der URL oder melde dich im Haupt-Dashboard an."
+  },
+  "profiles_view": {
+    "title": "eero-Profile",
+    "subtitle": "Erstelle, benenne um, pausiere und weise Geräte deinen Netzwerkprofilen zu",
+    "search_placeholder": "Profile oder Geräte suchen…",
+    "new_profile_btn": "Neues Profil",
+    "name_label": "Profilname",
+    "name_placeholder": "z. B. Kinder, Wohnzimmer, Arbeit",
+    "create_btn": "Erstellen",
+    "empty_title": "Keine Profile gefunden",
+    "empty_desc": "Erstelle ein Profil, um Geräte zu gruppieren und Internet mit einem Klick zu pausieren.",
+    "status_active": "Aktiv",
+    "status_paused": "Pausiert",
+    "devices_online": "online",
+    "pause_btn": "Pausieren",
+    "resume_btn": "Fortsetzen",
+    "rename_btn": "Profil umbenennen",
+    "assign_btn": "Geräte zuweisen",
+    "delete_btn": "Profil löschen",
+    "no_devices": "Diesem Profil sind keine Geräte zugewiesen.",
+    "remove_device": "Aus Profil entfernen",
+    "assign_search": "Geräte filtern…",
+    "assign_confirm": "Zuweisen",
+    "paused_toast": "Profil „{name}“ pausiert",
+    "resumed_toast": "Profil „{name}“ fortgesetzt",
+    "renamed_toast": "Profil umbenannt",
+    "assigned_toast": "Geräte zugewiesen",
+    "assigned_count": "{count} Gerät(e) zu „{name}“ zugewiesen",
+    "action_error": "Profilaktion fehlgeschlagen"
   }
 }

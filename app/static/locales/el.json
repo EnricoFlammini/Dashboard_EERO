@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Ταμπλό & Πλέγμα",
     "devices": "Συσκευές",
-    "profiles": "Προφίλ & Χρήστες",
+    "profiles": "Προφίλ",
     "speedtest": "Δοκιμή ταχύτητας & Ποιότητα",
     "analytics": "Αναλύσεις & Στατιστικά στοιχεία",
     "controls": "Χειριστήρια & QR επισκεπτών",
@@ -63,7 +63,8 @@
     "changelog": "Τι άλλαξε σε κάθε έκδοση αυτού του πίνακα ελέγχου.",
     "quick_help": "Οδηγός βήμα προς βήμα και το πλήρες εγχειρίδιο χρήσης.",
     "about": "Έκδοση, ευχαριστίες και σύνδεσμοι του έργου.",
-    "theme_cycle": "Θέμα: {current}. Κάντε κλικ για αλλαγή σε {next}."
+    "theme_cycle": "Θέμα: {current}. Κάντε κλικ για αλλαγή σε {next}.",
+    "profiles": "Διαχειριστείτε προφίλ eero, διακόψτε το Internet, μετονομάστε προφίλ και αναθέστε συσκευές μαζικά."
   },
   "guests_page": {
     "title": "Πρόσβαση Wi-Fi επισκεπτών",
@@ -252,7 +253,10 @@
     "thread_channel": "Κανάλι",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Συγχρονισμός διαπιστευτηρίων"
+    "thread_sync": "Συγχρονισμός διαπιστευτηρίων",
+    "led_brightness": "LED",
+    "led_brightness_all": "Όλα τα LED",
+    "led_brightness_updated": "Φωτεινότητα LED για {name} ορίστηκε στο {level}%"
   },
   "devices": {
     "traffic_dl_total": "Σύνολο λήψης:",
@@ -1864,5 +1868,34 @@
     "open_full": "Άνοιγμα πλήρους πίνακα →",
     "auth_title": "Απαιτείται ταυτοποίηση",
     "auth_desc": "Ορίστε το WIDGET_TOKEN και περάστε ?token=TO_TOKEN_SAS στο URL ή συνδεθείτε στον κύριο πίνακα."
+  },
+  "profiles_view": {
+    "title": "Προφίλ eero",
+    "subtitle": "Δημιουργήστε, μετονομάστε, διακόψτε και αναθέστε συσκευές στα προφίλ δικτύου",
+    "search_placeholder": "Αναζήτηση προφίλ ή συσκευών…",
+    "new_profile_btn": "Νέο Προφίλ",
+    "name_label": "Όνομα προφίλ",
+    "name_placeholder": "π.χ. Παιδιά, Σαλόνι, Εργασία",
+    "create_btn": "Δημιουργία",
+    "empty_title": "Δεν βρέθηκαν προφίλ",
+    "empty_desc": "Δημιουργήστε ένα προφίλ για να ομαδοποιήσετε συσκευές και να διακόπτετε το Internet με ένα κλικ.",
+    "status_active": "Ενεργό",
+    "status_paused": "Σε παύση",
+    "devices_online": "σε σύνδεση",
+    "pause_btn": "Παύση",
+    "resume_btn": "Συνέχεια",
+    "rename_btn": "Μετονομασία προφίλ",
+    "assign_btn": "Ανάθεση συσκευών",
+    "delete_btn": "Διαγραφή προφίλ",
+    "no_devices": "Δεν έχουν ανατεθεί συσκευές σε αυτό το προφίλ.",
+    "remove_device": "Αφαίρεση από προφίλ",
+    "assign_search": "Φιλτράρισμα συσκευών…",
+    "assign_confirm": "Ανάθεση",
+    "paused_toast": "Το προφίλ «{name}» τέθηκε σε παύση",
+    "resumed_toast": "Το προφίλ «{name}» ενεργοποιήθηκε ξανά",
+    "renamed_toast": "Το προφίλ μετονομάστηκε",
+    "assigned_toast": "Οι συσκευές ανατέθηκαν",
+    "assigned_count": "Ανατέθηκαν {count} συσκευές στο «{name}»",
+    "action_error": "Αποτυχία ενέργειας προφίλ"
   }
 }

@@ -3,6 +3,7 @@
 Di seguito sono riassunti i titoli principali delle release. Il registro completo con tutti i dettagli tecnici è consultabile su GitHub.
 
 ## v1.8.1
+* **Luminosità LED (0–100%) & Vista Dedicata Profili eero (Issue #152):** Aggiunti slider per singolo nodo e globali (`PUT /api/network/eeros/{id}/led-brightness`, `PUT /api/network/leds/brightness`) e la nuova vista `/profiles` con ricerca, creazione/rinomina inline, pausa/riattivazione con 1 clic (`POST /api/profiles/{id}/pause`) e assegnazione dispositivi in blocco (9 lingue).
 * **Vista Kiosk Compatta & Token Read-Only `WIDGET_TOKEN` (Issue #116):** Aggiunte le viste leggere `/kiosk` e `/widget` (senza sidebar, `?compact=1`, `?refresh=`, `?theme=`, `?lang=`, `?token=`, 9 lingue) basate su `GET /api/widget/summary`, più il token opzionale read-only `WIDGET_TOKEN` (confronto `hmac.compare_digest`) limitato a `/api/widget/summary`, `/metrics`, `/api/metrics/prometheus` e `/api/metrics/export` quando `REQUIRE_LOCAL_AUTH=true`.
 * **Fondamenta Multi-Piattaforma Core (Issue #118):** Introdotto `app/paths.py` con supporto ai bundle PyInstaller (`sys._MEIPASS`) e fallback `DATA_DIR` standard per OS (Linux XDG / `systemd`, Windows `%APPDATA%`, macOS `Application Support`, HA Add-on `/data`, Docker `/app/data`); esteso il rilevamento runtime (`docker`, `kubernetes`, `synology`, `unraid`, `ha_addon`, `systemd`, `desktop`, `pypi`, `local`) con comandi/suggerimenti di aggiornamento specifici, percorso dati e traduzioni in 9 lingue nella pagina Aggiornamenti.
 

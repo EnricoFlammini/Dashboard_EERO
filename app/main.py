@@ -442,6 +442,7 @@ async def kiosk_page(request: Request):
 @app.get("/automations", response_class=HTMLResponse)
 @app.get("/analytics", response_class=HTMLResponse)
 @app.get("/speedtest", response_class=HTMLResponse)
+@app.get("/profiles", response_class=HTMLResponse)
 @app.get("/devices", response_class=HTMLResponse)
 @app.get("/dashboard", response_class=HTMLResponse)
 @app.get("/", response_class=HTMLResponse)

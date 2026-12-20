@@ -27,6 +27,10 @@ class ToggleLEDRequest(BaseModel):
     led_on: bool = Field(..., description="Stato del LED frontale (True = Acceso, False = Spento)")
 
 
+class LEDBrightnessRequest(BaseModel):
+    brightness: int = Field(..., ge=0, le=100, description="Luminosità LED frontale (0-100%)")
+
+
 class GuestNetworkRequest(BaseModel):
     enabled: bool = Field(..., description="Attiva o disattiva la rete ospiti")
     name: Optional[str] = Field(None, description="Nome SSID della rete ospiti")
@@ -269,6 +273,34 @@ async def toggle_all_leds(payload: ToggleLEDRequest):
     try:
         res = await eero_client.set_all_leds(payload.led_on)
         return res
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.leds_toggle_all_failed", error=e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/eeros/{eero_id}/led-brightness", dependencies=[Depends(require_permission("action_edit_devices"))])
+async def update_eero_led_brightness(eero_id: str, payload: LEDBrightnessRequest):
+    """Regola la luminosità LED frontale (0-100%) di un singolo nodo eero (Issue #152)."""
+    try:
+        res = await eero_client.set_eero_led_brightness(eero_id, payload.brightness)
+        background_poller.invalidate_cache()
+        return res
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.led_toggle_failed_api", eero_id=eero_id, error=e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/leds/brightness", dependencies=[Depends(require_permission("action_edit_devices"))])
+async def update_all_leds_brightness(payload: LEDBrightnessRequest):
+    """Regola la luminosità LED frontale (0-100%) di tutti i nodi eero non-Echo (Issue #152)."""
+    try:
+        res = await eero_client.set_all_leds_brightness(payload.brightness)
+        background_poller.invalidate_cache()
+        return res
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.leds_toggle_all_failed", error=e)
         raise HTTPException(status_code=500, detail=str(e))

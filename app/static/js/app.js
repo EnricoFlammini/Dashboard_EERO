@@ -77,6 +77,7 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
     routes: {
       overview: '/dashboard',
       devices: '/devices',
+      profiles: '/profiles',
       speedtest: '/speedtest',
       guests: '/guests',
       'quality-analytics': '/quality-analytics',
@@ -669,6 +670,8 @@ async setTab(tab, updateUrl = true) {
         await this.fetchGuestNetwork();
       } else if (tab === 'devices') {
         await this.fetchDevices();
+      } else if (tab === 'profiles') {
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
       } else if (tab === 'settings-controls' || tab === 'automations' || tab === 'controls') {
         await this.fetchNightMode();
         await this.fetchNotificationSettings();

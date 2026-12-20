@@ -409,6 +409,14 @@ deviceTypeOptions: [
 // Profiles & Cloud Users State
     profiles: [],
     showCreateProfileModal: false,
+    profileSearch: '',
+    showInlineCreateProfile: false,
+    editingProfileId: '',
+    editingProfileName: '',
+    assignPickerProfileId: '',
+    assignPickerSearch: '',
+    assignSelectedDeviceIds: [],
+    profileActionLoading: '',
     newProfileForm: {
       name: '',
       selectedDeviceIds: []
@@ -1263,6 +1271,159 @@ get filteredDevices() {
       } catch (err) {
         this.deviceSelectedProfileId = oldId;
         this.profileChangeStatus = { state: 'error', message: this.t('device_modal.profile_error', { error: err.message }) };
+      }
+    },
+
+    // =========================================================================
+    // DEDICATED PROFILES MANAGEMENT VIEW (Issue #152)
+    // =========================================================================
+    get filteredProfiles() {
+      const q = (this.profileSearch || '').trim().toLowerCase();
+      const list = this.profiles || [];
+      if (!q) return list;
+      return list.filter(p => {
+        if (String(p.name || '').toLowerCase().includes(q)) return true;
+        const devs = this.profileDevices(p);
+        return devs.some(d => [d.nickname, d.name, d.hostname, d.ip, d.mac].some(v => String(v || '').toLowerCase().includes(q)));
+      });
+    },
+
+    profileDevices(profile) {
+      if (!profile) return [];
+      const pid = String(profile.id || '');
+      const byProfileId = (this.devices || []).filter(d => String(d.profile_id || '') === pid);
+      if (byProfileId.length > 0) return byProfileId;
+      return Array.isArray(profile.devices) ? profile.devices : [];
+    },
+
+    profileOnlineCount(profile) {
+      return this.profileDevices(profile).filter(d => Boolean(d.connected)).length;
+    },
+
+    async toggleProfilePause(profile) {
+      if (!profile || !profile.id) return;
+      const nextPaused = !profile.paused;
+      this.profileActionLoading = String(profile.id);
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}/pause`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paused: nextPaused })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        profile.paused = nextPaused;
+        this.showToast(
+          profile.name || this.t('profiles_view.title'),
+          this.t(nextPaused ? 'profiles_view.paused_toast' : 'profiles_view.resumed_toast', { name: profile.name }),
+          'success'
+        );
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
+      } catch (err) {
+        this.showToast(this.t('profiles_view.action_error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    startRenameProfile(profile) {
+      this.editingProfileId = String(profile.id || '');
+      this.editingProfileName = String(profile.name || '');
+    },
+
+    cancelRenameProfile() {
+      this.editingProfileId = '';
+      this.editingProfileName = '';
+    },
+
+    async saveRenameProfile(profile) {
+      const name = (this.editingProfileName || '').trim();
+      if (!profile || !profile.id || !name) return;
+      this.profileActionLoading = String(profile.id);
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        profile.name = name;
+        this.cancelRenameProfile();
+        this.showToast(this.t('profiles_view.renamed_toast'), name, 'success');
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
+      } catch (err) {
+        this.showToast(this.t('profiles_view.action_error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    openProfileAssignPicker(profile) {
+      const pid = String(profile.id || '');
+      if (this.assignPickerProfileId === pid) {
+        this.assignPickerProfileId = '';
+        this.assignSelectedDeviceIds = [];
+        return;
+      }
+      this.assignPickerProfileId = pid;
+      this.assignPickerSearch = '';
+      this.assignSelectedDeviceIds = [];
+    },
+
+    toggleAssignPickerDevice(devKey) {
+      const idx = this.assignSelectedDeviceIds.indexOf(devKey);
+      if (idx >= 0) this.assignSelectedDeviceIds.splice(idx, 1);
+      else this.assignSelectedDeviceIds.push(devKey);
+    },
+
+    get assignPickerCandidates() {
+      const q = (this.assignPickerSearch || '').trim().toLowerCase();
+      return (this.devices || []).filter(d => {
+        if (String(d.profile_id || '') === this.assignPickerProfileId) return false;
+        if (!q) return true;
+        return [d.nickname, d.name, d.hostname, d.ip, d.mac].some(v => String(v || '').toLowerCase().includes(q));
+      });
+    },
+
+    async submitBulkAssign(profile) {
+      if (!profile || !profile.id || !this.assignSelectedDeviceIds.length) return;
+      this.profileActionLoading = String(profile.id);
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}/assign`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_ids: this.assignSelectedDeviceIds })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        const count = this.assignSelectedDeviceIds.length;
+        this.assignPickerProfileId = '';
+        this.assignSelectedDeviceIds = [];
+        this.showToast(
+          this.t('profiles_view.assigned_toast'),
+          this.t('profiles_view.assigned_count', { count, name: profile.name }),
+          'success'
+        );
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
+      } catch (err) {
+        this.showToast(this.t('profiles_view.action_error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    async createInlineProfile() {
+      await this.createProfile();
+      if (!this.showCreateProfileModal) {
+        this.showInlineCreateProfile = false;
+        this.newProfileForm = { name: '', selectedDeviceIds: [] };
       }
     },
 

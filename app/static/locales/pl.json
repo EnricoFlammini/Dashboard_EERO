@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Deska rozdzielcza i siatka",
     "devices": "Urządzenia",
-    "profiles": "Profile i Użytkownicy",
+    "profiles": "Profile",
     "speedtest": "Test prędkości i jakość",
     "analytics": "Analityka i statystyki",
     "controls": "Sterowanie i kod QR dla gościa",
@@ -63,7 +63,8 @@
     "changelog": "Co zmieniło się w każdej wersji tego panelu.",
     "quick_help": "Przewodnik krok po kroku i pełna instrukcja obsługi.",
     "about": "Wersja, podziękowania i linki do projektu.",
-    "theme_cycle": "Motyw: {current}. Kliknij, aby przełączyć na {next}."
+    "theme_cycle": "Motyw: {current}. Kliknij, aby przełączyć na {next}.",
+    "profiles": "Zarządzaj profilami eero, wstrzymuj dostęp do internetu, zmieniaj nazwy i przypisuj urządzenia zbiorczo."
   },
   "guests_page": {
     "title": "Dostęp do Wi-Fi dla gości",
@@ -252,7 +253,10 @@
     "thread_channel": "Kanał",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Synchronizacja poświadczeń"
+    "thread_sync": "Synchronizacja poświadczeń",
+    "led_brightness": "LED",
+    "led_brightness_all": "Wszystkie LED",
+    "led_brightness_updated": "Jasność LED dla {name} ustawiona na {level}%"
   },
   "devices": {
     "traffic_dl_total": "Całkowite pobranie:",
@@ -1864,5 +1868,34 @@
     "open_full": "Otwórz pełny panel →",
     "auth_title": "Wymagane uwierzytelnienie",
     "auth_desc": "Ustaw WIDGET_TOKEN i przekaż ?token=TWÓJ_TOKEN w adresie URL lub zaloguj się w głównym panelu."
+  },
+  "profiles_view": {
+    "title": "Profile eero",
+    "subtitle": "Twórz, zmieniaj nazwy, wstrzymuj i przypisuj urządzenia do profili sieciowych",
+    "search_placeholder": "Szukaj profili lub urządzeń…",
+    "new_profile_btn": "Nowy Profil",
+    "name_label": "Nazwa profilu",
+    "name_placeholder": "np. Dzieci, Salon, Praca",
+    "create_btn": "Utwórz",
+    "empty_title": "Brak profili",
+    "empty_desc": "Utwórz profil, aby grupować urządzenia i wstrzymywać internet jednym kliknięciem.",
+    "status_active": "Aktywny",
+    "status_paused": "Wstrzymany",
+    "devices_online": "online",
+    "pause_btn": "Wstrzymaj",
+    "resume_btn": "Wznów",
+    "rename_btn": "Zmień nazwę profilu",
+    "assign_btn": "Przypisz urządzenia",
+    "delete_btn": "Usuń profil",
+    "no_devices": "Brak urządzeń przypisanych do tego profilu.",
+    "remove_device": "Usuń z profilu",
+    "assign_search": "Filtruj urządzenia…",
+    "assign_confirm": "Przypisz",
+    "paused_toast": "Profil „{name}” wstrzymany",
+    "resumed_toast": "Profil „{name}” wznowiony",
+    "renamed_toast": "Zmieniono nazwę profilu",
+    "assigned_toast": "Przypisano urządzenia",
+    "assigned_count": "Przypisano {count} urządzeń do „{name}”",
+    "action_error": "Operacja na profilu nie powiodła się"
   }
 }

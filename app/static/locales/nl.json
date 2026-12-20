@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Dashboard en gaas",
     "devices": "Apparaten",
-    "profiles": "Profielen en gebruikers",
+    "profiles": "Profielen",
     "speedtest": "Snelheidstest en kwaliteit",
     "analytics": "Analyse en statistieken",
     "controls": "Bediening en gast-QR",
@@ -63,7 +63,8 @@
     "changelog": "Wat er in elke versie van dit dashboard is veranderd.",
     "quick_help": "Stapsgewijze handleiding en de volledige gebruikershandleiding.",
     "about": "Versie, dankbetuigingen en projectlinks.",
-    "theme_cycle": "Thema: {current}. Klik om over te schakelen naar {next}."
+    "theme_cycle": "Thema: {current}. Klik om over te schakelen naar {next}.",
+    "profiles": "Beheer eero-profielen, pauzeer internet, hernoem profielen en wijs apparaten in bulk toe."
   },
   "guests_page": {
     "title": "Wi-Fi-toegang voor gasten",
@@ -252,7 +253,10 @@
     "thread_channel": "Kanaal",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Synchronisatie van inloggegevens"
+    "thread_sync": "Synchronisatie van inloggegevens",
+    "led_brightness": "LED",
+    "led_brightness_all": "Alle LED's",
+    "led_brightness_updated": "LED-helderheid van {name} ingesteld op {level}%"
   },
   "devices": {
     "traffic_dl_total": "Totale download:",
@@ -1864,5 +1868,34 @@
     "open_full": "Volledig dashboard openen →",
     "auth_title": "Authenticatie vereist",
     "auth_desc": "Stel WIDGET_TOKEN in en geef ?token=JOUW_TOKEN mee in de URL, of log in op het hoofddashboard."
+  },
+  "profiles_view": {
+    "title": "eero-profielen",
+    "subtitle": "Maak, hernoem, pauzeer en wijs apparaten toe aan je netwerkprofielen",
+    "search_placeholder": "Zoek profielen of apparaten…",
+    "new_profile_btn": "Nieuw Profiel",
+    "name_label": "Profielnaam",
+    "name_placeholder": "bijv. Kinderen, Woonkamer, Werk",
+    "create_btn": "Aanmaken",
+    "empty_title": "Geen profielen gevonden",
+    "empty_desc": "Maak een profiel aan om apparaten te groeperen en internet met één klik te pauzeren.",
+    "status_active": "Actief",
+    "status_paused": "Gepauzeerd",
+    "devices_online": "online",
+    "pause_btn": "Pauzeren",
+    "resume_btn": "Hervatten",
+    "rename_btn": "Profiel hernoemen",
+    "assign_btn": "Apparaten toewijzen",
+    "delete_btn": "Profiel verwijderen",
+    "no_devices": "Geen apparaten aan dit profiel toegewezen.",
+    "remove_device": "Verwijderen uit profiel",
+    "assign_search": "Filter apparaten…",
+    "assign_confirm": "Toewijzen",
+    "paused_toast": "Profiel \"{name}\" gepauzeerd",
+    "resumed_toast": "Profiel \"{name}\" hervat",
+    "renamed_toast": "Profiel hernoemd",
+    "assigned_toast": "Apparaten toegewezen",
+    "assigned_count": "{count} apparaat/apparaten toegewezen aan \"{name}\"",
+    "action_error": "Profielactie mislukt"
   }
 }

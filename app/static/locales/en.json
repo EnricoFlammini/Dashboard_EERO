@@ -5,7 +5,7 @@
   "nav": {
     "dashboard": "Dashboard & Mesh",
     "devices": "Devices",
-    "profiles": "Profiles & Users",
+    "profiles": "Profiles",
     "speedtest": "Speed Test & Quality",
     "analytics": "Analytics & Statistics",
     "controls": "Controls & Guest QR",
@@ -63,7 +63,8 @@
     "changelog": "What changed in each version of this dashboard.",
     "quick_help": "Step-by-step guide and the full user manual.",
     "about": "Version, credits and project links.",
-    "theme_cycle": "Theme: {current}. Click to switch to {next}."
+    "theme_cycle": "Theme: {current}. Click to switch to {next}.",
+    "profiles": "Manage eero family profiles, pause internet access, rename profiles, and assign devices in bulk."
   },
   "guests_page": {
     "title": "Guest Wi-Fi Access",
@@ -252,7 +253,10 @@
     "thread_channel": "Channel",
     "thread_pan": "PAN ID",
     "thread_border_agent": "Border agent",
-    "thread_sync": "Credential syncing"
+    "thread_sync": "Credential syncing",
+    "led_brightness": "LED",
+    "led_brightness_all": "All LEDs",
+    "led_brightness_updated": "{name} LED brightness set to {level}%"
   },
   "devices": {
     "traffic_dl_total": "Total download:",
@@ -1864,5 +1868,34 @@
     "open_full": "Open full dashboard →",
     "auth_title": "Authentication required",
     "auth_desc": "Set WIDGET_TOKEN and pass ?token=YOUR_TOKEN in the URL, or sign in on the main dashboard."
+  },
+  "profiles_view": {
+    "title": "eero Profiles",
+    "subtitle": "Create, rename, pause, and assign devices across your network profiles",
+    "search_placeholder": "Search profiles or devices…",
+    "new_profile_btn": "New Profile",
+    "name_label": "Profile Name",
+    "name_placeholder": "e.g. Kids, Living Room, Work",
+    "create_btn": "Create",
+    "empty_title": "No profiles found",
+    "empty_desc": "Create a profile to group devices and pause internet access with one click.",
+    "status_active": "Active",
+    "status_paused": "Paused",
+    "devices_online": "online",
+    "pause_btn": "Pause",
+    "resume_btn": "Resume",
+    "rename_btn": "Rename profile",
+    "assign_btn": "Assign devices",
+    "delete_btn": "Delete profile",
+    "no_devices": "No devices assigned to this profile.",
+    "remove_device": "Remove from profile",
+    "assign_search": "Filter devices to assign…",
+    "assign_confirm": "Assign",
+    "paused_toast": "Profile \"{name}\" paused",
+    "resumed_toast": "Profile \"{name}\" resumed",
+    "renamed_toast": "Profile renamed",
+    "assigned_toast": "Devices assigned",
+    "assigned_count": "{count} device(s) assigned to \"{name}\"",
+    "action_error": "Profile action failed"
   }
 }
