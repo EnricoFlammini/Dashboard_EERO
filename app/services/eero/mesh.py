@@ -9,6 +9,7 @@ import re
 from app.config import settings
 from app.i18n import log_event, tr
 from app.services.eero.const import EERO_API_BASE, parse_speed_mbps, format_speed_mbps
+from app.services.eero.ports import normalize_node_ports
 
 logger = logging.getLogger(__name__)
 
@@ -577,6 +578,7 @@ class EeroMeshMixin:
         node["url"] = node_url
         node["serial"] = str(node.get("serial") or "")
         node["id"] = str(node.get("id") or url_id or node.get("serial") or "")
+        node["ports"] = normalize_node_ports(node)
         return node
 
 

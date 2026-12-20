@@ -3,6 +3,127 @@
     <!-- =================================================================== -->
     <div x-show="currentTab === 'settings-controls' || currentTab === 'automations' || currentTab === 'controls'" class="space-y-6 animate-fade-in" style="display: none;">
       
+      <!-- 0. Native eero network settings (eero UI parity #3) -->
+      <div class="glass-panel rounded-2xl p-6 space-y-4"
+           x-show="can('view_rules')"
+           x-effect="if (['settings-controls','automations','controls'].includes(currentTab) && isAuthenticated && !networkSettings) fetchNetworkSettings()">
+        <div class="border-b border-black/[0.06] dark:border-white/5 pb-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.net_settings_title')"></h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('controls.net_settings_desc')"></p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" x-show="networkSettings">
+          <template x-for="item in networkSettingToggles" :key="item.key">
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-black/[0.06] dark:border-white/5 p-3"
+                 x-show="networkSettings && networkSettings[item.key] !== null && networkSettings[item.key] !== undefined">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white" x-text="t('controls.' + item.label)"></div>
+                <div class="text-xs text-slate-600 dark:text-slate-400" x-text="t('controls.' + item.desc)"></div>
+              </div>
+              <button type="button" role="switch" :aria-checked="!!networkSettings[item.key]"
+                      :aria-label="t('controls.' + item.label)"
+                      :disabled="!can('action_manage_rules') || networkSettingsSaving !== ''"
+                      @click="toggleNetworkSetting(item.key)"
+                      class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                      :class="[networkSettings[item.key] ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700', (!can('action_manage_rules') || networkSettingsSaving !== '') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer']">
+                <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition"
+                      :class="networkSettings[item.key] ? 'translate-x-5' : 'translate-x-0.5'"></span>
+              </button>
+            </div>
+          </template>
+        </div>
+        <div x-show="networkSettings && networkSettings.read_only" class="pt-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2" x-text="t('controls.net_read_only')"></div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+            <template x-for="[k, label] in [['mlo_mode','net_mlo'],['power_saving','net_power_saving'],['nat_port_randomization','net_nat_random'],['is_bridge_mode','net_bridge'],['dns_mode','net_dns_mode'],['premium_status','net_plus'],['ddns','net_ddns'],['temporary_flags','net_flags'],['backup_internet','net_backup']]" :key="k">
+              <div class="flex justify-between gap-2 rounded-lg bg-slate-100/60 dark:bg-white/5 px-3 py-2">
+                <span class="text-slate-600 dark:text-slate-400" x-text="t('controls.' + label)"></span>
+                <span class="font-mono text-slate-900 dark:text-white" x-text="formatNetworkReadOnly(networkSettings && networkSettings.read_only ? networkSettings.read_only[k] : null)"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- 0b. Port forwards & DHCP reservations hub (eero UI parity, issue #152) -->
+      <div class="glass-panel rounded-2xl p-6 space-y-5"
+           x-show="can('view_devices')"
+           x-effect="if (['settings-controls','automations','controls'].includes(currentTab) && isAuthenticated && !rulesHubLoaded) fetchRulesHub()">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.hub_title')"></h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" x-text="t('controls.hub_desc')"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="search" x-model="rulesHubFilter" :placeholder="t('controls.hub_search')" :aria-label="t('controls.hub_search')"
+                   class="glass-input px-3 py-1.5 rounded-lg text-xs w-48">
+            <button type="button" @click="fetchRulesHub()" :disabled="rulesHubLoading" :aria-label="t('controls.hub_refresh')" :title="t('controls.hub_refresh')"
+                    class="p-2 rounded-lg border border-black/[0.08] dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-50">
+              <svg class="w-4 h-4" :class="rulesHubLoading ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <!-- Port forwards -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <span x-text="t('controls.hub_forwards')"></span>
+              <span class="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 normal-case tracking-normal" x-text="rulesHubForwards.length"></span>
+            </div>
+            <div x-show="!rulesHubForwards.length" class="text-xs text-slate-500 rounded-xl border border-dashed border-slate-300/70 dark:border-white/10 px-3 py-4" x-text="rulesHubLoaded ? t('controls.hub_none_forwards') : '…'"></div>
+            <template x-for="f in rulesHubForwards" :key="f.id">
+              <div class="flex items-center gap-3 rounded-xl border border-black/[0.06] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] px-3 py-2.5 text-xs" :class="f.enabled === false ? 'opacity-60' : ''">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold text-slate-900 dark:text-white truncate" x-text="f.description || f.name"></span>
+                    <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-bold uppercase bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/30" x-text="f.protocol"></span>
+                    <span x-show="f.enabled === false" class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" x-text="t('controls.net_off')"></span>
+                  </div>
+                  <div class="mt-0.5 font-mono text-slate-600 dark:text-slate-400 truncate">
+                    <span x-text="':' + (f.external_port ?? f.port_from) + ' → ' + f.ip + ':' + (f.internal_port ?? f.port_to)"></span>
+                    <span class="font-sans" x-show="rulesHubDeviceName(f.ip, f.mac)" x-text="'· ' + rulesHubDeviceName(f.ip, f.mac)"></span>
+                  </div>
+                </div>
+                <button type="button" @click="openHubDevice(f.ip, f.mac)" x-show="rulesHubDeviceName(f.ip, f.mac)" :title="t('controls.hub_open_device')" :aria-label="t('controls.hub_open_device')"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-500/10 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </button>
+                <button type="button" x-show="can('action_manage_rules')" @click="deleteHubForward(f)" :title="t('controls.hub_delete')" :aria-label="t('controls.hub_delete')"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </div>
+            </template>
+          </div>
+
+          <!-- DHCP reservations -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <span x-text="t('controls.hub_reservations')"></span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 normal-case tracking-normal" x-text="rulesHubReservations.length"></span>
+            </div>
+            <div x-show="!rulesHubReservations.length" class="text-xs text-slate-500 rounded-xl border border-dashed border-slate-300/70 dark:border-white/10 px-3 py-4" x-text="rulesHubLoaded ? t('controls.hub_none_reservations') : '…'"></div>
+            <template x-for="r in rulesHubReservations" :key="r.id || r.mac">
+              <div class="flex items-center gap-3 rounded-xl border border-black/[0.06] dark:border-white/10 bg-white/40 dark:bg-white/[0.03] px-3 py-2.5 text-xs">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-slate-900 dark:text-white truncate" x-text="rulesHubDeviceName(r.ip || r.ip_address, r.mac || r.mac_address) || r.description || r.name || t('controls.hub_unknown_device')"></div>
+                  <div class="mt-0.5 font-mono text-slate-600 dark:text-slate-400 truncate" x-text="(r.ip || r.ip_address) + '  ·  ' + (r.mac || r.mac_address)"></div>
+                </div>
+                <button type="button" @click="openHubDevice(r.ip || r.ip_address, r.mac || r.mac_address)" x-show="rulesHubDeviceName(r.ip || r.ip_address, r.mac || r.mac_address)" :title="t('controls.hub_open_device')" :aria-label="t('controls.hub_open_device')"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-500/10 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </button>
+                <button type="button" x-show="can('action_manage_rules') && (r.mac || r.mac_address)" @click="deleteHubReservation(r)" :title="t('controls.hub_delete')" :aria-label="t('controls.hub_delete')"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </div>
+            </template>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400" x-text="t('controls.hub_add_hint')"></p>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         <!-- 1. Smart Guest Wi-Fi & Dynamic QR Code (Top-Left) -->

@@ -34,9 +34,24 @@ class GuestNetworkRequest(BaseModel):
 
 
 class AdvancedSettingsRequest(BaseModel):
+    """Toggle nativi eero. Gli alias legacy (ipv6_enabled, *_enabled) restano accettati."""
+    ipv6_upstream: Optional[bool] = None
+    upnp: Optional[bool] = None
+    band_steering: Optional[bool] = None
+    wpa3: Optional[bool] = None
+    sqm: Optional[bool] = None
+    thread: Optional[bool] = None
     ipv6_enabled: Optional[bool] = None
     upnp_enabled: Optional[bool] = None
     band_steering_enabled: Optional[bool] = None
+
+    def changes(self) -> dict:
+        data = self.model_dump(exclude_unset=True, exclude_none=True)
+        for legacy, key in (("ipv6_enabled", "ipv6_upstream"), ("upnp_enabled", "upnp"), ("band_steering_enabled", "band_steering")):
+            if legacy in data:
+                data.setdefault(key, data.pop(legacy))
+                data.pop(legacy, None)
+        return data
 
 
 @router.get("/overview", dependencies=[Depends(require_permission("view_topology"))])
@@ -184,6 +199,26 @@ async def get_debug_raw():
         return {"status": "error", "error": str(e)}
 
 
+@router.get("/thread", dependencies=[Depends(require_permission("view_topology"))])
+async def get_network_thread():
+    """Stato Thread della rete (sola lettura; master key e credenziali non vengono mai restituite)."""
+    try:
+        data = await eero_client.get_thread_status()
+    except Exception as e:
+        log_event(logger, logging.WARNING, "log_eero.advanced_fetch_failed", error=str(e))
+        data = {"supported": False, "thread": None}
+    return {"status": "success", **data}
+
+
+@router.get("/transfer", dependencies=[Depends(require_permission("view_topology"))])
+async def get_network_transfer():
+    """Totali di trasferimento della rete e per nodo mesh (contatori dei client dalla cache RAM)."""
+    from app.services.eero.transfer import local_transfer_by_node
+    cached = background_poller.get_cached_state()
+    local = local_transfer_by_node(cached.get("devices") or [], cached.get("eeros") or [])
+    return {"status": "success", "local": local}
+
+
 @router.get("/eeros", dependencies=[Depends(require_permission("view_topology"))])
 async def get_mesh_nodes():
     """Restituisce l'elenco e lo stato dei singoli nodi eero mesh."""
@@ -310,15 +345,18 @@ async def generate_random_guest_password():
 
 
 @router.get("/advanced", dependencies=[Depends(require_permission("view_rules"))])
+@router.get("/settings", dependencies=[Depends(require_permission("view_rules"))])
 async def get_advanced_settings():
-    """Restituisce lo stato delle impostazioni avanzate di rete (IPv6, UPnP, Band Steering)."""
+    """Toggle nativi eero (UPnP, Band Steering, WPA3, SQM, Thread, IPv6) piu' campi in sola lettura."""
     try:
-        network = await eero_client.get_network_details()
+        current = await eero_client.get_network_settings()
         return {
             "status": "success",
-            "ipv6_enabled": network.get("ipv6_enabled", False),
-            "upnp_enabled": network.get("upnp_enabled", True),
-            "band_steering_enabled": network.get("band_steering_enabled", True),
+            **current,
+            # alias legacy per i client che leggevano i vecchi nomi
+            "ipv6_enabled": bool(current.get("ipv6_upstream")),
+            "upnp_enabled": current.get("upnp") is not False,
+            "band_steering_enabled": current.get("band_steering") is not False,
         }
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.advanced_fetch_failed", error=str(e))
@@ -326,15 +364,22 @@ async def get_advanced_settings():
 
 
 @router.post("/advanced", dependencies=[Depends(require_permission("action_manage_rules"))])
+@router.put("/settings", dependencies=[Depends(require_permission("action_manage_rules"))])
 async def update_advanced_settings(payload: AdvancedSettingsRequest):
-    """Aggiorna le impostazioni avanzate di rete."""
+    """Applica davvero i toggle richiesti sul cloud eero e restituisce lo stato aggiornato."""
+    changes = payload.changes()
+    if not changes:
+        raise HTTPException(status_code=400, detail="No settings provided")
     try:
-        # In un'infrastruttura eero reale o demo
+        updated = await eero_client.update_network_settings(changes)
+        background_poller.invalidate_cache()
         return {
             "status": "success",
             "message": tr("network.advanced_updated"),
-            "settings": payload.model_dump(exclude_unset=True)
+            "settings": updated,
         }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.advanced_update_failed", error=e)
         raise HTTPException(status_code=500, detail=str(e))

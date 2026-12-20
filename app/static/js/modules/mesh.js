@@ -8,6 +8,8 @@ function createMeshModule() {
 network: {},
     // Public WAN IP & double-NAT detection (Issue #115)
     publicIpInfo: null,
+    networkTransfer: null,
+    networkThread: null,
     publicIpFetchedAt: 0,
     eeros: [],
 
@@ -340,6 +342,143 @@ get latestSpeedtest() {
 // =========================================================================
     // MULTI-NETWORK FLEET MANAGEMENT (v1.5.0 - Issue #22)
     // =========================================================================
+    async fetchNetworkThread() {
+      try {
+        const res = await fetch('/api/network/thread');
+        const json = await res.json();
+        if (json.status === 'success') this.networkThread = json;
+      } catch (err) {
+        console.error("Fetch network thread error:", err);
+      }
+    },
+    async fetchNetworkTransfer() {
+      try {
+        const res = await fetch('/api/network/transfer');
+        const json = await res.json();
+        if (json.status === 'success') this.networkTransfer = json;
+      } catch (err) {
+        console.error("Fetch network transfer error:", err);
+      }
+    },
+
+    transferShare(node) {
+      const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
+      const max = Math.max(1, ...nodes.map(n => n.download_bytes + n.upload_bytes));
+      return Math.round(((node.download_bytes + node.upload_bytes) / max) * 100);
+    },
+
+    // Mesh node cards: client load and traffic helpers
+    nodeClientCount(eero) {
+      if (eero.connected_clients_count !== undefined) return eero.connected_clients_count;
+      return (this.devices || []).filter(d => d.connected && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name)).length;
+    },
+    // Connected clients of a node: ring share of the whole network + one dot per client coloured by link type.
+    nodeClientBreakdown(eero) {
+      const mine = (this.devices || []).filter(d => d.connected
+        && (d.connected_eero_id === eero.id || d.connected_eero_name === eero.name));
+      const kindOf = (d) => {
+        if (d.is_guest) return 'guest';
+        if (d.connection_type === 'wired' || d.wireless === false) return 'wired';
+        const f = String((d.interface && d.interface.frequency) || '');
+        if (f.startsWith('6')) return 'wifi6';
+        if (f.startsWith('5')) return 'wifi5';
+        if (f.startsWith('2')) return 'wifi24';
+        return 'wifi';
+      };
+      const order = ['wired', 'wifi6', 'wifi5', 'wifi24', 'wifi', 'guest'];
+      const counts = {};
+      mine.forEach(d => { const k = kindOf(d); counts[k] = (counts[k] || 0) + 1; });
+      const reported = eero.connected_clients_count !== undefined ? eero.connected_clients_count : mine.length;
+      const totalAll = (this.devices || []).filter(d => d.connected).length;
+      const MAX_DOTS = 24;
+      const dots = [];
+      order.forEach(k => { for (let n = 0; n < (counts[k] || 0); n++) dots.push(k); });
+      return {
+        total: reported,
+        share: totalAll > 0 ? Math.min(100, Math.round((reported / totalAll) * 100)) : 0,
+        dots: dots.slice(0, MAX_DOTS),
+        more: Math.max(0, dots.length - MAX_DOTS),
+        legend: order.filter(k => counts[k]).map(k => ({ kind: k, count: counts[k] })),
+      };
+    },
+    clientDotClass(kind) {
+      return ({
+        wired: 'bg-emerald-400',
+        wifi6: 'bg-violet-500',
+        wifi5: 'bg-sky-500',
+        wifi24: 'bg-amber-400',
+        wifi: 'bg-slate-400',
+        guest: 'bg-transparent ring-2 ring-fuchsia-400',
+      })[kind] || 'bg-slate-400';
+    },
+    nodeTraffic(eero) {
+      const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
+      return nodes.find(n => String(n.id) === String(eero.id)) || null;
+    },
+    nodeAccentClass(eero) {
+      if (['online', 'green'].includes(eero.status)) return 'from-emerald-400 via-emerald-500 to-teal-400';
+      if (['rebooting', 'yellow'].includes(eero.status) || String(eero.state || '').toUpperCase() === 'REBOOTING') return 'from-amber-400 to-orange-400';
+      return 'from-rose-500 to-red-400';
+    },
+
+    // Per-node download/upload split of the bar, relative to the busiest node (percent of full width).
+    transferSplit(node) {
+      const nodes = (this.networkTransfer && this.networkTransfer.local && this.networkTransfer.local.nodes) || [];
+      const max = Math.max(1, ...nodes.map(n => n.download_bytes + n.upload_bytes));
+      return { down: (node.download_bytes / max) * 100, up: (node.upload_bytes / max) * 100 };
+    },
+
+    // Share of the whole network's traffic carried by this node.
+    transferPercent(node) {
+      const l = this.networkTransfer && this.networkTransfer.local;
+      const total = l ? (l.download_bytes + l.upload_bytes) : 0;
+      return total > 0 ? Math.round(((node.download_bytes + node.upload_bytes) / total) * 100) : 0;
+    },
+
+    // Share of download vs upload for the whole network.
+    transferDownPercent() {
+      const l = this.networkTransfer && this.networkTransfer.local;
+      const total = l ? (l.download_bytes + l.upload_bytes) : 0;
+      return total > 0 ? Math.round((l.download_bytes / total) * 100) : 50;
+    },
+
+    // Colour tier of a port by negotiated speed.
+    portSpeedClass(port) {
+      if (!port.link) return 'text-slate-400 dark:text-slate-500';
+      const m = port.speed_mbps || 0;
+      if (port.derated_reason) return 'text-amber-600 dark:text-amber-400';
+      if (m >= 2500) return 'text-violet-600 dark:text-violet-400';
+      if (m >= 1000) return 'text-emerald-600 dark:text-emerald-400';
+      if (m >= 100) return 'text-amber-600 dark:text-amber-400';
+      return 'text-rose-600 dark:text-rose-400';
+    },
+
+    portTileClass(port) {
+      if (!port.link) return 'border-dashed border-slate-300/70 dark:border-white/10 bg-transparent opacity-70';
+      if (port.derated_reason) return 'border-amber-400/50 bg-amber-500/5';
+      return 'border-emerald-400/30 bg-emerald-500/[0.04]';
+    },
+
+    wiringSummary() {
+      const nodes = this.eeros || [];
+      let total = 0, up = 0, reduced = 0;
+      for (const n of nodes) for (const p of (n.ports || [])) { total++; if (p.link) up++; if (p.link && p.derated_reason) reduced++; }
+      return { nodes: nodes.length, total, up, reduced };
+    },
+
+    nodeKind(node) {
+      if (node.is_gateway || node.gateway) return 'gateway';
+      return (node.ports || []).some(p => p.link && p.role === 'uplink') ? 'wired' : 'wireless';
+    },
+
+    portNeighborLabel(port) {
+      const nb = port.neighbor;
+      if (nb && nb.name) return (nb.type === 'EERO' ? 'eero: ' : '') + nb.name + (nb.port ? ' (' + nb.port + ')' : '');
+      const l = (port.lldp || [])[0];
+      if (l && (l.name || l.ip)) return [l.name, l.ip].filter(Boolean).join(' · ');
+      return this.t('dashboard.wiring_no_neighbor');
+    },
+
     formatBytes(bytes, decimals = 1) {
       if (!bytes || bytes <= 0 || isNaN(bytes)) return '0 B';
       const k = 1024;

@@ -293,6 +293,150 @@ class EeroNetworkMixin:
             return {"status": "success", "message": tr("eero.network_reboot_sent")}
 
 
+    # Thread: only these fields leave the server. eero also returns master_key and
+    # commissioning_credential; they are secrets and are never exposed.
+    THREAD_PUBLIC_FIELDS = ("enabled", "enable_credential_syncing", "name", "channel", "pan_id", "xpan_id")
+
+    @classmethod
+    def _sanitize_thread(cls, data: Any) -> Optional[Dict[str, Any]]:
+        if not isinstance(data, dict):
+            return None
+        out: Dict[str, Any] = {k: data.get(k) for k in cls.THREAD_PUBLIC_FIELDS}
+        agent = data.get("border_agent")
+        out["border_agent"] = (
+            {"ip": agent.get("ip"), "port": agent.get("port")} if isinstance(agent, dict) else None
+        )
+        return out
+
+    async def get_thread_status(self) -> Dict[str, Any]:
+        """GET networks/{id}/thread (read-only), con i segreti rimossi."""
+        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_") or self.is_demo_mode:
+            return {"supported": True, "thread": self._sanitize_thread(self._demo_state.get("thread"))}
+        net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
+        if not net_id:
+            return {"supported": False, "thread": None}
+        try:
+            async with self._client_session() as client:
+                resp = await client.get(f"{EERO_API_BASE}/networks/{net_id}/thread", headers=self._get_headers())
+                if resp.status_code == 200:
+                    thread = self._sanitize_thread(resp.json().get("data"))
+                    return {"supported": thread is not None, "thread": thread}
+        except Exception as e:
+            logger.debug(f"Thread endpoint unavailable: {e}")
+        return {"supported": False, "thread": None}
+
+    # =========================================================================
+    # NATIVE eero SETTINGS (UPnP, band steering, WPA3, SQM, Thread, IPv6)
+    # =========================================================================
+    # Boolean toggles the eero app exposes. Key = name used by the dashboard API and by the
+    # eero network object; value = where the write goes ("settings" -> PUT /networks/{id}/settings).
+    NETWORK_SETTING_TARGETS: Dict[str, str] = {
+        "upnp": "settings",
+        "band_steering": "settings",
+        "wpa3": "settings",
+        "sqm": "settings",
+        "thread": "settings",
+        "ipv6_upstream": "settings",
+    }
+
+    @staticmethod
+    def _summarize_ddns(v: Any) -> Optional[str]:
+        """Dynamic DNS: 'subdomain (on/off)' tollerante alla forma (bool o dict)."""
+        if isinstance(v, bool):
+            return "on" if v else "off"
+        if isinstance(v, dict):
+            name = v.get("subdomain") or v.get("hostname") or v.get("domain")
+            en = v.get("enabled")
+            state = "on" if en is True else "off" if en is False else None
+            parts = [str(x) for x in (name, state) if x]
+            return " - ".join(parts) or None
+        return None
+
+    @staticmethod
+    def _summarize_flags(v: Any) -> Optional[str]:
+        """temporary_flags (es. hide_5ghz): elenca i flag attivi."""
+        if isinstance(v, dict):
+            active = [str(k) for k, val in v.items() if val not in (False, None, 0, "", {}, [])]
+            return ", ".join(active) if active else "none"
+        if isinstance(v, list):
+            return ", ".join(str(x) for x in v) if v else "none"
+        return None
+
+    @staticmethod
+    def _extract_network_settings(net: Dict[str, Any]) -> Dict[str, Any]:
+        """Estrae i toggle nativi dal network object (None = campo non riportato da eero)."""
+        def _flag(*keys: str) -> Optional[bool]:
+            for k in keys:
+                v = net.get(k)
+                if isinstance(v, bool):
+                    return v
+            return None
+
+        dns = net.get("dns") if isinstance(net.get("dns"), dict) else {}
+        return {
+            "upnp": _flag("upnp", "upnp_enabled"),
+            "band_steering": _flag("band_steering", "band_steering_enabled"),
+            "wpa3": _flag("wpa3"),
+            "sqm": _flag("sqm"),
+            "thread": _flag("thread"),
+            "ipv6_upstream": _flag("ipv6_upstream", "ipv6_enabled"),
+            # Sola lettura: riportati da eero ma non modificabili da qui
+            "read_only": {
+                "mlo_mode": net.get("mlo_mode"),
+                "power_saving": net.get("power_saving"),
+                "nat_port_randomization": net.get("nat_port_randomization"),
+                "is_bridge_mode": net.get("is_bridge_mode"),
+                "dns_mode": dns.get("mode"),
+                "premium_status": net.get("premium_status"),
+                "ddns": EeroNetworkMixin._summarize_ddns(net.get("ddns")),
+                "temporary_flags": EeroNetworkMixin._summarize_flags(net.get("temporary_flags")),
+                "backup_internet": net.get("backup_internet_enabled") if isinstance(net.get("backup_internet_enabled"), bool) else None,
+            },
+        }
+
+    async def get_network_settings(self) -> Dict[str, Any]:
+        return self._extract_network_settings(await self.get_network_details())
+
+    async def update_network_settings(self, changes: Dict[str, bool]) -> Dict[str, Any]:
+        """Applica uno o piu' toggle nativi eero. Solleva ValueError per chiavi non ammesse."""
+        unknown = sorted(set(changes) - set(self.NETWORK_SETTING_TARGETS))
+        if unknown:
+            raise ValueError(f"Unsupported setting(s): {', '.join(unknown)}")
+        if not changes:
+            return await self.get_network_settings()
+
+        if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_"):
+            net = self._demo_state["network"]
+            for key, value in changes.items():
+                if True:
+                    net[key] = bool(value)
+                    # chiavi legacy dei fixture demo
+                    legacy = {"upnp": "upnp_enabled", "band_steering": "band_steering_enabled", "ipv6_upstream": "ipv6_enabled"}.get(key)
+                    if legacy:
+                        net[legacy] = bool(value)
+            return await self.get_network_settings()
+
+        net_id = str(self.current_network_id or "").strip().rstrip("/").split("/")[-1]
+        if not net_id:
+            raise RuntimeError("No active eero network")
+        payloads: Dict[str, Dict[str, Any]] = {"settings": {}}
+        for key, value in changes.items():
+            payloads[self.NETWORK_SETTING_TARGETS[key]][key] = bool(value)
+
+        async with self._client_session() as client:
+            for target, body in payloads.items():
+                if not body:
+                    continue
+                resp = await client.put(
+                    f"{EERO_API_BASE}/networks/{net_id}/{target}",
+                    json=body,
+                    headers=self._get_headers(),
+                )
+                if resp.status_code not in (200, 202, 204):
+                    raise RuntimeError(f"eero {target} update failed (HTTP {resp.status_code}): {resp.text[:200]}")
+        self._last_network_details = None
+        return await self.get_network_settings()
+
     async def set_guest_network(
         self,
         enabled: bool,

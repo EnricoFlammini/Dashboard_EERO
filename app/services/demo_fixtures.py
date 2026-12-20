@@ -37,6 +37,12 @@ class DemoFixturesMixin:
                 "band_steering_enabled": True,
                 "health_score": 98,
             },
+            "thread": {
+                "enabled": True, "enable_credential_syncing": True, "name": "eero-thread-demo",
+                "channel": 25, "pan_id": "beef", "xpan_id": "0123456789abcdef",
+                "master_key": "DEMO-SECRET-KEY", "commissioning_credential": "DEMO-SECRET",
+                "border_agent": {"ip": "192.168.1.1", "port": 49191},
+            },
             "guest_network": {
                 "enabled": True,
                 "name": "Casa Rossi - Ospiti",
@@ -52,6 +58,11 @@ class DemoFixturesMixin:
             "eeros": [
                 {
                     "id": "eero_01_gateway",
+                    "ethernet_status": {"statuses": [
+                        {"interfaceNumber": 0, "port_name": "1", "hasCarrier": True, "speed": "P1000", "isWanPort": True, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": None, "lldpInfo": [{'systemName': 'ONT-Router', 'systemDescription': 'ISP fibre terminal', 'managementIpv4Address': '192.168.1.1', 'portId': '1', 'chassisId': 'aa:bb:cc:00:00:01'}], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 412000000, 'rx_bytes': 0}},
+                        {"interfaceNumber": 1, "port_name": "2", "hasCarrier": True, "speed": "P1000", "isWanPort": False, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": {'type': 'EERO', 'metadata': {'port_name': '1', 'location': 'Studio & Server Room', 'url': '/2.2/eeros/x'}}, "lldpInfo": [], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 988000000, 'rx_bytes': 0}},
+                        {"interfaceNumber": 2, "port_name": "3", "hasCarrier": False, "speed": "P10", "isWanPort": False, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": None, "lldpInfo": [], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": None},
+                    ], "wiredInternet": False},
                     "serial": "GW-EERO6E-001",
                     "name": "Gateway Soggiorno",
                     "model": "eero Pro 6E (K010001)",
@@ -67,6 +78,10 @@ class DemoFixturesMixin:
                 },
                 {
                     "id": "eero_02_studio",
+                    "ethernet_status": {"statuses": [
+                        {"interfaceNumber": 0, "port_name": "1", "hasCarrier": True, "speed": "P1000", "isWanPort": True, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": {'type': 'EERO', 'metadata': {'port_name': '2', 'location': 'Gateway Soggiorno', 'url': '/2.2/eeros/x'}}, "lldpInfo": [], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 61000000, 'rx_bytes': 0}},
+                        {"interfaceNumber": 1, "port_name": "2", "hasCarrier": True, "speed": "P100", "isWanPort": False, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": None, "lldpInfo": [{'systemName': 'switch-rack', 'systemDescription': 'Unmanaged switch', 'managementIpv4Address': '192.168.4.9', 'portId': '8'}], "poe": None, "power_saving": False, "derated_reason": 'cable_quality', "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 22000000, 'rx_bytes': 0}},
+                    ], "wiredInternet": False},
                     "serial": "EERO6E-002-STUDIO",
                     "name": "Studio & Server Room",
                     "model": "eero Pro 6E (K010001)",
@@ -481,6 +496,12 @@ class DemoFixturesMixin:
                 "band_steering_enabled": True,
                 "health_score": 100,
             },
+            "thread": {
+                "enabled": False, "enable_credential_syncing": True, "name": "eero-thread-office",
+                "channel": 25, "pan_id": "beef", "xpan_id": "0123456789abcdef",
+                "master_key": "DEMO-SECRET-KEY", "commissioning_credential": "DEMO-SECRET",
+                "border_agent": {"ip": "192.168.10.1", "port": 49191},
+            },
             "guest_network": {
                 "enabled": False,
                 "name": "Studio - Ospiti Pro",
@@ -496,6 +517,10 @@ class DemoFixturesMixin:
             "eeros": [
                 {
                     "id": "eero_office_gw",
+                    "ethernet_status": {"statuses": [
+                        {"interfaceNumber": 0, "port_name": "1", "hasCarrier": True, "speed": "P2500", "isWanPort": True, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": None, "lldpInfo": [{'systemName': 'ONT-Router', 'systemDescription': 'ISP fibre terminal', 'managementIpv4Address': '192.168.1.1', 'portId': '1', 'chassisId': 'aa:bb:cc:00:00:01'}], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 2100000000, 'rx_bytes': 0}},
+                        {"interfaceNumber": 1, "port_name": "2", "hasCarrier": True, "speed": "P2500", "isWanPort": False, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": {'type': 'EERO', 'metadata': {'port_name': '1', 'location': 'Laboratorio & Workstation', 'url': '/2.2/eeros/x'}}, "lldpInfo": [], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 640000000, 'rx_bytes': 0}},
+                    ], "wiredInternet": False},
                     "serial": "GW-EEROMAX7-001",
                     "name": "Gateway Rack Ufficio",
                     "model": "eero Max 7 (T010001)",
@@ -511,6 +536,9 @@ class DemoFixturesMixin:
                 },
                 {
                     "id": "eero_office_lab",
+                    "ethernet_status": {"statuses": [
+                        {"interfaceNumber": 0, "port_name": "1", "hasCarrier": True, "speed": "P2500", "isWanPort": True, "isLte": False, "isLeafWiredToUpstream": False, "neighbor": {'type': 'EERO', 'metadata': {'port_name': '2', 'location': 'Gateway Rack Ufficio', 'url': '/2.2/eeros/x'}}, "lldpInfo": [], "poe": None, "power_saving": False, "derated_reason": None, "original_speed": None, "port_flap_info": None, "bandwidth_usage": {'tx_bytes': 88000000, 'rx_bytes': 0}},
+                    ], "wiredInternet": False},
                     "serial": "EEROMAX7-002-LAB",
                     "name": "Laboratorio & Workstation",
                     "model": "eero Max 7 (T010001)",
@@ -750,7 +778,8 @@ class DemoFixturesMixin:
         }
 
     def _get_demo_eeros(self) -> List[Dict[str, Any]]:
-        return self._demo_state["eeros"]
+        from app.services.eero.ports import normalize_node_ports
+        return [{**n, "ports": normalize_node_ports(n)} for n in self._demo_state["eeros"]]
 
     def _get_demo_profiles(self) -> List[Dict[str, Any]]:
         raw_list = self._demo_state.get("profiles", [])
