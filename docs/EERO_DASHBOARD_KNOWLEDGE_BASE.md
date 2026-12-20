@@ -1,7 +1,7 @@
 # eero Custom Dashboard & Management Suite — Knowledge Base Completa (v1.8.0)
 
 > **Documento di Riferimento per NotebookLM, Sviluppatori e Amministratori di Sistema**  
-> *Versione di riferimento del software:* **v1.8.0 (Build 5)**  
+> *Versione di riferimento del software:* **v1.8.0 (Build 6)**  
 > *Autore e Maintainer:* **Enrico Flammini**  
 > *Licenza:* **MIT (Open Source)**  
 > *Repository Ufficiale:* [GitHub - EnricoFlammini/Dashboard_EERO](https://github.com/EnricoFlammini/Dashboard_EERO)  
@@ -1285,7 +1285,7 @@ R: Nelle versioni precedenti, il motore di matching utilizzava una ricerca per s
 
 ---
 
-## Novità v1.8.0 (Build 5) — Architettura Modulare & Parità Funzionale
+## Novità v1.8.0 (Build 6) — Architettura Modulare & Parità Funzionale
 
 * **Backend modulare:** Fixture demo estratte in `app/services/demo_fixtures.py`; `eero_client` scomposto nei mixin di dominio `app/services/eero/` (`base.py`, `auth.py`, `devices.py`, `mesh.py`, `network.py`, `diagnostics.py`, `ports.py`, `transfer.py`).
 * **Frontend & template modulari:** `index.html` decomposto in componenti Jinja2 sotto `app/templates/components/` e `app/templates/modals/`; `app/static/js/app.js` suddiviso nei moduli Alpine.js sotto `app/static/js/modules/`.
@@ -1297,3 +1297,4 @@ R: Nelle versioni precedenti, il motore di matching utilizzava una ricerca per s
   - Blocco `dns:` opt-in nei file `docker-compose*.yml` + FAQ multilingua (Issue #153) e chiusura modali con `Esc` / fix redirect `/guests` / mapping nodi demo (Issue #156).
   - **Parità UI app eero (PR #157, `#152`):** `GET/PUT /api/network/settings` (fix di `POST /api/network/advanced`), hub **Port forwarding e prenotazioni DHCP**, card **Cablaggio e porte**, **Trasferimento dati** (`GET /api/network/transfer`), stato **Thread** sanitizzato (`GET /api/network/thread`), **client constellation** sui nodi mesh e revisione sidebar.
   - Allineamento metriche Prometheus `/metrics` (`network_name`, ping WAN, bufferbloat, nodi `green`, `eero_cloud_connected`).
+  - **Fix drawer mobile (Build 6, Issue #158):** `toggleSettingsMenu()` espande l'accordion **Impostazioni** dentro il drawer mobile (`< 768px`) invece del flyout desktop nascosto.

@@ -111,6 +111,12 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
       ];
     },
     toggleSettingsMenu(ev) {
+      const isMobileView = this.showMobileMenu || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 767px)').matches);
+      if (isMobileView) {
+        this.settingsFlyout = false;
+        this.settingsExpanded = !this.settingsExpanded;
+        return;
+      }
       if (this.sidebarCollapsed) {
         // Collapsed: open a flyout next to the icon instead of forcing the whole sidebar open.
         const btn = ev && ev.currentTarget;

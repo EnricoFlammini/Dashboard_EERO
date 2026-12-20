@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.0 Build 6] - 2026-12-20
+
+### Fix Accordion Impostazioni nel Drawer Mobile (Issue #158 - @Hatton920)
+* **Menu Impostazioni su smartphone (`app/static/js/app.js`, `app/templates/modals/mobile_drawer.html`, `tests/test_issue_158_mobile_settings.py`):** Corretta una regressione introdotta con il flyout laterale compresso in `v1.8.0`: su viewport mobile (`< 768px`), dove `sidebarCollapsed` è inizializzato a `true`, il tap su **Impostazioni** nel drawer apriva il flyout desktop nascosto (`hidden md:block`) invece di espandere l'accordion (`settingsExpanded`). Ora `toggleSettingsMenu()` rileva la vista mobile / drawer aperto, chiude `settingsFlyout` e commuta direttamente `settingsExpanded` senza chiudere il drawer; aggiunti `type="button"` e `:aria-expanded="settingsExpanded"` sul pulsante mobile e test di regressione Node/Python.
+* **Aggiornamento cache PWA (`app/static/sw.js`):** Bump `CACHE_NAME` a `eero-dashboard-v1.8.0-b6` per forzare l'aggiornamento del bundle JavaScript sui dispositivi mobile/PWA.
+
 ## [1.8.0 Build 5] - 2026-12-20
 
 ### Parità UI App eero: Impostazioni Native, Cablaggio & Porte, Trasferimento Dati, Thread, Hub Regole & Sidebar (PR #157, Issues #152, #116, #131 - @todddube, @lnlyssg)
