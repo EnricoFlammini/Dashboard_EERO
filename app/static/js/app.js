@@ -790,6 +790,7 @@ async setTab(tab, updateUrl = true) {
           this.network = json.data.network || {};
           this.fetchPublicIp();
           this.eeros = json.data.eeros || [];
+          this.syncGlobalLedBrightness();
           this.fetchNetworkTransfer();
           this.fetchNetworkThread();
           this.healthScore = json.data.health_score || 100;

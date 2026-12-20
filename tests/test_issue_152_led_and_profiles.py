@@ -102,6 +102,102 @@ class TestIssue152LedAndProfiles(unittest.TestCase):
             for k in ("title", "new_profile_btn", "pause_btn", "resume_btn", "assign_confirm"):
                 self.assertTrue(data["profiles_view"].get(k), f"Missing profiles_view.{k} in {lang}")
 
+    def test_live_led_brightness_uses_led_action_and_not_bare_eero_put(self):
+        from contextlib import asynccontextmanager
+        from unittest.mock import patch
+
+        class _FakeResp:
+            def __init__(self, status_code, payload=None):
+                self.status_code = status_code
+                self._payload = payload or {}
+                self.text = json.dumps(self._payload)
+
+            def json(self):
+                return self._payload
+
+        calls = []
+
+        class _FakeClient:
+            async def put(self, url, json=None, headers=None):
+                calls.append(("PUT", url, json))
+                if len(calls) == 1 and json == {"led_brightness": 15}:
+                    return _FakeResp(200, {"data": {"led_on": False, "led_brightness": 15}})
+                return _FakeResp(200, {"data": {"led_on": True, "led_brightness": 15}})
+
+            async def post(self, url, json=None, headers=None):
+                calls.append(("POST", url, json))
+                return _FakeResp(200, {"data": {}})
+
+        @asynccontextmanager
+        async def _fake_session():
+            yield _FakeClient()
+
+        orig_demo = settings.demo_mode
+        orig_demo_active = eero_client._is_demo_active
+        orig_tok = eero_client.user_token
+        try:
+            settings.demo_mode = False
+            eero_client._is_demo_active = False
+            eero_client.user_token = "live_test_token"
+            with patch.object(eero_client, "_client_session", _fake_session):
+                res_15 = asyncio.run(
+                    eero_client.set_eero_led_brightness(
+                        "11853450",
+                        15,
+                        node={"resources": {"led_action": "/2.2/eeros/11853450/led_action"}},
+                    )
+                )
+            self.assertEqual(res_15["led_brightness"], 15)
+            self.assertTrue(res_15["led_on"])
+            self.assertEqual(calls[0], ("PUT", "https://api-user.e2ro.com/2.2/eeros/11853450/led_action", {"led_brightness": 15}))
+            # Follow-up wake when cloud response explicitly says led_on: False
+            self.assertEqual(calls[1], ("PUT", "https://api-user.e2ro.com/2.2/eeros/11853450/led_action", {"led_on": True}))
+
+            calls.clear()
+            with patch.object(eero_client, "_client_session", _fake_session):
+                res_0 = asyncio.run(eero_client.set_eero_led_brightness("11853450", 0))
+            self.assertEqual(res_0["led_brightness"], 0)
+            self.assertFalse(res_0["led_on"])
+            self.assertEqual(calls[0], ("PUT", "https://api-user.e2ro.com/2.2/eeros/11853450/led_action", {"led_on": False}))
+        finally:
+            settings.demo_mode = orig_demo
+            eero_client._is_demo_active = orig_demo_active
+            eero_client.user_token = orig_tok
+
+    def test_set_all_leds_brightness_raises_when_all_nodes_fail(self):
+        from unittest.mock import AsyncMock, patch
+
+        sample_nodes = [{"id": "n1", "is_echo_node": False}, {"id": "n2", "is_echo_node": False}]
+        with patch.object(eero_client, "get_eeros", AsyncMock(return_value=sample_nodes)), \
+             patch.object(eero_client, "set_eero_led_brightness", AsyncMock(side_effect=RuntimeError("boom"))):
+            with self.assertRaises(RuntimeError):
+                asyncio.run(eero_client.set_all_leds_brightness(25))
+
+    def test_led_brightness_endpoint_patches_poller_cache_in_place(self):
+        from app.services.poller import background_poller
+
+        eeros = eero_client._demo_state["eeros"]
+        eid = str(eeros[0]["id"])
+        orig_cached = background_poller.cached_eeros
+        try:
+            background_poller.cached_eeros = [
+                {"id": eid, "name": "Gateway", "led_on": True, "led_brightness": 100, "is_echo_node": False},
+                {"id": "echo_1", "name": "Echo", "led_on": False, "led_brightness": 0, "is_echo_node": True},
+            ]
+            res_one = self.client.put(f"/api/network/eeros/{eid}/led-brightness", json={"brightness": 35})
+            self.assertEqual(res_one.status_code, 200)
+            self.assertEqual(len(background_poller.cached_eeros), 2)
+            self.assertEqual(background_poller.cached_eeros[0]["led_brightness"], 35)
+            self.assertTrue(background_poller.cached_eeros[0]["led_on"])
+
+            res_all = self.client.put("/api/network/leds/brightness", json={"brightness": 15})
+            self.assertEqual(res_all.status_code, 200)
+            self.assertEqual(len(background_poller.cached_eeros), 2)
+            self.assertEqual(background_poller.cached_eeros[0]["led_brightness"], 15)
+            self.assertEqual(background_poller.cached_eeros[1]["led_brightness"], 0)
+        finally:
+            background_poller.cached_eeros = orig_cached
+
 
 if __name__ == "__main__":
     unittest.main()

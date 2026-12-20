@@ -709,6 +709,20 @@ class EeroMeshMixin:
                 raise RuntimeError(tr("eero.node_reboot_error", eero_id=eero_id, error=resp.text))
             return {"status": "success", "message": tr("eero.node_reboot_sent", eero_id=eero_id)}
 
+    def _resolve_led_action_url(self, clean_id: str, node: Optional[Dict[str, Any]] = None) -> str:
+        """Restituisce l'URL led_action ufficiale del nodo (da resources.led_action o fallback standard)."""
+        if isinstance(node, dict):
+            resources = node.get("resources")
+            raw_url = resources.get("led_action") if isinstance(resources, dict) else None
+            if isinstance(raw_url, str) and raw_url.strip():
+                url = raw_url.strip()
+                if url.startswith("http"):
+                    return url
+                if url.startswith("/"):
+                    origin = EERO_API_BASE.split("/2.2")[0]
+                    return f"{origin}{url}"
+        return f"{EERO_API_BASE}/eeros/{clean_id}/led_action"
+
     async def set_eero_led(self, eero_id: str, led_on: bool) -> Dict[str, Any]:
         """Accende o spegne il LED frontale di un nodo eero supportando i vari endpoint API eero."""
         if settings.demo_mode or not self.is_authenticated or self.user_token.startswith("demo_"):
@@ -718,10 +732,12 @@ class EeroMeshMixin:
         action = "on" if led_on else "off"
         headers = self._get_headers()
         net_id = self.current_network_id
+        led_action_url = self._resolve_led_action_url(clean_id)
 
         attempts = [
-            ("POST", f"{EERO_API_BASE}/eeros/{clean_id}/led_action", {"led_action": action}),
-            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}/led_action", {"led_action": action}),
+            ("PUT", led_action_url, {"led_on": led_on}),
+            ("POST", led_action_url, {"led_action": action}),
+            ("PUT", led_action_url, {"led_action": action}),
             ("POST", f"{EERO_API_BASE}/eeros/{clean_id}/led", {"led_on": led_on}),
             ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}/led", {"led_on": led_on}),
             ("POST", f"{EERO_API_BASE}/eeros/{clean_id}", {"led_on": led_on, "led_action": action}),
@@ -771,8 +787,13 @@ class EeroMeshMixin:
                     log_event(logger, logging.WARNING, "log_eero.led_toggle_failed", eero_id=eid, error=ex)
         return {"status": "success", "all_leds_on": led_on, "count": len(results)}
 
-    async def set_eero_led_brightness(self, eero_id: str, brightness: int) -> Dict[str, Any]:
-        """Regola la luminosità LED frontale (0-100%) di un singolo nodo eero (Issue #152)."""
+    async def set_eero_led_brightness(
+        self,
+        eero_id: str,
+        brightness: int,
+        node: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Regola la luminosità LED frontale (0-100%) di un singolo nodo eero tramite led_action (Issue #152)."""
         try:
             level = int(brightness)
         except (TypeError, ValueError):
@@ -786,24 +807,49 @@ class EeroMeshMixin:
         clean_id = str(eero_id).split("/")[-1]
         led_on = level > 0
         headers = self._get_headers()
-        net_id = self.current_network_id
+        led_action_url = self._resolve_led_action_url(clean_id, node)
+        default_led_action_url = f"{EERO_API_BASE}/eeros/{clean_id}/led_action"
 
-        attempts = [
-            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}/led_brightness", {"led_brightness": level}),
-            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}/status_light", {"enabled": led_on, "brightness": level}),
-            ("PUT", f"{EERO_API_BASE}/eeros/{clean_id}", {"led_on": led_on, "led_brightness": level}),
-        ]
-        if net_id:
-            attempts.append(
-                ("PUT", f"{EERO_API_BASE}/networks/{net_id}/eeros/{clean_id}/led_brightness", {"led_brightness": level})
-            )
+        if level == 0:
+            raw_attempts = [
+                ("PUT", led_action_url, {"led_on": False}),
+                ("PUT", default_led_action_url, {"led_on": False, "led_brightness": 0}),
+                ("POST", default_led_action_url, {"led_on": False}),
+            ]
+        else:
+            # Non usare PUT /eeros/{id} nudo: risponde 200 OK ignorando silenziosamente led_brightness.
+            raw_attempts = [
+                ("PUT", led_action_url, {"led_brightness": level}),
+                ("PUT", led_action_url, {"led_on": True, "led_brightness": level}),
+                ("POST", led_action_url, {"led_brightness": level}),
+            ]
+
+        seen = set()
+        attempts = []
+        for method, url, payload in raw_attempts:
+            sig = (method, url, tuple(sorted(payload.items())))
+            if sig not in seen:
+                seen.add(sig)
+                attempts.append((method, url, payload))
 
         async with self._client_session() as client:
             last_err = ""
             for method, url, payload in attempts:
                 try:
-                    resp = await client.put(url, json=payload, headers=headers)
+                    if method == "POST":
+                        resp = await client.post(url, json=payload, headers=headers)
+                    else:
+                        resp = await client.put(url, json=payload, headers=headers)
                     if resp.status_code in (200, 201, 202, 204):
+                        # Se il LED era spento (led_on: false) e lo portiamo > 0%, invia anche led_on: true best-effort.
+                        if level > 0:
+                            try:
+                                body = resp.json()
+                                data = body.get("data") if isinstance(body, dict) else None
+                                if isinstance(data, dict) and data.get("led_on") is False:
+                                    await client.put(led_action_url, json={"led_on": True}, headers=headers)
+                            except Exception:
+                                pass
                         log_event(logger, logging.INFO, "log_eero.led_updated", eero_id=clean_id, method=method, url=url)
                         return {"status": "success", "eero_id": clean_id, "led_brightness": level, "led_on": led_on}
                     last_err = f"{method} {url} -> HTTP {resp.status_code}: {resp.text}"
@@ -824,17 +870,29 @@ class EeroMeshMixin:
 
         eeros = await self.get_eeros()
         results = []
+        errors: List[str] = []
+        target_count = 0
         for e in eeros:
             if e.get("is_echo_node"):
                 continue
             eid = e.get("id") or e.get("serial")
             if eid:
+                target_count += 1
                 try:
-                    res = await self.set_eero_led_brightness(str(eid), level)
+                    res = await self.set_eero_led_brightness(str(eid), level, node=e)
                     results.append(res)
                 except Exception as ex:
+                    errors.append(str(ex))
                     log_event(logger, logging.WARNING, "log_eero.led_toggle_failed", eero_id=eid, error=ex)
-        return {"status": "success", "led_brightness": level, "led_on": level > 0, "count": len(results)}
+        if target_count > 0 and len(results) == 0:
+            raise RuntimeError(errors[-1])
+        return {
+            "status": "success",
+            "led_brightness": level,
+            "led_on": level > 0,
+            "count": len(results),
+            "failed": len(errors),
+        }
 
     # =========================================================================
     # GESTIONE DISPOSITIVI (NICKNAME & PAUSE)

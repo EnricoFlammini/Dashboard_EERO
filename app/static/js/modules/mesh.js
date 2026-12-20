@@ -284,6 +284,17 @@ async fetchPublicIp() {
       }
     },
 
+    syncGlobalLedBrightness() {
+      if (this.ledBrightnessSaving) return;
+      const levels = (this.eeros || [])
+        .filter(e => e && !e.is_echo_node && Number.isFinite(Number(e.led_brightness)))
+        .map(e => Math.max(0, Math.min(100, Number(e.led_brightness))));
+      if (levels.length > 0) {
+        const avg = levels.reduce((a, b) => a + b, 0) / levels.length;
+        this.globalLedBrightness = Math.round(avg);
+      }
+    },
+
     async setEeroLedBrightness(eero, rawValue) {
       const eid = eero.id || eero.serial;
       if (!eid) return;
@@ -308,8 +319,10 @@ async fetchPublicIp() {
         );
       } catch (err) {
         this.showToast(this.t('js.toggle_eero_led.led_error'), err.message, 'error');
+        if (typeof this.fetchOverview === 'function') await this.fetchOverview();
       } finally {
         this.ledBrightnessSaving = '';
+        this.syncGlobalLedBrightness();
       }
     },
 
@@ -340,6 +353,7 @@ async fetchPublicIp() {
         );
       } catch (err) {
         this.showToast(this.t('js.toggle_eero_led.led_error'), err.message, 'error');
+        if (typeof this.fetchOverview === 'function') await this.fetchOverview();
       } finally {
         this.ledBrightnessSaving = '';
       }
@@ -600,6 +614,7 @@ get latestSpeedtest() {
           if (data.data) {
             this.network = data.data.network || {};
             this.eeros = data.data.eeros || [];
+            this.syncGlobalLedBrightness();
             this.devices = data.data.devices || [];
             this.profiles = data.data.profiles || [];
             this.healthScore = data.data.health_score || 100;

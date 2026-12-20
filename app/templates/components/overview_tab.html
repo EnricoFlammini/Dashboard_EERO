@@ -616,6 +616,7 @@
                     <input type="range" min="0" max="100" step="5"
                            :value="eero.led_brightness ?? (eero.led_on ? 100 : 0)"
                            :disabled="ledBrightnessSaving === String(eero.id || eero.serial)"
+                           @input="eero.led_brightness = Number($event.target.value)"
                            @change="setEeroLedBrightness(eero, $event.target.value)"
                            class="w-20 accent-amber-500 cursor-pointer disabled:opacity-50"
                            :aria-label="t('dashboard.led_brightness') + ' ' + eero.name">

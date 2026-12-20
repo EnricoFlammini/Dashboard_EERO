@@ -173,6 +173,27 @@ class BackgroundPoller:
         self._prev_device_metrics = {}
         log_event(logger, logging.INFO, "log_ops.poller_cache_invalidated")
 
+    def patch_cached_eero_led(self, eero_id: Optional[str], led_on: bool, led_brightness: Optional[int] = None):
+        """Aggiorna in-place stato/luminosità LED nei nodi in cache senza svuotare la topologia."""
+        clean_target = str(eero_id).split("/")[-1] if eero_id else None
+        for node in self.cached_eeros or []:
+            if not isinstance(node, dict):
+                continue
+            if clean_target is None:
+                if node.get("is_echo_node"):
+                    continue
+            else:
+                node_ids = {
+                    str(node.get("id") or "").split("/")[-1],
+                    str(node.get("serial") or ""),
+                    str(node.get("url") or "").split("/")[-1],
+                }
+                if clean_target not in node_ids:
+                    continue
+            node["led_on"] = bool(led_on)
+            if led_brightness is not None:
+                node["led_brightness"] = max(0, min(100, int(led_brightness)))
+
     def get_cached_state(self) -> Dict[str, Any]:
         """Restituisce istantaneamente lo stato in RAM con latenza zero."""
         return {

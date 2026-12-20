@@ -4,7 +4,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.1 Build 2] - In sviluppo
+## [1.8.1 Build 3] - In sviluppo
+### Fix Controllo Luminosità LED su eero Cloud Reale & Cache Topologia In-Place (Issue #152)
+* **Endpoint `PUT /2.2/eeros/{id}/led_action` (`app/services/eero/mesh.py`):** Rimosso il fallback a `PUT /eeros/{id}` nudo (che sul cloud eero reale rispondeva `200 OK` ignorando silenziosamente `led_brightness`) e instradate le chiamate luminosità/toggle verso `resources.led_action` (`PUT /2.2/eeros/{id}/led_action` con `{"led_brightness": level}` per `1–100%` e `{"led_on": false}` per `0%`, più riaccensione automatica `{"led_on": true}` se il nodo risultava spento). `set_all_leds_brightness()` ora solleva errore invece di restituire un falso `status: "success"` con `count: 0` quando tutti i nodi falliscono.
+* **Aggiornamento cache in-place senza scomparsa dei nodi (`app/services/poller.py`, `app/routers/network.py`):** Aggiunto `background_poller.patch_cached_eero_led()` al posto di `invalidate_cache()` negli endpoint LED così i nodi mesh non spariscono più temporaneamente durante il cambio luminosità.
+* **Slider UI sincronizzati & test (`overview_tab.html`, `mesh.js`, `app.js`, `tests/test_issue_152_led_and_profiles.py`):** Aggiunto aggiornamento live `@input` sullo slider del singolo nodo, media reale su `globalLedBrightness` tramite `syncGlobalLedBrightness()`, rollback con `fetchOverview()` in caso di errore e nuovi test unitari su `led_action` e cache in-place. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b3`.
+
 ### Fix Accordion Impostazioni nel Drawer Mobile (Issue #158 - @Hatton920)
 * **Menu Impostazioni su smartphone (`app/static/js/app.js`, `app/templates/modals/mobile_drawer.html`, `tests/test_issue_158_mobile_settings.py`):** Propagato l'hotfix della `v1.8.0 Build 6`: `toggleSettingsMenu()` espande `settingsExpanded` nel drawer mobile (`< 768px`) invece del flyout desktop nascosto, senza chiudere il drawer; aggiornata la cache PWA a `eero-dashboard-v1.8.1-b2`.
 
