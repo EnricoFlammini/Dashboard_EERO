@@ -1103,19 +1103,19 @@ gantt
 - [x] **Attributo `is_guest`, Sensore `eero Guest Clients` & Automazioni Home Assistant via MQTT (`mqtt_client.py`):**
   - Esposizione di `"is_guest"` e `"network_type": "guest" | "home"` negli attributi dei device tracker MQTT e del nuovo sensore **`eero Guest Clients`** (`guest_clients` in telemetria full + live), consentendo automazioni immediate in Home Assistant all'accesso di ospiti (Issue #131, PR #155).
 
-#### 8. 🎛️ Controllo Nativo Impostazioni eero, Luminosità LED & Hub Port Forwarding Centralizzato (Issue #152 — @lnlyssg)
-- [ ] **Impostazioni Native Rete & eero Labs (`PUT /2.2/networks/{id}/settings`):**
-  - Collegamento reale dell'endpoint `POST /api/network/advanced` (attualmente stub in `app/routers/network.py`) a un nuovo metodo `eero_client.update_network_settings()` in `app/services/eero/network.py` con lettura/normalizzazione completa in `_normalize_network_details()`.
-  - Pannello interattivo con toggle persistenti per **SQM** (*Smart Queue Management / Optimize for Conferencing & Gaming*), **IPv6**, **UPnP**, **Band Steering**, **WPA3**, **Thread** e **Local DNS Caching**, protetto da RBAC `action_manage_rules` e dotato di rilevamento automatico **Bridge Mode** (disabilitazione pulita con tooltip informativo per i parametri gestiti dal router a monte).
+#### 8. 🎛️ Controllo Nativo Impostazioni eero, Luminosità LED & Hub Port Forwarding Centralizzato (Issue #152 — @lnlyssg, PR #157 — @todddube) *(Parzialmente anticipata in v1.8.0)*
+- [x] **Impostazioni Native Rete & eero Labs (`GET/PUT /api/network/settings` -> `PUT /2.2/networks/{id}/settings`):**
+  - Collegamento reale dell'endpoint `POST /api/network/advanced` in `app/routers/network.py` a `eero_client.update_network_settings()` in `app/services/eero/network.py` (con guard `is_demo_mode`, invalidazione cache poller e alias legacy).
+  - Pannello interattivo **Impostazioni rete eero** in *Impostazioni > Controlli & Ospiti* con toggle persistenti per **SQM**, **IPv6 upstream**, **UPnP**, **Band Steering**, **WPA3** e **Thread** (protetti da RBAC `action_manage_rules`), più campi read-only (`mlo_mode`, `power_saving`, `nat_port_randomization`, `is_bridge_mode`, `dns_mode`, `premium_status`, DDNS, flag temporanei, Internet di backup). Nota: **Local DNS Caching** non è esposto come toggle perché `/networks/{id}/dns` restituisce 404 su rete reale (`PR #157`).
 - [ ] **Regolazione Luminosità LED per Nodo & Globale (0–100%):**
   - Estensione di `set_eero_led()` / `set_all_leds()` in `app/services/eero/mesh.py` con `set_eero_led_brightness()` (`PUT /2.2/eeros/{id}/led_brightness` / `status_light`), valorizzando il campo `led_brightness` già estratto per ogni nodo.
   - Endpoint REST dedicato (`PUT /api/network/eeros/{eero_id}/led-brightness` + controllo globale) e slider 0–100% nella UI della topologia nodi eero.
-- [ ] **Hub Centralizzato Port Forwarding & Prenotazioni DHCP (Vista Unificata):**
-  - Nuova vista tabellare unificata (ricercabile e filtrabile per dispositivo, porta o protocollo) alimentata dall'endpoint `GET /api/devices/rules/forwards` già esistente, per consultare e gestire in un unico posto tutte le regole di Port Forwarding e le prenotazioni IP statiche dell'intera rete con aggiunta ed eliminazione inline (`add_port_forward`, `delete_port_forward`, `add_reservation`, `delete_reservation`), affiancando la configurazione per singolo dispositivo.
+- [x] **Hub Centralizzato Port Forwarding & Prenotazioni DHCP (Vista Unificata):**
+  - Nuova card unificata in *Impostazioni > Controlli & Ospiti* (ricercabile e con conteggi) alimentata dall'endpoint `GET /api/devices/rules/forwards` già esistente, con apertura rapida del dispositivo ed eliminazione inline protetta da conferma e RBAC `action_manage_rules` (`PR #157`). L'aggiunta di nuove regole resta nel modale del singolo dispositivo.
 - [ ] **Vista Dedicata & Gestione Completa Profili eero:**
   - Nuova scheda/vista dedicata per consultare, creare, rinominare, mettere in pausa ed eliminare i profili eero e assegnare dispositivi in blocco (sfruttando le API CRUD già presenti in `app/routers/profiles.py`, su feedback di `@lnlyssg` in Issue #152).
-- [ ] **Parità Demo Mode, Localizzazione (9 Lingue) & Test di Regressione:**
-  - Stato simulato completo in `app/services/eero/fixtures.py` per tutti i toggle eero, luminosità LED e regole forwarding/DHCP, chiavi i18n complete in tutte le 9 lingue e test `unittest` dedicati (incluse verifiche Bridge Mode e RBAC).
+- [ ] **Parità Demo Mode, Localizzazione (9 Lingue) & Test di Regressione (LED & Profili):**
+  - Impostazioni native, Hub regole, Cablaggio & porte, Trasferimento dati e Thread hanno già fixture demo, chiavi i18n in 9 lingue e test `unittest` in `v1.8.0` (`PR #157`); restano da completare per **luminosità LED** e **vista Profili** in `v1.8.1`.
 
 ---
 
