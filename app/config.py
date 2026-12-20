@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from app.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
+from app.paths import get_default_data_dir, get_resource_file
 
 def _normalize_language(value: object) -> str:
     """Maps DASHBOARD_LANG values such as 'IT', 'it-IT' or 'it_IT' to a supported code; anything else is the default (English)."""
@@ -18,8 +19,8 @@ def _get_default_build_number() -> str:
     if env_b and env_b.strip():
         return env_b.strip()
     try:
-        f = Path(__file__).resolve().parent.parent / "BUILD_NUMBER"
-        if f.exists():
+        f = get_resource_file("BUILD_NUMBER")
+        if f is not None and f.exists():
             content = f.read_text(encoding="utf-8").strip()
             if content:
                 return content
@@ -39,8 +40,8 @@ try:
         build_number: str = _get_default_build_number()
         debug: bool = False
         
-        # Path configuration
-        data_dir: str = os.getenv("DATA_DIR", "./data")
+        # Path configuration (supports explicit DATA_DIR, containers, local ./data, and OS defaults)
+        data_dir: str = str(get_default_data_dir())
         
         # Polling & History
         poll_interval: int = int(os.getenv("POLL_INTERVAL", "10"))
@@ -135,6 +136,12 @@ try:
             s = str(value or "").strip()
             return s if s else _get_default_build_number()
 
+        @field_validator("data_dir", mode="before")
+        @classmethod
+        def _validate_data_dir(cls, value: object) -> str:
+            s = str(value or "").strip()
+            return s if s else str(get_default_data_dir())
+
         @field_validator("dashboard_lang", mode="before")
         @classmethod
         def _validate_dashboard_lang(cls, value: object) -> str:
@@ -180,7 +187,7 @@ except ImportError:
             self.app_version = os.getenv("APP_VERSION", "1.8.1")
             self.build_number = _get_default_build_number()
             self.debug = os.getenv("DEBUG", "false").lower() in ("true", "1", "yes")
-            self.data_dir = os.getenv("DATA_DIR", "./data")
+            self.data_dir = str(get_default_data_dir())
             self.poll_interval = int(os.getenv("POLL_INTERVAL", "30"))
             self.history_retention_days = int(os.getenv("HISTORY_RETENTION_DAYS", "30"))
             self.speedtest_interval_hours = int(os.getenv("SPEEDTEST_INTERVAL_HOURS", "12"))

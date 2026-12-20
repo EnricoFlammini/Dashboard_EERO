@@ -19,6 +19,8 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from app.paths import get_locales_dir
+
 logger = logging.getLogger(__name__)
 
 SUPPORTED_LANGUAGES = ("en", "it", "fr", "es", "de", "nl", "pt", "pl", "el")
@@ -27,7 +29,7 @@ DEFAULT_LANGUAGE = "en"
 # legacy ``<field>_it`` / ``<field>_en`` pair (derived from the ``<field>_i18n``
 # map) for stored data and older clients; new languages only live in the map.
 LEGACY_FIELD_LANGUAGES = ("it", "en")
-LOCALES_DIR = Path(__file__).resolve().parent / "i18n_locales"
+LOCALES_DIR = get_locales_dir()
 
 _request_language: ContextVar[Optional[str]] = ContextVar("request_language", default=None)
 _system_language: str = DEFAULT_LANGUAGE

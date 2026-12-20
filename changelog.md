@@ -5,7 +5,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.1 Build 1] - In sviluppo
-* **Inizializzazione branch `1.8.1`:** Apertura branch di sviluppo `v1.8.1` a partire da `v1.8.0 Build 5` (`18e9919`).
+### Fondamenta Multi-Piattaforma Core (`sys._MEIPASS`, `DATA_DIR` OS-standard & Rilevamento Runtime - Issue #118)
+* **Risoluzione centralizzata dei percorsi (`app/paths.py`, `app/config.py`, `app/main.py`, `app/i18n.py`, `app/services/updater.py`):** Supporto trasparente ai bundle PyInstaller (`sys.frozen` / `sys._MEIPASS`) per `static/`, `templates/`, `i18n_locales/`, `BUILD_NUMBER` e `changelog.md`, evitando `mkdir()` su directory read-only in modalità frozen.
+* **Directory dati standard per sistema operativo (`get_default_data_dir()`):** Fallback automatico quando `DATA_DIR` non è impostato (priorità: `DATA_DIR` → container `/data` HA Add-on o `/app/data` → `./data` locale esistente → `%APPDATA%\eero-dashboard` su Windows, `~/Library/Application Support/eero-dashboard` su macOS, `/var/lib/eero-dashboard` se scrivibile sotto `systemd` oppure `$XDG_DATA_HOME/eero-dashboard` / `~/.local/share/eero-dashboard` su Linux).
+* **Rilevamento multi-runtime e UI Aggiornamenti (`app/services/runtime_info.py`, `app/services/updater.py`, `diagnostics.js`, `updates_section.html`, 9 lingue):** Riconoscimento di `ha_addon`, `kubernetes`, `synology`, `unraid`, `docker`, `desktop`, `systemd`, `pypi` e `local` (con override `EERO_RUNTIME`), esposizione di `data_dir`, `is_bundled`, `is_container` e `update_cli_command`, e nuova visualizzazione icone/suggerimenti/percorso dati nella pagina *Verifica aggiornamenti* (`tests/test_issue_118_multiplatform.py`).
 
 ## [1.8.0 Build 5] - 2026-12-20
 

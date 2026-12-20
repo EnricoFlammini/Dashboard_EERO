@@ -8,7 +8,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 from app.config import settings
-from app.services.runtime_info import get_runtime_info
+from app.paths import get_resource_file
+from app.services.runtime_info import get_runtime_info, get_update_cli_command
 from app.i18n import current_language, log_event, normalize_language, tr
 
 # changelog.md is written in Italian; readers of that language get it before the GitHub release body.
@@ -72,11 +73,13 @@ def is_newer_version(current: str, remote: str) -> bool:
 
 def extract_release_notes_from_changelog(version: str) -> str:
     """Estrae le note di rilascio dal changelog se disponibili."""
-    candidates = [
+    bundled = get_resource_file("changelog.md")
+    candidates = [p for p in (
+        bundled,
         Path(__file__).resolve().parent.parent.parent / "changelog.md",
         Path("/app/changelog.md"),
-        Path("changelog.md")
-    ]
+        Path("changelog.md"),
+    ) if p is not None]
     clean = version.lstrip("vV")
     pattern = rf"##\s*\[?v?{re.escape(clean)}\]?[^\r\n]*\r?\n(.*?)(?=\r?\n##(?!\#)|\Z)"
     for p in candidates:
@@ -315,7 +318,11 @@ class UpdaterService:
         update_avail = is_newer_version(current_full, latest_full_ver)
         docker_sock = self.is_docker_socket_available
         watchtower = self.is_watchtower_configured
-        can_auto = bool(docker_sock or watchtower)
+        runtime = get_runtime_info()
+        env_name = runtime["environment"]
+        is_container = runtime["is_container"]
+        can_auto = bool(is_container and (docker_sock or watchtower))
+        cli_cmd = runtime.get("update_cli_command") or get_update_cli_command(env_name)
 
         result = {
             "status": "success",
@@ -335,7 +342,9 @@ class UpdaterService:
             "docker_socket_available": docker_sock,
             "watchtower_configured": watchtower,
             "can_auto_install": can_auto,
-            "cli_command": "git pull && pip install -r requirements.txt" if get_runtime_info()["environment"] == "local" else "docker compose pull && docker compose up -d",
+            "environment": env_name,
+            "is_container": is_container,
+            "cli_command": cli_cmd,
             "checked_at": now.isoformat()
         }
 
@@ -388,11 +397,12 @@ class UpdaterService:
             }
 
         # 3. Modalità assistita se nessun metodo automatico è disponibile
+        cli_cmd = get_runtime_info()["update_cli_command"]
         return {
             "success": False,
             "method": "manual",
-            "message": tr("updater.manual_required", command="docker compose pull && docker compose up -d"),
-            "cli_command": "docker compose pull && docker compose up -d"
+            "message": tr("updater.manual_required", command=cli_cmd),
+            "cli_command": cli_cmd
         }
 
     async def _perform_docker_socket_update(self, sock_path: str):

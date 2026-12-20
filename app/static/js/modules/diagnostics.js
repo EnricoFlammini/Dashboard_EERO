@@ -619,7 +619,40 @@ newsTagKey(tag) {
 
     runtimeEnvironmentLabel() {
       const env = this.runtimeInfo && this.runtimeInfo.environment;
-      return env ? this.t(`settings_updates.env_${env}`) : '';
+      if (!env) return '';
+      const key = `settings_updates.env_${env}`;
+      const translated = this.t(key);
+      return translated !== key ? translated : env;
+    },
+
+    runtimeEnvironmentIcon() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || 'docker';
+      const icons = {
+        docker: '🐳',
+        kubernetes: '☸️',
+        synology: '🗄️',
+        unraid: '📦',
+        ha_addon: '🏠',
+        systemd: '🐧',
+        desktop: '🖥️',
+        pypi: '🐍',
+        local: '💻'
+      };
+      return icons[env] || '🐳';
+    },
+
+    runtimeEnvironmentClass() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || 'docker';
+      if (['systemd', 'pypi', 'ha_addon'].includes(env)) return 'text-emerald-700 dark:text-emerald-300';
+      if (['desktop', 'local'].includes(env)) return 'text-violet-700 dark:text-violet-300';
+      return 'text-sky-700 dark:text-sky-300';
+    },
+
+    runtimeUpdateHint() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || (this.updateInfo && this.updateInfo.environment) || 'docker';
+      const key = `settings_updates.update_hint_${env}`;
+      const translated = this.t(key);
+      return translated !== key ? translated : '';
     },
 
     openUpdateModal(force = false, showFull = false) {

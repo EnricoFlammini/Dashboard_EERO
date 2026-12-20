@@ -333,13 +333,16 @@ async def gate_api_during_maintenance(request: Request, call_next):
     return await call_next(request)
 
 
-# Definizione Percorsi Static e Template
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
-TEMPLATES_DIR = BASE_DIR / "templates"
+# Definizione Percorsi Static e Template (supporta bundle PyInstaller sys._MEIPASS)
+from app.paths import get_app_dir, get_static_dir, get_templates_dir, is_frozen_bundle
 
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
-TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+BASE_DIR = get_app_dir()
+STATIC_DIR = get_static_dir()
+TEMPLATES_DIR = get_templates_dir()
+
+if not is_frozen_bundle():
+    STATIC_DIR.mkdir(parents=True, exist_ok=True)
+    TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
