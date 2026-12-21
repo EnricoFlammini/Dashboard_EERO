@@ -1298,3 +1298,38 @@ R: Nelle versioni precedenti, il motore di matching utilizzava una ricerca per s
   - **Parità UI app eero (PR #157, `#152`):** `GET/PUT /api/network/settings` (fix di `POST /api/network/advanced`), hub **Port forwarding e prenotazioni DHCP**, card **Cablaggio e porte**, **Trasferimento dati** (`GET /api/network/transfer`), stato **Thread** sanitizzato (`GET /api/network/thread`), **client constellation** sui nodi mesh e revisione sidebar.
   - Allineamento metriche Prometheus `/metrics` (`network_name`, ping WAN, bufferbloat, nodi `green`, `eero_cloud_connected`).
   - **Fix drawer mobile (Build 6, Issue #158):** `toggleSettingsMenu()` espande l'accordion **Impostazioni** dentro il drawer mobile (`< 768px`) invece del flyout desktop nascosto.
+
+---
+
+## Novità v1.8.1 — Core Multi-Piattaforma, `/kiosk`, LED Brightness, `/profiles`, Guide & Icone Amazon
+
+* **Path & Runtime (`app/paths.py`, `app/services/runtime_info.py` - Issue #118):** Risoluzione trasparente dei path per bundle PyInstaller (`sys._MEIPASS`), fallback `DATA_DIR` standard per OS (`%APPDATA%`, `~/Library/Application Support`, `$XDG_DATA_HOME` / `/var/lib/eero-dashboard`, `/data`, `/app/data`) e rilevamento runtime (`ha_addon`, `kubernetes`, `synology`, `unraid`, `docker`, `desktop`, `systemd`, `pypi`, `local`) con override `EERO_RUNTIME`.
+* **Vista Kiosk & `WIDGET_TOKEN` (`app/templates/kiosk.html` - Issue #116):** Rotte `/kiosk` e `/widget` ottimizzate per tablet/iframe (`?compact=1`, `?refresh=`, `?theme=`, `?lang=`, `?token=`), più token opzionale read-only `WIDGET_TOKEN` (`hmac.compare_digest`) limitato a `/api/widget/summary` e `/metrics`.
+* **Luminosità LED & Vista Profili (`app/services/eero/mesh.py`, `app/templates/components/profiles_section.html` - Issue #152):** Controllo luminosità `0–100%` tramite `PUT {resources.led_action}` con patch cache in-place (`patch_cached_eero_led`) e pagina dedicata `/profiles` (ricerca, creazione/rinomina, pausa/riattivazione, assegnazione in blocco).
+* **Immagini Prodotto Amazon & Guardia `eero Built-in` (`app/static/img/products/`, `app/services/eero/devices.py` - Issue #135):** 12 asset PNG trasparenti RGBA (Echo Dot/4th/Pop/Spot/Show/Studio, Fire TV Stick/Cube, Kindle, Fire Tablet, Ring/Blink), propagazione `model_name`/`manufacturer` reale sui nodi virtuali, deduplicazione per ID/MAC su rinomina `custom_name` e guardia `is_echo_builtin_eligible()` (`HTTP 400` su attivazione per dispositivi non compatibili).
+* **Guide Contestuali & Manuale a 17 Capitoli (9 Lingue):** Riquadri guida in 3 passaggi nei pannelli tecnici e nuovo Capitolo 17 (`17_kiosk-profiles-settings.md`).
+
+---
+
+## Novità v1.8.2 (Build 2) — Packaging Multi-Piattaforma, Timer Persistenti, Quiet Hours & Campanella Notifiche
+
+* **Ecosistema NAS, Proxmox & Linux Nativo (`#119`–`#122`):**
+  - `deploy/proxmox/`: `ct/eero-dashboard.sh` e `install/eero-dashboard-install.sh` (LXC Debian 12 unprivileged, utente `eero`, `/opt/eero-dashboard/.venv`, `DATA_DIR=/var/lib/eero-dashboard`, `update_script()`).
+  - `unraid/eero-dashboard.xml`: template ufficiale Unraid CA `<Container version="2">` (porta `8085->8000`, `/mnt/user/appdata/eero-dashboard -> /app/data`, `EERO_RUNTIME=unraid`).
+  - `deploy/synology/`: `EERO_RUNTIME=synology` e blocco sidecar opzionale Watchtower HTTP API commentato (`WATCHTOWER_SCOPE=eero-dashboard`), con `# dns:` mantenuto commentato (`#153`).
+  - `deploy/linux/`: unit hardened `eero-dashboard.service`, `eero-dashboard.env.example` (tracciato in git via `!*.env.example`), `install.sh` / `uninstall.sh`, `build-deb.sh`, `eero-dashboard.spec` e `build-rpm.sh`.
+  - Test di validazione in `tests/test_v182_packaging.py`.
+* **Timer Persistenti SQLite (`app/services/timers.py`, tabella `timed_actions`):**
+  - Schema: `action_key` (UNIQUE), `action_type` (`guest_wifi_off` | `device_unpause` | `profile_unpause`), `target_id`, `target_label`, `expires_at` (ISO UTC), `created_at`, `metadata` (JSON).
+  - Hook automatico in `background_poller._run_periodic_jobs()` (`timed_action_service.process_due_timers()`).
+  - Nuovi endpoint / estensioni:
+    - `POST /api/network/guest/timer` (preset `1h`, `2h`, `4h`, `8h`, `until_10am`, `none`) + campo `timer` su `GET/POST /api/network/guest`.
+    - `POST /api/devices/{device_id_or_mac}/pause` (preset `30m`, `1h`, `2h`, `until_7am`, `none`; registrato prima della rotta catch-all) + `pause_timer` su `GET /api/devices`.
+    - `POST /api/profiles/{profile_id}/pause` esteso con preset/durata + `pause_timer` su `GET /api/profiles`.
+    - `GET /api/automations/timers` (elenco timer attivi).
+* **Quiet Hours, Protezione Update eeroOS & Cronologia Notifiche 30 Giorni (`app/services/notifications.py`, `app/services/db.py`, `app/templates/components/header.html`):**
+  - Colonna `delivery_status TEXT DEFAULT 'sent'` su `alert_history` (`sent` | `held_quiet_hours` | `suppressed_update`) con retention minima 30 giorni in `cleanup_old_data()`.
+  - Chiavi opzionali in `NotificationSettingsRequest`: `quiet_hours_enabled`, `quiet_hours_start`, `quiet_hours_end`, `quiet_hours_allow_wan_down`, `suppress_alerts_during_eero_update`.
+  - Endpoint `GET /api/automations/alerts` (ora include `unread_count` e finestra 30 giorni) e `DELETE /api/automations/alerts` (`action_manage_rules`).
+  - Campanella notifiche nell'header con contatore non lette, badge stato consegna, "Segna lette" e "Svuota" (admin).
+  - Test completi in `tests/test_v182_timers_and_alerts.py` (logica timer, Quiet Hours, soppressione update eeroOS, endpoint REST e parità i18n 9 lingue).

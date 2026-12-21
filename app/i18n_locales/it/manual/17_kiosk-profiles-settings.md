@@ -26,3 +26,8 @@ summary: Guida passo-passo per /kiosk, WIDGET_TOKEN, gestione dedicata /profiles
 
 ### 5. Percorsi Dati Multi-Piattaforma & Aggiornamenti Contestuali
 1. Apri **Impostazioni > Aggiornamenti > In Esecuzione Su** per verificare il runtime rilevato (`Docker`, `Kubernetes`, `Synology`, `Unraid`, `Add-on Home Assistant`, `systemd`, `Desktop`, `PyPI` o `Locale`), la cartella `DATA_DIR` e il comando di aggiornamento specifico.
+### 6. Timer Rete Ospiti, Pause Temporizzate, Quiet Hours e Cronologia Notifiche (v1.8.2)
+1. **Timer Rete Ospiti:** In **Impostazioni > Controlli & Ospiti**, attiva la rete ospiti per `1h`, `2h`, `4h`, `8h` oppure **Fino alle 10:00**. Il timer è salvato in SQLite e lo spegnimento avviene automaticamente lato server anche a browser chiuso.
+2. **Pause Temporizzate (Dispositivi e Profili):** Metti in pausa un dispositivo dalla sua scheda o un profilo da `/profiles` per `30m`, `1h`, `2h` oppure **Fino alle 07:00**. Viene mostrato il countdown e la riattivazione avviene automaticamente alla scadenza.
+3. **Quiet Hours e Protezione Update eeroOS:** In **Impostazioni > Controlli & Ospiti > Notifiche**, configura la fascia silenziosa notturna (con bypass opzionale per cadute WAN/cloud) e lascia attiva la sospensione degli alert durante gli aggiornamenti firmware eeroOS.
+4. **Campanella Notifiche (30 giorni):** Clicca sull'icona campanella nell'header per consultare gli avvisi degli ultimi 30 giorni, vedere lo stato di consegna (`Inviata`, `Quiet hours`, `Update hold`), segnare come letti o svuotare la cronologia (Admin).

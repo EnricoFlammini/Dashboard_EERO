@@ -107,13 +107,13 @@ gantt
     Native eero Settings, LED Brightness & Port Forwards (#152) :done, v1_81_eero_settings, after v1_81_guest, 3d
     Amazon Product Icons & eero Built-in Guard (#135)   :done, v1_81_amazon, after v1_81_eero_settings, 1d
     section v1.8.2 - NAS, Proxmox & Quick Automations
-    Unraid Community Apps XML Template (#120)           :v1_82_unraid, after v1_81_amazon, 2d
-    Synology Container Manager Seamless Update (#121)   :v1_82_syno, after v1_82_unraid, 2d
-    Proxmox VE Community Script LXC (#119)              :v1_82_proxmox, after v1_82_syno, 2d
-    Linux Native systemd Installer, .deb & .rpm (#122)  :v1_82_linux, after v1_82_proxmox, 2d
-    Guest Wi-Fi Timer & Persistent Auto-Off             :v1_82_guest_timer, after v1_82_linux, 1d
-    Timed Device & Profile Pauses with Countdown        :v1_82_timed_pause, after v1_82_guest_timer, 2d
-    Quiet Hours, Update Alert Hold & 30d Alert Bell     :v1_82_quiet_hours, after v1_82_timed_pause, 2d
+    Unraid Community Apps XML Template (#120)           :done, v1_82_unraid, after v1_81_amazon, 2d
+    Synology Container Manager Seamless Update (#121)   :done, v1_82_syno, after v1_82_unraid, 2d
+    Proxmox VE Community Script LXC (#119)              :done, v1_82_proxmox, after v1_82_syno, 2d
+    Linux Native systemd Installer, .deb & .rpm (#122)  :done, v1_82_linux, after v1_82_proxmox, 2d
+    Guest Wi-Fi Timer & Persistent Auto-Off             :done, v1_82_guest_timer, after v1_82_linux, 1d
+    Timed Device & Profile Pauses with Countdown        :done, v1_82_timed_pause, after v1_82_guest_timer, 2d
+    Quiet Hours, Update Alert Hold & 30d Alert Bell     :done, v1_82_quiet_hours, after v1_82_timed_pause, 2d
     section v1.8.3 - Home Assistant, NextDNS & Controls
     Home Assistant OS Add-on with Ingress (#123)        :v1_83_ha, after v1_82_quiet_hours, 3d
     NextDNS Cloud Rewrites Sync REST API (#124)         :v1_83_nextdns, after v1_83_ha, 2d

@@ -18,3 +18,8 @@ Abre `/kiosk?compact=1&refresh=15&theme=dark` en una tablet o iframe. Con `REQUI
 
 ### 5. Actualizaciones multiplataforma
 La sección **Actualizaciones** muestra el entorno detectado, la carpeta `DATA_DIR` y el comando específico de actualización.
+### 6. Temporizador Wi-Fi Invitados, Pausas Temporizadas, Silencio e Historial (v1.8.2)
+1. **Temporizador Wi-Fi Invitados:** En **Ajustes > Controles e Invitados**, activa la red de invitados durante `1h`, `2h`, `4h`, `8h` o **Hasta las 10:00**. Se guarda en SQLite y se desactiva automáticamente en el servidor.
+2. **Pausas Temporizadas (Dispositivos y Perfiles):** Pausa un dispositivo o perfil (`/profiles`) durante `30m`, `1h`, `2h` o **Hasta las 07:00** con reactivación automática al finalizar.
+3. **Horas de Silencio y Protección eeroOS:** En **Ajustes > Controles e Invitados > Notificaciones**, configura las horas de silencio (con excepción opcional para caídas WAN/cloud) y la retención de alertas durante actualizaciones eeroOS.
+4. **Campana de Notificaciones (30 días):** Pulsa la campana en la cabecera para revisar los últimos 30 días, ver el estado de entrega, marcar como leídas o borrar el historial (Admin).
