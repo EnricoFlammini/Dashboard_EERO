@@ -108,10 +108,13 @@
                 </template>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono"
                    x-text="profileOnlineCount(profile) + ' / ' + profileDevices(profile).length + ' ' + t('profiles_view.devices_online')"></p>
+                <span x-show="profile.paused && profile.pause_timer" x-cloak
+                      class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40"
+                      x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(profile.pause_timer) })"></span>
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                 <button type="button"
                         x-show="can('action_pause_devices')"
                         @click="toggleProfilePause(profile)"
@@ -121,6 +124,16 @@
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
                           : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/20'"
                         x-text="profile.paused ? t('profiles_view.resume_btn') : t('profiles_view.pause_btn')"></button>
+                <select x-show="can('action_pause_devices')"
+                        @change="if ($event.target.value) { toggleProfilePause(profile, $event.target.value); $event.target.value = ''; }"
+                        :aria-label="t('timers.timed_pause_label')"
+                        class="px-1.5 py-1.5 rounded-lg text-[10px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                  <option value="" x-text="t('timers.timed_pause_short')"></option>
+                  <option value="30m">30m</option>
+                  <option value="1h">1h</option>
+                  <option value="2h">2h</option>
+                  <option value="until_7am" x-text="t('timers.until_7am')"></option>
+                </select>
                 <button type="button"
                         x-show="can('action_manage_rules')"
                         @click="startRenameProfile(profile)"

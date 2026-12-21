@@ -1393,6 +1393,13 @@ class BackgroundPoller:
         except Exception as maint_err:
             logger.debug(f"Periodic maintenance check error: {maint_err}")
 
+        # I. Timer persistenti Guest Wi-Fi & Pause Temporizzate (v1.8.2 Build 2)
+        try:
+            from app.services.timers import timed_action_service
+            await timed_action_service.process_due_timers()
+        except Exception as timer_err:
+            logger.debug(f"Periodic timed actions error: {timer_err}")
+
     async def _send_daily_digest(self, lang: Optional[str] = None) -> Dict[str, Any]:
         try:
             stats = await db_service.get_speedtest_stats()

@@ -26,6 +26,8 @@ class UpdateProfileRequest(BaseModel):
 
 class PauseProfileRequest(BaseModel):
     paused: bool = Field(..., description="True per mettere in pausa internet sul profilo, False per riattivare")
+    preset: Optional[str] = Field(None, description="Preset opzionale: 30m, 1h, 2h, until_7am o none")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=1440, description="Durata opzionale in minuti")
 
 
 class AssignDevicesRequest(BaseModel):
@@ -50,10 +52,28 @@ async def list_profiles():
             log_event(logger, logging.WARNING, "log_eero.profiles_direct_fetch_failed", error=str(e))
             profiles = []
 
+    # Arricchimento pause temporizzate persistenti (v1.8.2 Build 2)
+    try:
+        from app.services.timers import timed_action_service
+        prof_timers = (await timed_action_service.list_active_timers()).get("profiles") or {}
+    except Exception:
+        prof_timers = {}
+
+    enriched_profiles = []
+    for p in profiles:
+        pid = str(p.get("id") or "")
+        timer = prof_timers.get(pid)
+        if timer or "pause_timer" in p:
+            item = dict(p)
+            item["pause_timer"] = timer
+            enriched_profiles.append(item)
+        else:
+            enriched_profiles.append(p)
+
     return {
         "status": "success",
-        "count": len(profiles),
-        "profiles": profiles
+        "count": len(enriched_profiles),
+        "profiles": enriched_profiles
     }
 
 
@@ -100,9 +120,32 @@ async def update_profile(profile_id: str, req: UpdateProfileRequest):
 
 @router.post("/{profile_id}/pause", dependencies=[Depends(require_permission("action_pause_devices"))])
 async def pause_profile(profile_id: str, req: PauseProfileRequest):
-    """Mette in pausa o riattiva l'accesso internet per tutti i dispositivi del profilo (Issue #152)."""
+    """Mette in pausa o riattiva l'accesso internet per tutti i dispositivi del profilo, con timer opzionale."""
+    from app.services.timers import timed_action_service
     try:
         res = await eero_client.set_profile_paused(profile_id=profile_id, paused=req.paused)
+        profile_obj = res.get("profile") if isinstance(res, dict) else None
+        label = (profile_obj.get("name") if isinstance(profile_obj, dict) else None) or profile_id
+        timer = None
+        if req.paused:
+            preset_norm = (req.preset or "").strip().lower()
+            if preset_norm and preset_norm != "none":
+                timer = await timed_action_service.set_profile_pause_timer(
+                    profile_id=profile_id,
+                    label=str(label),
+                    preset=preset_norm,
+                )
+            elif req.duration_minutes is not None:
+                timer = await timed_action_service.set_profile_pause_timer(
+                    profile_id=profile_id,
+                    label=str(label),
+                    duration_minutes=req.duration_minutes,
+                )
+            else:
+                await timed_action_service.cancel_profile_pause_timer(profile_id)
+        else:
+            await timed_action_service.cancel_profile_pause_timer(profile_id)
+
         cached_p = await eero_client.get_profiles()
         background_poller.update_cached_profiles(cached_p)
         background_poller.invalidate_cache()
@@ -110,8 +153,11 @@ async def pause_profile(profile_id: str, req: PauseProfileRequest):
             "status": "success",
             "profile_id": profile_id,
             "paused": req.paused,
-            "profile": res.get("profile"),
+            "timer": timer,
+            "profile": profile_obj,
         }
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.profile_update_failed", exc_info=True, profile_id=profile_id, error=e)
         raise HTTPException(status_code=400, detail=str(e))

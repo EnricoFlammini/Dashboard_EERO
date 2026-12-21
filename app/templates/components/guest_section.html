@@ -31,10 +31,15 @@
       <div class="glass-panel rounded-3xl p-6 sm:p-10 flex flex-col items-center justify-center text-center relative overflow-hidden max-w-2xl mx-auto shadow-xl border border-black/[0.06] dark:border-white/10">
         
         <!-- Status Pill -->
-        <div class="mb-5 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold shadow-xs"
-             :class="guestNetwork.enabled ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20'">
-          <span class="w-2.5 h-2.5 rounded-full" :class="guestNetwork.enabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
-          <span x-text="guestNetwork.enabled ? t('guests_page.status_active') : t('guests_page.status_inactive')"></span>
+        <div class="mb-5 flex items-center justify-center gap-2 flex-wrap">
+          <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold shadow-xs"
+               :class="guestNetwork.enabled ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20'">
+            <span class="w-2.5 h-2.5 rounded-full" :class="guestNetwork.enabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
+            <span x-text="guestNetwork.enabled ? t('guests_page.status_active') : t('guests_page.status_inactive')"></span>
+          </div>
+          <span x-show="guestNetwork.enabled && guestTimer" x-cloak
+                class="px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40"
+                x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(guestTimer) })"></span>
         </div>
 
         <!-- Network SSID Name -->

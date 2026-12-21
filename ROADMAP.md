@@ -1158,15 +1158,15 @@ gantt
 - [x] **Script Installer One-Liner (`install.sh`) & Pacchetti `.deb` / `.rpm`:** Installazione automatizzata in `/opt/eero-dashboard` con `.venv` isolato, utente di servizio `eero`, `DATA_DIR=/var/lib/eero-dashboard`, unit `systemd` (`eero-dashboard.service`) con auto-start e log su `journalctl` e workflow di pacchettizzazione nativa Debian/Ubuntu (`.deb`) e Fedora/RHEL/Rocky (`.rpm`) (Issue #122).
 
 #### 5. Timer Rete Ospiti (Guest Wi-Fi Timer)
-- [ ] **Spegnimento Automatico Persistito su SQLite:** Attivazione rapida della rete ospiti per `1h`, `2h`, `4h`, `8h` oppure fino alle `10:00` del giorno seguente, con countdown visibile nella card Guest Wi-Fi e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
+- [x] **Spegnimento Automatico Persistito su SQLite:** Attivazione rapida della rete ospiti per `1h`, `2h`, `4h`, `8h` oppure fino alle `10:00` del giorno seguente, con countdown visibile nella card Guest Wi-Fi e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
 
 #### 6. Pausa Temporizzata con Countdown per Dispositivi e Profili
-- [ ] **Pause Rapide con Ripristino Automatico:** Opzioni di pausa per `30m`, `1h`, `2h` o fino alle `07:00` su singoli dispositivi e profili, con timer persistito su SQLite, badge countdown in UI e riattivazione automatica gestita dal poller server-side.
+- [x] **Pause Rapide con Ripristino Automatico:** Opzioni di pausa per `30m`, `1h`, `2h` o fino alle `07:00` su singoli dispositivi e profili, con timer persistito su SQLite, badge countdown in UI e riattivazione automatica gestita dal poller server-side.
 
 #### 7. Quiet Hours, Soppressione Falsi Allarmi Update eeroOS & Cronologia Notifiche In-App
-- [ ] **Fascia Silenziosa Notturna (Quiet Hours):** Configurazione finestra oraria in cui gli avvisi non critici vengono silenziati (con toggle opzionale per lasciare passare solo `WAN down`).
-- [ ] **Soppressione Automatica durante Update eeroOS:** Sospensione temporanea degli alert `node_offline` e `WAN down` mentre la mesh sta installando un aggiornamento firmware eeroOS, evitando falsi allarmi notturni.
-- [ ] **Campanella Cronologia Notifiche (30 Giorni):** Raccolta persistita in SQLite degli ultimi 30 giorni di notifiche (incluse quelle trattenute in Quiet Hours) consultabile da un pannello rapido nell'header.
+- [x] **Fascia Silenziosa Notturna (Quiet Hours):** Configurazione finestra oraria in cui gli avvisi non critici vengono silenziati (con toggle opzionale per lasciare passare solo `WAN down`).
+- [x] **Soppressione Automatica durante Update eeroOS:** Sospensione temporanea degli alert `node_offline` e `WAN down` mentre la mesh sta installando un aggiornamento firmware eeroOS, evitando falsi allarmi notturni.
+- [x] **Campanella Cronologia Notifiche (30 Giorni):** Raccolta persistita in SQLite degli ultimi 30 giorni di notifiche (incluse quelle trattenute in Quiet Hours) consultabile da un pannello rapido nell'header.
 
 ---
 

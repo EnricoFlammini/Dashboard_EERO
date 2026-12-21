@@ -129,7 +129,16 @@
     "switch_network_title": "Cambiar red activa de eero",
     "available_networks": "Redes disponibles",
     "logout_title": "Cerrar sesión",
-    "switch_language_title": "Cambiar idioma"
+    "switch_language_title": "Cambiar idioma",
+    "alerts_title": "Notificaciones",
+    "alerts_subtitle": "Historial de los últimos 30 días",
+    "alerts_mark_read": "Marcar leídas",
+    "alerts_clear": "Limpiar",
+    "alerts_cleared": "Historial de notificaciones borrado.",
+    "alerts_empty": "Sin notificaciones en los últimos 30 días.",
+    "alerts_status_sent": "Enviada",
+    "alerts_status_quiet": "Silencio",
+    "alerts_status_update": "Actualización"
   },
   "dashboard": {
     "health_score": "Puntuación de estado de la red",
@@ -803,7 +812,13 @@
     "hub_delete": "Eliminar regla",
     "hub_confirm_forward": "¿Eliminar el reenvío de puertos \"{name}\"?",
     "hub_confirm_reservation": "¿Eliminar la reserva DHCP de \"{name}\"?",
-    "hub_add_hint": "Para añadir una regla, abre un dispositivo y usa su pestaña Reenvíos o IP estática."
+    "hub_add_hint": "Para añadir una regla, abre un dispositivo y usa su pestaña Reenvíos o IP estática.",
+    "quiet_hours_title": "Horas de silencio y protección de actualizaciones eeroOS",
+    "quiet_hours_enable": "Activar horas de silencio (silenciar alertas externas)",
+    "quiet_hours_start": "Inicio",
+    "quiet_hours_end": "Fin",
+    "quiet_hours_allow_wan_down": "Permitir alertas de caída WAN / cloud en horas de silencio",
+    "suppress_update_alerts": "Retener alertas de nodo desconectado durante actualizaciones eeroOS"
   },
   "manual": {
     "title": "Manual de usuario y guía interactiva",
@@ -1932,5 +1947,24 @@
     "ipv6_s1": "Elige el dispositivo destino (MAC/IP).",
     "ipv6_s2": "Indica protocolo (TCP/UDP) y puertos.",
     "ipv6_s3": "Guarda y verifica que aparezca en la lista (requiere IPv6 activo, no modo puente)."
+  },
+  "timers": {
+    "guest_title": "Temporizador Wi-Fi Invitados",
+    "guest_label": "Apagado automático",
+    "guest_set_toast": "La red de invitados se apagará automáticamente en {remaining}.",
+    "timer_cleared_toast": "Temporizador cancelado.",
+    "countdown_badge": "Finaliza en {remaining}",
+    "until_10am": "Hasta las 10:00",
+    "until_7am": "Hasta las 07:00",
+    "cancel": "Cancelar",
+    "device_pause_title": "Pausa de Internet",
+    "pause_now": "Pausar ahora",
+    "resume_now": "Reanudar ahora",
+    "device_paused_toast": "{name} pausado.",
+    "device_paused_until_toast": "{name} pausado durante {remaining}.",
+    "device_resumed_toast": "{name} reanudado.",
+    "profile_paused_until_toast": "Perfil {name} pausado durante {remaining}.",
+    "timed_pause_label": "Pausa temporizada",
+    "timed_pause_short": "Temporizador..."
   }
 }

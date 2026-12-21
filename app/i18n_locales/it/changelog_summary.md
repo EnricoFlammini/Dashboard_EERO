@@ -3,6 +3,7 @@
 Di seguito sono riassunti i titoli principali delle release. Il registro completo con tutti i dettagli tecnici è consultabile su GitHub.
 
 ## v1.8.2
+* **Timer Rete Ospiti, Pause Temporizzate, Quiet Hours & Cronologia Notifiche (30 giorni):** Aggiunti spegnimento automatico Guest Wi-Fi (`1h/2h/4h/8h/10:00`), pause temporizzate con countdown per dispositivi e profili (`30m/1h/2h/07:00`), fascia silenziosa notturna (con bypass WAN down), blocco falsi allarmi durante update eeroOS e campanella cronologia notifiche 30 giorni nell'header (9 lingue).
 * **Ecosistema NAS, Proxmox VE & Linux Nativo (Issues #119–#122):** Aggiunti lo script LXC `community-scripts/ProxmoxVE` (`deploy/proxmox/`), il template XML ufficiale Unraid Community Applications (`unraid/eero-dashboard.xml`), il supporto `EERO_RUNTIME=synology` con esempio Watchtower HTTP API sidecar per Synology DSM 7.2+ (`deploy/synology/`), l'installer nativo Linux `systemd` (`install.sh` / `uninstall.sh`) e gli script di packaging `.deb` e `.rpm` (`deploy/linux/`).
 
 ## v1.8.1

@@ -129,7 +129,16 @@
     "switch_network_title": "Εναλλαγή Active eero Network",
     "available_networks": "Διαθέσιμα Δίκτυα",
     "logout_title": "Αποσύνδεση",
-    "switch_language_title": "Αλλαγή γλώσσας"
+    "switch_language_title": "Αλλαγή γλώσσας",
+    "alerts_title": "Ειδοποιήσεις",
+    "alerts_subtitle": "Ιστορικό τελευταίων 30 ημερών",
+    "alerts_mark_read": "Ανάγνωση",
+    "alerts_clear": "Εκκαθάριση",
+    "alerts_cleared": "Το ιστορικό ειδοποιήσεων διαγράφηκε.",
+    "alerts_empty": "Δεν υπάρχουν ειδοποιήσεις τις τελευταίες 30 ημέρες.",
+    "alerts_status_sent": "Εστάλη",
+    "alerts_status_quiet": "Ησυχία",
+    "alerts_status_update": "Ενημέρωση"
   },
   "dashboard": {
     "health_score": "Βαθμολογία υγείας δικτύου",
@@ -803,7 +812,13 @@
     "hub_delete": "Διαγραφή κανόνα",
     "hub_confirm_forward": "Διαγραφή της προώθησης θύρας «{name}»;",
     "hub_confirm_reservation": "Αφαίρεση της κράτησης DHCP για «{name}»;",
-    "hub_add_hint": "Για να προσθέσετε κανόνα, ανοίξτε μια συσκευή και χρησιμοποιήστε την καρτέλα Προωθήσεις ή Στατική IP."
+    "hub_add_hint": "Για να προσθέσετε κανόνα, ανοίξτε μια συσκευή και χρησιμοποιήστε την καρτέλα Προωθήσεις ή Στατική IP.",
+    "quiet_hours_title": "Ώρες ησυχίας & προστασία ενημερώσεων eeroOS",
+    "quiet_hours_enable": "Ενεργοποίηση ωρών ησυχίας (σίγαση εξωτερικών ειδοποιήσεων)",
+    "quiet_hours_start": "Έναρξη",
+    "quiet_hours_end": "Λήξη",
+    "quiet_hours_allow_wan_down": "Να αποστέλλονται ειδοποιήσεις πτώσης WAN / cloud στις ώρες ησυχίας",
+    "suppress_update_alerts": "Αναστολή ειδοποιήσεων offline κατά τις ενημερώσεις eeroOS"
   },
   "manual": {
     "title": "Εγχειρίδιο χρήστη & Διαδραστικός οδηγός",
@@ -1932,5 +1947,24 @@
     "ipv6_s1": "Επιλέξτε τη συσκευή προορισμού (MAC/IP).",
     "ipv6_s2": "Εισάγετε πρωτόκολλο (TCP/UDP) και θύρες.",
     "ipv6_s3": "Αποθηκεύστε και ελέγξτε τη λίστα (απαιτεί ενεργό IPv6, όχι λειτουργία bridge)."
+  },
+  "timers": {
+    "guest_title": "Χρονοδιακόπτης Wi-Fi Επισκεπτών",
+    "guest_label": "Αυτόματη απενεργοποίηση",
+    "guest_set_toast": "Το Wi-Fi επισκεπτών θα απενεργοποιηθεί σε {remaining}.",
+    "timer_cleared_toast": "Ο χρονοδιακόπτης ακυρώθηκε.",
+    "countdown_badge": "Λήγει σε {remaining}",
+    "until_10am": "Έως 10:00",
+    "until_7am": "Έως 07:00",
+    "cancel": "Ακύρωση",
+    "device_pause_title": "Παύση Διαδικτύου",
+    "pause_now": "Παύση τώρα",
+    "resume_now": "Συνέχιση",
+    "device_paused_toast": "Το {name} τέθηκε σε παύση.",
+    "device_paused_until_toast": "Το {name} σε παύση για {remaining}.",
+    "device_resumed_toast": "Το {name} συνεχίστηκε.",
+    "profile_paused_until_toast": "Το προφίλ {name} σε παύση για {remaining}.",
+    "timed_pause_label": "Χρονική παύση",
+    "timed_pause_short": "Χρονόμετρο..."
   }
 }

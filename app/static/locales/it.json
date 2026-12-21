@@ -129,7 +129,16 @@
     "switch_network_title": "Cambia Rete eero Attiva",
     "available_networks": "Reti Disponibili",
     "logout_title": "Disconnetti",
-    "switch_language_title": "Cambia lingua"
+    "switch_language_title": "Cambia lingua",
+    "alerts_title": "Notifiche",
+    "alerts_subtitle": "Cronologia ultimi 30 giorni",
+    "alerts_mark_read": "Segna lette",
+    "alerts_clear": "Svuota",
+    "alerts_cleared": "Cronologia notifiche svuotata.",
+    "alerts_empty": "Nessuna notifica negli ultimi 30 giorni.",
+    "alerts_status_sent": "Inviata",
+    "alerts_status_quiet": "Quiet hours",
+    "alerts_status_update": "Update hold"
   },
   "dashboard": {
     "health_score": "Punteggio di Salute della Rete",
@@ -803,7 +812,13 @@
     "hub_delete": "Elimina regola",
     "hub_confirm_forward": "Eliminare il port forwarding \"{name}\"?",
     "hub_confirm_reservation": "Rimuovere la prenotazione DHCP per \"{name}\"?",
-    "hub_add_hint": "Per aggiungere una regola apri un dispositivo e usa la scheda Inoltro porte o IP statico."
+    "hub_add_hint": "Per aggiungere una regola apri un dispositivo e usa la scheda Inoltro porte o IP statico.",
+    "quiet_hours_title": "Quiet Hours e Protezione Update eeroOS",
+    "quiet_hours_enable": "Attiva fascia silenziosa (silenzia notifiche esterne)",
+    "quiet_hours_start": "Ora inizio",
+    "quiet_hours_end": "Ora fine",
+    "quiet_hours_allow_wan_down": "Invia comunque avvisi per cadute WAN / cloud durante le Quiet Hours",
+    "suppress_update_alerts": "Sospendi avvisi nodo offline / outage durante aggiornamenti eeroOS"
   },
   "manual": {
     "title": "Manuale Utente & Guida Interattiva",
@@ -1932,5 +1947,24 @@
     "ipv6_s1": "Seleziona il dispositivo di destinazione (MAC/IP) che richiede accesso in ingresso.",
     "ipv6_s2": "Inserisci protocollo (TCP/UDP) e porta o intervallo di porte.",
     "ipv6_s3": "Salva e controlla che la regola compaia nell'elenco attivo sopra (richiede IPv6 attivo, non Bridge Mode)."
+  },
+  "timers": {
+    "guest_title": "Timer Rete Ospiti",
+    "guest_label": "Spegnimento automatico",
+    "guest_set_toast": "La rete ospiti si spegnerà automaticamente tra {remaining}.",
+    "timer_cleared_toast": "Timer di spegnimento annullato.",
+    "countdown_badge": "Scade tra {remaining}",
+    "until_10am": "Fino alle 10:00",
+    "until_7am": "Fino alle 07:00",
+    "cancel": "Annulla timer",
+    "device_pause_title": "Pausa Internet",
+    "pause_now": "Metti in pausa",
+    "resume_now": "Riattiva ora",
+    "device_paused_toast": "{name} messo in pausa.",
+    "device_paused_until_toast": "{name} in pausa per {remaining}.",
+    "device_resumed_toast": "{name} riattivato.",
+    "profile_paused_until_toast": "Profilo {name} in pausa per {remaining}.",
+    "timed_pause_label": "Pausa temporizzata",
+    "timed_pause_short": "Timer..."
   }
 }

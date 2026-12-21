@@ -129,7 +129,16 @@
     "switch_network_title": "Switch Active eero Réseau",
     "available_networks": "Réseaux disponibles",
     "logout_title": "Déconnexion",
-    "switch_language_title": "Changer de langue"
+    "switch_language_title": "Changer de langue",
+    "alerts_title": "Notifications",
+    "alerts_subtitle": "Historique des 30 derniers jours",
+    "alerts_mark_read": "Tout lire",
+    "alerts_clear": "Vider",
+    "alerts_cleared": "Historique des notifications effacé.",
+    "alerts_empty": "Aucune notification sur les 30 derniers jours.",
+    "alerts_status_sent": "Envoyée",
+    "alerts_status_quiet": "Heures calmes",
+    "alerts_status_update": "MAJ en cours"
   },
   "dashboard": {
     "health_score": "Score de santé du réseau",
@@ -803,7 +812,13 @@
     "hub_delete": "Supprimer la règle",
     "hub_confirm_forward": "Supprimer la redirection de port « {name} » ?",
     "hub_confirm_reservation": "Supprimer la réservation DHCP de « {name} » ?",
-    "hub_add_hint": "Pour ajouter une règle, ouvrez un appareil et utilisez son onglet Redirections ou IP statique."
+    "hub_add_hint": "Pour ajouter une règle, ouvrez un appareil et utilisez son onglet Redirections ou IP statique.",
+    "quiet_hours_title": "Heures calmes et protection MAJ eeroOS",
+    "quiet_hours_enable": "Activer les heures calmes (couper les notifications externes)",
+    "quiet_hours_start": "Début",
+    "quiet_hours_end": "Fin",
+    "quiet_hours_allow_wan_down": "Autoriser les alertes coupure WAN / cloud pendant les heures calmes",
+    "suppress_update_alerts": "Suspendre les alertes nœud hors ligne pendant les MAJ eeroOS"
   },
   "manual": {
     "title": "Manuel d'utilisation et guide interactif",
@@ -1932,5 +1947,24 @@
     "ipv6_s1": "Sélectionnez l'appareil cible (MAC/IP).",
     "ipv6_s2": "Indiquez le protocole (TCP/UDP) et les ports.",
     "ipv6_s3": "Enregistrez et vérifiez l'apparition dans la liste (IPv6 requis, hors mode bridge)."
+  },
+  "timers": {
+    "guest_title": "Minuteur Wi-Fi Invité",
+    "guest_label": "Arrêt automatique",
+    "guest_set_toast": "Le Wi-Fi invité se coupera automatiquement dans {remaining}.",
+    "timer_cleared_toast": "Minuteur annulé.",
+    "countdown_badge": "Expire dans {remaining}",
+    "until_10am": "Jusqu'à 10:00",
+    "until_7am": "Jusqu'à 07:00",
+    "cancel": "Annuler",
+    "device_pause_title": "Pause Internet",
+    "pause_now": "Mettre en pause",
+    "resume_now": "Reprendre",
+    "device_paused_toast": "{name} mis en pause.",
+    "device_paused_until_toast": "{name} en pause pour {remaining}.",
+    "device_resumed_toast": "{name} réactivé.",
+    "profile_paused_until_toast": "Profil {name} en pause pour {remaining}.",
+    "timed_pause_label": "Pause temporisée",
+    "timed_pause_short": "Minuteur..."
   }
 }

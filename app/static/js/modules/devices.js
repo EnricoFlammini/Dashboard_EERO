@@ -1329,24 +1329,65 @@ get filteredDevices() {
       return this.profileDevices(profile).filter(d => Boolean(d.connected)).length;
     },
 
-    async toggleProfilePause(profile) {
+    async setDevicePause(dev, paused, preset = null) {
+      if (!dev) return;
+      const target = dev.mac || dev.mac_address || dev.id;
+      if (!target) return;
+      this.profileActionLoading = `dev:${target}`;
+      try {
+        const res = await fetch(`/api/devices/${encodeURIComponent(target)}/pause`, {
+          method: 'POST',
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ paused: Boolean(paused), preset: paused ? (preset || null) : 'none' })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        dev.paused = Boolean(paused);
+        dev.is_paused = Boolean(paused);
+        dev.pause_timer = data.timer || null;
+        if (this.selectedDevice && ((this.selectedDevice.mac || this.selectedDevice.id) === (dev.mac || dev.id))) {
+          this.selectedDevice.paused = Boolean(paused);
+          this.selectedDevice.is_paused = Boolean(paused);
+          this.selectedDevice.pause_timer = data.timer || null;
+        }
+        const devLabel = dev.custom_name || dev.nickname || dev.hostname || target;
+        const msg = paused
+          ? (data.timer
+              ? this.t('timers.device_paused_until_toast', { name: devLabel, remaining: this.formatTimerCountdown(data.timer) })
+              : this.t('timers.device_paused_toast', { name: devLabel }))
+          : this.t('timers.device_resumed_toast', { name: devLabel });
+        this.showToast(devLabel, msg, 'success');
+        await this.fetchDevices();
+      } catch (err) {
+        this.showToast(this.t('toasts.error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    async toggleProfilePause(profile, preset = null) {
       if (!profile || !profile.id) return;
-      const nextPaused = !profile.paused;
+      const nextPaused = (preset && preset !== 'none') ? true : !profile.paused;
       this.profileActionLoading = String(profile.id);
       try {
         const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}/pause`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paused: nextPaused })
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ paused: nextPaused, preset: nextPaused ? (preset || null) : 'none' })
         });
         const data = await res.json();
         if (!res.ok || data.status === 'error') {
           throw new Error(data.detail || data.message || `HTTP ${res.status}`);
         }
         profile.paused = nextPaused;
+        profile.pause_timer = data.timer || null;
         this.showToast(
           profile.name || this.t('profiles_view.title'),
-          this.t(nextPaused ? 'profiles_view.paused_toast' : 'profiles_view.resumed_toast', { name: profile.name }),
+          nextPaused && data.timer
+            ? this.t('timers.profile_paused_until_toast', { name: profile.name, remaining: this.formatTimerCountdown(data.timer) })
+            : this.t(nextPaused ? 'profiles_view.paused_toast' : 'profiles_view.resumed_toast', { name: profile.name }),
           'success'
         );
         await Promise.all([this.fetchProfiles(), this.fetchDevices()]);

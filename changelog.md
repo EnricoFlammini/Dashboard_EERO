@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 2] - In sviluppo
+### Timer Rete Ospiti, Pause Temporizzate, Quiet Hours & Cronologia Notifiche (30 Giorni)
+* **Timer Rete Ospiti persistito su SQLite (`app/services/timers.py`, `app/routers/network.py`, `overview_tab.html`, `guest_section.html`, `automations_section.html`):** Nuova tabella `timed_actions`, endpoint `POST /api/network/guest/timer` (preset `1h`, `2h`, `4h`, `8h`, `until_10am`, `none`), countdown in tempo reale e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
+* **Pause temporizzate con countdown per dispositivi e profili (`app/routers/devices.py`, `app/routers/profiles.py`, `devices.js`, `device_modal.html`, `profiles_section.html`):** Nuovo endpoint `POST /api/devices/{id_or_mac}/pause` ed estensione di `POST /api/profiles/{id}/pause` con preset `30m`, `1h`, `2h`, `until_7am`, patch in-place della cache e riattivazione automatica dal poller alla scadenza.
+* **Quiet Hours, protezione update eeroOS & campanella cronologia notifiche 30 giorni (`app/services/notifications.py`, `app/services/db.py`, `app/routers/automations.py`, `header.html`, 9 lingue):** Aggiunta fascia silenziosa notturna configurabile (con bypass opzionale per cadute WAN/cloud), soppressione automatica degli alert `node_offline`/`cloud_unreachable`/`wan_down`/`mesh_warning` durante gli aggiornamenti firmware eeroOS (`delivery_status` = `sent` | `held_quiet_hours` | `suppressed_update`), retention minima 30 giorni su `alert_history`, endpoint `DELETE /api/automations/alerts` e `GET /api/automations/timers`, e dropdown campanella nell'header con contatore non lette. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b2`.
+
 ## [1.8.2 Build 1] - In sviluppo
 ### Ecosistema NAS, Proxmox VE Community & Linux Nativo (Issues #119, #120, #121, #122)
 * **Script Ufficiale Proxmox VE Community LXC (`deploy/proxmox/` - Issue #119 - @BaRaD5):** Aggiunti `ct/eero-dashboard.sh` (compatibile con lo schema `community-scripts/ProxmoxVE`, Debian 12 unprivileged LXC e `update_script()`), `install/eero-dashboard-install.sh` (utente di servizio `eero`, virtualenv isolato in `/opt/eero-dashboard`, `DATA_DIR=/var/lib/eero-dashboard`) e guida `README.md`.

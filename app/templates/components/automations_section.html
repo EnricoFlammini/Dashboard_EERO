@@ -196,6 +196,22 @@
                 class="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition cursor-pointer shadow-sm"
                 x-text="t('controls.save_guest_btn')">
               </button>
+
+              <!-- Guest Wi-Fi Auto-Off Timer (v1.8.2 Build 2) -->
+              <div x-show="can('action_toggle_guest')" class="pt-3 border-t border-black/[0.06] dark:border-white/5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300" x-text="t('timers.guest_label')"></span>
+                  <span x-show="guestTimer" x-cloak class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40" x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(guestTimer) })"></span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" :disabled="guestTimerSaving" @click="setGuestTimer('1h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50">1h</button>
+                  <button type="button" :disabled="guestTimerSaving" @click="setGuestTimer('2h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50">2h</button>
+                  <button type="button" :disabled="guestTimerSaving" @click="setGuestTimer('4h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50">4h</button>
+                  <button type="button" :disabled="guestTimerSaving" @click="setGuestTimer('8h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50">8h</button>
+                  <button type="button" :disabled="guestTimerSaving" @click="setGuestTimer('until_10am')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50" x-text="t('timers.until_10am')"></button>
+                  <button type="button" x-show="guestTimer" x-cloak :disabled="guestTimerSaving" @click="setGuestTimer('none')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-rose-300 dark:border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50" x-text="t('timers.cancel')"></button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -563,6 +579,33 @@
                   <a href="https://github.com/caronc/apprise/wiki" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline" x-text="t('controls.apprise_docs_link')"></a>
                 </p>
               </div>
+            </div>
+
+            <!-- Quiet Hours & eeroOS Update Alert Suppression (v1.8.2 Build 2) -->
+            <div class="pt-3 border-t border-black/[0.06] dark:border-white/5 space-y-2.5">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-200" x-text="t('controls.quiet_hours_title')"></div>
+              <label class="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" x-model="notificationSettings.quiet_hours_enabled" class="rounded border-slate-300 dark:border-slate-700 text-amber-600 focus:ring-amber-500/30 bg-white dark:bg-slate-800 w-4 h-4">
+                <span x-text="t('controls.quiet_hours_enable')"></span>
+              </label>
+              <div x-show="notificationSettings.quiet_hours_enabled" x-cloak class="grid grid-cols-2 gap-2 pl-6">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5" x-text="t('controls.quiet_hours_start')"></label>
+                  <input type="time" x-model="notificationSettings.quiet_hours_start" class="glass-input w-full px-2.5 py-1 rounded-lg font-mono text-xs">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5" x-text="t('controls.quiet_hours_end')"></label>
+                  <input type="time" x-model="notificationSettings.quiet_hours_end" class="glass-input w-full px-2.5 py-1 rounded-lg font-mono text-xs">
+                </div>
+              </div>
+              <label x-show="notificationSettings.quiet_hours_enabled" x-cloak class="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none pl-6">
+                <input type="checkbox" x-model="notificationSettings.quiet_hours_allow_wan_down" class="rounded border-slate-300 dark:border-slate-700 text-rose-600 focus:ring-rose-500/30 bg-white dark:bg-slate-800 w-4 h-4">
+                <span x-text="t('controls.quiet_hours_allow_wan_down')"></span>
+              </label>
+              <label class="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" x-model="notificationSettings.suppress_alerts_during_eero_update" class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500/30 bg-white dark:bg-slate-800 w-4 h-4">
+                <span x-text="t('controls.suppress_update_alerts')"></span>
+              </label>
             </div>
           </div>
 

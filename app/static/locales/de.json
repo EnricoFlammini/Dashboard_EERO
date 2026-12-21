@@ -129,7 +129,16 @@
     "switch_network_title": "Wechseln Sie zum aktiven eero-Netzwerk",
     "available_networks": "Verfügbare Netzwerke",
     "logout_title": "Abmelden",
-    "switch_language_title": "Sprache ändern"
+    "switch_language_title": "Sprache ändern",
+    "alerts_title": "Benachrichtigungen",
+    "alerts_subtitle": "Verlauf der letzten 30 Tage",
+    "alerts_mark_read": "Gelesen",
+    "alerts_clear": "Leeren",
+    "alerts_cleared": "Benachrichtigungsverlauf gelöscht.",
+    "alerts_empty": "Keine Benachrichtigungen in den letzten 30 Tagen.",
+    "alerts_status_sent": "Gesendet",
+    "alerts_status_quiet": "Ruhezeit",
+    "alerts_status_update": "Update-Pause"
   },
   "dashboard": {
     "health_score": "Netzwerkzustandsbewertung",
@@ -803,7 +812,13 @@
     "hub_delete": "Regel löschen",
     "hub_confirm_forward": "Portweiterleitung „{name}“ löschen?",
     "hub_confirm_reservation": "DHCP-Reservierung für „{name}“ entfernen?",
-    "hub_add_hint": "Um eine Regel hinzuzufügen, öffne ein Gerät und nutze den Tab „Weiterleitungen“ bzw. „Statische IP“."
+    "hub_add_hint": "Um eine Regel hinzuzufügen, öffne ein Gerät und nutze den Tab „Weiterleitungen“ bzw. „Statische IP“.",
+    "quiet_hours_title": "Ruhezeiten & eeroOS-Update-Schutz",
+    "quiet_hours_enable": "Ruhezeiten aktivieren (externe Push-Alarme stummschalten)",
+    "quiet_hours_start": "Startzeit",
+    "quiet_hours_end": "Endzeit",
+    "quiet_hours_allow_wan_down": "WAN-/Cloud-Ausfälle trotz Ruhezeit melden",
+    "suppress_update_alerts": "Offline-/Ausfallwarnungen während eeroOS-Updates unterdrücken"
   },
   "manual": {
     "title": "Benutzerhandbuch und interaktiver Leitfaden",
@@ -1932,5 +1947,24 @@
     "ipv6_s1": "Zielgerät (MAC/IP) auswählen.",
     "ipv6_s2": "Protokoll (TCP/UDP) und Ports eingeben.",
     "ipv6_s3": "Speichern und Eintrag in der Liste prüfen (IPv6 aktiv, kein Bridge-Modus)."
+  },
+  "timers": {
+    "guest_title": "Gäste-WLAN-Timer",
+    "guest_label": "Automatisch ausschalten",
+    "guest_set_toast": "Das Gäste-WLAN wird in {remaining} automatisch deaktiviert.",
+    "timer_cleared_toast": "Timer abgebrochen.",
+    "countdown_badge": "Läuft ab in {remaining}",
+    "until_10am": "Bis 10:00",
+    "until_7am": "Bis 07:00",
+    "cancel": "Abbrechen",
+    "device_pause_title": "Internet-Pause",
+    "pause_now": "Jetzt pausieren",
+    "resume_now": "Fortsetzen",
+    "device_paused_toast": "{name} pausiert.",
+    "device_paused_until_toast": "{name} für {remaining} pausiert.",
+    "device_resumed_toast": "{name} fortgesetzt.",
+    "profile_paused_until_toast": "Profil {name} für {remaining} pausiert.",
+    "timed_pause_label": "Zeitgesteuerte Pause",
+    "timed_pause_short": "Timer..."
   }
 }
