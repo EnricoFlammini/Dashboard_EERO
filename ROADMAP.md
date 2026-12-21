@@ -17,14 +17,14 @@ I rilasci seguono il formato di versionamento del progetto (`MAJOR.MINOR.PATCH`)
 | **v1.6.2** | 🚀 **Auto-Update Prompt, 🌐 100% i18n, 🛡️ Pi-hole RFC 1123, 🏠 MQTT Tracking, 🔒 TLS Logs, 🕒 Local TZ, 🧹 ULA Retention & 🎨 UI Polish** | Proposta aggiornamenti con changelog ridotto, parità traduzioni 100% e manuale Markdown per lingua (PR #79, PR #94, PR #97, Issue #82), Pi-hole v6 RFC 1123 (Issue #83), persistenza & tracking MQTT con stato not_home (Issue #81, #92), logging SSLCertVerificationError (Issue #89), visualizzazione log in fuso orario locale browser (Issue #91), retention ULA 7gg & pulizia manuale (Issue #88), fix Firefox (Issue #80), serializzazione webhook (Issue #85), layout compatto banda/canale e auto-fit colonne (PR #95, PR #97) e rifiniture UI/UX (Issue #84). |
 | **v1.7.0** | 🚀 **Amazon OAuth (#93), 🔊 Echo Nodes (#96), 🌉 Bridge Gateway Fix (#105, #129), 🛡️ Pi-hole & DNS (#98, #99), 🏠 MQTT & Pushover UI (#100, #101, #103, #104, #128), 🤖 AI Checklist (#102), 🛡️ IPv6 Firewall & Ntfy (#90), 🎨 System Theme (#86), 🌍 European i18n & 🌟 Simplified Basic Dashboard** | Autenticazione nativa Amazon OAuth2/PKCE (#93), nodi mesh extender Amazon Echo "eero Built-in" con persistenza e stato presenza Home Assistant (#96), elezione Gateway primario in Bridge Mode via `is_primary_node` & LLDP (#105, #129), deduplicazione IP e pruning conflitti Pi-hole (#99), risoluzione DNS custom e preservazione credenziali (#98), UI completa per Pushover & Discord (#100), fix MQTT (`Mbit/s` #104, `last_seen_connected` #101, auto-update nome discovery #103, pulizia entità rimosse "gone-away" #128), verifica stato Band Steering in AI Diagnostics (#102), regole firewall IPv6 & ntfy (#90), tema OS a 3 stati (#86), AI Chatbot, placement test, espansione a 7 nuove lingue europee e dashboard alternativa super-semplificata per utenti base. |
 | **v1.8.0** | 🧹 **Clean Architecture, Code Modularization & Technical Debt Elimination** | Rifattorizzazione profonda e semplificazione del codice: estrazione mock demo in fixture separate, modularizzazione di `eero_client.py` per domini, scomposizione di `app.js` in moduli/store ESM puliti, divisione di `index.html` in componenti Jinja2 e consolidamento helper DRY con parità funzionale al 100% e test di regressione. |
-| **v1.8.1** | 🚀 **Core Multi-Platform Foundations, 🔔 Apprise Notifications, 🌐 Public WAN IP, 🖥️ Homelab Kiosk/iFrame, 🛠️ Maintenance UI, 📖 In-App Guides, 👥 Guest Network, 🎛️ Native eero Settings & 🖼️ Amazon Product Icons (#110, #111, #115-#118, #131, #135, #152)** | *(In `:test`)* Fondamenta per distribuzioni multi-piattaforma (`DATA_DIR` per OS, `sys._MEIPASS`), canale notifiche universale **Apprise** (#111), vero IP pubblico WAN anche dietro doppio NAT (#115), embed Homelab e vista `/kiosk` con `WIDGET_TOKEN` (#116), banner manutenzione SQLite (#117), guide contestuali passo-passo e manuale a 17 capitoli in 9 lingue, rete ospiti con sensore HA (#131), impostazioni native eero, slider LED 0–100%, vista `/profiles` e hub Port Forwarding/DHCP (#152), 12 immagini prodotto Amazon e filtro compatibilità eero Built-in (#135). |
-| **v1.8.2** | 🗄️ **NAS & Proxmox Ecosystem, ⏱️ Guest Timer, ⏸️ Timed Pauses & 🔔 Quiet Hours (#119-#122)** | Template ufficiale **Unraid CA** (#120), deploy/auto-update **Synology NAS** (#121), script **Proxmox VE Community** LXC (#119), installer nativo Linux `systemd` / `.deb` / `.rpm` (#122), **Timer Guest Wi-Fi**, **Pause temporizzate con countdown** (dispositivi/profili), **Quiet Hours**, soppressione falsi allarmi durante update eeroOS e **cronologia notifiche in-app** (30 giorni). |
-| **v1.8.3** | 🏠 **Home Assistant Add-on, 🛡️ NextDNS Sync, 📦 PyPI, 📉 Outage Log, ⌘ `Ctrl+K` & 🔦 Blink/Reboot (#123-#125)** | Add-on ufficiale **Home Assistant OS** con Ingress (#123), sync **NextDNS** Rewrites (#124), pacchetto **PyPI/`pipx`** (#125), **Registro cadute Internet (Outage Log)** unito al report ISP SLA, **Command Palette globale `Ctrl+K`**, **Blink LED ("Trova il mio eero")** e **riavvio programmato mesh** con blocco automatico durante update eeroOS. |
-| **v1.8.4** | 🖥️ **Native Desktop Apps (Windows/macOS), 🪟 Tray Quick View, 🔐 SHA-256 & 💾 Selective Backup (#126, #127)** | App nativa Windows `.exe`/`.msi` (System Tray + WebView2, #126) e macOS `.dmg` Universal Binary Apple Silicon/Intel (Menu Bar + WebKit, #127), **Tray Quick View** compatto, pubblicazione automatica checksum **SHA-256** nelle release CI e **Backup & Restore selettivo JSON**. |
-| **v1.8.5** | 🤖 **AI Copilot, 🩺 Log Doctor, 📡 Radio Telemetry (#145), ⬆️ Live eeroOS Progress & 🕒 Presence Timeline** | Assistente diagnostico locale offline (`Log Doctor` + `Setup Copilot` + LLM/Ollama opzionale), statistiche radio Wi-Fi storiche a 24h per nodo/banda (#145), **avanzamento live aggiornamenti eeroOS & storico firmware per nodo**, **timeline presenze 7 giorni** nel modale dispositivo e mini-card **"Chi è in casa"** in Panoramica. |
-| **v1.9.0** | 🌐 **Multi-Network Architecture & Simultaneous Polling (Issue #114)** | Supporto completo alla gestione contemporanea di più reti eero da una singola istanza della dashboard: poller multi-tenant, caching isolato per `network_id` e navigazione indipendente in schede del browser separate senza conflitti server-side (#114 - `@stevehoek`). |
-| **v1.9.1** | 🗺️ **Interactive Network Map (Graph View)** | Mappa topologica interattiva SVG/Canvas (`WAN -> Gateway -> Nodi Mesh -> Client`) con zoom, pan, fullscreen, collegamenti colorati per qualità segnale (cablato solido / Wi-Fi tratteggiato), filtri per banda/offline e azioni rapide al clic (dettagli, pausa, Wake-on-LAN). |
-| **v1.10.0** | ⭐ **Optional eero Plus Support & Advanced Wi-Fi / Admin Management** | Rilevamento automatico abbonamento **eero Plus** (filtri contenuti per profilo, blocco ad/minacce, storico consumi cloud, soglie giornaliere/mensili, nascosti se non attivo) e gestione avanzata Wi-Fi (SSID/password con indicatore robustezza, preset DNS WAN Cloudflare/Google/Quad9 e gestione amministratori di rete). |
+| **v1.8.1** | 🚀 **Core Multi-Platform Foundations, 🔔 Apprise Notifications, 🌐 Public WAN IP, 🖥️ Homelab Kiosk/iFrame, 🛠️ Maintenance UI, 📖 In-App Guides, 👥 Guest Network, 🎛️ Native eero Settings & 🖼️ Amazon Product Icons (#110, #111, #115-#118, #131, #135, #152, #159)** | *(In `:test`)* Fondamenta per distribuzioni multi-piattaforma (`DATA_DIR` per OS, `sys._MEIPASS`), canale notifiche universale **Apprise** (#111), vero IP pubblico WAN anche dietro doppio NAT (#115), embed Homelab e vista `/kiosk` con `WIDGET_TOKEN` (#116), banner manutenzione SQLite (#117), guide contestuali passo-passo e manuale a 17 capitoli in 9 lingue (#159), rete ospiti con sensore HA (#131), impostazioni native eero, slider LED 0–100%, vista `/profiles` e hub Port Forwarding/DHCP (#152), 12 immagini prodotto Amazon e filtro compatibilità eero Built-in (#135). |
+| **v1.8.2** | 🗄️ **NAS & Proxmox Ecosystem, ⏱️ Guest Timer, ⏸️ Timed Pauses & 🔔 Quiet Hours (#119-#122, #160-#162)** | Template ufficiale **Unraid CA** (#120), deploy/auto-update **Synology NAS** (#121), script **Proxmox VE Community** LXC (#119), installer nativo Linux `systemd` / `.deb` / `.rpm` (#122), **Timer Guest Wi-Fi** (#160), **Pause temporizzate con countdown** fino a 7 giorni (dispositivi/profili, #161), **Quiet Hours**, soppressione falsi allarmi durante update eeroOS e **cronologia notifiche in-app** (30 giorni, #162). |
+| **v1.8.3** | 🏠 **Home Assistant Add-on, 🛡️ NextDNS Sync, 📦 PyPI, 📉 Outage Log, ⌘ `Ctrl+K` & 🔦 Blink/Reboot (#123-#125, #163-#165)** | Add-on ufficiale **Home Assistant OS** con Ingress (#123), sync **NextDNS** Rewrites (#124), pacchetto **PyPI/`pipx`** (#125), **Registro cadute Internet (Outage Log)** unito al report ISP SLA (#163), **Command Palette globale `Ctrl+K`** (#164), **Blink LED ("Trova il mio eero")** e **riavvio programmato mesh** con blocco automatico durante update eeroOS (#165). |
+| **v1.8.4** | 🖥️ **Native Desktop Apps (Windows/macOS), 🪟 Tray Quick View, 🔐 SHA-256 & 💾 Selective Backup (#126, #127, #166, #167)** | App nativa Windows `.exe`/`.msi` (System Tray + WebView2, #126) e macOS `.dmg` Universal Binary Apple Silicon/Intel (Menu Bar + WebKit, #127), **Tray Quick View** compatto e pubblicazione automatica checksum **SHA-256** nelle release CI (#166), e **Backup & Restore selettivo JSON** (#167). |
+| **v1.8.5** | 🤖 **AI Copilot, 🩺 Log Doctor, 📡 Radio Telemetry (#145), ⬆️ Live eeroOS Progress & 🕒 Presence Timeline (#145, #168-#172)** | Assistente diagnostico locale offline (`Log Doctor` #168 + `Setup Copilot` #169 + LLM/Ollama opzionale #170), statistiche radio Wi-Fi storiche a 24h per nodo/banda (#145), **avanzamento live aggiornamenti eeroOS & storico firmware per nodo** (#171), **timeline presenze 7 giorni** nel modale dispositivo e mini-card **"Chi è in casa"** in Panoramica (#172). |
+| **v1.9.0** | 🌐 **Multi-Network Architecture & Simultaneous Polling (#114)** | Supporto completo alla gestione contemporanea di più reti eero da una singola istanza della dashboard: poller multi-tenant, caching isolato per `network_id` e navigazione indipendente in schede del browser separate senza conflitti server-side (#114 - `@stevehoek`). |
+| **v1.9.1** | 🗺️ **Interactive Network Map (Graph View) (#173)** | Mappa topologica interattiva SVG/Canvas (`WAN -> Gateway -> Nodi Mesh -> Client`) con zoom, pan, fullscreen, collegamenti colorati per qualità segnale (cablato solido / Wi-Fi tratteggiato), filtri per banda/offline e azioni rapide al clic (dettagli, pausa, Wake-on-LAN) (#173). |
+| **v1.10.0** | ⭐ **Optional eero Plus Support & Advanced Wi-Fi / Admin Management (#174, #175)** | Rilevamento automatico abbonamento **eero Plus** (filtri contenuti per profilo, blocco ad/minacce, storico consumi cloud, soglie giornaliere/mensili, nascosti se non attivo, #174) e gestione avanzata Wi-Fi (SSID/password con indicatore robustezza, preset DNS WAN Cloudflare/Google/Quad9 e gestione amministratori di rete, #175). |
 
 ---
 
@@ -102,44 +102,44 @@ gantt
     Public WAN IP & Double-NAT Detection (#115)         :done, v1_81_wan, after v1_81_apprise, 1d
     Homelab Embed iFrame & Kiosk Mode (#116)            :done, v1_81_kiosk, after v1_81_wan, 1d
     Maintenance & Housekeeping Mode UI Overlay (#117)   :done, v1_81_maint, after v1_81_kiosk, 1d
-    In-App Step-by-Step Guides for Non-Tech Users       :done, v1_81_guides, after v1_81_maint, 2d
+    In-App Step-by-Step Guides (#159)                  :done, v1_81_guides, after v1_81_maint, 2d
     Guest Network Device Separation & MQTT (#131)       :done, v1_81_guest, after v1_81_guides, 2d
     Native eero Settings, LED Brightness & Port Forwards (#152) :done, v1_81_eero_settings, after v1_81_guest, 3d
     Amazon Product Icons & eero Built-in Guard (#135)   :done, v1_81_amazon, after v1_81_eero_settings, 1d
     section v1.8.2 - NAS, Proxmox & Quick Automations
-    Unraid Community Apps XML Template (#120)           :v1_82_unraid, after v1_81_amazon, 2d
-    Synology Container Manager Seamless Update (#121)   :v1_82_syno, after v1_82_unraid, 2d
-    Proxmox VE Community Script LXC (#119)              :v1_82_proxmox, after v1_82_syno, 2d
-    Linux Native systemd Installer, .deb & .rpm (#122)  :v1_82_linux, after v1_82_proxmox, 2d
-    Guest Wi-Fi Timer & Persistent Auto-Off             :v1_82_guest_timer, after v1_82_linux, 1d
-    Timed Device & Profile Pauses with Countdown        :v1_82_timed_pause, after v1_82_guest_timer, 2d
-    Quiet Hours, Update Alert Hold & 30d Alert Bell     :v1_82_quiet_hours, after v1_82_timed_pause, 2d
+    Unraid Community Apps XML Template (#120)           :done, v1_82_unraid, after v1_81_amazon, 2d
+    Synology Container Manager Seamless Update (#121)   :done, v1_82_syno, after v1_82_unraid, 2d
+    Proxmox VE Community Script LXC (#119)              :done, v1_82_proxmox, after v1_82_syno, 2d
+    Linux Native systemd Installer, .deb & .rpm (#122)  :done, v1_82_linux, after v1_82_proxmox, 2d
+    Guest Wi-Fi Timer & Persistent Auto-Off (#160)      :done, v1_82_guest_timer, after v1_82_linux, 1d
+    Timed Device & Profile Pauses (#161)                :done, v1_82_timed_pause, after v1_82_guest_timer, 2d
+    Quiet Hours, Update Alert Hold & 30d Bell (#162)    :done, v1_82_quiet_hours, after v1_82_timed_pause, 2d
     section v1.8.3 - Home Assistant, NextDNS & Controls
     Home Assistant OS Add-on with Ingress (#123)        :v1_83_ha, after v1_82_quiet_hours, 3d
     NextDNS Cloud Rewrites Sync REST API (#124)         :v1_83_nextdns, after v1_83_ha, 2d
     PyPI (pipx) Package Distribution (#125)             :v1_83_pypi, after v1_83_nextdns, 1d
-    Internet Outage Log & Unified ISP Report            :v1_83_outage, after v1_83_pypi, 2d
-    Global Ctrl+K Command Palette                       :v1_83_cmdk, after v1_83_outage, 2d
-    Blink LED Locator & Scheduled Mesh Reboot           :v1_83_blink, after v1_83_cmdk, 2d
+    Internet Outage Log & Unified ISP Report (#163)     :v1_83_outage, after v1_83_pypi, 2d
+    Global Ctrl+K Command Palette (#164)                :v1_83_cmdk, after v1_83_outage, 2d
+    Blink LED Locator & Scheduled Mesh Reboot (#165)    :v1_83_blink, after v1_83_cmdk, 2d
     section v1.8.4 - Desktop Apps, Quick View & Backup
     Windows Native Desktop App (.exe) (#126)            :v1_84_win, after v1_83_blink, 3d
     macOS Native Desktop App (.dmg) (#127)              :v1_84_mac, after v1_84_win, 3d
-    Tray Quick View & CI SHA-256 Checksums              :v1_84_tray, after v1_84_mac, 2d
-    Selective Backup & Restore (JSON Preview)           :v1_84_backup, after v1_84_tray, 2d
+    Tray Quick View & CI SHA-256 Checksums (#166)       :v1_84_tray, after v1_84_mac, 2d
+    Selective Backup & Restore (JSON Preview) (#167)    :v1_84_backup, after v1_84_tray, 2d
     section v1.8.5 - AI Copilot, Updates & Presence
-    Log Doctor & Proactive Knowledge Base Matching      :v1_85_doc, after v1_84_backup, 3d
-    Setup Copilot & Preventive Config Validation        :v1_85_copilot, after v1_85_doc, 2d
-    Optional Conversational LLM / Ollama Module         :v1_85_llm, after v1_85_copilot, 2d
+    Log Doctor & Offline KB Matching (#168)             :v1_85_doc, after v1_84_backup, 3d
+    Setup Copilot & Preventive Config Validation (#169) :v1_85_copilot, after v1_85_doc, 2d
+    Optional Conversational LLM / Ollama Module (#170)  :v1_85_llm, after v1_85_copilot, 2d
     Per-Node Wi-Fi Radio Stats & 24h Graph (#145)       :v1_85_radio, after v1_85_llm, 3d
-    Live eeroOS Update Progress & Firmware History      :v1_85_eeroos, after v1_85_radio, 2d
-    7-Day Presence Timeline & Who's Home Card           :v1_85_presence, after v1_85_eeroos, 2d
+    Live eeroOS Update Progress & History (#171)        :v1_85_eeroos, after v1_85_radio, 2d
+    7-Day Presence Timeline & Who's Home Card (#172)    :v1_85_presence, after v1_85_eeroos, 2d
     section v1.9.0 - Multi-Network Architecture
     Multi-Network Simultaneous Polling & Cache (#114)   :v1_9_multinet, after v1_85_presence, 5d
     section v1.9.1 - Interactive Network Map
-    Interactive Graph View (Zoom, Pan, Signal Links)    :v1_91_map, after v1_9_multinet, 5d
+    Interactive Graph View (#173)                       :v1_91_map, after v1_9_multinet, 5d
     section v1.10.0 - eero Plus & Advanced Wi-Fi/Admin
-    Optional eero Plus Detection & Cloud Features       :v1_10_plus, after v1_91_map, 4d
-    Advanced Wi-Fi, WAN DNS Presets & Network Admins    :v1_10_wifi, after v1_10_plus, 3d
+    Optional eero Plus Detection & Cloud Features (#174):v1_10_plus, after v1_91_map, 4d
+    Advanced Wi-Fi, WAN DNS Presets & Admins (#175)     :v1_10_wifi, after v1_10_plus, 3d
 ```
 
 ---
@@ -1074,7 +1074,7 @@ gantt
 
 ---
 
-### 📦 Release v1.8.1 — Core Multi-Platform Foundations, Notifiche Universali Apprise, Public WAN IP, Homelab Kiosk, Maintenance Mode UI, Guide In-App & Controllo Nativo Impostazioni eero (Discussion #109, Issues #110, #111, #115-#118, #131, #152)
+### 📦 Release v1.8.1 — Core Multi-Platform Foundations, Notifiche Universali Apprise, Public WAN IP, Homelab Kiosk, Maintenance Mode UI, Guide In-App & Controllo Nativo Impostazioni eero (Discussion #109, Issues #110, #111, #115-#118, #131, #135, #152, #159)
 
 > **Obiettivo:** Consolidare le fondamenta multi-piattaforma del core, arricchire il monitoraggio con il vero IP pubblico WAN anche dietro router/doppio NAT, abilitare l'incorporamento in dashboard Homelab (Homarr/Dashy/tablet), introdurre il canale notifiche universale Apprise (100+ destinazioni), la schermata di manutenzione/housekeeping per SQLite e guide integrate passo-passo a misura di utenti non tecnici per ogni funzionalità della dashboard. Completa inoltre il controllo nativo della rete eero direttamente dalla dashboard (SQM, IPv6, UPnP, Band Steering, WPA3, Thread, Local DNS Caching), regolazione luminosità LED (0–100%) e hub unificato per Port Forwarding e prenotazioni DHCP (#152).
 
@@ -1106,7 +1106,7 @@ gantt
   - Overlay visivo animato con messaggio descrittivo localizzato, prevenendo l'impressione di crash o stato offline (Issue #117).
   - Auto-reconnect polling ad alta frequenza su `/api/health` con ripristino istantaneo della dashboard alla conclusione della manutenzione (Issue #117).
 
-#### 6. 📖 Manuali Puntuali & Guide Guidate Step-by-Step per Utenti Non Esperti
+#### 6. 📖 Manuali Puntuali & Guide Guidate Step-by-Step per Utenti Non Esperti (Issue #159)
 - [x] **Guide Step-by-Step Integrate nei Pannelli di Configurazione:**
   - Riquadri richiudibili *"💡 Guida passo-passo"* integrati direttamente nelle schede tecniche di *Impostazioni > Controlli & Ospiti* (Impostazioni rete eero, DNS Sync Pi-hole/AdGuard/Technitium, Notifiche Pushover/Telegram/Discord/Ntfy/Apprise, Home Assistant/MQTT, Regole orarie automatiche e Firewall IPv6), con spiegazioni non tecniche in 3 passaggi tradotte in tutte le 9 lingue.
 - [x] **Tooltip Esplicativi & Pulsanti Help (?) per Ogni Funzione:**
@@ -1141,36 +1141,36 @@ gantt
 
 ---
 
-### 🗄️ Release v1.8.2 — Ecosistema NAS & Proxmox Community, Timer Ospiti, Pause Temporizzate & Quiet Hours (Discussion #109, Issues #119-#122)
+### 🗄️ Release v1.8.2 — Ecosistema NAS & Proxmox Community, Timer Ospiti, Pause Temporizzate & Quiet Hours (Discussion #109, Issues #119-#122, #160-#162)
 
 > **Obiettivo:** Portare Dashboard_EERO nei principali app store e cataloghi homelab dedicati a NAS e virtualizzazione domestica con installazione 1-clic e aggiornamenti trasparenti, affiancati da automazioni rapide ad alto impatto eseguite 24/7 dal `background_poller`.
 
 #### 1. 🐧 Script Ufficiale Proxmox VE Community (Issue #119 — @BaRaD5)
-- [ ] **Integrazione con `community-scripts/ProxmoxVE`:** Pull Request ufficiale con script `ct/eero-dashboard.sh` e `install/eero-dashboard-install.sh` per installazione automatizzata 1-clic di un LXC container Debian 12 minimale con Python 3 e unit `systemd`, con footprint di soli ~60-80 MB di RAM (Issue #119).
+- [x] **Integrazione con `community-scripts/ProxmoxVE`:** Pull Request ufficiale con script `ct/eero-dashboard.sh` e `install/eero-dashboard-install.sh` per installazione automatizzata 1-clic di un LXC container Debian 12 minimale con Python 3 e unit `systemd`, con footprint di soli ~60-80 MB di RAM (Issue #119).
 
 #### 2. 🗄️ Template Ufficiale Unraid Community Applications (Issue #120 — @rvs007)
-- [ ] **Manifesto XML Unraid CA (`unraid/eero-dashboard.xml`):** Template conforme allo schema ufficiale Unraid CA con pre-configurazione WebUI port (`8085`), volume dati persistente `/mnt/user/appdata/eero-dashboard -> /app/data`, icone ufficiali e variabili predefinite per installazione con 1 clic dall'app store *Apps* (Issue #120).
+- [x] **Manifesto XML Unraid CA (`unraid/eero-dashboard.xml`):** Template conforme allo schema ufficiale Unraid CA con pre-configurazione WebUI port (`8085`), volume dati persistente `/mnt/user/appdata/eero-dashboard -> /app/data`, icone ufficiali e variabili predefinite per installazione con 1 clic dall'app store *Apps* (Issue #120).
 
 #### 3. 📦 Synology NAS DSM 7.2+ Container Manager (Issue #121 — @jonmacdonald)
-- [ ] **Deploy & Auto-Update Seamless per Synology NAS:** Template e automazione aggiornamenti one-click per Container Manager di Synology DSM tramite socket Docker `/var/run/docker.sock` o webhook, prevenendo la ricreazione manuale del container (Issue #121).
+- [x] **Deploy & Auto-Update Seamless per Synology NAS:** Template e automazione aggiornamenti one-click per Container Manager di Synology DSM tramite socket Docker `/var/run/docker.sock` o webhook, prevenendo la ricreazione manuale del container (Issue #121).
 
 #### 4. 🐧 Linux Nativo (`systemd` / Raspberry Pi / .deb / .rpm) (Issue #122 — @jpatchMC)
-- [ ] **Script Installer One-Liner (`install.sh`) & Pacchetti `.deb` / `.rpm`:** Installazione automatizzata in `/opt/eero-dashboard` con `.venv` isolato, utente di servizio `eero`, `DATA_DIR=/var/lib/eero-dashboard`, unit `systemd` (`eero-dashboard.service`) con auto-start e log su `journalctl` e workflow di pacchettizzazione nativa Debian/Ubuntu (`.deb`) e Fedora/RHEL/Rocky (`.rpm`) (Issue #122).
+- [x] **Script Installer One-Liner (`install.sh`) & Pacchetti `.deb` / `.rpm`:** Installazione automatizzata in `/opt/eero-dashboard` con `.venv` isolato, utente di servizio `eero`, `DATA_DIR=/var/lib/eero-dashboard`, unit `systemd` (`eero-dashboard.service`) con auto-start e log su `journalctl` e workflow di pacchettizzazione nativa Debian/Ubuntu (`.deb`) e Fedora/RHEL/Rocky (`.rpm`) (Issue #122).
 
-#### 5. Timer Rete Ospiti (Guest Wi-Fi Timer)
-- [ ] **Spegnimento Automatico Persistito su SQLite:** Attivazione rapida della rete ospiti per `1h`, `2h`, `4h`, `8h` oppure fino alle `10:00` del giorno seguente, con countdown visibile nella card Guest Wi-Fi e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
+#### 5. Timer Rete Ospiti (Guest Wi-Fi Timer) (Issue #160)
+- [x] **Spegnimento Automatico Persistito su SQLite:** Attivazione rapida della rete ospiti per `1h`, `2h`, `4h`, `8h`, fino alle `10:00` del giorno seguente o durata personalizzata editabile fino a 7 giorni (Issue #160), con countdown visibile nella card Guest Wi-Fi e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
 
-#### 6. Pausa Temporizzata con Countdown per Dispositivi e Profili
-- [ ] **Pause Rapide con Ripristino Automatico:** Opzioni di pausa per `30m`, `1h`, `2h` o fino alle `07:00` su singoli dispositivi e profili, con timer persistito su SQLite, badge countdown in UI e riattivazione automatica gestita dal poller server-side.
+#### 6. Pausa Temporizzata con Countdown per Dispositivi e Profili (Issue #161)
+- [x] **Pause Rapide con Ripristino Automatico:** Opzioni di pausa per `30m`, `1h`, `2h`, `4h`, `8h`, fino alle `07:00` o durata personalizzata editabile fino a 7 giorni su singoli dispositivi e profili (Issue #161), con timer persistito su SQLite, badge countdown cliccabile in UI e riattivazione automatica gestita dal poller server-side.
 
-#### 7. Quiet Hours, Soppressione Falsi Allarmi Update eeroOS & Cronologia Notifiche In-App
-- [ ] **Fascia Silenziosa Notturna (Quiet Hours):** Configurazione finestra oraria in cui gli avvisi non critici vengono silenziati (con toggle opzionale per lasciare passare solo `WAN down`).
-- [ ] **Soppressione Automatica durante Update eeroOS:** Sospensione temporanea degli alert `node_offline` e `WAN down` mentre la mesh sta installando un aggiornamento firmware eeroOS, evitando falsi allarmi notturni.
-- [ ] **Campanella Cronologia Notifiche (30 Giorni):** Raccolta persistita in SQLite degli ultimi 30 giorni di notifiche (incluse quelle trattenute in Quiet Hours) consultabile da un pannello rapido nell'header.
+#### 7. Quiet Hours, Soppressione Falsi Allarmi Update eeroOS & Cronologia Notifiche In-App (Issue #162)
+- [x] **Fascia Silenziosa Notturna (Quiet Hours):** Configurazione finestra oraria in cui gli avvisi non critici vengono silenziati (con toggle opzionale per lasciare passare solo `WAN down`).
+- [x] **Soppressione Automatica durante Update eeroOS:** Sospensione temporanea degli alert `node_offline` e `WAN down` mentre la mesh sta installando un aggiornamento firmware eeroOS, evitando falsi allarmi notturni.
+- [x] **Campanella Cronologia Notifiche (30 Giorni):** Raccolta persistita in SQLite degli ultimi 30 giorni di notifiche (incluse quelle trattenute in Quiet Hours) consultabile da un pannello rapido nell'header.
 
 ---
 
-### 🏠 Release v1.8.3 — Home Assistant OS Add-on (Ingress), NextDNS Cloud Sync, PyPI, Outage Log, `Ctrl+K` & Blink/Reboot (Discussion #109, Issues #123-#125)
+### 🏠 Release v1.8.3 — Home Assistant OS Add-on (Ingress), NextDNS Cloud Sync, PyPI, Outage Log, `Ctrl+K` & Blink/Reboot (Discussion #109, Issues #123-#125, #163-#165)
 
 > **Obiettivo:** Integrazione nativa in Home Assistant OS con visualizzazione nella barra laterale, sincronizzazione DNS estesa a NextDNS, distribuzione Python standalone e nuovi strumenti operativi per diagnostica ISP e controllo rapido della mesh.
 
@@ -1186,20 +1186,20 @@ gantt
 #### 3. 📦 Pacchetto Standalone PyPI / `pipx` (Issue #125)
 - [ ] **Pubblicazione su PyPI (`pyproject.toml`):** Definizione console script `eero-dashboard` per esecuzione diretta via `pipx install eero-dashboard` con extra opzionale `[apprise]` (Issue #125).
 
-#### 4. Registro Cadute Internet (Outage Log) & Report ISP Unificato
+#### 4. Registro Cadute Internet (Outage Log) & Report ISP Unificato (Issue #163)
 - [ ] **Storico Interruzioni WAN in SQLite:** Registrazione automatica di data/ora inizio, fine e durata di ogni disconnessione Internet rilevata dal `background_poller` 24/7.
 - [ ] **Report Unificato per il Provider:** Unione di Outage Log e storico Speedtest / ISP SLA in una vista consultabile ed esportabile (CSV) per eventuali segnalazioni al provider.
 
-#### 5. Command Palette Globale (`Ctrl+K`)
+#### 5. Command Palette Globale (`Ctrl+K`) (Issue #164)
 - [ ] **Ricerca e Azioni Rapide Unificate:** Estensione dell'attuale scorciatoia `Ctrl+K` in una command palette modale per cercare dispositivi, nodi mesh, profili, pagine e impostazioni, ed eseguire azioni rapide (es. avvio speedtest, cambio tema, pausa rapida dispositivo/profilo).
 
-#### 6. Blink LED ("Trova il mio eero") & Riavvio Programmato Mesh
+#### 6. Blink LED ("Trova il mio eero") & Riavvio Programmato Mesh (Issue #165)
 - [ ] **Identificazione Visiva Nodo ("Trova il mio eero"):** Azione per far lampeggiare il LED di un singolo nodo eero per identificarlo fisicamente in casa.
 - [ ] **Riavvio Programmato della Mesh:** Pianificazione giornaliera o settimanale del riavvio dei nodi mesh con controllo di sicurezza automatico che salta il riavvio se è in corso un aggiornamento firmware eeroOS.
 
 ---
 
-### 🖥️ Release v1.8.4 — Applicazioni Desktop Native Windows & macOS, Tray Quick View & Backup Selettivo (Discussion #109, Issues #126, #127)
+### 🖥️ Release v1.8.4 — Applicazioni Desktop Native Windows & macOS, Tray Quick View & Backup Selettivo (Discussion #109, Issues #126, #127, #166, #167)
 
 > **Obiettivo:** Offrire un'esperienza applicativa desktop standalone con icone nella barra delle applicazioni / menu bar, finestra integrata, verifica integrità SHA-256 e backup/ripristino selettivo della configurazione senza necessità di Docker.
 
@@ -1211,20 +1211,20 @@ gantt
 - [ ] **Menu Bar App + WebKit WebView:** Icona nella barra dei menu superiore di macOS, avvio automatico all'accesso e finestra nativa WebKit con bundle `.app` e pacchetto `.dmg` (Issue #127).
 - [ ] **Universal Binary Apple Silicon & Intel:** Compilazione automatizzata via GitHub Actions (`macos-latest`) per architetture `arm64` e `x86_64` (Issue #127).
 
-#### 3. Tray Quick View & Verifica Integrità SHA-256 in CI
+#### 3. Tray Quick View & Verifica Integrità SHA-256 in CI (Issue #166)
 - [ ] **Finestra Compatta dalla Tray / Menu Bar:** Mini pannello rapido con stato connessione WAN, numero client/nodi online, timer Guest Wi-Fi, pause profili attive e pulsante speedtest rapido senza aprire la finestra principale.
 - [ ] **Checksum SHA-256 Pubblicati Automaticamente:** Generazione e allegato automatico dei file `.sha256` nelle GitHub Releases per tutti i pacchetti desktop, con note chiare per Windows SmartScreen e macOS Gatekeeper.
 
-#### 4. Backup & Restore Selettivo (JSON)
+#### 4. Backup & Restore Selettivo (JSON) (Issue #167)
 - [ ] **Export & Ripristino Selettivo con Anteprima:** Esportazione JSON e ripristino tramite anteprima con caselle di spunta per note dispositivi, profili, prenotazioni DHCP, regole di port forwarding, pianificazioni orarie e preferenze dashboard.
 
 ---
 
-### 🤖 Release v1.8.5 — AI In-App Copilot, Log Doctor, Assistenza alla Configurazione & Statistiche Radio Wi-Fi per Nodo (Issue #145)
+### 🤖 Release v1.8.5 — AI In-App Copilot, Log Doctor, Assistenza alla Configurazione & Statistiche Radio Wi-Fi per Nodo (Issues #145, #168-#172)
 
 > **Obiettivo:** Dotare la dashboard di un assistente AI integrato e leggero per supportare proattivamente gli utenti nell'interpretazione degli errori di log e nella validazione delle configurazioni, affiancato da un sistema avanzato di telemetria e grafici storici a 24 ore per le radio Wi-Fi di ciascun nodo eero per diagnosticare saturazione e disconnessioni IoT senza richiedere abbonamenti aggiuntivi.
 
-#### 1. 🩺 Log Doctor: Diagnosi Proattiva Errori & Warning con 1 Clic
+#### 1. 🩺 Log Doctor: Diagnosi Proattiva Errori & Warning con 1 Clic (Issue #168)
 - [ ] **Rilevamento Intelligente nel Live Log Viewer (`index.html` & `app.js`):**
   - Integrazione di un pulsante contestuale `💡 Come Risolvere` o `🩺 Diagnosi Assistita` accanto a ogni riga di livello `WARNING` o `ERROR` nella console dei log live.
   - Apertura di una modale o cassetto laterale esplicativo che traduce il messaggio tecnico in spiegazioni chiare e comprensibili nella lingua attiva dell'utente.
@@ -1232,14 +1232,14 @@ gantt
   - Motore di matching ad alta precisione in `app/services/ai_assistant.py` basato sui pattern consolidati di `EERO_DASHBOARD_KNOWLEDGE_BASE.md` (es. permessi read-only Pi-hole v6 / `app_sudo`, certificati SSL non verificati, eero Bridge mode 404, rate-limit cloud eero, lock SQLite, token notifiche invalidi, sticky client roaming).
   - Tempo di risposta immediato (< 10 ms), zero allucinazioni e conformità totale alla privacy (nessun dato, IP o credenziale inviato all'esterno).
 
-#### 2. 🛡️ Assistente alla Configurazione Preventivo (Setup Copilot)
+#### 2. 🛡️ Assistente alla Configurazione Preventivo (Setup Copilot) (Issue #169)
 - [ ] **Validazione Guidata nei Moduli Operativi:**
   - Pulsante *"Verifica Configurazione"* nei form complessi (DNS Multi-Engine, Notifiche Telegram/Pushover/Discord/Ntfy, MQTT Home Assistant, Amazon OAuth2 PKCE).
   - Analisi preventiva delle incongruenze (es. App Password Pi-hole vs Web Password, porte occupate, formati webhook errati, token troncati) prima del salvataggio, prevenendo errori a runtime.
 - [ ] **Badge Notifica di Sistema per Errori Silenti:**
   - Segnalatore visivo non invasivo nell'header della dashboard in caso di errori critici in background, con riepilogo in linguaggio naturale e suggerimento della contromisura.
 
-#### 3. 💬 Agente Conversazionale Opzionale (LLM Provider / Ollama Locale)
+#### 3. 💬 Agente Conversazionale Opzionale (LLM Provider / Ollama Locale) (Issue #170)
 - [ ] **Integrazione Opzionale LLM (Gemini API, OpenAI o Ollama):**
   - Modulo opzionale configurabile dall'utente con inserimento facoltativo di API Key (es. Google Gemini Free Tier, OpenAI) o endpoint Ollama homelab locale (`http://localhost:11434`).
   - Chatbot contestuale per domande libere di networking e supporto (es. *"Perché il mio laptop si collega a 2.4 GHz invece che a 5 GHz?"*, *"Come posso ottimizzare il posizionamento dei miei nodi eero?"*).
@@ -1254,11 +1254,11 @@ gantt
 - [ ] **Grafico Interattivo Rolling 24h & Correlazione Diagnostica IoT:**
   - Vista grafica interattiva (Chart.js) a 24 ore per ciascun nodo eero con filtro per banda (`2.4 / 5 / 6 GHz`) per individuare picchi di congestione prolungati e degrado del segnale sui dispositivi IoT, integrata con gli avvisi proattivi di *AI Network Diagnostics* e *Log Doctor* (Issue #145).
 
-#### 5. Avanzamento Live Aggiornamenti eeroOS & Storico Firmware per Nodo
+#### 5. Avanzamento Live Aggiornamenti eeroOS & Storico Firmware per Nodo (Issue #171)
 - [ ] **Monitoraggio Update in Tempo Reale (inclusi Update Notturni):** Tracciamento tramite `background_poller` dello stato di download, riavvio e completamento per ciascun nodo eero, con barra di avanzamento e avviso finale anche su aggiornamenti eseguiti automaticamente di notte.
 - [ ] **Storico Versioni Firmware per Nodo:** Salvataggio su SQLite di data, versione e durata di ogni aggiornamento firmware installato su ciascun nodo mesh.
 
-#### 6. Timeline Presenze 7 Giorni & Mini-Card "Chi è in casa"
+#### 6. Timeline Presenze 7 Giorni & Mini-Card "Chi è in casa" (Issue #172)
 - [ ] **Barra Presenze Ultimi 7 Giorni nel Modale Dispositivo:** Visualizzazione cronologica online/offline degli ultimi 7 giorni basata sullo storico già raccolto dal poller nel database SQLite.
 - [ ] **Mini-Card "Chi è in casa" in Panoramica:** Selettore rapido per monitorare lo stato di presenza in rete di 3–5 smartphone scelti dall'utente direttamente dalla schermata Panoramica.
 
@@ -1277,7 +1277,7 @@ gantt
 
 ---
 
-### Release v1.9.1 — Mappa Interattiva della Rete (Graph View)
+### Release v1.9.1 — Mappa Interattiva della Rete (Graph View) (Issue #173)
 
 > **Obiettivo:** Offrire una vista topologica grafica interattiva dell'intera mesh eero e dei dispositivi collegati, complementare alle card della Topologia Mesh esistente.
 
@@ -1288,15 +1288,15 @@ gantt
 
 ---
 
-### Release v1.10.0 — Supporto Opzionale eero Plus & Gestione Avanzata Wi-Fi/Admin
+### Release v1.10.0 — Supporto Opzionale eero Plus & Gestione Avanzata Wi-Fi/Admin (Issues #174, #175)
 
 > **Obiettivo:** Integrare in modo trasparente le funzionalità cloud aggiuntive per chi dispone di abbonamento eero Plus e completare i controlli avanzati di rete Wi-Fi e amministrazione sugli endpoint cloud verificati.
 
-#### 1. Supporto Opzionale Funzioni eero Plus
+#### 1. Supporto Opzionale Funzioni eero Plus (Issue #174)
 - [ ] **Rilevamento Automatico Abbonamento:** Attivazione dinamica dei moduli eero Plus solo sugli account con piano attivo (restano nascosti in modo pulito per tutti gli altri utenti).
 - [ ] **Filtri Contenuti, Ad/Threat Blocking & Consumi Cloud:** Controllo filtri contenuti per profilo, blocco pubblicità/minacce, visualizzazione storico consumi cloud e soglie di avviso dati giornaliere/mensili.
 
-#### 2. Gestione Avanzata Wi-Fi, Preset DNS WAN & Admin di Rete
+#### 2. Gestione Avanzata Wi-Fi, Preset DNS WAN & Admin di Rete (Issue #175)
 - [ ] **Editor SSID / Password Wi-Fi con Indicatore Robustezza:** Modifica guidata di nome rete e password con verifica robustezza (solo sugli endpoint cloud verificati).
 - [ ] **Preset DNS Rapidi Lato WAN:** Pulsanti rapidi per Cloudflare, Google e Quad9 durante la configurazione DNS WAN.
 - [ ] **Gestione Amministratori di Rete:** Consultazione e gestione degli amministratori abilitati sulla rete eero in modo sicuro e limitato agli endpoint cloud supportati.
