@@ -31,5 +31,7 @@
   "target_profile_not_found": "Doelprofiel '{profile_id}' niet gevonden.",
   "no_network_selected": "Geen netwerk geselecteerd",
   "node_name_fallback": "griezelig knooppunt",
-  "device_name_fallback": "Apparaat"
+  "device_name_fallback": "Apparaat",
+  "device_pause_not_confirmed": "{url}: eero antwoordde OK maar heeft de pauze niet toegepast",
+  "device_pause_failed": "eero heeft de pauze voor dit apparaat niet bevestigd. Er is niets gewijzigd. Details: {error}"
 }

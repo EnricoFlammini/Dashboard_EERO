@@ -31,5 +31,7 @@
   "target_profile_not_found": "Target profile '{profile_id}' not found.",
   "no_network_selected": "No network selected",
   "node_name_fallback": "eero node",
-  "device_name_fallback": "Device"
+  "device_name_fallback": "Device",
+  "device_pause_not_confirmed": "{url}: eero answered OK but did not apply the pause change",
+  "device_pause_failed": "eero did not confirm the pause change for this device. Nothing was changed. Details: {error}"
 }

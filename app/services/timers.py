@@ -286,7 +286,10 @@ class TimedActionService:
 
                 elif action_type == "device_unpause":
                     dev_id = str(meta.get("device_id") or target_id)
-                    await eero_client.update_device(device_id=dev_id, paused=False)
+                    res = await eero_client.update_device(device_id=dev_id, paused=False)
+                    if isinstance(res, dict) and res.get("pause_confirmed") is False:
+                        # Il timer resta in coda e viene riprovato al prossimo ciclo.
+                        raise RuntimeError(res.get("last_error") or "eero did not confirm the resume")
                     await db_service.delete_timed_action(action_key)
                     # Patch cached device immediately
                     target_mac = str(meta.get("mac") or "").strip().lower()
