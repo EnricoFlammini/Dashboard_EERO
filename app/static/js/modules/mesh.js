@@ -46,8 +46,69 @@ serialClaimForm: {
       is_active: true
     },
 
-getEeroProductImage(node) {
-      if (!node || node.is_echo_node) return null;
+    getAmazonProductImage(item) {
+      if (!item || typeof item !== 'object') return null;
+      const mfg = String(item.manufacturer || '').toLowerCase();
+      const model = [item.model_name, item.model, item.product_name, item.device_type]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      const names = [item.reported_hostname, item.hostname, item.nickname, item.custom_name, item.name]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      const combined = `${model} ${names}`.trim();
+
+      const explicitAmazonKeyword = [
+        'echo dot', 'echo pop', 'echo spot', 'echo show', 'echo studio',
+        'echo plus', 'echo hub', 'echo sub', 'amazon echo',
+        'fire tv', 'firetv', 'fire stick', 'firestick', 'fire_tv', 'firecube',
+        'fire tablet', 'fire hd', 'fire max', 'kindle',
+        'ring doorbell', 'ring camera', 'ring chime',
+        'ring stick up', 'ring spotlight', 'ring floodlight',
+        'blink camera', 'blink mini', 'blink outdoor', 'blink indoor', 'blink doorbell'
+      ].some(kw => combined.includes(kw));
+
+      const isAmazonVendor = (
+        item.is_echo_node
+        || item.is_proxied_node
+        || mfg.includes('amazon')
+        || mfg.includes('ring')
+        || mfg.includes('blink')
+        || explicitAmazonKeyword
+      );
+      if (!isAmazonVendor) return null;
+
+      if (combined.includes('fire tv cube') || combined.includes('firecube')) return '/static/img/products/fire-tv-cube.png';
+      if (combined.includes('fire tv') || combined.includes('firetv') || combined.includes('fire stick') || combined.includes('firestick') || combined.includes('fire_tv')) return '/static/img/products/fire-tv-stick.png';
+      if (combined.includes('fire tablet') || combined.includes('fire hd') || combined.includes('fire max')) return '/static/img/products/fire-tablet.png';
+      if (combined.includes('kindle')) return '/static/img/products/kindle.png';
+      if (
+        mfg.includes('ring')
+        || mfg.includes('blink')
+        || [
+          'ring doorbell', 'ring camera', 'ring chime',
+          'ring stick up', 'ring spotlight', 'ring floodlight',
+          'blink camera', 'blink mini', 'blink outdoor', 'blink indoor', 'blink doorbell'
+        ].some(kw => combined.includes(kw))
+      ) return '/static/img/products/ring-camera.png';
+      if (combined.includes('echo show') || combined.includes('echo hub')) return '/static/img/products/echo-show.png';
+      if (combined.includes('echo studio') || combined.includes('echo plus') || combined.includes('echo sub')) return '/static/img/products/echo-studio.png';
+      if (combined.includes('echo pop')) return '/static/img/products/echo-pop.png';
+      if (combined.includes('echo spot')) return '/static/img/products/echo-spot.png';
+      if (combined.includes('echo dot')) {
+        if (/\b(1st|2nd|3rd|first|second|third)\s*gen(?:eration)?\b|\bgen\s*[123]\b|\bdot\s*[123]\b|\b(1ª|2ª|3ª)\s*gen\b/.test(combined)) {
+          return '/static/img/products/echo-dot-gen3.png';
+        }
+        return '/static/img/products/echo-dot.png';
+      }
+      if (combined.includes('echo') || combined.includes('alexa') || item.is_echo_node) {
+        return '/static/img/products/echo-4th-gen.png';
+      }
+      return null;
+    },
+
+    getEeroProductImage(node) {
+      if (!node) return null;
+      if (node.is_echo_node) {
+        return this.getAmazonProductImage(node) || '/static/img/products/echo-dot.png';
+      }
       const codes = {
         A01: 'eero-gen1',
         B01: 'eero-pro',

@@ -4,7 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.1 Build 6] - In sviluppo
+## [1.8.1 Build 7] - In sviluppo
+### Immagini Prodotto Studio per Tutti i Dispositivi Amazon Riconoscibili (Issue #135)
+* **12 nuovi render PNG trasparenti RGBA (`app/static/img/products/`):** Aggiunte le immagini studio trasparenti per `echo-dot` (4ª/5ª gen), `echo-dot-gen3`, `echo-4th-gen`, `echo-pop`, `echo-spot`, `echo-show`, `echo-studio`, `fire-tv-stick`, `fire-tv-cube`, `kindle`, `fire-tablet` e `ring-camera`, compatibili con tema chiaro e scuro.
+* **Propagazione `model_name` & resolver UI (`app/services/poller.py`, `app/static/js/modules/mesh.js`, `devices_section.html`, `device_modal.html`, `tests/test_issue_135_echo_nodes.py`):** I nodi virtuali *eero Built-in* ora conservano il `model_name`/`manufacturer` reale (es. `Echo Dot (5th Gen)`), `getAmazonProductImage()` e `getEeroProductImage()` risolvono le immagini reali in Topologia Mesh (Basic/Advanced), tabella/card Dispositivi (desktop e mobile) e header della modale dispositivo, con test asset PNG + harness Node. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b7`.
+
 ### Filtro Compatibilità per Extender `eero Built-in` (Issue #135)
 * **Validazione dispositivi compatibili (`app/services/eero/devices.py`, `app/services/poller.py`, `app/routers/devices.py`, `app/static/js/modules/devices.js`, `app/templates/modals/device_modal.html`, 9 lingue):** Aggiunto `is_echo_builtin_eligible()` (`echo_builtin_eligible`) che abilita il toggle *Extender eero Built-in* solo sui dispositivi Amazon Echo supportati (escludendo smartphone, TV, PC, elettrodomestici, Fire TV, Kindle, Ring, Echo Show/Studio/Plus e modelli Echo 1ª–3ª gen). La disattivazione (`false`) resta sempre consentita per pulire toggle precedenti, e l'API rifiuta l'attivazione su dispositivi non compatibili con HTTP `400`. Aggiornate descrizione e nota esplicativa in tutte e 9 le lingue. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b6`.
 

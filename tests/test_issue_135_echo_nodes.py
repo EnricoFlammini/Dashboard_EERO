@@ -428,6 +428,109 @@ class TestIssue135EchoNodes(unittest.TestCase):
             background_poller.cached_devices = orig_devices
             background_poller.cached_eeros = orig_eeros
 
+    def test_echo_builtin_propagates_real_model_name(self):
+        base_eeros = [{"id": "gw1", "name": "Soggiorno", "is_gateway": True, "status": "online"}]
+        devices = [
+            {
+                "id": "689fd43a6020",
+                "mac": "68:9f:d4:3a:60:20",
+                "hostname": "689fd43a6020",
+                "custom_name": "Eco Dot",
+                "manufacturer": "Amazon Technologies Inc.",
+                "model_name": "Echo Dot (5th Gen)",
+                "ip": "192.168.4.38",
+                "connected": True,
+                "is_echo_builtin": True,
+            }
+        ]
+        res = BackgroundPoller.reconcile_echo_extender_nodes(base_eeros, devices, {}, {})
+        echo_node = next(n for n in res if n.get("is_echo_node"))
+        self.assertEqual(echo_node["model"], "Echo Dot (5th Gen)")
+        self.assertEqual(echo_node["model_name"], "Echo Dot (5th Gen)")
+        self.assertEqual(echo_node["manufacturer"], "Amazon Technologies Inc.")
+
+    def test_amazon_product_images_assets_and_js_resolver(self):
+        import re
+        import shutil
+        import subprocess
+        from pathlib import Path
+        from PIL import Image
+
+        expected_slugs = [
+            "echo-dot",
+            "echo-dot-gen3",
+            "echo-4th-gen",
+            "echo-pop",
+            "echo-spot",
+            "echo-show",
+            "echo-studio",
+            "fire-tv-stick",
+            "fire-tv-cube",
+            "kindle",
+            "fire-tablet",
+            "ring-camera",
+        ]
+        img_dir = Path("app/static/img/products")
+        for slug in expected_slugs:
+            p = img_dir / f"{slug}.png"
+            self.assertTrue(p.exists(), f"Missing Amazon product PNG: {p}")
+            im = Image.open(p)
+            self.assertEqual(im.mode, "RGBA", f"{p} must be RGBA")
+            alpha_min, _ = im.getchannel("A").getextrema()
+            self.assertEqual(alpha_min, 0, f"{p} must have transparent background pixels")
+
+        if shutil.which("node") is None:
+            self.fail("node is required to test getAmazonProductImage / getEeroProductImage")
+
+        mesh_src = Path("app/static/js/modules/mesh.js").read_text(encoding="utf-8")
+        m_amz = re.search(r"(getAmazonProductImage\(item\)\s*\{.*?\n    \}),\s*\n\s*getEeroProductImage", mesh_src, re.DOTALL)
+        m_eero = re.search(r"(getEeroProductImage\(node\)\s*\{.*?\n    \}),", mesh_src, re.DOTALL)
+        self.assertIsNotNone(m_amz, "getAmazonProductImage not found in mesh.js")
+        self.assertIsNotNone(m_eero, "getEeroProductImage not found in mesh.js")
+
+        js = f"""
+const assert = require('assert');
+const obj = {{
+  {m_amz.group(1)},
+  {m_eero.group(1)}
+}};
+const cases = [
+  [{{ manufacturer: 'Amazon Technologies Inc.', model_name: 'Echo Dot (5th Gen)', hostname: '689fd43a6020' }}, '/static/img/products/echo-dot.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Echo Dot (3rd Gen)' }}, '/static/img/products/echo-dot-gen3.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Echo (4th Gen)' }}, '/static/img/products/echo-4th-gen.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Echo Pop' }}, '/static/img/products/echo-pop.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Echo Spot' }}, '/static/img/products/echo-spot.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Echo Show 8' }}, '/static/img/products/echo-show.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Echo Studio' }}, '/static/img/products/echo-studio.png'],
+  [{{ manufacturer: 'Amazon', hostname: 'Fire TV Stick 4K Sala' }}, '/static/img/products/fire-tv-stick.png'],
+  [{{ manufacturer: 'Amazon', hostname: 'FireTV Bedroom' }}, '/static/img/products/fire-tv-stick.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Fire TV Cube' }}, '/static/img/products/fire-tv-cube.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Kindle Paperwhite' }}, '/static/img/products/kindle.png'],
+  [{{ manufacturer: 'Amazon', model_name: 'Fire HD 10' }}, '/static/img/products/fire-tablet.png'],
+  [{{ manufacturer: 'Ring', model_name: 'Video Doorbell' }}, '/static/img/products/ring-camera.png'],
+  [{{ manufacturer: '', hostname: 'Blink Mini Kitchen' }}, '/static/img/products/ring-camera.png'],
+  [{{ manufacturer: '', hostname: 'Ring Floodlight Cam' }}, '/static/img/products/ring-camera.png'],
+  [{{ manufacturer: 'Samsung', model_name: 'Galaxy A54', hostname: 'A54-Enrico' }}, null],
+  [{{ manufacturer: 'Synology', model_name: 'DS920+', hostname: 'Home NAS' }}, null],
+  [{{ manufacturer: 'Tuya', hostname: 'Deumidificatore' }}, null],
+];
+for (const [dev, expected] of cases) {{
+  assert.strictEqual(obj.getAmazonProductImage(dev), expected, JSON.stringify(dev));
+}}
+assert.strictEqual(
+  obj.getEeroProductImage({{ is_echo_node: true, model: 'Echo Dot (5th Gen)', manufacturer: 'Amazon Technologies Inc.' }}),
+  '/static/img/products/echo-dot.png'
+);
+assert.strictEqual(
+  obj.getEeroProductImage({{ is_echo_node: true, model: 'Amazon Echo (eero Built-in)' }}),
+  '/static/img/products/echo-4th-gen.png'
+);
+console.log('AMAZON_IMAGES_OK');
+"""
+        proc = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"node failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("AMAZON_IMAGES_OK", proc.stdout)
+
 
 
 class TestIssue135FrontendMethodCalls(unittest.TestCase):

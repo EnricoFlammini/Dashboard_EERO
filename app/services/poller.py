@@ -1750,12 +1750,15 @@ class BackgroundPoller:
                 if has_proxied_match and not dev.get("custom_name"):
                     continue
                 if d_name_low not in virtual_echo_specs:
+                    real_model = str(dev.get("model_name") or dev.get("model") or "").strip()
                     _upsert_echo_spec(d_name_low, {
                         "name": d_name,
                         "id": str(dev.get("id") or dev.get("serial") or dev.get("mac") or ""),
                         "ip": str(dev.get("ip") or ""),
                         "mac": str(dev.get("mac") or ""),
-                        "model": str(dev.get("model") or "Amazon Echo (eero Built-in)"),
+                        "model": real_model or "Amazon Echo (eero Built-in)",
+                        "model_name": real_model,
+                        "manufacturer": str(dev.get("manufacturer") or ""),
                         "status": "online" if dev.get("connected") else "offline",
                     })
                 elif dev.get("connected"):
@@ -1770,7 +1773,14 @@ class BackgroundPoller:
             node_ip = spec.get("ip") or (str(echo_dev.get("ip") or "") if echo_dev else "")
             node_mac = spec.get("mac") or (str(echo_dev.get("mac") or "") if echo_dev else "")
             node_mac_clean = _norm_mac(node_mac)
-            node_model = spec.get("model") or (str(echo_dev.get("model") or "") if echo_dev else "") or "Amazon Echo (eero Built-in)"
+            dev_model = str((echo_dev.get("model_name") or echo_dev.get("model") or "") if echo_dev else "").strip()
+            spec_model = str(spec.get("model") or "").strip()
+            if spec_model and spec_model.lower() != "amazon echo (eero built-in)":
+                node_model = spec_model
+            else:
+                node_model = dev_model or spec_model or "Amazon Echo (eero Built-in)"
+            node_model_name = dev_model or str(spec.get("model_name") or "").strip()
+            node_manufacturer = str((echo_dev.get("manufacturer") if echo_dev else "") or spec.get("manufacturer") or "").strip()
 
             # Hard deduplication guard: evita chiavi duplicate in x-for (Alpine.js)
             if (
@@ -1820,6 +1830,8 @@ class BackgroundPoller:
                 "name": spec["name"],
                 "location": spec["name"],
                 "model": node_model,
+                "model_name": node_model_name,
+                "manufacturer": node_manufacturer,
                 "ip": node_ip,
                 "mac_address": node_mac,
                 "status": spec["status"],
