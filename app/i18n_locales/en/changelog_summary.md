@@ -2,6 +2,10 @@
 
 Below is a summary of the main release highlights. The complete changelog with all technical details is available on GitHub.
 
+## v1.8.2
+* **Guest Wi-Fi Timer, Timed Pauses, Quiet Hours & 30-Day Notification History:** Added persistent Guest Wi-Fi auto-off timers (`1h/2h/4h/8h/10:00`), timed pauses with countdown for devices and profiles (`30m/1h/2h/07:00`), configurable quiet hours (with optional WAN-down bypass), alert hold during eeroOS updates, and a 30-day notification history bell in the header (9 languages).
+* **NAS, Proxmox VE & Native Linux Ecosystem (Issues #119–#122):** Added `community-scripts/ProxmoxVE` LXC scripts (`deploy/proxmox/`), official Unraid Community Applications XML template (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` with optional Watchtower HTTP API sidecar guide for Synology DSM 7.2+ (`deploy/synology/`), native Linux `systemd` installer (`install.sh` / `uninstall.sh`), and `.deb` / `.rpm` packaging scripts (`deploy/linux/`).
+
 ## v1.8.1
 * **Step-by-Step In-App Guides & 17-Chapter Manual (9 Languages):** Added collapsible 3-step plain-language guides inside the Native Settings, DNS Sync, Notifications (Pushover/Telegram/Discord/Ntfy/Apprise), MQTT, Schedules, and IPv6 Firewall cards, added Manual Chapter 17 (`17_kiosk-profiles-settings.md`), and appended quick checklists to chapters `03`, `04`, `07`, and `12`.
 * **LED Brightness (0–100%) & Dedicated Profiles Management View (Issue #152):** Added per-node and global LED brightness sliders (`PUT /api/network/eeros/{id}/led-brightness`, `PUT /api/network/leds/brightness`) plus a dedicated `/profiles` view with search, inline create/rename, one-click pause/resume (`POST /api/profiles/{id}/pause`), and bulk device assignment across 9 languages.

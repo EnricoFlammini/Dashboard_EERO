@@ -129,7 +129,16 @@
     "switch_network_title": "Alternar rede eero ativa",
     "available_networks": "Redes Disponíveis",
     "logout_title": "Sair",
-    "switch_language_title": "Alterar idioma"
+    "switch_language_title": "Alterar idioma",
+    "alerts_title": "Notificações",
+    "alerts_subtitle": "Histórico dos últimos 30 dias",
+    "alerts_mark_read": "Marcar lidas",
+    "alerts_clear": "Limpar",
+    "alerts_cleared": "Histórico de notificações limpo.",
+    "alerts_empty": "Sem notificações nos últimos 30 dias.",
+    "alerts_status_sent": "Enviada",
+    "alerts_status_quiet": "Silêncio",
+    "alerts_status_update": "Atualização"
   },
   "dashboard": {
     "health_score": "Pontuação de integridade da rede",
@@ -803,7 +812,13 @@
     "hub_delete": "Excluir regra",
     "hub_confirm_forward": "Excluir o encaminhamento de porta \"{name}\"?",
     "hub_confirm_reservation": "Remover a reserva DHCP de \"{name}\"?",
-    "hub_add_hint": "Para adicionar uma regra, abra um dispositivo e use a aba Encaminhamentos ou IP estático."
+    "hub_add_hint": "Para adicionar uma regra, abra um dispositivo e use a aba Encaminhamentos ou IP estático.",
+    "quiet_hours_title": "Horas de silêncio e proteção de atualização eeroOS",
+    "quiet_hours_enable": "Ativar horas de silêncio (silenciar alertas externos)",
+    "quiet_hours_start": "Início",
+    "quiet_hours_end": "Fim",
+    "quiet_hours_allow_wan_down": "Permitir alertas de queda WAN / cloud nas horas de silêncio",
+    "suppress_update_alerts": "Reter alertas de nó offline durante atualizações eeroOS"
   },
   "manual": {
     "title": "Manual do usuário e guia interativo",
@@ -1932,5 +1947,29 @@
     "ipv6_s1": "Selecione o dispositivo destino (MAC/IP).",
     "ipv6_s2": "Indique protocolo (TCP/UDP) e portas.",
     "ipv6_s3": "Guarde e confirme na lista acima (requer IPv6 ativo, não modo bridge)."
+  },
+  "timers": {
+    "guest_title": "Temporizador Wi-Fi Convidados",
+    "guest_label": "Desligamento automático",
+    "guest_set_toast": "A rede de convidados será desligada em {remaining}.",
+    "timer_cleared_toast": "Temporizador cancelado.",
+    "countdown_badge": "Expira em {remaining}",
+    "until_10am": "Até às 10:00",
+    "until_7am": "Até às 07:00",
+    "cancel": "Cancelar",
+    "device_pause_title": "Pausa de Internet",
+    "pause_now": "Pausar agora",
+    "resume_now": "Retomar agora",
+    "device_paused_toast": "{name} pausado.",
+    "device_paused_until_toast": "{name} pausado por {remaining}.",
+    "device_resumed_toast": "{name} retomado.",
+    "profile_paused_until_toast": "Perfil {name} pausado por {remaining}.",
+    "timed_pause_label": "Pausa temporizada",
+    "timed_pause_short": "Timer...",
+    "custom_option": "Personalizado...",
+    "custom_apply": "Aplicar",
+    "unit_hours": "horas",
+    "unit_minutes": "min",
+    "invalid_custom_duration": "Introduza uma duração entre 1 minuto e 7 dias (168 horas)."
   }
 }

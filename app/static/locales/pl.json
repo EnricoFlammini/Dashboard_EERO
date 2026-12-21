@@ -129,7 +129,16 @@
     "switch_network_title": "Przełącz aktywną sieć eero",
     "available_networks": "Dostępne sieci",
     "logout_title": "Wyloguj się",
-    "switch_language_title": "Zmień język"
+    "switch_language_title": "Zmień język",
+    "alerts_title": "Powiadomienia",
+    "alerts_subtitle": "Historia z ostatnich 30 dni",
+    "alerts_mark_read": "Przeczytane",
+    "alerts_clear": "Wyczyść",
+    "alerts_cleared": "Historia powiadomień wyczyszczona.",
+    "alerts_empty": "Brak powiadomień w ostatnich 30 dniach.",
+    "alerts_status_sent": "Wysłane",
+    "alerts_status_quiet": "Cisza nocna",
+    "alerts_status_update": "Aktualizacja"
   },
   "dashboard": {
     "health_score": "Wynik kondycji sieci",
@@ -803,7 +812,13 @@
     "hub_delete": "Usuń regułę",
     "hub_confirm_forward": "Usunąć przekierowanie portu „{name}”?",
     "hub_confirm_reservation": "Usunąć rezerwację DHCP dla „{name}”?",
-    "hub_add_hint": "Aby dodać regułę, otwórz urządzenie i użyj karty Przekierowania lub Statyczny IP."
+    "hub_add_hint": "Aby dodać regułę, otwórz urządzenie i użyj karty Przekierowania lub Statyczny IP.",
+    "quiet_hours_title": "Cisza nocna i ochrona aktualizacji eeroOS",
+    "quiet_hours_enable": "Włącz ciszę nocną (wycisz powiadomienia zewnętrzne)",
+    "quiet_hours_start": "Początek",
+    "quiet_hours_end": "Koniec",
+    "quiet_hours_allow_wan_down": "Wysyłaj alerty awarii WAN / chmury nawet w ciszy nocnej",
+    "suppress_update_alerts": "Wstrzymaj alerty offline podczas aktualizacji eeroOS"
   },
   "manual": {
     "title": "Podręcznik użytkownika i przewodnik interaktywny",
@@ -1932,5 +1947,29 @@
     "ipv6_s1": "Wybierz urządzenie docelowe (MAC/IP).",
     "ipv6_s2": "Podaj protokół (TCP/UDP) i porty.",
     "ipv6_s3": "Zapisz i sprawdź na liście powyżej (wymaga IPv6, bez trybu bridge)."
+  },
+  "timers": {
+    "guest_title": "Timer Wi-Fi dla gości",
+    "guest_label": "Automatyczne wyłączenie",
+    "guest_set_toast": "Sieć dla gości wyłączy się automatycznie za {remaining}.",
+    "timer_cleared_toast": "Timer anulowany.",
+    "countdown_badge": "Wygasa za {remaining}",
+    "until_10am": "Do 10:00",
+    "until_7am": "Do 07:00",
+    "cancel": "Anuluj",
+    "device_pause_title": "Pauza Internetu",
+    "pause_now": "Wstrzymaj teraz",
+    "resume_now": "Wznów teraz",
+    "device_paused_toast": "{name} wstrzymano.",
+    "device_paused_until_toast": "{name} wstrzymano na {remaining}.",
+    "device_resumed_toast": "{name} wznowiono.",
+    "profile_paused_until_toast": "Profil {name} wstrzymano na {remaining}.",
+    "timed_pause_label": "Pauza czasowa",
+    "timed_pause_short": "Timer...",
+    "custom_option": "Własny...",
+    "custom_apply": "Zastosuj",
+    "unit_hours": "godz.",
+    "unit_minutes": "min",
+    "invalid_custom_duration": "Wprowadź czas trwania od 1 minuty do 7 dni (168 godzin)."
   }
 }

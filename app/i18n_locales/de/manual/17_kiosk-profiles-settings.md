@@ -18,3 +18,8 @@ Nutze `/kiosk?compact=1&refresh=15&theme=dark` für Wandtablets oder iFrames. Be
 
 ### 5. Multiplattform-Updates
 Die Seite **Updates** zeigt die erkannte Laufzeitumgebung, `DATA_DIR` und den passenden Update-Befehl.
+### 6. Gäste-WLAN-Timer, Zeitgesteuerte Pausen, Ruhezeiten & Verlauf (v1.8.2)
+1. **Gäste-WLAN-Timer:** Aktiviere unter **Einstellungen > Steuerung & Gäste** das Gäste-WLAN für `1h`, `2h`, `4h`, `8h` oder **Bis 10:00**. Der Timer wird in SQLite gespeichert und serverseitig automatisch beendet.
+2. **Zeitgesteuerte Pausen (Geräte & Profile):** Pausiere ein Gerät oder Profil (`/profiles`) für `30m`, `1h`, `2h` oder **Bis 07:00** mit automatischer Wiederaufnahme.
+3. **Ruhezeiten & eeroOS-Update-Schutz:** Konfiguriere unter **Einstellungen > Steuerung & Gäste > Benachrichtigungen** die Ruhezeiten (optional mit Ausnahme für WAN-/Cloud-Ausfälle) sowie die Unterdrückung von Fehlalarmen während eeroOS-Updates.
+4. **Benachrichtigungsglocke (30 Tage):** Klicke oben auf das Glockensymbol, um den 30-Tage-Verlauf samt Zustellstatus zu prüfen, als gelesen zu markieren oder zu leeren (Admin).

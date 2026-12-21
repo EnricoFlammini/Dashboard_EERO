@@ -18,3 +18,8 @@ Gebruik `/kiosk?compact=1&refresh=15&theme=dark` voor wandtablets of iframes. Me
 
 ### 5. Multiplatform-updates
 De pagina **Updates** toont de gedetecteerde runtime, `DATA_DIR` en het bijbehorende updatecommando.
+### 6. Gast-wifi-timer, Tijdelijke Pauzes, Stille Uren & Geschiedenis (v1.8.2)
+1. **Gast-wifi-timer:** Schakel onder **Instellingen > Beheer & Gasten** gast-wifi in voor `1h`, `2h`, `4h`, `8h` of **Tot 10:00**. De timer wordt opgeslagen in SQLite en automatisch door de server uitgeschakeld.
+2. **Tijdelijke Pauzes (Apparaten & Profielen):** Pauzeer een apparaat of profiel (`/profiles`) voor `30m`, `1h`, `2h` of **Tot 07:00** met automatisch hervatten.
+3. **Stille Uren & eeroOS-updatebeveiliging:** Stel onder **Instellingen > Beheer & Gasten > Meldingen** stille uren in (optioneel WAN-/cloudstoringen doorlaten) en het vasthouden van meldingen tijdens eeroOS-updates.
+4. **Meldingsbel (30 dagen):** Klik op het belicoon in de balk om meldingen van de laatste 30 dagen en hun status te bekijken, als gelezen te markeren of te wissen (Admin).

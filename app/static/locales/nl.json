@@ -129,7 +129,16 @@
     "switch_network_title": "Schakel over naar actief griezelnetwerk",
     "available_networks": "Beschikbare netwerken",
     "logout_title": "Uitloggen",
-    "switch_language_title": "Taal wijzigen"
+    "switch_language_title": "Taal wijzigen",
+    "alerts_title": "Meldingen",
+    "alerts_subtitle": "Geschiedenis van de laatste 30 dagen",
+    "alerts_mark_read": "Gelezen",
+    "alerts_clear": "Wissen",
+    "alerts_cleared": "Meldingsgeschiedenis gewist.",
+    "alerts_empty": "Geen meldingen in de laatste 30 dagen.",
+    "alerts_status_sent": "Verzonden",
+    "alerts_status_quiet": "Stille uren",
+    "alerts_status_update": "Updatepauze"
   },
   "dashboard": {
     "health_score": "Netwerkstatusscore",
@@ -803,7 +812,13 @@
     "hub_delete": "Regel verwijderen",
     "hub_confirm_forward": "Poortdoorsturen \"{name}\" verwijderen?",
     "hub_confirm_reservation": "DHCP-reservering voor \"{name}\" verwijderen?",
-    "hub_add_hint": "Om een regel toe te voegen, open je een apparaat en gebruik je het tabblad Doorsturen of Statisch IP."
+    "hub_add_hint": "Om een regel toe te voegen, open je een apparaat en gebruik je het tabblad Doorsturen of Statisch IP.",
+    "quiet_hours_title": "Stille uren & eeroOS-updatebeveiliging",
+    "quiet_hours_enable": "Stille uren inschakelen (externe meldingen dempen)",
+    "quiet_hours_start": "Begintijd",
+    "quiet_hours_end": "Eindtijd",
+    "quiet_hours_allow_wan_down": "WAN-/cloudstoringen toch melden tijdens stille uren",
+    "suppress_update_alerts": "Offline-/storingsmeldingen pauzeren tijdens eeroOS-updates"
   },
   "manual": {
     "title": "Gebruikershandleiding en interactieve gids",
@@ -1932,5 +1947,29 @@
     "ipv6_s1": "Selecteer het doelapparaat (MAC/IP).",
     "ipv6_s2": "Vul protocol (TCP/UDP) en poorten in.",
     "ipv6_s3": "Sla op en controleer de lijst hierboven (IPv6 vereist, geen bridge-modus)."
+  },
+  "timers": {
+    "guest_title": "Gast-wifi-timer",
+    "guest_label": "Automatisch uitschakelen",
+    "guest_set_toast": "Gast-wifi wordt automatisch uitgeschakeld over {remaining}.",
+    "timer_cleared_toast": "Timer geannuleerd.",
+    "countdown_badge": "Verloopt over {remaining}",
+    "until_10am": "Tot 10:00",
+    "until_7am": "Tot 07:00",
+    "cancel": "Annuleren",
+    "device_pause_title": "Internetpauze",
+    "pause_now": "Nu pauzeren",
+    "resume_now": "Nu hervatten",
+    "device_paused_toast": "{name} gepauzeerd.",
+    "device_paused_until_toast": "{name} gepauzeerd voor {remaining}.",
+    "device_resumed_toast": "{name} hervat.",
+    "profile_paused_until_toast": "Profiel {name} gepauzeerd voor {remaining}.",
+    "timed_pause_label": "Tijdelijke pauze",
+    "timed_pause_short": "Timer...",
+    "custom_option": "Aangepast...",
+    "custom_apply": "Toepassen",
+    "unit_hours": "uur",
+    "unit_minutes": "min",
+    "invalid_custom_duration": "Voer een duur in tussen 1 minuut en 7 dagen (168 uur)."
   }
 }

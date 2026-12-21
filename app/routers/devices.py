@@ -130,11 +130,31 @@ async def list_devices(
     elif sort_by == "first_seen_asc":
         filtered.sort(key=lambda x: str(x.get("first_seen") or ""))
 
+    # Arricchimento pause temporizzate persistenti (v1.8.2 Build 2)
+    try:
+        from app.services.timers import timed_action_service
+        active_timers = await timed_action_service.list_active_timers()
+        dev_timers = active_timers.get("devices") or {}
+    except Exception:
+        dev_timers = {}
+
+    enriched = []
+    for d in filtered:
+        mac_k = str(d.get("mac") or d.get("mac_address") or "").strip().lower()
+        id_k = str(d.get("id") or "").strip().lower()
+        timer = dev_timers.get(mac_k) or dev_timers.get(id_k)
+        if timer or "pause_timer" in d:
+            item = dict(d)
+            item["pause_timer"] = timer
+            enriched.append(item)
+        else:
+            enriched.append(d)
+
     return {
         "status": "success",
         "total": len(devices),
-        "count": len(filtered),
-        "devices": filtered
+        "count": len(enriched),
+        "devices": enriched
     }
 
 
@@ -546,6 +566,83 @@ async def clear_device_discovered_ula(mac: str):
         "message": tr("devices.ula_cleared"),
         **res
     }
+
+
+class PauseDeviceRequest(BaseModel):
+    paused: bool = Field(..., description="True per mettere in pausa il dispositivo, False per riattivarlo")
+    preset: Optional[str] = Field(None, description="Preset opzionale: 30m, 1h, 2h, 4h, 8h, until_7am o none")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=10080, description="Durata opzionale in minuti (1-10080)")
+
+
+@router.post("/{device_id_or_mac:path}/pause", dependencies=[Depends(require_permission("action_pause_devices"))])
+async def pause_device(device_id_or_mac: str, payload: PauseDeviceRequest):
+    """Mette in pausa o riattiva un dispositivo, con timer persistente opzionale (v1.8.2 Build 2)."""
+    from app.services.timers import timed_action_service
+
+    clean_target = device_id_or_mac.strip().lower()
+    cached = background_poller.get_cached_state()
+    devices = cached.get("devices", [])
+    live_device = next(
+        (
+            d for d in devices
+            if (d.get("mac") or "").lower() == clean_target
+            or str(d.get("id", "")).lower() == clean_target
+            or str(d.get("url", "")).lower().endswith(clean_target)
+        ),
+        None,
+    )
+    target_id = str((live_device.get("id") if live_device else None) or device_id_or_mac).strip()
+    target_mac = str((live_device.get("mac") if live_device else None) or (clean_target if ":" in clean_target else "")).strip().lower()
+    label = (
+        (live_device.get("custom_name") or live_device.get("nickname") or live_device.get("hostname"))
+        if live_device else device_id_or_mac
+    )
+
+    try:
+        await eero_client.update_device(device_id=target_id, paused=payload.paused)
+        timer = None
+        if payload.paused:
+            preset_norm = (payload.preset or "").strip().lower()
+            if preset_norm and preset_norm != "none":
+                timer = await timed_action_service.set_device_pause_timer(
+                    device_id=target_id,
+                    mac=target_mac,
+                    label=str(label or target_id),
+                    preset=preset_norm,
+                )
+            elif payload.duration_minutes is not None:
+                timer = await timed_action_service.set_device_pause_timer(
+                    device_id=target_id,
+                    mac=target_mac,
+                    label=str(label or target_id),
+                    duration_minutes=payload.duration_minutes,
+                )
+            else:
+                await timed_action_service.cancel_device_pause_timer(target_mac or target_id)
+        else:
+            await timed_action_service.cancel_device_pause_timer(target_mac or target_id)
+
+        # Patch in-place della cache così la UI si aggiorna istantaneamente
+        for d in background_poller.cached_devices:
+            d_mac = str(d.get("mac") or d.get("mac_address") or "").strip().lower()
+            d_id = str(d.get("id") or "").strip().lower()
+            if (target_mac and d_mac == target_mac) or d_id == target_id.lower():
+                d["paused"] = bool(payload.paused)
+                d["is_paused"] = bool(payload.paused)
+                d["pause_timer"] = timer
+
+        return {
+            "status": "success",
+            "device_id": target_id,
+            "mac": target_mac,
+            "paused": bool(payload.paused),
+            "timer": timer,
+        }
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.device_update_failed", exc_info=True, device=target_id, error=e)
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/{device_id_or_mac:path}", dependencies=[Depends(require_permission("view_devices"))])

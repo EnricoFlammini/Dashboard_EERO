@@ -4,6 +4,24 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 3] - In sviluppo
+### Fallback Versione Frontend Allineati & Test di Coerenza Versione
+* **Fallback `appVersion` / `buildNumber` / `fullVersion` aggiornati (`app/static/js/app.js`):** I valori di riserva usati solo se `window.APP_CONFIG` non viene iniettato da Jinja2 riportavano ancora `1.8.1` / `1` / `1.8.1 build 1`; ora corrispondono a `1.8.2` / `3` / `1.8.2 build 3`.
+* **Test di coerenza versione (`tests/test_version_sync.py`):** Nuovo unit test che verifica che i fallback di `app.js` e il `CACHE_NAME` del Service Worker restino allineati a `app.__version__` e `BUILD_NUMBER`, così un bump dimenticato viene intercettato prima del rilascio. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b3`.
+
+## [1.8.2 Build 2] - In sviluppo
+### Timer Rete Ospiti, Pause Temporizzate, Quiet Hours & Cronologia Notifiche (30 Giorni)
+* **Timer Rete Ospiti persistito su SQLite (`app/services/timers.py`, `app/routers/network.py`, `overview_tab.html`, `guest_section.html`, `automations_section.html`):** Nuova tabella `timed_actions`, endpoint `POST /api/network/guest/timer` (preset `1h`, `2h`, `4h`, `8h`, `until_10am`, `none`), countdown in tempo reale e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
+* **Pause temporizzate con countdown per dispositivi e profili (`app/routers/devices.py`, `app/routers/profiles.py`, `devices.js`, `device_modal.html`, `profiles_section.html`):** Nuovo endpoint `POST /api/devices/{id_or_mac}/pause` ed estensione di `POST /api/profiles/{id}/pause` con preset `30m`, `1h`, `2h`, `until_7am`, patch in-place della cache e riattivazione automatica dal poller alla scadenza.
+* **Quiet Hours, protezione update eeroOS & campanella cronologia notifiche 30 giorni (`app/services/notifications.py`, `app/services/db.py`, `app/routers/automations.py`, `header.html`, 9 lingue):** Aggiunta fascia silenziosa notturna configurabile (con bypass opzionale per cadute WAN/cloud), soppressione automatica degli alert `node_offline`/`cloud_unreachable`/`wan_down`/`mesh_warning` durante gli aggiornamenti firmware eeroOS (`delivery_status` = `sent` | `held_quiet_hours` | `suppressed_update`), retention minima 30 giorni su `alert_history`, endpoint `DELETE /api/automations/alerts` e `GET /api/automations/timers`, e dropdown campanella nell'header con contatore non lette. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b2`.
+
+## [1.8.2 Build 1] - In sviluppo
+### Ecosistema NAS, Proxmox VE Community & Linux Nativo (Issues #119, #120, #121, #122)
+* **Script Ufficiale Proxmox VE Community LXC (`deploy/proxmox/` - Issue #119 - @BaRaD5):** Aggiunti `ct/eero-dashboard.sh` (compatibile con lo schema `community-scripts/ProxmoxVE`, Debian 12 unprivileged LXC e `update_script()`), `install/eero-dashboard-install.sh` (utente di servizio `eero`, virtualenv isolato in `/opt/eero-dashboard`, `DATA_DIR=/var/lib/eero-dashboard`) e guida `README.md`.
+* **Template Ufficiale Unraid Community Applications (`unraid/eero-dashboard.xml`, `unraid/README.md` - Issue #120 - @rvs007):** Aggiunto manifesto XML `<Container version="2">` pre-configurato con WebUI sulla porta `8085`, volume dati `/mnt/user/appdata/eero-dashboard -> /app/data`, `EERO_RUNTIME=unraid`, icona ufficiale e variabili opzionali per notifiche/MQTT/Kiosk.
+* **Deploy & Auto-Update Seamless Synology NAS DSM 7.2+ (`deploy/synology/` - Issue #121 - @jonmacdonald):** Aggiunto `EERO_RUNTIME=synology` e blocco opzionale commentato Watchtower HTTP API sidecar (`WATCHTOWER_SCOPE=eero-dashboard`) per aggiornamenti 1-clic senza montare `/var/run/docker.sock` nel container principale; aggiornata la documentazione DSM.
+* **Installer Nativo Linux `systemd`, Raspberry Pi & Pacchetti `.deb` / `.rpm` (`deploy/linux/` - Issue #122 - @jpatchMC):** Aggiunti unit hardened `eero-dashboard.service`, template `eero-dashboard.env.example`, script idempotenti `install.sh` (`--branch`, `--port`, `--data-dir`, `--update`, `--no-apprise`) e `uninstall.sh` (`--purge`), script di build pacchetti nativi `build-deb.sh`, `eero-dashboard.spec`, `build-rpm.sh`, guida `README.md` e test unitari `tests/test_v182_packaging.py`. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b1`.
+
 ## [1.8.1 Build 7] - In sviluppo
 ### Immagini Prodotto Studio per Tutti i Dispositivi Amazon Riconoscibili (Issue #135)
 * **12 nuovi render PNG trasparenti RGBA (`app/static/img/products/`):** Aggiunte le immagini studio trasparenti per `echo-dot` (4ª/5ª gen), `echo-dot-gen3`, `echo-4th-gen`, `echo-pop`, `echo-spot`, `echo-show`, `echo-studio`, `fire-tv-stick`, `fire-tv-cube`, `kindle`, `fire-tablet` e `ring-camera`, compatibili con tema chiaro e scuro.

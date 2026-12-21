@@ -123,19 +123,20 @@ Hyper Backup of the data folder taken before the update.
 
 ### The in-app update button
 
-When a new version is out, the dashboard shows an update badge. Its **Update Container Now (1-Click)**
-button works only when the container can reach the Docker socket (`/var/run/docker.sock`).
-This guide doesn't mount it, for two reasons:
+When a new version is out, the dashboard shows an update badge. There are two ways to wire the
+in-app button on Synology:
 
-- The socket gives the container root-level control of every container on the NAS.
-- At the moment the button downloads the new image but leaves the running container on the
-  old one, so you'd still need **Action → Build**.
-
-Without the socket, the button shows the update command instead. On Synology, use
-**Action → Build** or the automatic updates above.
+- **Recommended (isolated Watchtower HTTP API sidecar):** uncomment the optional `watchtower`
+  service and `com.centurylinklabs.watchtower.scope=eero-dashboard` label in
+  [`docker-compose.yml`](docker-compose.yml), set a strong `WATCHTOWER_HTTP_API_TOKEN`, and set
+  `WATCHTOWER_URL=http://watchtower:8080` on `eero-dashboard`. This keeps `/var/run/docker.sock`
+  out of the dashboard container itself.
+- **Without a sidecar:** the button shows the update command instead. Use
+  **Project → Action → Build** or the Task Scheduler job above.
 
 ## Notes
 
 - `DATA_DIR=/app/data` is the path *inside* the container. Don't change it to a `/volume1` path.
+- `EERO_RUNTIME=synology` tells the Updates page to display Synology-specific guidance.
 - The healthcheck uses `localhost:8000` inside the container. It doesn't need the NAS IP.
 - `mem_limit: 512m` caps the container's memory. Raise it if you keep a long history.

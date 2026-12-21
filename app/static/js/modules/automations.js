@@ -22,6 +22,10 @@ function createAutomationsModule() {
       name: '',
       password: ''
     },
+    guestTimer: null,
+    guestTimerSaving: false,
+    customGuestTimerValue: 12,
+    customGuestTimerUnit: 'h',
     guestQrCodeUrl: '',
     // Native eero settings (eero UI parity #3)
     networkSettings: null,
@@ -70,7 +74,12 @@ function createAutomationsModule() {
       ntfy_topic: '',
       ntfy_token: '',
       apprise_enabled: false,
-      apprise_urls: ''
+      apprise_urls: '',
+      quiet_hours_enabled: false,
+      quiet_hours_start: '23:00',
+      quiet_hours_end: '07:00',
+      quiet_hours_allow_wan_down: true,
+      suppress_alerts_during_eero_update: true
     },
 
     digestSettings: {
@@ -118,6 +127,8 @@ function createAutomationsModule() {
     showMqttPassword: false,
     
     alertsList: [],
+    unreadAlertsCount: 0,
+    alertsClearing: false,
 
 // =========================================================================
     // MODULE 3: BACKUP & ATOMIC RESTORE
@@ -268,6 +279,7 @@ function createAutomationsModule() {
         const json = await res.json();
         if (json.status === 'success') {
           this.guestNetwork = json.guest_network || {};
+          this.guestTimer = json.timer || null;
           this.guestQrCodeUrlLight = json.qr_code_data_url_light || json.qr_code_data_url || '';
           this.guestQrCodeUrlDark = json.qr_code_data_url_dark || '';
           this.updateActiveQrCode();
@@ -291,6 +303,7 @@ function createAutomationsModule() {
         });
         const json = await res.json();
         this.guestNetwork = json.guest_network;
+        this.guestTimer = json.timer || null;
         this.guestQrCodeUrlLight = json.qr_code_data_url_light || json.qr_code_data_url || '';
         this.guestQrCodeUrlDark = json.qr_code_data_url_dark || '';
         this.updateActiveQrCode();
@@ -298,6 +311,70 @@ function createAutomationsModule() {
       } catch (err) {
         this.showToast(this.t('toasts.guest_error'), err.message, "error");
       }
+    },
+
+    async setGuestTimer(preset, durationMinutes = null) {
+      this.guestTimerSaving = true;
+      try {
+        const payload = (durationMinutes !== null && durationMinutes !== undefined)
+          ? { duration_minutes: Number(durationMinutes) }
+          : { preset: preset || 'none' };
+        const res = await fetch('/api/network/guest/timer', {
+          method: 'POST',
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.detail || json.message || `HTTP ${res.status}`);
+        this.guestTimer = json.timer || null;
+        if (json.guest_network) {
+          this.guestNetwork = json.guest_network;
+        }
+        if (json.qr_code_data_url_light || json.qr_code_data_url) {
+          this.guestQrCodeUrlLight = json.qr_code_data_url_light || json.qr_code_data_url || '';
+          this.guestQrCodeUrlDark = json.qr_code_data_url_dark || '';
+          this.updateActiveQrCode();
+        }
+        if (this.guestTimer) {
+          this.showToast(this.t('timers.guest_title'), this.t('timers.guest_set_toast', { remaining: this.formatTimerCountdown(this.guestTimer) }), 'success');
+        } else {
+          this.showToast(this.t('timers.guest_title'), this.t('timers.timer_cleared_toast'), 'info');
+        }
+      } catch (err) {
+        this.showToast(this.t('toasts.guest_error'), err.message, 'error');
+      } finally {
+        this.guestTimerSaving = false;
+      }
+    },
+
+    async applyCustomGuestTimer() {
+      const raw = Number(this.customGuestTimerValue);
+      const mins = this.customGuestTimerUnit === 'h' ? Math.round(raw * 60) : Math.round(raw);
+      if (!Number.isFinite(mins) || mins < 1 || mins > 10080) {
+        this.showToast(this.t('toasts.error'), this.t('timers.invalid_custom_duration'), 'warning');
+        return;
+      }
+      await this.setGuestTimer(null, mins);
+    },
+
+    formatTimerCountdown(timer) {
+      if (!timer) return '';
+      let secs = Number(timer.remaining_seconds);
+      if (timer.expires_at) {
+        const expMs = Date.parse(timer.expires_at);
+        if (!Number.isNaN(expMs)) {
+          secs = Math.max(0, Math.floor((expMs - Date.now()) / 1000));
+        }
+      }
+      if (!Number.isFinite(secs) || secs <= 0) return '< 1m';
+      const days = Math.floor(secs / 86400);
+      const hrs = Math.floor((secs % 86400) / 3600);
+      const mins = Math.floor((secs % 3600) / 60);
+      if (days > 0 && hrs > 0) return `${days}d ${hrs}h`;
+      if (days > 0) return `${days}d`;
+      if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
+      if (hrs > 0) return `${hrs}h`;
+      return `${Math.max(1, mins)}m`;
     },
 
     async generateGuestPassword() {
@@ -670,10 +747,68 @@ function createAutomationsModule() {
         const json = await res.json();
         if (json.status === 'success') {
           this.alertsList = json.alerts || [];
+          this.unreadAlertsCount = (json.unread_count !== undefined && json.unread_count !== null)
+            ? Number(json.unread_count)
+            : this.alertsList.filter(a => !a.read).length;
         }
       } catch (err) {
         console.error("Fetch alerts error:", err);
       }
+    },
+
+    async markAlertsRead() {
+      try {
+        const res = await fetch('/api/automations/alerts/read', {
+          method: 'POST',
+          headers: this.getAuthHeaders()
+        });
+        if (!res.ok) return;
+        this.alertsList = (this.alertsList || []).map(a => ({ ...a, read: 1 }));
+        this.unreadAlertsCount = 0;
+      } catch (err) {
+        console.error("Mark alerts read error:", err);
+      }
+    },
+
+    async clearAlertsHistory() {
+      if (this.alertsClearing) return;
+      this.alertsClearing = true;
+      try {
+        const res = await fetch('/api/automations/alerts', {
+          method: 'DELETE',
+          headers: this.getAuthHeaders()
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || errData.message || `HTTP ${res.status}`);
+        }
+        this.alertsList = [];
+        this.unreadAlertsCount = 0;
+        this.showToast(this.t('header.alerts_title'), this.t('header.alerts_cleared'), 'info');
+      } catch (err) {
+        this.showToast(this.t('toasts.error'), err.message, 'error');
+      } finally {
+        this.alertsClearing = false;
+      }
+    },
+
+    formatAlertTimestamp(ts) {
+      if (!ts) return '';
+      const norm = String(ts).includes('T') ? String(ts) : String(ts).replace(' ', 'T') + 'Z';
+      const d = new Date(norm);
+      if (Number.isNaN(d.getTime())) return String(ts);
+      return d.toLocaleString(this.currentLanguage || 'en', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    },
+
+    alertStatusLabel(status) {
+      if (status === 'held_quiet_hours') return this.t('header.alerts_status_quiet');
+      if (status === 'suppressed_update') return this.t('header.alerts_status_update');
+      return this.t('header.alerts_status_sent');
     },
 
     async fetchDigestSettings() {
