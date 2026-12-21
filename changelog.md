@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 4] - In sviluppo
+### Fix Pausa Dispositivi su eero Cloud Reale (API 2.3 & Verifica della Risposta)
+* **Pausa/ripresa dispositivo via `PUT /2.3/networks/{id}/devices/{id}` (`app/services/eero/devices.py`):** Sul cloud eero reale `PUT /2.2/.../devices/{id}` rispondeva `200 OK` ma ignorava `paused`, per cui la dashboard mostrava il dispositivo in pausa mentre restava online. Ora `update_device(paused=...)` invia solo `{"paused": bool}` prima sulla 2.3 e poi sulla 2.2, e considera riuscita la pausa solo se la risposta (o una rilettura `GET`) riporta `paused` uguale al valore richiesto. Lo stato in cache si aggiorna solo dopo la conferma.
+* **Errore esplicito invece di una pausa finta (`app/routers/devices.py`, `app/services/timers.py`, 9 lingue):** Se eero non conferma, `POST /api/devices/{id}/pause` risponde `502` con un messaggio tradotto e non crea il timer; un timer di ripresa scaduto resta in coda e viene riprovato finché eero non conferma (`tests/test_v182_b4_device_pause.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b4`.
+
 ## [1.8.2 Build 3] - In sviluppo
 ### Fallback Versione Frontend Allineati & Test di Coerenza Versione
 * **Fallback `appVersion` / `buildNumber` / `fullVersion` aggiornati (`app/static/js/app.js`):** I valori di riserva usati solo se `window.APP_CONFIG` non viene iniettato da Jinja2 riportavano ancora `1.8.1` / `1` / `1.8.1 build 1`; ora corrispondono a `1.8.2` / `3` / `1.8.2 build 3`.

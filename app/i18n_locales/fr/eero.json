@@ -31,5 +31,7 @@
   "target_profile_not_found": "Le profil cible « {profile_id} » est introuvable.",
   "no_network_selected": "Aucun réseau sélectionné",
   "node_name_fallback": "nœud eero",
-  "device_name_fallback": "Appareil"
+  "device_name_fallback": "Appareil",
+  "device_pause_not_confirmed": "{url} : eero a répondu OK mais n'a pas appliqué la pause",
+  "device_pause_failed": "eero n'a pas confirmé la pause de cet appareil. Rien n'a été modifié. Détails : {error}"
 }

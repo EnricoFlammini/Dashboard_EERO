@@ -31,5 +31,7 @@
   "target_profile_not_found": "Το προφίλ στόχου '{profile_id}' δεν βρέθηκε.",
   "no_network_selected": "Δεν έχει επιλεγεί δίκτυο",
   "node_name_fallback": "eero κόμβος",
-  "device_name_fallback": "Συσκευή"
+  "device_name_fallback": "Συσκευή",
+  "device_pause_not_confirmed": "{url}: Το eero απάντησε OK αλλά δεν εφάρμοσε την παύση",
+  "device_pause_failed": "Το eero δεν επιβεβαίωσε την παύση αυτής της συσκευής. Δεν άλλαξε τίποτα. Λεπτομέρειες: {error}"
 }
