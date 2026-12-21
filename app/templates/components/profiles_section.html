@@ -60,7 +60,7 @@
           <div class="max-h-40 overflow-y-auto flex flex-wrap gap-1.5 pt-1">
             <template x-for="d in devices" :key="d.mac || d.id">
               <button type="button"
-                      @click="toggleDeviceInNewProfile(d)"
+                      @click="toggleNewProfileDeviceSelection(d)"
                       class="px-2.5 py-1 rounded-full text-[11px] border transition cursor-pointer"
                       :class="(newProfileForm.selectedDeviceIds || []).includes(d.id || d.mac)
                         ? 'bg-violet-600 text-white border-violet-600'
