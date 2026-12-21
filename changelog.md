@@ -4,6 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 6] - In sviluppo
+### Fix Creazione Profilo con Dispositivi su eero Cloud Reale
+* **Creazione in due passi (`app/services/eero/devices.py`, `app/routers/profiles.py`, `devices.js`, 9 lingue):** eero rifiutava `POST /networks/{id}/profiles` con `devices` come lista di stringhe (`400 error.form.errors`, `devices[0].url` required). Ora il profilo viene creato vuoto e i dispositivi scelti vengono assegnati uno per uno con lo stesso percorso dell'assegnazione in blocco. Se qualche assegnazione fallisce, il profilo resta creato e la UI mostra un avviso con il numero di dispositivi da riassegnare (`tests/test_v182_b6_profile_create_devices.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b6`.
+
 ## [1.8.2 Build 5] - In sviluppo
 ### Fix Selezione Dispositivi alla Creazione di un Profilo (`/profiles`)
 * **Chip dispositivi nel form "Nuovo Profilo" (`app/templates/components/profiles_section.html`):** Il click chiamava `toggleDeviceInNewProfile()`, metodo inesistente, per cui i dispositivi non si potevano selezionare in fase di creazione ma solo con l'assegnazione in blocco dopo. Ora chiama `toggleNewProfileDeviceSelection()`. Nuovo test che verifica che ogni handler `@click` della vista profili esista nei moduli JS (`tests/test_v182_b5_profiles_create.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b5`.

@@ -3,5 +3,6 @@
   "updated": "Perfil atualizado.",
   "deleted": "Perfil excluído.",
   "devices_assigned": "Dispositivos atribuídos ao perfil: {count}.",
-  "default_name": "Perfil de usuário"
+  "default_name": "Perfil de usuário",
+  "created_partial": "O perfil {name} foi criado, mas não foi possível atribuir {count} dispositivo(s). Atribua-os a partir do cartão do perfil."
 }
