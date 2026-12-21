@@ -295,7 +295,27 @@
               <button type="button" @click="setDevicePause(selectedDevice, true, '30m')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 text-slate-700 dark:text-slate-200 cursor-pointer">30m</button>
               <button type="button" @click="setDevicePause(selectedDevice, true, '1h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 text-slate-700 dark:text-slate-200 cursor-pointer">1h</button>
               <button type="button" @click="setDevicePause(selectedDevice, true, '2h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 text-slate-700 dark:text-slate-200 cursor-pointer">2h</button>
+              <button type="button" @click="setDevicePause(selectedDevice, true, '4h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 text-slate-700 dark:text-slate-200 cursor-pointer">4h</button>
+              <button type="button" @click="setDevicePause(selectedDevice, true, '8h')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 text-slate-700 dark:text-slate-200 cursor-pointer">8h</button>
               <button type="button" @click="setDevicePause(selectedDevice, true, 'until_7am')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400 text-slate-700 dark:text-slate-200 cursor-pointer" x-text="t('timers.until_7am')"></button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-400" x-text="t('timers.custom_option')"></span>
+              <input type="number"
+                     min="1"
+                     :max="customDeviceTimerUnit === 'h' ? 168 : 10080"
+                     x-model.number="customDeviceTimerValue"
+                     @keydown.enter.prevent="applyCustomDeviceTimer(selectedDevice)"
+                     class="w-16 px-2 py-1 rounded-lg text-[11px] font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <select x-model="customDeviceTimerUnit"
+                      class="px-1.5 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                <option value="h" x-text="t('timers.unit_hours')"></option>
+                <option value="m" x-text="t('timers.unit_minutes')"></option>
+              </select>
+              <button type="button"
+                      @click="applyCustomDeviceTimer(selectedDevice)"
+                      class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer"
+                      x-text="t('timers.custom_apply')"></button>
             </div>
           </div>
 

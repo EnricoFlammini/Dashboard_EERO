@@ -108,9 +108,12 @@
                 </template>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono"
                    x-text="profileOnlineCount(profile) + ' / ' + profileDevices(profile).length + ' ' + t('profiles_view.devices_online')"></p>
-                <span x-show="profile.paused && profile.pause_timer" x-cloak
-                      class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40"
-                      x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(profile.pause_timer) })"></span>
+                <button type="button"
+                        x-show="profile.paused && profile.pause_timer" x-cloak
+                        @click="if (can('action_pause_devices')) openCustomProfileTimer(profile)"
+                        :title="t('timers.custom_option')"
+                        class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 hover:bg-amber-500/25 transition cursor-pointer"
+                        x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(profile.pause_timer) })"></button>
               </div>
 
               <!-- Action Buttons -->
@@ -125,14 +128,17 @@
                           : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/20'"
                         x-text="profile.paused ? t('profiles_view.resume_btn') : t('profiles_view.pause_btn')"></button>
                 <select x-show="can('action_pause_devices')"
-                        @change="if ($event.target.value) { toggleProfilePause(profile, $event.target.value); $event.target.value = ''; }"
+                        @change="if ($event.target.value === 'custom') { openCustomProfileTimer(profile); } else if ($event.target.value) { toggleProfilePause(profile, $event.target.value); } $event.target.value = '';"
                         :aria-label="t('timers.timed_pause_label')"
                         class="px-1.5 py-1.5 rounded-lg text-[10px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
                   <option value="" x-text="t('timers.timed_pause_short')"></option>
                   <option value="30m">30m</option>
                   <option value="1h">1h</option>
                   <option value="2h">2h</option>
+                  <option value="4h">4h</option>
+                  <option value="8h">8h</option>
                   <option value="until_7am" x-text="t('timers.until_7am')"></option>
+                  <option value="custom" x-text="t('timers.custom_option')"></option>
                 </select>
                 <button type="button"
                         x-show="can('action_manage_rules')"
@@ -150,6 +156,32 @@
                         :title="t('profiles_view.delete_btn')"
                         class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 cursor-pointer">🗑️</button>
               </div>
+            </div>
+
+            <!-- Inline Custom Timer Editor -->
+            <div x-show="customProfileTimerId === String(profile.id)" x-cloak
+                 class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-amber-500/5 border border-amber-400/30">
+              <span class="text-[11px] font-semibold text-amber-800 dark:text-amber-300" x-text="t('timers.custom_option')"></span>
+              <input type="number"
+                     min="1"
+                     :max="customProfileTimerUnit === 'h' ? 168 : 10080"
+                     x-model.number="customProfileTimerValue"
+                     @keydown.enter.prevent="applyCustomProfileTimer(profile)"
+                     @keydown.escape.prevent="cancelCustomProfileTimer()"
+                     class="w-20 px-2 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <select x-model="customProfileTimerUnit"
+                      class="px-2 py-1 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                <option value="h" x-text="t('timers.unit_hours')"></option>
+                <option value="m" x-text="t('timers.unit_minutes')"></option>
+              </select>
+              <button type="button"
+                      @click="applyCustomProfileTimer(profile)"
+                      :disabled="profileActionLoading === String(profile.id)"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer disabled:opacity-50"
+                      x-text="t('timers.custom_apply')"></button>
+              <button type="button"
+                      @click="cancelCustomProfileTimer()"
+                      class="px-2 py-1 rounded-lg text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">×</button>
             </div>
 
             <!-- Assigned Devices -->

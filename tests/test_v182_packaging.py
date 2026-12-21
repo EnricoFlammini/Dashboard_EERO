@@ -52,6 +52,7 @@ class TestV182Packaging(unittest.TestCase):
         install_text = (ROOT / "deploy" / "linux" / "install.sh").read_text(encoding="utf-8")
         for flag in ("--branch", "--port", "--data-dir", "--update", "--no-apprise"):
             self.assertIn(flag, install_text)
+        self.assertIn("libjpeg-turbo8", install_text)
 
     def test_linux_systemd_unit_and_rpm_spec(self):
         unit = (ROOT / "deploy" / "linux" / "eero-dashboard.service").read_text(encoding="utf-8")

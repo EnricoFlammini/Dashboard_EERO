@@ -26,8 +26,8 @@ class UpdateProfileRequest(BaseModel):
 
 class PauseProfileRequest(BaseModel):
     paused: bool = Field(..., description="True per mettere in pausa internet sul profilo, False per riattivare")
-    preset: Optional[str] = Field(None, description="Preset opzionale: 30m, 1h, 2h, until_7am o none")
-    duration_minutes: Optional[int] = Field(None, ge=1, le=1440, description="Durata opzionale in minuti")
+    preset: Optional[str] = Field(None, description="Preset opzionale: 30m, 1h, 2h, 4h, 8h, until_7am o none")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=10080, description="Durata opzionale in minuti (1-10080)")
 
 
 class AssignDevicesRequest(BaseModel):

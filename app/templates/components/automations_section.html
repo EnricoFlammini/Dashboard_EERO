@@ -211,6 +211,25 @@
                   <button type="button" :disabled="guestTimerSaving" @click="setGuestTimer('until_10am')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50" x-text="t('timers.until_10am')"></button>
                   <button type="button" x-show="guestTimer" x-cloak :disabled="guestTimerSaving" @click="setGuestTimer('none')" class="px-2 py-1 rounded-lg text-[10px] font-semibold border border-rose-300 dark:border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 cursor-pointer disabled:opacity-50" x-text="t('timers.cancel')"></button>
                 </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-400" x-text="t('timers.custom_option')"></span>
+                  <input type="number"
+                         min="1"
+                         :max="customGuestTimerUnit === 'h' ? 168 : 10080"
+                         x-model.number="customGuestTimerValue"
+                         @keydown.enter.prevent="applyCustomGuestTimer()"
+                         class="w-16 px-2 py-1 rounded-lg text-[11px] font-mono bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                  <select x-model="customGuestTimerUnit"
+                          class="px-1.5 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <option value="h" x-text="t('timers.unit_hours')"></option>
+                    <option value="m" x-text="t('timers.unit_minutes')"></option>
+                  </select>
+                  <button type="button"
+                          :disabled="guestTimerSaving"
+                          @click="applyCustomGuestTimer()"
+                          class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer disabled:opacity-50"
+                          x-text="t('timers.custom_apply')"></button>
+                </div>
               </div>
             </div>
           </div>

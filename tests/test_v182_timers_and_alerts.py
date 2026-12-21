@@ -71,6 +71,16 @@ class TestV182TimersAndAlerts(unittest.IsolatedAsyncioTestCase):
             compute_timer_expiry("2h", local_now=base),
             base + timedelta(hours=2),
         )
+        self.assertEqual(
+            compute_timer_expiry(duration_minutes=300, local_now=base),
+            base + timedelta(minutes=300),
+        )
+        self.assertEqual(
+            compute_timer_expiry(duration_minutes=2880, local_now=base),
+            base + timedelta(minutes=2880),
+        )
+        with self.assertRaises(ValueError):
+            compute_timer_expiry(duration_minutes=10081, local_now=base)
         # 08:30 -> until_10am is same day 10:00
         self.assertEqual(
             compute_timer_expiry("until_10am", local_now=base),
@@ -216,6 +226,10 @@ class TestV182TimersAndAlerts(unittest.IsolatedAsyncioTestCase):
         r = client.post("/api/network/guest/timer", json={"preset": "2h"})
         self.assertEqual(r.status_code, 200, r.text)
         self.assertIsNotNone(r.json().get("timer"))
+        r_custom_guest = client.post("/api/network/guest/timer", json={"duration_minutes": 1440})
+        self.assertEqual(r_custom_guest.status_code, 200, r_custom_guest.text)
+        self.assertIsNotNone(r_custom_guest.json().get("timer"))
+        self.assertGreater(r_custom_guest.json()["timer"]["remaining_seconds"], 80000)
         g = client.get("/api/network/guest")
         self.assertEqual(g.status_code, 200)
         self.assertIsNotNone(g.json().get("timer"))
@@ -231,6 +245,13 @@ class TestV182TimersAndAlerts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(dp.status_code, 200, dp.text)
         self.assertTrue(dp.json()["paused"])
         self.assertIsNotNone(dp.json()["timer"])
+        dp_custom = client.post(
+            "/api/devices/aa:bb:cc:dd:ee:10/pause",
+            json={"paused": True, "duration_minutes": 360},
+        )
+        self.assertEqual(dp_custom.status_code, 200, dp_custom.text)
+        self.assertIsNotNone(dp_custom.json()["timer"])
+        self.assertGreater(dp_custom.json()["timer"]["remaining_seconds"], 20000)
 
         timers_res = client.get("/api/automations/timers")
         self.assertEqual(timers_res.status_code, 200)
@@ -250,6 +271,13 @@ class TestV182TimersAndAlerts(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(pp.status_code, 200, pp.text)
         self.assertIsNotNone(pp.json().get("timer"))
+        pp_custom = client.post(
+            "/api/profiles/prof_kids/pause",
+            json={"paused": True, "duration_minutes": 300},
+        )
+        self.assertEqual(pp_custom.status_code, 200, pp_custom.text)
+        self.assertIsNotNone(pp_custom.json().get("timer"))
+        self.assertGreater(pp_custom.json()["timer"]["remaining_seconds"], 17000)
         devs_after = client.get("/api/devices")
         self.assertEqual(devs_after.status_code, 200)
         self.assertGreaterEqual(devs_after.json()["total"], 1, "Profile pause must not clear cached devices")
@@ -272,6 +300,8 @@ class TestV182TimersAndAlerts(unittest.IsolatedAsyncioTestCase):
             d = json.loads((ROOT / f"app/static/locales/{lang}.json").read_text(encoding="utf-8"))
             self.assertTrue(d.get("timers", {}).get("guest_title"), f"Missing timers.guest_title in {lang}")
             self.assertTrue(d.get("timers", {}).get("until_7am"), f"Missing timers.until_7am in {lang}")
+            self.assertTrue(d.get("timers", {}).get("custom_option"), f"Missing timers.custom_option in {lang}")
+            self.assertTrue(d.get("timers", {}).get("custom_apply"), f"Missing timers.custom_apply in {lang}")
             self.assertTrue(d.get("controls", {}).get("quiet_hours_title"), f"Missing quiet_hours_title in {lang}")
             self.assertTrue(d.get("controls", {}).get("suppress_update_alerts"), f"Missing suppress_update_alerts in {lang}")
             self.assertTrue(d.get("header", {}).get("alerts_title"), f"Missing header.alerts_title in {lang}")

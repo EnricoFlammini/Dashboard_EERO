@@ -1965,6 +1965,11 @@
     "device_resumed_toast": "Το {name} συνεχίστηκε.",
     "profile_paused_until_toast": "Το προφίλ {name} σε παύση για {remaining}.",
     "timed_pause_label": "Χρονική παύση",
-    "timed_pause_short": "Χρονόμετρο..."
+    "timed_pause_short": "Χρονόμετρο...",
+    "custom_option": "Προσαρμοσμένο...",
+    "custom_apply": "Εφαρμογή",
+    "unit_hours": "ώρες",
+    "unit_minutes": "λεπ.",
+    "invalid_custom_duration": "Εισαγάγετε διάρκεια μεταξύ 1 λεπτού και 7 ημερών (168 ωρών)."
   }
 }

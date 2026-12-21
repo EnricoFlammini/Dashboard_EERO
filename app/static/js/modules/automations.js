@@ -24,6 +24,8 @@ function createAutomationsModule() {
     },
     guestTimer: null,
     guestTimerSaving: false,
+    customGuestTimerValue: 12,
+    customGuestTimerUnit: 'h',
     guestQrCodeUrl: '',
     // Native eero settings (eero UI parity #3)
     networkSettings: null,
@@ -311,13 +313,16 @@ function createAutomationsModule() {
       }
     },
 
-    async setGuestTimer(preset) {
+    async setGuestTimer(preset, durationMinutes = null) {
       this.guestTimerSaving = true;
       try {
+        const payload = (durationMinutes !== null && durationMinutes !== undefined)
+          ? { duration_minutes: Number(durationMinutes) }
+          : { preset: preset || 'none' };
         const res = await fetch('/api/network/guest/timer', {
           method: 'POST',
           headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ preset: preset || 'none' })
+          body: JSON.stringify(payload)
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.detail || json.message || `HTTP ${res.status}`);
@@ -342,6 +347,16 @@ function createAutomationsModule() {
       }
     },
 
+    async applyCustomGuestTimer() {
+      const raw = Number(this.customGuestTimerValue);
+      const mins = this.customGuestTimerUnit === 'h' ? Math.round(raw * 60) : Math.round(raw);
+      if (!Number.isFinite(mins) || mins < 1 || mins > 10080) {
+        this.showToast(this.t('toasts.error'), this.t('timers.invalid_custom_duration'), 'warning');
+        return;
+      }
+      await this.setGuestTimer(null, mins);
+    },
+
     formatTimerCountdown(timer) {
       if (!timer) return '';
       let secs = Number(timer.remaining_seconds);
@@ -352,8 +367,11 @@ function createAutomationsModule() {
         }
       }
       if (!Number.isFinite(secs) || secs <= 0) return '< 1m';
-      const hrs = Math.floor(secs / 3600);
+      const days = Math.floor(secs / 86400);
+      const hrs = Math.floor((secs % 86400) / 3600);
       const mins = Math.floor((secs % 3600) / 60);
+      if (days > 0 && hrs > 0) return `${days}d ${hrs}h`;
+      if (days > 0) return `${days}d`;
       if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
       if (hrs > 0) return `${hrs}h`;
       return `${Math.max(1, mins)}m`;

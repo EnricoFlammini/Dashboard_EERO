@@ -73,8 +73,12 @@ install_packages() {
   if command -v apt-get >/dev/null 2>&1; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
+    local jpeg_pkg="libjpeg62-turbo"
+    if ! apt-cache show libjpeg62-turbo >/dev/null 2>&1; then
+      jpeg_pkg="libjpeg-turbo8"
+    fi
     apt-get install -y -qq --no-install-recommends \
-      python3 python3-venv python3-pip git curl ca-certificates libjpeg62-turbo zlib1g
+      python3 python3-venv python3-pip git curl ca-certificates "$jpeg_pkg" zlib1g
   elif command -v dnf >/dev/null 2>&1; then
     dnf install -y -q python3 python3-pip git curl ca-certificates libjpeg-turbo zlib
   elif command -v yum >/dev/null 2>&1; then

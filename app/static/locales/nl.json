@@ -1965,6 +1965,11 @@
     "device_resumed_toast": "{name} hervat.",
     "profile_paused_until_toast": "Profiel {name} gepauzeerd voor {remaining}.",
     "timed_pause_label": "Tijdelijke pauze",
-    "timed_pause_short": "Timer..."
+    "timed_pause_short": "Timer...",
+    "custom_option": "Aangepast...",
+    "custom_apply": "Toepassen",
+    "unit_hours": "uur",
+    "unit_minutes": "min",
+    "invalid_custom_duration": "Voer een duur in tussen 1 minuut en 7 dagen (168 uur)."
   }
 }

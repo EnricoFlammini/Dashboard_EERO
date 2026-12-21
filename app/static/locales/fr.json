@@ -1965,6 +1965,11 @@
     "device_resumed_toast": "{name} réactivé.",
     "profile_paused_until_toast": "Profil {name} en pause pour {remaining}.",
     "timed_pause_label": "Pause temporisée",
-    "timed_pause_short": "Minuteur..."
+    "timed_pause_short": "Minuteur...",
+    "custom_option": "Personnalisé...",
+    "custom_apply": "Appliquer",
+    "unit_hours": "heures",
+    "unit_minutes": "min",
+    "invalid_custom_duration": "Entrez une durée comprise entre 1 minute et 7 jours (168 heures)."
   }
 }

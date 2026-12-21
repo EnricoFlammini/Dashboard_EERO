@@ -417,6 +417,11 @@ deviceTypeOptions: [
     assignPickerSearch: '',
     assignSelectedDeviceIds: [],
     profileActionLoading: '',
+    customProfileTimerId: '',
+    customProfileTimerValue: 3,
+    customProfileTimerUnit: 'h',
+    customDeviceTimerValue: 3,
+    customDeviceTimerUnit: 'h',
     newProfileForm: {
       name: '',
       selectedDeviceIds: []
@@ -1329,16 +1334,26 @@ get filteredDevices() {
       return this.profileDevices(profile).filter(d => Boolean(d.connected)).length;
     },
 
-    async setDevicePause(dev, paused, preset = null) {
+    async setDevicePause(dev, paused, preset = null, durationMinutes = null) {
       if (!dev) return;
       const target = dev.mac || dev.mac_address || dev.id;
       if (!target) return;
       this.profileActionLoading = `dev:${target}`;
       try {
+        const body = { paused: Boolean(paused) };
+        if (paused) {
+          if (durationMinutes !== null && durationMinutes !== undefined) {
+            body.duration_minutes = Number(durationMinutes);
+          } else {
+            body.preset = preset || null;
+          }
+        } else {
+          body.preset = 'none';
+        }
         const res = await fetch(`/api/devices/${encodeURIComponent(target)}/pause`, {
           method: 'POST',
           headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ paused: Boolean(paused), preset: paused ? (preset || null) : 'none' })
+          body: JSON.stringify(body)
         });
         const data = await res.json();
         if (!res.ok || data.status === 'error') {
@@ -1367,15 +1382,29 @@ get filteredDevices() {
       }
     },
 
-    async toggleProfilePause(profile, preset = null) {
+    async applyCustomDeviceTimer(dev) {
+      const raw = Number(this.customDeviceTimerValue);
+      const mins = this.customDeviceTimerUnit === 'h' ? Math.round(raw * 60) : Math.round(raw);
+      if (!Number.isFinite(mins) || mins < 1 || mins > 10080) {
+        this.showToast(this.t('toasts.error'), this.t('timers.invalid_custom_duration'), 'warning');
+        return;
+      }
+      await this.setDevicePause(dev, true, null, mins);
+    },
+
+    async toggleProfilePause(profile, preset = null, durationMinutes = null) {
       if (!profile || !profile.id) return;
-      const nextPaused = (preset && preset !== 'none') ? true : !profile.paused;
+      const hasTimer = Boolean((preset && preset !== 'none') || (durationMinutes !== null && durationMinutes !== undefined));
+      const nextPaused = hasTimer ? true : !profile.paused;
       this.profileActionLoading = String(profile.id);
       try {
+        const body = (nextPaused && durationMinutes !== null && durationMinutes !== undefined)
+          ? { paused: true, duration_minutes: Number(durationMinutes) }
+          : { paused: nextPaused, preset: nextPaused ? (preset || null) : 'none' };
         const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}/pause`, {
           method: 'POST',
           headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ paused: nextPaused, preset: nextPaused ? (preset || null) : 'none' })
+          body: JSON.stringify(body)
         });
         const data = await res.json();
         if (!res.ok || data.status === 'error') {
@@ -1396,6 +1425,28 @@ get filteredDevices() {
       } finally {
         this.profileActionLoading = '';
       }
+    },
+
+    openCustomProfileTimer(profile) {
+      if (!profile || !profile.id) return;
+      this.customProfileTimerId = String(profile.id);
+      this.customProfileTimerValue = 3;
+      this.customProfileTimerUnit = 'h';
+    },
+
+    cancelCustomProfileTimer() {
+      this.customProfileTimerId = '';
+    },
+
+    async applyCustomProfileTimer(profile) {
+      const raw = Number(this.customProfileTimerValue);
+      const mins = this.customProfileTimerUnit === 'h' ? Math.round(raw * 60) : Math.round(raw);
+      if (!Number.isFinite(mins) || mins < 1 || mins > 10080) {
+        this.showToast(this.t('toasts.error'), this.t('timers.invalid_custom_duration'), 'warning');
+        return;
+      }
+      await this.toggleProfilePause(profile, null, mins);
+      this.customProfileTimerId = '';
     },
 
     startRenameProfile(profile) {

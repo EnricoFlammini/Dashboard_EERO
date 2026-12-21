@@ -36,12 +36,12 @@ class GuestNetworkRequest(BaseModel):
     name: Optional[str] = Field(None, description="Nome SSID della rete ospiti")
     password: Optional[str] = Field(None, description="Password di accesso WPA2/WPA3")
     timer_preset: Optional[str] = Field(None, description="Preset timer opzionale: 1h, 2h, 4h, 8h, until_10am, none")
-    duration_minutes: Optional[int] = Field(None, ge=1, le=1440, description="Durata opzionale in minuti")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=10080, description="Durata opzionale in minuti (1-10080)")
 
 
 class GuestTimerRequest(BaseModel):
     preset: Optional[str] = Field(None, description="Preset timer: 1h, 2h, 4h, 8h, until_10am o none per annullare")
-    duration_minutes: Optional[int] = Field(None, ge=1, le=1440, description="Durata opzionale in minuti")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=10080, description="Durata opzionale in minuti (1-10080)")
 
 
 class AdvancedSettingsRequest(BaseModel):

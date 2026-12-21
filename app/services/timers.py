@@ -18,7 +18,8 @@ logger = logging.getLogger(__name__)
 
 GUEST_TIMER_KEY = "guest_wifi_off"
 GUEST_TIMER_PRESETS = ("1h", "2h", "4h", "8h", "until_10am")
-PAUSE_TIMER_PRESETS = ("30m", "1h", "2h", "until_7am")
+PAUSE_TIMER_PRESETS = ("30m", "1h", "2h", "4h", "8h", "until_7am")
+MAX_TIMER_MINUTES = 10080  # 7 days
 
 _PRESET_MINUTES: Dict[str, int] = {
     "30m": 30,
@@ -68,8 +69,8 @@ def compute_timer_expiry(
 
     if duration_minutes is not None:
         mins = int(duration_minutes)
-        if mins < 1 or mins > 1440:
-            raise ValueError("duration_minutes must be between 1 and 1440")
+        if mins < 1 or mins > MAX_TIMER_MINUTES:
+            raise ValueError(f"duration_minutes must be between 1 and {MAX_TIMER_MINUTES}")
         return (now_local + timedelta(minutes=mins)).astimezone(timezone.utc)
 
     raise ValueError("Either preset or duration_minutes is required")
