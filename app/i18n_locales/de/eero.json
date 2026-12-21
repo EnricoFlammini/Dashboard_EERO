@@ -31,5 +31,7 @@
   "target_profile_not_found": "Zielprofil „{profile_id}“ nicht gefunden.",
   "no_network_selected": "Kein Netzwerk ausgewählt",
   "node_name_fallback": "Eero-Knoten",
-  "device_name_fallback": "Gerät"
+  "device_name_fallback": "Gerät",
+  "device_pause_not_confirmed": "{url}: eero hat mit OK geantwortet, die Pause aber nicht übernommen",
+  "device_pause_failed": "eero hat die Pause für dieses Gerät nicht bestätigt. Es wurde nichts geändert. Details: {error}"
 }

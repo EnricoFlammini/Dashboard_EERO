@@ -31,5 +31,7 @@
   "target_profile_not_found": "Nie znaleziono profilu docelowego „{profile_id}”.",
   "no_network_selected": "Nie wybrano sieci",
   "node_name_fallback": "węzeł eero",
-  "device_name_fallback": "Urządzenie"
+  "device_name_fallback": "Urządzenie",
+  "device_pause_not_confirmed": "{url}: eero odpowiedział OK, ale nie zastosował wstrzymania",
+  "device_pause_failed": "eero nie potwierdził wstrzymania tego urządzenia. Nic nie zostało zmienione. Szczegóły: {error}"
 }

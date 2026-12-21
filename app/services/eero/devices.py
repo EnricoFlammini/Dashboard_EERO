@@ -797,6 +797,125 @@ class EeroDevicesMixin:
     # CONTROLLI E AZIONI SU RETE E NODI
     # =========================================================================
 
+    @staticmethod
+    def _paused_from_response(resp: Any) -> Optional[bool]:
+        """Legge il campo `paused` dalla risposta eero ({"data": {...}}), se presente."""
+        try:
+            body = resp.json()
+        except Exception:
+            return None
+        data = body.get("data", body) if isinstance(body, dict) else None
+        if isinstance(data, dict) and "paused" in data:
+            return bool(data.get("paused"))
+        return None
+
+    async def _set_device_paused(
+        self,
+        device_id: str,
+        paused: bool,
+        found_dev: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Mette in pausa o riattiva un dispositivo e verifica che eero abbia applicato il cambio.
+
+        eero accetta la pausa del singolo dispositivo su `PUT /2.3/networks/{id}/devices/{mac}`
+        con `{"paused": bool}`; sulla 2.2 risponde 200 OK ma ignora il campo. Per questo si
+        prova prima la 2.3, poi la 2.2, e si considera riuscita solo una risposta (o una
+        rilettura GET) che riporta `paused` uguale al valore richiesto.
+        """
+        keys: List[str] = []
+        net_id = self.current_network_id
+        if found_dev:
+            dev_url = str(found_dev.get("url") or "").rstrip("/")
+            if dev_url:
+                keys.append(dev_url.split("/")[-1])
+                if not net_id:
+                    m = re.search(r"/networks/([^/]+)/", dev_url)
+                    if m:
+                        net_id = m.group(1)
+            fid = str(found_dev.get("id") or "").rstrip("/").split("/")[-1]
+            if fid:
+                keys.append(fid)
+            fmac = str(found_dev.get("mac") or "").strip().lower()
+            if fmac:
+                keys.append(re.sub(r"[^0-9a-f]", "", fmac))
+        raw = str(device_id or "").strip().rstrip("/").split("/")[-1]
+        if raw:
+            keys.append(raw)
+            if ":" in raw or "-" in raw:
+                keys.append(re.sub(r"[^0-9a-f]", "", raw.lower()))
+        keys = [k for k in dict.fromkeys(keys) if k]
+
+        if not net_id:
+            await self.fetch_account_info()
+            net_id = self.current_network_id
+
+        host = EERO_API_BASE.rsplit("/", 1)[0]
+        urls: List[str] = []
+        if net_id:
+            urls += [f"{host}/2.3/networks/{net_id}/devices/{k}" for k in keys]
+            urls += [f"{host}/2.2/networks/{net_id}/devices/{k}" for k in keys]
+        urls = list(dict.fromkeys(urls))
+
+        body = {"paused": paused}
+        last_error = ""
+        async with self._client_session() as client:
+            for url in urls:
+                try:
+                    resp = await client.put(url, json=body, headers=self._get_headers(), cookies=self._get_cookies())
+                except Exception as e:
+                    last_error = f"PUT {url}: {e}"
+                    continue
+                if resp.status_code not in (200, 201, 204):
+                    last_error = tr("eero.device_update_http_error", method="PUT", status=resp.status_code, body=resp.text[:80], url=url)
+                    continue
+                confirmed = self._paused_from_response(resp)
+                if confirmed is None:
+                    try:
+                        check = await client.get(url, headers=self._get_headers(), cookies=self._get_cookies())
+                        if check.status_code == 200:
+                            confirmed = self._paused_from_response(check)
+                    except Exception:
+                        confirmed = None
+                if confirmed is not paused:
+                    last_error = tr("eero.device_pause_not_confirmed", url=url)
+                    continue
+
+                log_event(logger, logging.INFO, "log_eero.device_updated", device_id=device_id, method="PUT", url=url, payload=body)
+                try:
+                    from app.services.poller import background_poller
+                    if found_dev is not None:
+                        found_dev["paused"] = paused
+                        found_dev["is_paused"] = paused
+                    for dev in background_poller.cached_devices:
+                        if dev is found_dev:
+                            continue
+                        if str(dev.get("id")) == str(device_id) or (dev.get("mac") or "").lower() == str(device_id).lower():
+                            dev["paused"] = paused
+                            dev["is_paused"] = paused
+                except Exception:
+                    pass
+                return {
+                    "status": "success",
+                    "device_id": device_id,
+                    "url_used": url,
+                    "method_used": "PUT",
+                    "payload_used": body,
+                    "cloud_synced": True,
+                    "pause_confirmed": True,
+                }
+
+        if not last_error:
+            last_error = tr("eero.device_pause_not_confirmed", url="-")
+        log_event(logger, logging.WARNING, "log_eero.device_update_failed", device_id=device_id, error=last_error)
+        return {
+            "status": "warning",
+            "device_id": device_id,
+            "payload": body,
+            "last_error": last_error,
+            "cloud_synced": False,
+            "pause_confirmed": False,
+        }
+
     async def update_device(
         self,
         device_id: str,
@@ -810,7 +929,10 @@ class EeroDevicesMixin:
         if paused is not None:
             payload["paused"] = paused
 
-        # Aggiorna lo stato in memoria se presente nel poller
+        is_demo = bool(settings.demo_mode or not self.is_authenticated or (self.user_token and self.user_token.startswith("demo_")))
+
+        # Aggiorna lo stato in memoria se presente nel poller. In sessione reale lo stato di pausa
+        # si aggiorna solo dopo che eero lo ha confermato (vedi _set_device_paused).
         try:
             from app.services.poller import background_poller
             cached_state = background_poller.get_cached_state()
@@ -821,15 +943,18 @@ class EeroDevicesMixin:
                     if nickname is not None:
                         dev["nickname"] = nickname
                         dev["custom_name"] = nickname
-                    if paused is not None:
+                    if paused is not None and is_demo:
                         dev["paused"] = bool(paused)
                         dev["is_paused"] = bool(paused)
                     break
         except Exception:
             found_dev = None
 
-        if settings.demo_mode or not self.is_authenticated or (self.user_token and self.user_token.startswith("demo_")):
+        if is_demo:
             return self._update_demo_device(device_id, nickname=nickname, paused=paused, payload=payload)
+
+        if paused is not None and nickname is None:
+            return await self._set_device_paused(device_id, bool(paused), found_dev)
 
         # Raccolta URL candidati da testare in sequenza con massima priorità all'URL nativo del dispositivo
         urls_to_try = []
