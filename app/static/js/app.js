@@ -13,6 +13,7 @@
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     const sameOriginApi = url.startsWith('/api/') || url.startsWith(`${window.location.origin}/api/`);
     if (!sameOriginApi || typeof input !== 'string') return nativeFetch(input, init);
+    const apiPath = url.startsWith('/api/') ? url : url.slice(window.location.origin.length);
     const headers = new Headers(init.headers || {});
     if (!headers.has('X-Dashboard-Lang')) headers.set('X-Dashboard-Lang', document.documentElement.lang || 'en');
     // Send the stored local session token on every API call. Without it, plain
@@ -26,10 +27,25 @@
       } catch (e) {}
       if (token) headers.set('Authorization', `Bearer ${token}`);
     }
+    const authHeaderVal = headers.get('Authorization') || '';
+    const sentBearerToken = authHeaderVal.toLowerCase().startsWith('bearer ')
+      ? authHeaderVal.slice(7).trim()
+      : '';
     return nativeFetch(input, { ...init, headers }).then((res) => {
       // Startup or database repair in progress (Issue #117): let the app show its maintenance overlay.
       if (res.status === 503 && res.headers.has('X-Dashboard-Maintenance')) {
         window.dispatchEvent(new CustomEvent('eero-maintenance'));
+      }
+      if (res.status === 401 && sentBearerToken && !apiPath.startsWith('/api/auth/')) {
+        try {
+          if (sessionStorage.getItem('eero_local_auth_token') === sentBearerToken) {
+            sessionStorage.removeItem('eero_local_auth_token');
+          }
+          if (localStorage.getItem('eero_local_auth_token') === sentBearerToken) {
+            localStorage.removeItem('eero_local_auth_token');
+          }
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('eero-local-session-expired', { detail: { token: sentBearerToken } }));
       }
       return res;
     });
@@ -227,6 +243,25 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
       // Versione, lingua e stato auth sono indipendenti: caricati in parallelo per ridurre l'attesa al refresh
       if (typeof window !== 'undefined') {
         window.addEventListener('eero-maintenance', () => this.enterMaintenance());
+        window.addEventListener('eero-local-session-expired', (ev) => {
+          const expiredToken = ev && ev.detail ? ev.detail.token : null;
+          this.handleLocalSessionExpired(expiredToken || null);
+        });
+        window.addEventListener('storage', (ev) => {
+          if (ev.key !== 'eero_local_auth_token') return;
+          let liveToken = null;
+          try {
+            liveToken = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('eero_local_auth_token'))
+              || (typeof localStorage !== 'undefined' && localStorage.getItem('eero_local_auth_token'))
+              || null;
+          } catch (e) {}
+          this.localAuthToken = liveToken;
+          if (!liveToken) {
+            this.currentUser = null;
+          } else {
+            this.checkLocalAuthSession();
+          }
+        });
       }
       const syncVersion = async () => {
         try {
