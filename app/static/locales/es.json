@@ -470,7 +470,8 @@
     "type_auto": "Detección automática",
     "wifi_standard": "Estándar Wi-Fi",
     "echo_builtin_toggle": "Extensor eero Built-in",
-    "echo_builtin_desc": "Habilita este Echo como extensor de malla eero Built-in (soporta 0 clientes conectados)"
+    "echo_builtin_desc": "Mostrar este dispositivo Echo compatible ya habilitado como extensor eero Built-in en la app oficial de eero (admite 0 clientes conectados)",
+    "echo_builtin_incompatible": "Disponible solo para dispositivos Amazon Echo compatibles (Echo Dot 4.ª/5.ª gen., Echo 4.ª gen., Echo Pop, Echo Spot) ya activados en la app oficial de eero."
   },
   "profiles": {
     "title": "Perfiles familiares y usuarios de la nube",

@@ -2,5 +2,6 @@
   "invalid_mac": "Ungültige MAC-Adresse: {macs}",
   "profile_removed": "Gerät aus Profil entfernt.",
   "profile_updated": "Geräteprofil aktualisiert.",
-  "ula_cleared": "Erkannte IPv6-ULA-Adressen wurden erfolgreich gelöscht."
+  "ula_cleared": "Erkannte IPv6-ULA-Adressen wurden erfolgreich gelöscht.",
+  "echo_builtin_incompatible": "Nur für kompatible Amazon Echo-Geräte (Echo Dot 4./5. Gen., Echo 4. Gen., Echo Pop, Echo Spot) verfügbar, die bereits in der offiziellen eero-App aktiviert sind."
 }

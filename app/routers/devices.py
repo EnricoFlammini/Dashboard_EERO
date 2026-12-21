@@ -9,6 +9,7 @@ from app.i18n import log_event, tr
 from app.routers.dependencies import require_permission
 
 from app.services.db import db_service
+from app.services.eero.devices import is_echo_builtin_eligible
 from app.services.eero_client import eero_client, get_adguard_tags
 from app.services.poller import background_poller
 
@@ -262,7 +263,10 @@ async def save_device_metadata(device_id_or_mac: str, payload: DeviceMetadataReq
         (d for d in devices if (d.get("mac") or "").lower() == clean_target or str(d.get("id", "")).lower() == clean_target or str(d.get("url", "")).lower().endswith(clean_target) or str(d.get("ip", "")).lower() == clean_target),
         None
     )
-    
+
+    if payload.is_echo_builtin is True and target_dev is not None and not is_echo_builtin_eligible(target_dev):
+        raise HTTPException(status_code=400, detail=tr("devices.echo_builtin_incompatible"))
+
     target_mac = (target_dev.get("mac") if target_dev else (clean_target if ":" in clean_target else None)) or clean_target
     
     updated = await db_service.upsert_device_metadata(

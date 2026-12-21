@@ -3,7 +3,7 @@
  * Provides offline shell caching and fast background sync
  */
 
-const CACHE_NAME = 'eero-dashboard-v1.8.1-b5';
+const CACHE_NAME = 'eero-dashboard-v1.8.1-b6';
 const STATIC_ASSETS = [
   '/',
   '/dashboard',

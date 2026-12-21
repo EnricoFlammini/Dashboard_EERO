@@ -20,6 +20,74 @@ from app.services.eero.const import (
 logger = logging.getLogger(__name__)
 
 
+_ECHO_INCOMPATIBLE_TERMS = (
+    "fire tv",
+    "fire stick",
+    "firestick",
+    "fire_tv",
+    "fire tablet",
+    "kindle",
+    "ring",
+    "blink",
+    "astro",
+    "echo show",
+    "echo studio",
+    "echo plus",
+    "echo flex",
+    "echo auto",
+    "echo input",
+    "echo tap",
+    "echo frames",
+    "echo buds",
+    "echo link",
+    "echo sub",
+    "echo hub",
+)
+
+_ECHO_OLD_GEN_PATTERNS = (
+    re.compile(r"\b(1st|2nd|3rd|first|second|third)\s*gen(?:eration)?\b"),
+    re.compile(r"\bgen\s*[123]\b"),
+    re.compile(r"\b(dot|echo)\s*[123]\b"),
+    re.compile(r"\b(1ª|2ª|3ª)\s*gen\b"),
+)
+
+
+def is_echo_builtin_eligible(device: Dict[str, Any]) -> bool:
+    """Restituisce True solo se il dispositivo è un Amazon Echo compatibile con eero Built-in."""
+    if not isinstance(device, dict):
+        return False
+    if device.get("is_proxied_node") or device.get("is_echo_node"):
+        return True
+
+    mfg = str(device.get("manufacturer") or "").lower()
+    model = str(device.get("model") or device.get("model_name") or "").lower()
+    dtype = str(device.get("device_type") or "").lower()
+    raw_names = " ".join(
+        str(device.get(k) or "")
+        for k in ("reported_hostname", "hostname", "nickname", "display_name", "name")
+    ).lower()
+    model_and_names = f"{model} {dtype} {raw_names}"
+
+    if any(term in model_and_names for term in _ECHO_INCOMPATIBLE_TERMS):
+        return False
+    if any(pat.search(model_and_names) for pat in _ECHO_OLD_GEN_PATTERNS):
+        return False
+
+    if "echo" in model or "alexa" in model or "echo" in dtype or "alexa" in dtype:
+        return True
+    if "amazon" in mfg and (
+        "echo" in raw_names
+        or "alexa" in raw_names
+        or "smart_speaker" in dtype
+        or "speaker" in dtype
+        or "audio" in dtype
+    ):
+        return True
+    if any(tok in raw_names for tok in ("echo dot", "echo pop", "echo spot", "amazon echo")):
+        return True
+    return False
+
+
 class EeroDevicesMixin:
     """Metodi per dispositivi connessi, normalizzazione telemetria, profili famiglia e consumo dati."""
 
@@ -623,6 +691,7 @@ class EeroDevicesMixin:
             )
             dev["paused"] = is_paused_val
             dev["is_paused"] = is_paused_val
+            dev["echo_builtin_eligible"] = is_echo_builtin_eligible(dev)
             return dev
         except Exception as ex:
             log_event(logger, logging.ERROR, "log_eero.device_normalize_failed", error=str(ex))

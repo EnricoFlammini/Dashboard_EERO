@@ -470,7 +470,8 @@
     "type_auto": "Automatisch detecteren",
     "wifi_standard": "Wifi-standaard",
     "echo_builtin_toggle": "eero Built-in repeater",
-    "echo_builtin_desc": "Schakel dit Echo-apparaat in als eero Built-in mesh-repeater (ondersteunt 0 verbonden clients)"
+    "echo_builtin_desc": "Toon dit compatibele Echo-apparaat dat al als eero Built-in-extender is ingeschakeld in de officiële eero-app (ondersteunt 0 verbonden clients)",
+    "echo_builtin_incompatible": "Alleen beschikbaar voor compatibele Amazon Echo-apparaten (Echo Dot 4e/5e gen., Echo 4e gen., Echo Pop, Echo Spot) die al zijn ingeschakeld in de officiële eero-app."
   },
   "profiles": {
     "title": "Familieprofielen en cloudgebruikers",

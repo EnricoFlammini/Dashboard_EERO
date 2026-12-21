@@ -283,14 +283,22 @@
               <input type="checkbox" x-model="deviceMetadataForm.dns_sync_excluded" class="rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-amber-500">
               <span class="text-xs" x-text="t('device_modal.dns_sync_excluded_toggle')"></span>
             </label>
-            <label class="flex items-center space-x-2 text-slate-800 dark:text-slate-300 font-medium cursor-pointer" :title="t('device_modal.echo_builtin_desc')">
-              <input type="checkbox" x-model="deviceMetadataForm.is_echo_builtin" class="rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-indigo-500">
+            <label class="flex items-center space-x-2 text-slate-800 dark:text-slate-300 font-medium"
+                   :class="(!isEchoBuiltinEligible(selectedDevice) && !deviceMetadataForm.is_echo_builtin) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
+                   :title="!isEchoBuiltinEligible(selectedDevice) ? t('device_modal.echo_builtin_incompatible') : t('device_modal.echo_builtin_desc')">
+              <input type="checkbox"
+                     x-model="deviceMetadataForm.is_echo_builtin"
+                     :disabled="!isEchoBuiltinEligible(selectedDevice) && !deviceMetadataForm.is_echo_builtin"
+                     class="rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-indigo-500 disabled:cursor-not-allowed">
               <span class="text-xs flex items-center space-x-1">
                 <span>🔊</span>
                 <span x-text="t('device_modal.echo_builtin_toggle')"></span>
               </span>
             </label>
           </div>
+          <p x-show="selectedDevice && !isEchoBuiltinEligible(selectedDevice)"
+             class="text-[11px] text-slate-500 dark:text-slate-400"
+             x-text="t('device_modal.echo_builtin_incompatible')"></p>
         </div>
 
         <!-- ==================== TAB 2: IP STATICO (DHCP) ==================== -->

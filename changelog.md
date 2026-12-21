@@ -4,7 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.1 Build 5] - In sviluppo
+## [1.8.1 Build 6] - In sviluppo
+### Filtro Compatibilità per Extender `eero Built-in` (Issue #135)
+* **Validazione dispositivi compatibili (`app/services/eero/devices.py`, `app/services/poller.py`, `app/routers/devices.py`, `app/static/js/modules/devices.js`, `app/templates/modals/device_modal.html`, 9 lingue):** Aggiunto `is_echo_builtin_eligible()` (`echo_builtin_eligible`) che abilita il toggle *Extender eero Built-in* solo sui dispositivi Amazon Echo supportati (escludendo smartphone, TV, PC, elettrodomestici, Fire TV, Kindle, Ring, Echo Show/Studio/Plus e modelli Echo 1ª–3ª gen). La disattivazione (`false`) resta sempre consentita per pulire toggle precedenti, e l'API rifiuta l'attivazione su dispositivi non compatibili con HTTP `400`. Aggiornate descrizione e nota esplicativa in tutte e 9 le lingue. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b6`.
+
 ### Fix Nodi Echo Built-in Duplicati & Rinomina `custom_name` (Crash Alpine `x-for` - Issue #135)
 * **Deduplicazione per ID/MAC & priorità `custom_name` (`app/services/poller.py`, `tests/test_issue_135_echo_nodes.py`):** Rinominando un dispositivo Amazon Echo marcato come *eero Built-in* (es. da `"none"` a `"Eco Dot"`), `_known_echo_specs` conservava la voce precedente e la sezione `2b` ignorava `custom_name`, generando **due nodi virtuali con identico `id`/`serial`** che mandavano in crash tutti i loop Alpine `x-for="eero in eeros"` (spostando/nascondendo le card). Ora `reconcile_echo_extender_nodes()` dà priorità a `custom_name`, deduplica per ID e MAC sia in `_known_echo_specs` sia in uscita, e `update_cached_device_metadata()` rimuove subito gli alias obsoleti su rinomina o disattivazione del toggle.
 * **Protezione difensiva frontend (`app/static/js/modules/mesh.js`, `app/static/js/app.js`):** Aggiunto `dedupeEeros()` su `fetchOverview()` e switch rete per evitare chiavi duplicate nei cicli `x-for`. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b5`.

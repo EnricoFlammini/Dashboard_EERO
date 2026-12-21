@@ -470,7 +470,8 @@
     "type_auto": "Wykryj automatycznie",
     "wifi_standard": "Standard Wi-Fi",
     "echo_builtin_toggle": "Wzmacniacz eero Built-in",
-    "echo_builtin_desc": "Włącz to urządzenie Echo jako wzmacniacz siatki eero Built-in (obsługuje 0 połączonych klientów)"
+    "echo_builtin_desc": "Pokaż to kompatybilne urządzenie Echo już włączone jako wzmacniacz eero Built-in w oficjalnej aplikacji eero (obsługuje 0 podłączonych klientów)",
+    "echo_builtin_incompatible": "Dostępne tylko dla kompatybilnych urządzeń Amazon Echo (Echo Dot 4./5. gen., Echo 4. gen., Echo Pop, Echo Spot) już włączonych w oficjalnej aplikacji eero."
   },
   "profiles": {
     "title": "Profile rodzinne i użytkownicy chmury",

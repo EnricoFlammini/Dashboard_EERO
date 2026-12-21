@@ -855,6 +855,35 @@ get filteredDevices() {
       }).join(' ');
     },
 
+    isEchoBuiltinEligible(device) {
+      if (!device || typeof device !== 'object') return false;
+      if (typeof device.echo_builtin_eligible === 'boolean') return device.echo_builtin_eligible;
+      if (device.is_proxied_node || device.is_echo_node) return true;
+      const mfg = String(device.manufacturer || '').toLowerCase();
+      const model = String(device.model || device.model_name || '').toLowerCase();
+      const dtype = String(device.device_type || '').toLowerCase();
+      const rawNames = [device.reported_hostname, device.hostname, device.nickname, device.display_name, device.name]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      const combined = `${model} ${dtype} ${rawNames}`;
+      const blocked = [
+        'fire tv', 'fire stick', 'firestick', 'fire_tv', 'fire tablet',
+        'kindle', 'ring', 'blink', 'astro', 'echo show', 'echo studio',
+        'echo plus', 'echo flex', 'echo auto', 'echo input', 'echo tap',
+        'echo frames', 'echo buds', 'echo link', 'echo sub', 'echo hub'
+      ];
+      if (blocked.some(t => combined.includes(t))) return false;
+      const oldGen = [
+        /\b(1st|2nd|3rd|first|second|third)\s*gen(?:eration)?\b/,
+        /\bgen\s*[123]\b/,
+        /\b(dot|echo)\s*[123]\b/,
+        /\b(1ª|2ª|3ª)\s*gen\b/
+      ];
+      if (oldGen.some(re => re.test(combined))) return false;
+      if (model.includes('echo') || model.includes('alexa') || dtype.includes('echo') || dtype.includes('alexa')) return true;
+      if (mfg.includes('amazon') && (rawNames.includes('echo') || rawNames.includes('alexa') || dtype.includes('smart_speaker') || dtype.includes('speaker') || dtype.includes('audio'))) return true;
+      return ['echo dot', 'echo pop', 'echo spot', 'amazon echo'].some(t => rawNames.includes(t));
+    },
+
     async openDeviceModal(device) {
       this.selectedDevice = device;
       this.deviceDetailTab = 'general';

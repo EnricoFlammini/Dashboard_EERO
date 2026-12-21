@@ -470,7 +470,8 @@
     "type_auto": "Détection automatique",
     "wifi_standard": "Norme Wi-Fi",
     "echo_builtin_toggle": "Répéteur eero Built-in",
-    "echo_builtin_desc": "Active cet appareil Echo comme répéteur maillé eero Built-in (prend en charge 0 client connecté)"
+    "echo_builtin_desc": "Afficher cet appareil Echo compatible déjà activé comme répéteur eero Built-in dans l'application officielle eero (prend en charge 0 client connecté)",
+    "echo_builtin_incompatible": "Disponible uniquement pour les appareils Amazon Echo compatibles (Echo Dot 4e/5e gén., Echo 4e gén., Echo Pop, Echo Spot) déjà activés dans l'application officielle eero."
   },
   "profiles": {
     "title": "Profils familiaux et utilisateurs du cloud",

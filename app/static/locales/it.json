@@ -470,7 +470,8 @@
     "wifi_standard": "Standard Wi-Fi",
     "channel_width": "Larghezza canale",
     "echo_builtin_toggle": "Extender eero Built-in",
-    "echo_builtin_desc": "Abilita questo Echo come extender mesh eero Built-in (supporta 0 client connessi)"
+    "echo_builtin_desc": "Mostra questo dispositivo Echo compatibile già abilitato come extender eero Built-in nell'app ufficiale eero (supporta 0 client connessi)",
+    "echo_builtin_incompatible": "Disponibile solo per dispositivi Amazon Echo compatibili (Echo Dot 4ª/5ª gen, Echo 4ª gen, Echo Pop, Echo Spot) già abilitati nell'app ufficiale eero."
   },
   "profiles": {
     "title": "Profili Famiglia & Utenti Cloud",

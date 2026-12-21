@@ -470,7 +470,8 @@
     "type_auto": "Αυτόματη ανίχνευση",
     "wifi_standard": "Πρότυπο Wi-Fi",
     "echo_builtin_toggle": "Αναμεταδότης eero Built-in",
-    "echo_builtin_desc": "Ενεργοποίηση αυτής της συσκευής Echo ως αναμεταδότη eero Built-in (υποστηρίζει 0 συνδεδεμένους πελάτες)"
+    "echo_builtin_desc": "Εμφάνιση αυτής της συμβατής συσκευής Echo που είναι ήδη ενεργοποιημένη ως extender eero Built-in στην επίσημη εφαρμογή eero (υποστηρίζει 0 συνδεδεμένους πελάτες)",
+    "echo_builtin_incompatible": "Διαθέσιμο μόνο για συμβατές συσκευές Amazon Echo (Echo Dot 4ης/5ης γενιάς, Echo 4ης γενιάς, Echo Pop, Echo Spot) που είναι ήδη ενεργοποιημένες στην επίσημη εφαρμογή eero."
   },
   "profiles": {
     "title": "Οικογενειακά Προφίλ & Χρήστες Cloud",

@@ -10,6 +10,7 @@ from app.config import settings
 from app.i18n import SUPPORTED_LANGUAGES, current_language, log_event, tr, tr_all
 from app.services.adguard import adguard_service
 from app.services.db import db_service
+from app.services.eero.devices import is_echo_builtin_eligible
 from app.services.eero_client import eero_client
 from app.services.notifications import notification_service
 from app.services.speedtest_service import speedtest_service
@@ -145,6 +146,7 @@ class BackgroundPoller:
         dev_copy["is_low_latency_target"] = bool(meta.get("is_low_latency_target", False))
         dev_copy["dns_sync_excluded"] = bool(meta.get("dns_sync_excluded", False))
         dev_copy["is_echo_builtin"] = bool(meta.get("is_echo_builtin", False))
+        dev_copy["echo_builtin_eligible"] = is_echo_builtin_eligible(dev_copy)
 
     def update_cached_device_metadata(self, mac: str, meta: Dict[str, Any]):
         """Aggiorna subito i metadati del dispositivo nella cache RAM, senza attendere il prossimo ciclo di polling."""
@@ -995,6 +997,7 @@ class BackgroundPoller:
                     matched_node = echo_nodes_by_mac.get(d_mac) or echo_nodes_by_name.get(d_name)
                     if matched_node:
                         dev_copy["is_echo_node"] = True
+                        dev_copy["echo_builtin_eligible"] = True
                         if not dev_copy.get("is_echo_builtin"):
                             dev_copy["is_echo_builtin"] = True
                             if d_mac and not is_demo_poll:

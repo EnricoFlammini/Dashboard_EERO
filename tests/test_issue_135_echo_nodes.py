@@ -330,6 +330,104 @@ class TestIssue135EchoNodes(unittest.TestCase):
         self.assertEqual([n for n in poller.cached_eeros if n.get("is_echo_node")], [])
         self.assertEqual(poller._known_echo_specs, {})
 
+    def test_is_echo_builtin_eligible_matrix(self):
+        from app.services.eero.devices import is_echo_builtin_eligible
+
+        # Eligible devices
+        eligible = [
+            {"model": "Echo Dot (5th Gen)", "manufacturer": "Amazon", "hostname": "Bedroom Echo"},
+            {"model": "Echo Dot (4th Gen)", "manufacturer": "Amazon Technologies Inc.", "hostname": "Echo Dot"},
+            {"model": "Echo (4th Gen)", "manufacturer": "Amazon", "hostname": "Living Room Echo"},
+            {"model": "Echo Pop", "manufacturer": "Amazon", "hostname": "Office Pop"},
+            {"model": "Echo Spot", "manufacturer": "Amazon", "hostname": "Oasis"},
+            {"model": "", "manufacturer": "Amazon", "hostname": "Echo Dot", "device_type": "smart_speaker"},
+            {"model": "Unknown", "manufacturer": "", "hostname": "Custom Speaker", "is_proxied_node": True},
+        ]
+        for dev in eligible:
+            self.assertTrue(is_echo_builtin_eligible(dev), f"Expected eligible: {dev}")
+
+        # Incompatible devices
+        incompatible = [
+            {"model": "Galaxy A54", "manufacturer": "Samsung", "hostname": "A54-Enrico"},
+            {"model": "Deumidificatore", "manufacturer": "Tuya", "hostname": "Deumidificatore"},
+            {"model": "Gaming PC", "manufacturer": "Dell", "hostname": "PC-Enrico"},
+            {"model": "Fire TV Stick 4K", "manufacturer": "Amazon", "hostname": "Fire TV Stick Sala"},
+            {"model": "Kindle Paperwhite", "manufacturer": "Amazon", "hostname": "Kindle"},
+            {"model": "Ring Doorbell", "manufacturer": "Ring", "hostname": "Front Door"},
+            {"model": "Echo Show 8", "manufacturer": "Amazon", "hostname": "Kitchen Show"},
+            {"model": "Echo Studio", "manufacturer": "Amazon", "hostname": "Studio Speaker"},
+            {"model": "Echo Dot (3rd Gen)", "manufacturer": "Amazon", "hostname": "Old Dot"},
+            {"model": "Echo (2nd Gen)", "manufacturer": "Amazon", "hostname": "Old Echo"},
+        ]
+        for dev in incompatible:
+            self.assertFalse(is_echo_builtin_eligible(dev), f"Expected incompatible: {dev}")
+
+    def test_save_device_metadata_rejects_incompatible_echo_builtin_and_allows_disable(self):
+        import asyncio
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+        from fastapi.testclient import TestClient
+        from app.config import settings
+        from app.main import app
+        from app.services.db import db_service
+        from app.services.poller import background_poller
+
+        os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="eero_echo_compat_"))
+        orig_demo = settings.demo_mode
+        orig_auth = settings.require_local_auth
+        orig_devices = background_poller.cached_devices
+        orig_eeros = background_poller.cached_eeros
+        try:
+            settings.demo_mode = True
+            settings.require_local_auth = False
+            asyncio.run(db_service.init_db())
+            background_poller.cached_devices = [
+                {
+                    "id": "dev_fire",
+                    "mac": "84:28:59:e8:86:d7",
+                    "hostname": "Fire TV Stick 4K Sala",
+                    "manufacturer": "Amazon",
+                    "model": "Fire TV Stick 4K",
+                    "connected": True,
+                },
+                {
+                    "id": "dev_echo5",
+                    "mac": "68:9f:d4:3a:60:20",
+                    "hostname": "Echo Dot",
+                    "manufacturer": "Amazon",
+                    "model": "Echo Dot (5th Gen)",
+                    "connected": True,
+                },
+            ]
+            background_poller.cached_eeros = [{"id": "gw1", "name": "Soggiorno", "is_gateway": True, "status": "online"}]
+            client = TestClient(app)
+
+            # Incompatible enable -> 400
+            r_bad = client.post("/api/devices/84:28:59:e8:86:d7/metadata", json={"is_echo_builtin": True})
+            self.assertEqual(r_bad.status_code, 400)
+
+            # Incompatible disable -> 200 (users can always turn off previously enabled flag)
+            r_off = client.post("/api/devices/84:28:59:e8:86:d7/metadata", json={"is_echo_builtin": False})
+            self.assertEqual(r_off.status_code, 200)
+
+            # Compatible enable -> 200
+            r_ok = client.post("/api/devices/68:9f:d4:3a:60:20/metadata", json={"is_echo_builtin": True})
+            self.assertEqual(r_ok.status_code, 200)
+
+            # 9-language i18n check
+            for lang in ("en", "it", "fr", "es", "de", "nl", "pt", "pl", "el"):
+                fe = json.loads(Path(f"app/static/locales/{lang}.json").read_text(encoding="utf-8"))
+                be = json.loads(Path(f"app/i18n_locales/{lang}/devices.json").read_text(encoding="utf-8"))
+                self.assertTrue(fe["device_modal"].get("echo_builtin_incompatible"), f"Missing FE key in {lang}")
+                self.assertTrue(be.get("echo_builtin_incompatible"), f"Missing BE key in {lang}")
+        finally:
+            settings.demo_mode = orig_demo
+            settings.require_local_auth = orig_auth
+            background_poller.cached_devices = orig_devices
+            background_poller.cached_eeros = orig_eeros
+
 
 
 class TestIssue135FrontendMethodCalls(unittest.TestCase):
