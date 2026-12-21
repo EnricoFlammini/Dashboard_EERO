@@ -24,25 +24,29 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 
 ---
 
-## 📸 Screenshots Showcase (v1.6.0)
+## 📸 Screenshots Showcase (v1.8.0)
 
 <div align="center">
 
-| 🌐 Dashboard & Mesh Topology (Fluent UI) | 💻 Devices Table, Live Throughput & Telemetry |
+| 🌐 Dashboard & Mesh Topology (Client Constellation) | 💻 Devices Table, Guest Badges & Signal Metrics |
 | :---: | :---: |
 | <img src="docs/screenshots/dashboard_overview.png" width="480" /> | <img src="docs/screenshots/devices_management.png" width="480" /> |
+
+| 🔌 Wiring, Ethernet Port Speeds & LLDP | 📊 Data Transfer, Thread/Matter & Guest Wi-Fi |
+| :---: | :---: |
+| <img src="docs/screenshots/wiring_ports_overview.png" width="480" /> | <img src="docs/screenshots/data_transfer_thread_guest.png" width="480" /> |
+
+| ⚙️ Native eero Settings & Capabilities | 🔔 Multi-Channel Alerts & Apprise (100+ Services) |
+| :---: | :---: |
+| <img src="docs/screenshots/eero_network_settings.png" width="480" /> | <img src="docs/screenshots/automations_dns_docker.png" width="480" /> |
 
 | ⚡ Speed Test, History & Bufferbloat | 📶 Wi-Fi Signal Quality & Spectrum Analytics |
 | :---: | :---: |
 | <img src="docs/screenshots/speedtest_analytics.png" width="480" /> | <img src="docs/screenshots/speedtest_signal_quality.png" width="480" /> |
 
-| ⚙️ Multi-Engine DNS, HomeLab & Alerts | 📖 Built-in 2-Column Technical Manual |
+| 📖 Built-in 2-Column Technical Manual | 🔧 Device Details, Metadata, IPv6 & Rules |
 | :---: | :---: |
-| <img src="docs/screenshots/automations_dns_docker.png" width="480" /> | <img src="docs/screenshots/manual_reader.png" width="480" /> |
-
-| 🔧 Device Details, Static IP & Port Forwarding |
-| :---: |
-| <img src="docs/screenshots/device_dhcp_modal.png" width="550" /> |
+| <img src="docs/screenshots/manual_reader.png" width="480" /> | <img src="docs/screenshots/device_dhcp_modal.png" width="480" /> |
 
 </div>
 
@@ -505,25 +509,29 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 
 ---
 
-## 📸 Galleria Screenshot (v1.6.0)
+## 📸 Galleria Screenshot (v1.8.0)
 
 <div align="center">
 
-| 🌐 Panoramica Dashboard & Topologia Mesh | 💻 Tabella Dispositivi, Throughput & Telemetria |
+| 🌐 Panoramica Dashboard & Topologia Mesh (Client Constellation) | 💻 Tabella Dispositivi, Badge Guest & Segnale |
 | :---: | :---: |
 | <img src="docs/screenshots/dashboard_overview.png" width="480" /> | <img src="docs/screenshots/devices_management.png" width="480" /> |
+
+| 🔌 Cablaggio, Velocità Porte Ethernet & LLDP | 📊 Trasferimento Dati, Thread/Matter & Guest Wi-Fi |
+| :---: | :---: |
+| <img src="docs/screenshots/wiring_ports_overview.png" width="480" /> | <img src="docs/screenshots/data_transfer_thread_guest.png" width="480" /> |
+
+| ⚙️ Impostazioni Native eero & Funzionalità | 🔔 Notifiche Multicanale & Apprise (100+ Servizi) |
+| :---: | :---: |
+| <img src="docs/screenshots/eero_network_settings.png" width="480" /> | <img src="docs/screenshots/automations_dns_docker.png" width="480" /> |
 
 | ⚡ Speed Test, Storico & Valutazione Bufferbloat | 📶 Qualità Segnale Wi-Fi & Analisi Spettro |
 | :---: | :---: |
 | <img src="docs/screenshots/speedtest_analytics.png" width="480" /> | <img src="docs/screenshots/speedtest_signal_quality.png" width="480" /> |
 
-| ⚙️ Multi-Engine DNS, HomeLab & Notifiche | 📖 Manuale Tecnico Integrato a 2 Colonne |
+| 📖 Manuale Tecnico Integrato a 2 Colonne | 🔧 Dettaglio Dispositivo, Metadati, IPv6 & Regole |
 | :---: | :---: |
-| <img src="docs/screenshots/automations_dns_docker.png" width="480" /> | <img src="docs/screenshots/manual_reader.png" width="480" /> |
-
-| 🔧 Dettaglio Dispositivo, Prenotazione IP DHCP & Regole Porte |
-| :---: |
-| <img src="docs/screenshots/device_dhcp_modal.png" width="550" /> |
+| <img src="docs/screenshots/manual_reader.png" width="480" /> | <img src="docs/screenshots/device_dhcp_modal.png" width="480" /> |
 
 </div>
 
