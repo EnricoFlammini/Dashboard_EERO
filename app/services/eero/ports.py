@@ -97,3 +97,42 @@ def normalize_node_ports(node: Dict[str, Any]) -> List[Dict[str, Any]]:
             "flaps": st.get("port_flap_info") or None,
         })
     return ports
+
+
+def _node_keys(node: Dict[str, Any]) -> List[str]:
+    keys = [str(node.get("id") or ""), str(node.get("url") or "").rstrip("/").split("/")[-1], str(node.get("serial") or "")]
+    return [k for k in keys if k]
+
+
+def link_downstream_neighbors(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Fill ``downstream`` on each port with the eero nodes that report it as their wired uplink.
+
+    eero reports the neighbour only from the leaf side: a gateway port that feeds a switch with
+    two wired nodes behind it shows no neighbour, while each node names that gateway port as its
+    uplink (issue #182). This reverses those links so the upstream port lists every node it feeds.
+    Only eero's own data is used; nothing is inferred when the port cannot be matched exactly.
+    """
+    by_key: Dict[str, Dict[str, Any]] = {}
+    for n in nodes:
+        for k in _node_keys(n):
+            by_key.setdefault(k, n)
+        for p in n.get("ports") or []:
+            p["downstream"] = []
+
+    for child in nodes:
+        for p in child.get("ports") or []:
+            nb = p.get("neighbor") or {}
+            if not p.get("link") or p.get("role") != "uplink" or str(nb.get("type") or "").upper() != "EERO":
+                continue
+            parent = by_key.get(str(nb.get("node_id") or ""))
+            if parent is None or parent is child or nb.get("port") is None:
+                continue
+            target = next((pp for pp in parent.get("ports") or [] if str(pp.get("port")) == str(nb.get("port"))), None)
+            if target is None:
+                continue
+            target["downstream"].append({
+                "name": child.get("location") or child.get("name") or (_node_keys(child) or [""])[0],
+                "node_id": (_node_keys(child) or [None])[0],
+                "port": p.get("port"),
+            })
+    return nodes
