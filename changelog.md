@@ -4,6 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 5] - In sviluppo
+### Fix Selezione Dispositivi alla Creazione di un Profilo (`/profiles`)
+* **Chip dispositivi nel form "Nuovo Profilo" (`app/templates/components/profiles_section.html`):** Il click chiamava `toggleDeviceInNewProfile()`, metodo inesistente, per cui i dispositivi non si potevano selezionare in fase di creazione ma solo con l'assegnazione in blocco dopo. Ora chiama `toggleNewProfileDeviceSelection()`. Nuovo test che verifica che ogni handler `@click` della vista profili esista nei moduli JS (`tests/test_v182_b5_profiles_create.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b5`.
+
 ## [1.8.2 Build 4] - In sviluppo
 ### Fix Pausa Dispositivi su eero Cloud Reale (API 2.3 & Verifica della Risposta)
 * **Pausa/ripresa dispositivo via `PUT /2.3/networks/{id}/devices/{id}` (`app/services/eero/devices.py`):** Sul cloud eero reale `PUT /2.2/.../devices/{id}` rispondeva `200 OK` ma ignorava `paused`, per cui la dashboard mostrava il dispositivo in pausa mentre restava online. Ora `update_device(paused=...)` invia solo `{"paused": bool}` prima sulla 2.3 e poi sulla 2.2, e considera riuscita la pausa solo se la risposta (o una rilettura `GET`) riporta `paused` uguale al valore richiesto. Lo stato in cache si aggiorna solo dopo la conferma.
