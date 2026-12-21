@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 3] - In sviluppo
+### Fallback Versione Frontend Allineati & Test di Coerenza Versione
+* **Fallback `appVersion` / `buildNumber` / `fullVersion` aggiornati (`app/static/js/app.js`):** I valori di riserva usati solo se `window.APP_CONFIG` non viene iniettato da Jinja2 riportavano ancora `1.8.1` / `1` / `1.8.1 build 1`; ora corrispondono a `1.8.2` / `3` / `1.8.2 build 3`.
+* **Test di coerenza versione (`tests/test_version_sync.py`):** Nuovo unit test che verifica che i fallback di `app.js` e il `CACHE_NAME` del Service Worker restino allineati a `app.__version__` e `BUILD_NUMBER`, così un bump dimenticato viene intercettato prima del rilascio. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b3`.
+
 ## [1.8.2 Build 2] - In sviluppo
 ### Timer Rete Ospiti, Pause Temporizzate, Quiet Hours & Cronologia Notifiche (30 Giorni)
 * **Timer Rete Ospiti persistito su SQLite (`app/services/timers.py`, `app/routers/network.py`, `overview_tab.html`, `guest_section.html`, `automations_section.html`):** Nuova tabella `timed_actions`, endpoint `POST /api/network/guest/timer` (preset `1h`, `2h`, `4h`, `8h`, `until_10am`, `none`), countdown in tempo reale e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
