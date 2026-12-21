@@ -2,6 +2,9 @@
 
 Di seguito sono riassunti i titoli principali delle release. Il registro completo con tutti i dettagli tecnici è consultabile su GitHub.
 
+## v1.8.2
+* **Ecosistema NAS, Proxmox VE & Linux Nativo (Issues #119–#122):** Aggiunti lo script LXC `community-scripts/ProxmoxVE` (`deploy/proxmox/`), il template XML ufficiale Unraid Community Applications (`unraid/eero-dashboard.xml`), il supporto `EERO_RUNTIME=synology` con esempio Watchtower HTTP API sidecar per Synology DSM 7.2+ (`deploy/synology/`), l'installer nativo Linux `systemd` (`install.sh` / `uninstall.sh`) e gli script di packaging `.deb` e `.rpm` (`deploy/linux/`).
+
 ## v1.8.1
 * **Guide In-App Step-by-Step & Manuale a 17 Capitoli (9 Lingue):** Aggiunti riquadri guida in 3 passaggi in Impostazioni rete eero, DNS Sync, Notifiche (Pushover/Telegram/Discord/Ntfy/Apprise), MQTT, Regole orarie e Firewall IPv6, nuovo Capitolo 17 (`17_kiosk-profiles-settings.md`) e checklist rapide nei capitoli `03`, `04`, `07` e `12`.
 * **Luminosità LED (0–100%) & Vista Dedicata Profili eero (Issue #152):** Aggiunti slider per singolo nodo e globali (`PUT /api/network/eeros/{id}/led-brightness`, `PUT /api/network/leds/brightness`) e la nuova vista `/profiles` con ricerca, creazione/rinomina inline, pausa/riattivazione con 1 clic (`POST /api/profiles/{id}/pause`) e assegnazione dispositivi in blocco (9 lingue).

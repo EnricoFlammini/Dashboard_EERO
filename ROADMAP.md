@@ -1146,16 +1146,16 @@ gantt
 > **Obiettivo:** Portare Dashboard_EERO nei principali app store e cataloghi homelab dedicati a NAS e virtualizzazione domestica con installazione 1-clic e aggiornamenti trasparenti, affiancati da automazioni rapide ad alto impatto eseguite 24/7 dal `background_poller`.
 
 #### 1. 🐧 Script Ufficiale Proxmox VE Community (Issue #119 — @BaRaD5)
-- [ ] **Integrazione con `community-scripts/ProxmoxVE`:** Pull Request ufficiale con script `ct/eero-dashboard.sh` e `install/eero-dashboard-install.sh` per installazione automatizzata 1-clic di un LXC container Debian 12 minimale con Python 3 e unit `systemd`, con footprint di soli ~60-80 MB di RAM (Issue #119).
+- [x] **Integrazione con `community-scripts/ProxmoxVE`:** Pull Request ufficiale con script `ct/eero-dashboard.sh` e `install/eero-dashboard-install.sh` per installazione automatizzata 1-clic di un LXC container Debian 12 minimale con Python 3 e unit `systemd`, con footprint di soli ~60-80 MB di RAM (Issue #119).
 
 #### 2. 🗄️ Template Ufficiale Unraid Community Applications (Issue #120 — @rvs007)
-- [ ] **Manifesto XML Unraid CA (`unraid/eero-dashboard.xml`):** Template conforme allo schema ufficiale Unraid CA con pre-configurazione WebUI port (`8085`), volume dati persistente `/mnt/user/appdata/eero-dashboard -> /app/data`, icone ufficiali e variabili predefinite per installazione con 1 clic dall'app store *Apps* (Issue #120).
+- [x] **Manifesto XML Unraid CA (`unraid/eero-dashboard.xml`):** Template conforme allo schema ufficiale Unraid CA con pre-configurazione WebUI port (`8085`), volume dati persistente `/mnt/user/appdata/eero-dashboard -> /app/data`, icone ufficiali e variabili predefinite per installazione con 1 clic dall'app store *Apps* (Issue #120).
 
 #### 3. 📦 Synology NAS DSM 7.2+ Container Manager (Issue #121 — @jonmacdonald)
-- [ ] **Deploy & Auto-Update Seamless per Synology NAS:** Template e automazione aggiornamenti one-click per Container Manager di Synology DSM tramite socket Docker `/var/run/docker.sock` o webhook, prevenendo la ricreazione manuale del container (Issue #121).
+- [x] **Deploy & Auto-Update Seamless per Synology NAS:** Template e automazione aggiornamenti one-click per Container Manager di Synology DSM tramite socket Docker `/var/run/docker.sock` o webhook, prevenendo la ricreazione manuale del container (Issue #121).
 
 #### 4. 🐧 Linux Nativo (`systemd` / Raspberry Pi / .deb / .rpm) (Issue #122 — @jpatchMC)
-- [ ] **Script Installer One-Liner (`install.sh`) & Pacchetti `.deb` / `.rpm`:** Installazione automatizzata in `/opt/eero-dashboard` con `.venv` isolato, utente di servizio `eero`, `DATA_DIR=/var/lib/eero-dashboard`, unit `systemd` (`eero-dashboard.service`) con auto-start e log su `journalctl` e workflow di pacchettizzazione nativa Debian/Ubuntu (`.deb`) e Fedora/RHEL/Rocky (`.rpm`) (Issue #122).
+- [x] **Script Installer One-Liner (`install.sh`) & Pacchetti `.deb` / `.rpm`:** Installazione automatizzata in `/opt/eero-dashboard` con `.venv` isolato, utente di servizio `eero`, `DATA_DIR=/var/lib/eero-dashboard`, unit `systemd` (`eero-dashboard.service`) con auto-start e log su `journalctl` e workflow di pacchettizzazione nativa Debian/Ubuntu (`.deb`) e Fedora/RHEL/Rocky (`.rpm`) (Issue #122).
 
 #### 5. Timer Rete Ospiti (Guest Wi-Fi Timer)
 - [ ] **Spegnimento Automatico Persistito su SQLite:** Attivazione rapida della rete ospiti per `1h`, `2h`, `4h`, `8h` oppure fino alle `10:00` del giorno seguente, con countdown visibile nella card Guest Wi-Fi e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.

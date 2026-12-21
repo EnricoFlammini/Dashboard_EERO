@@ -4,6 +4,13 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 1] - In sviluppo
+### Ecosistema NAS, Proxmox VE Community & Linux Nativo (Issues #119, #120, #121, #122)
+* **Script Ufficiale Proxmox VE Community LXC (`deploy/proxmox/` - Issue #119 - @BaRaD5):** Aggiunti `ct/eero-dashboard.sh` (compatibile con lo schema `community-scripts/ProxmoxVE`, Debian 12 unprivileged LXC e `update_script()`), `install/eero-dashboard-install.sh` (utente di servizio `eero`, virtualenv isolato in `/opt/eero-dashboard`, `DATA_DIR=/var/lib/eero-dashboard`) e guida `README.md`.
+* **Template Ufficiale Unraid Community Applications (`unraid/eero-dashboard.xml`, `unraid/README.md` - Issue #120 - @rvs007):** Aggiunto manifesto XML `<Container version="2">` pre-configurato con WebUI sulla porta `8085`, volume dati `/mnt/user/appdata/eero-dashboard -> /app/data`, `EERO_RUNTIME=unraid`, icona ufficiale e variabili opzionali per notifiche/MQTT/Kiosk.
+* **Deploy & Auto-Update Seamless Synology NAS DSM 7.2+ (`deploy/synology/` - Issue #121 - @jonmacdonald):** Aggiunto `EERO_RUNTIME=synology` e blocco opzionale commentato Watchtower HTTP API sidecar (`WATCHTOWER_SCOPE=eero-dashboard`) per aggiornamenti 1-clic senza montare `/var/run/docker.sock` nel container principale; aggiornata la documentazione DSM.
+* **Installer Nativo Linux `systemd`, Raspberry Pi & Pacchetti `.deb` / `.rpm` (`deploy/linux/` - Issue #122 - @jpatchMC):** Aggiunti unit hardened `eero-dashboard.service`, template `eero-dashboard.env.example`, script idempotenti `install.sh` (`--branch`, `--port`, `--data-dir`, `--update`, `--no-apprise`) e `uninstall.sh` (`--purge`), script di build pacchetti nativi `build-deb.sh`, `eero-dashboard.spec`, `build-rpm.sh`, guida `README.md` e test unitari `tests/test_v182_packaging.py`. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b1`.
+
 ## [1.8.1 Build 7] - In sviluppo
 ### Immagini Prodotto Studio per Tutti i Dispositivi Amazon Riconoscibili (Issue #135)
 * **12 nuovi render PNG trasparenti RGBA (`app/static/img/products/`):** Aggiunte le immagini studio trasparenti per `echo-dot` (4ª/5ª gen), `echo-dot-gen3`, `echo-4th-gen`, `echo-pop`, `echo-spot`, `echo-show`, `echo-studio`, `fire-tv-stick`, `fire-tv-cube`, `kindle`, `fire-tablet` e `ring-camera`, compatibili con tema chiaro e scuro.

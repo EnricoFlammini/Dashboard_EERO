@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>eero-dashboard</Name>
+  <Repository>enricoflammini/eero-dashboard:latest</Repository>
+  <Registry>https://hub.docker.com/r/enricoflammini/eero-dashboard</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/EnricoFlammini/Dashboard_EERO/issues</Support>
+  <Project>https://github.com/EnricoFlammini/Dashboard_EERO</Project>
+  <Overview>Self-hosted web dashboard and management suite for Amazon eero mesh Wi-Fi networks. Includes live topology, device management, RSSI/signal history, multi-engine DNS sync (AdGuard Home, Pi-hole, Technitium), Home Assistant MQTT discovery, Prometheus metrics, speed test SLA analytics, guest Wi-Fi controls, native eero settings, Kiosk mode, and 100+ notification channels via Apprise.</Overview>
+  <Category>Network:Management Tools:Status:Stable</Category>
+  <WebUI>http://[IP]:[PORT:8085]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/unraid/eero-dashboard.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/app/static/icons/icon-512.png</Icon>
+  <ExtraParams>--restart=unless-stopped --stop-timeout=30</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="WebUI Port" Target="8000" Default="8085" Mode="tcp" Description="Host port mapped to the dashboard web interface (container port 8000)." Type="Port" Display="always" Required="true" Mask="false">8085</Config>
+  <Config Name="App Data Path" Target="/app/data" Default="/mnt/user/appdata/eero-dashboard" Mode="rw" Description="Persistent storage for the SQLite database, eero session, logs, and configuration." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/eero-dashboard</Config>
+  <Config Name="DATA_DIR" Target="DATA_DIR" Default="/app/data" Mode="" Description="Internal container data directory path. Keep set to /app/data." Type="Variable" Display="advanced" Required="true" Mask="false">/app/data</Config>
+  <Config Name="EERO_RUNTIME" Target="EERO_RUNTIME" Default="unraid" Mode="" Description="Runtime identifier shown on the Updates page." Type="Variable" Display="advanced" Required="false" Mask="false">unraid</Config>
+  <Config Name="Timezone (TZ)" Target="TZ" Default="UTC" Mode="" Description="Container timezone (for example Europe/Rome, America/New_York)." Type="Variable" Display="always" Required="false" Mask="false">UTC</Config>
+  <Config Name="Dashboard Language" Target="DASHBOARD_LANG" Default="en" Mode="" Description="Default UI language: en, it, fr, es, de, nl, pt, pl, el." Type="Variable" Display="always" Required="false" Mask="false">en</Config>
+  <Config Name="Poll Interval (seconds)" Target="POLL_INTERVAL" Default="30" Mode="" Description="Seconds between background telemetry polls from the eero cloud API." Type="Variable" Display="always" Required="false" Mask="false">30</Config>
+  <Config Name="History Retention (days)" Target="HISTORY_RETENTION_DAYS" Default="30" Mode="" Description="Days of historical metrics kept in SQLite." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
+  <Config Name="Speedtest Interval (hours)" Target="SPEEDTEST_INTERVAL_HOURS" Default="12" Mode="" Description="Hours between scheduled speed tests (0 disables scheduled runs)." Type="Variable" Display="advanced" Required="false" Mask="false">12</Config>
+  <Config Name="Require Local Auth" Target="REQUIRE_LOCAL_AUTH" Default="false" Mode="" Description="Set true to require local login on all API endpoints when exposed beyond a trusted LAN." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Widget Token (Read-Only)" Target="WIDGET_TOKEN" Default="" Mode="" Description="Optional read-only token for /kiosk, /api/widget/summary, and /metrics when REQUIRE_LOCAL_AUTH=true." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="iFrame Frame Ancestors" Target="FRAME_ANCESTORS" Default="" Mode="" Description="Space-separated origins allowed to embed the dashboard in an iframe (for Homarr, Dashy, Glance)." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Apprise Notification URLs" Target="APPRISE_URLS" Default="" Mode="" Description="Optional comma- or newline-separated Apprise destination URLs (Teams, Slack, Google Chat, Gotify, etc.)." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="MQTT Enabled" Target="MQTT_ENABLED" Default="false" Mode="" Description="Enable Home Assistant MQTT Auto-Discovery." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="MQTT Broker Host" Target="MQTT_BROKER_HOST" Default="" Mode="" Description="Hostname or IP address of your MQTT broker." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="MQTT Broker Port" Target="MQTT_BROKER_PORT" Default="1883" Mode="" Description="TCP port of your MQTT broker." Type="Variable" Display="advanced" Required="false" Mask="false">1883</Config>
+</Container>

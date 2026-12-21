@@ -33,6 +33,7 @@ services:
     environment:
       - TZ=UTC                 # e.g. Europe/Rome, America/New_York
       - DATA_DIR=/app/data
+      - EERO_RUNTIME=synology
       - POLL_INTERVAL=30
       - HISTORY_RETENTION_DAYS=30
       - SPEEDTEST_INTERVAL_HOURS=12   # 0 disables scheduled speed tests
@@ -68,3 +69,22 @@ services:
       retries: 3
       start_period: 10s
     mem_limit: 512m
+    # Optional label used by the Watchtower HTTP API sidecar example below.
+    # labels:
+    #   - "com.centurylinklabs.watchtower.scope=eero-dashboard"
+
+  # Optional 1-click update sidecar (keeps docker.sock OUT of eero-dashboard).
+  # Uncomment this service, set WATCHTOWER_URL=http://watchtower:8080 above,
+  # and match the token below to trigger updates safely from Settings > Updates.
+  # watchtower:
+  #   image: containrrr/watchtower:latest
+  #   container_name: eero_dashboard_watchtower
+  #   restart: unless-stopped
+  #   environment:
+  #     - WATCHTOWER_HTTP_API_UPDATE=true
+  #     - WATCHTOWER_HTTP_API_TOKEN=change-me-to-a-long-random-token
+  #     - WATCHTOWER_SCOPE=eero-dashboard
+  #     - WATCHTOWER_CLEANUP=true
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   command: --http-api-periodic-polls=false
