@@ -107,7 +107,6 @@ async def update_profile(profile_id: str, req: UpdateProfileRequest):
         )
         cached_p = await eero_client.get_profiles()
         background_poller.update_cached_profiles(cached_p)
-        background_poller.invalidate_cache()
         return {
             "status": "success",
             "message": tr("profiles.updated"),
@@ -148,7 +147,6 @@ async def pause_profile(profile_id: str, req: PauseProfileRequest):
 
         cached_p = await eero_client.get_profiles()
         background_poller.update_cached_profiles(cached_p)
-        background_poller.invalidate_cache()
         return {
             "status": "success",
             "profile_id": profile_id,

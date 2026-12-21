@@ -1462,16 +1462,17 @@ class BackgroundPoller:
         for prof in profiles:
             p_id = prof.get("id")
             p_name = prof.get("name")
+            p_paused = bool(prof.get("paused", False))
             for p_dev in prof.get("devices", []):
                 p_mac = (p_dev.get("mac") or "").lower()
                 p_dev_id = str(p_dev.get("id") or "")
                 p_url = p_dev.get("url") or ""
                 if p_mac:
-                    device_to_profile[p_mac] = {"profile_id": p_id, "profile_name": p_name}
+                    device_to_profile[p_mac] = {"profile_id": p_id, "profile_name": p_name, "paused": p_paused}
                 if p_dev_id:
-                    device_to_profile[p_dev_id] = {"profile_id": p_id, "profile_name": p_name}
+                    device_to_profile[p_dev_id] = {"profile_id": p_id, "profile_name": p_name, "paused": p_paused}
                 if p_url:
-                    device_to_profile[p_url] = {"profile_id": p_id, "profile_name": p_name}
+                    device_to_profile[p_url] = {"profile_id": p_id, "profile_name": p_name, "paused": p_paused}
 
         for d in self.cached_devices:
             d_mac = (d.get("mac") or "").lower()
@@ -1481,6 +1482,12 @@ class BackgroundPoller:
             if info:
                 d["profile_id"] = info["profile_id"]
                 d["profile_name"] = info["profile_name"]
+                if info["paused"]:
+                    d["paused"] = True
+                    d["is_paused"] = True
+                elif d.get("paused") and not d.get("pause_timer"):
+                    d["paused"] = False
+                    d["is_paused"] = False
             else:
                 d["profile_id"] = None
                 d["profile_name"] = None

@@ -281,10 +281,10 @@
                 <span class="text-xs font-bold text-slate-800 dark:text-slate-200" x-text="t('timers.device_pause_title')"></span>
                 <span x-show="selectedDevice && selectedDevice.pause_timer" x-cloak
                       class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40"
-                      x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(selectedDevice.pause_timer) })"></span>
+                      x-text="t('timers.countdown_badge', { remaining: formatTimerCountdown(selectedDevice?.pause_timer) })"></span>
               </div>
               <button type="button"
-                      @click="setDevicePause(selectedDevice, !selectedDevice.paused)"
+                      @click="setDevicePause(selectedDevice, !(selectedDevice && selectedDevice.paused))"
                       class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer"
                       :class="selectedDevice && selectedDevice.paused
                         ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'

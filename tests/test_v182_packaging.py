@@ -82,6 +82,16 @@ class TestV182Packaging(unittest.TestCase):
             "unraid",
         )
 
+    def test_pwa_and_unraid_icons_exist_and_have_exact_dimensions(self):
+        from PIL import Image
+
+        for name, expected_size in (("icon-192.png", (192, 192)), ("icon-512.png", (512, 512))):
+            p = ROOT / "app" / "static" / "icons" / name
+            self.assertTrue(p.is_file(), f"Missing icon: {p}")
+            with Image.open(p) as im:
+                self.assertEqual(im.format, "PNG")
+                self.assertEqual(im.size, expected_size)
+
 
 if __name__ == "__main__":
     unittest.main()

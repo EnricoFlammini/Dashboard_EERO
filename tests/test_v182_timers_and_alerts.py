@@ -243,6 +243,23 @@ class TestV182TimersAndAlerts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(du.status_code, 200)
         self.assertIsNone(du.json()["timer"])
 
+        # Profile pause timer must NOT wipe cached devices
+        pp = client.post(
+            "/api/profiles/prof_kids/pause",
+            json={"paused": True, "preset": "30m"},
+        )
+        self.assertEqual(pp.status_code, 200, pp.text)
+        self.assertIsNotNone(pp.json().get("timer"))
+        devs_after = client.get("/api/devices")
+        self.assertEqual(devs_after.status_code, 200)
+        self.assertGreaterEqual(devs_after.json()["total"], 1, "Profile pause must not clear cached devices")
+        pu = client.post(
+            "/api/profiles/prof_kids/pause",
+            json={"paused": False},
+        )
+        self.assertEqual(pu.status_code, 200)
+        self.assertIsNone(pu.json().get("timer"))
+
         # Alerts clear endpoint
         al = client.get("/api/automations/alerts")
         self.assertEqual(al.status_code, 200)
