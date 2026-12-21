@@ -1252,8 +1252,10 @@ class EeroDevicesMixin:
             self._demo_state["profiles"].append(new_profile)
             return {"status": "success", "profile": new_profile}
 
-        formatted_devices = [f"/2.2/devices/{d}" if not d.startswith("/2.2/") else d for d in device_ids]
-        payload = {"name": name, "devices": formatted_devices}
+        # eero rifiuta `devices` come lista di stringhe ("devices[0].url" required): si crea il
+        # profilo vuoto e poi si assegnano i dispositivi con lo stesso percorso dell'assegnazione
+        # in blocco, già verificato sul cloud reale.
+        payload = {"name": name}
 
         async with self._client_session() as client:
             resp = await client.post(
@@ -1264,7 +1266,21 @@ class EeroDevicesMixin:
             if resp.status_code not in (200, 201):
                 raise RuntimeError(tr("eero.profile_create_error", error=resp.text))
             created = resp.json().get("data", payload)
-            return {"status": "success", "profile": self._normalize_profile(created)}
+        profile = self._normalize_profile(created)
+
+        failed: List[str] = []
+        if device_ids and profile.get("id"):
+            for dev_id in device_ids:
+                try:
+                    await self.assign_device_to_profile(device_id_or_mac=str(dev_id), profile_id=profile["id"])
+                except Exception as ex:
+                    failed.append(str(dev_id))
+                    log_event(logger, logging.WARNING, "log_eero.profile_devices_assign_failed", profile_id=profile["id"], error=f"{dev_id}: {ex}")
+        result: Dict[str, Any] = {"status": "success", "profile": profile}
+        if failed:
+            result["status"] = "warning"
+            result["failed_device_ids"] = failed
+        return result
 
     async def update_profile(
         self,

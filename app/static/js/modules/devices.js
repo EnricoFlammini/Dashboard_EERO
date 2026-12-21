@@ -1207,8 +1207,12 @@ get filteredDevices() {
         }
 
         const title = this.t('js.create_profile.profile_created');
-        const msg = this.t('js.create_profile.profile_created_successfully_on', { name: this.newProfileForm.name });
-        this.showToast(title, msg, "success");
+        if (data.status === 'warning') {
+          this.showToast(title, data.message, "warning");
+        } else {
+          const msg = this.t('js.create_profile.profile_created_successfully_on', { name: this.newProfileForm.name });
+          this.showToast(title, msg, "success");
+        }
         this.showCreateProfileModal = false;
         await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
       } catch (err) {

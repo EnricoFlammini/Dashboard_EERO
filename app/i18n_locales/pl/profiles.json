@@ -3,5 +3,6 @@
   "updated": "Profil zaktualizowany.",
   "deleted": "Profil usunięty.",
   "devices_assigned": "Urządzenia przypisane do profilu: {count}.",
-  "default_name": "Profil użytkownika"
+  "default_name": "Profil użytkownika",
+  "created_partial": "Profil {name} został utworzony, ale nie udało się przypisać {count} urządzeń. Przypisz je z karty profilu."
 }
