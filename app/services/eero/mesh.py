@@ -9,7 +9,7 @@ import re
 from app.config import settings
 from app.i18n import log_event, tr
 from app.services.eero.const import EERO_API_BASE, parse_speed_mbps, format_speed_mbps
-from app.services.eero.ports import normalize_node_ports
+from app.services.eero.ports import link_downstream_neighbors, normalize_node_ports
 
 logger = logging.getLogger(__name__)
 
@@ -615,6 +615,7 @@ class EeroMeshMixin:
                     nodes.append(self._normalize_eero_node(n))
                 except Exception as ex:
                     log_event(logger, logging.ERROR, "log_eero.node_normalize_failed", error=str(ex))
+            link_downstream_neighbors(nodes)
 
             # Reconciliazione Primary Gateway: garantisce l'elezione di un unico nodo Gateway univoco (Issue #19, Issue #26 & Issue #36)
             if nodes:
