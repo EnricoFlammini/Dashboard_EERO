@@ -4,7 +4,7 @@ import os
 import re
 import zoneinfo
 from datetime import datetime, timezone, time as dt_time
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from app.config import settings
 from app.i18n import SUPPORTED_LANGUAGES, current_language, log_event, tr, tr_all
@@ -817,18 +817,9 @@ class BackgroundPoller:
                         "profile_name": d_prof.get("name")
                     }
                 
-                # Controllo eventuale override profilo dal database locale
-                meta_pid = meta.get("profile_id")
-                if meta_pid == "NONE":
-                    final_prof_id = None
-                    final_prof_name = None
-                elif meta_pid:
-                    final_prof_id = meta_pid
-                    target_p = next((p for p in profiles if p.get("id") == meta_pid or p.get("url", "").endswith(meta_pid)), None)
-                    final_prof_name = target_p.get("name") if target_p else None
-                else:
-                    final_prof_id = prof_info.get("profile_id")
-                    final_prof_name = prof_info.get("profile_name")
+                final_prof_id, final_prof_name = self._resolve_device_profile(
+                    meta.get("profile_id"), prof_info, profiles, is_demo_poll
+                )
                 
                 dev_copy = dict(dev)
                 dev_copy["mac"] = mac
@@ -1454,6 +1445,25 @@ class BackgroundPoller:
         except Exception as e:
             log_event(logger, logging.ERROR, "log_ops.digest_send_failed", exc_info=True, error=str(e))
             raise e
+
+    @staticmethod
+    def _resolve_device_profile(
+        meta_pid: Optional[str],
+        prof_info: Dict[str, Any],
+        profiles: List[Dict[str, Any]],
+        is_demo_poll: bool,
+    ) -> Tuple[Optional[str], Optional[str]]:
+        """Profilo (id, nome) da mostrare per un dispositivo.
+
+        Con eero collegato vale solo quello che dice eero: il profilo salvato nel database locale
+        (rimasto dalle versioni precedenti alla Build 9) si usa soltanto in Demo Mode.
+        """
+        if is_demo_poll and meta_pid == "NONE":
+            return None, None
+        if is_demo_poll and meta_pid:
+            target = next((p for p in profiles if p.get("id") == meta_pid or p.get("url", "").endswith(meta_pid)), None)
+            return meta_pid, (target.get("name") if target else None)
+        return prof_info.get("profile_id") or None, prof_info.get("profile_name")
 
     def update_cached_profiles(self, profiles: List[Dict[str, Any]]):
         """Aggiorna atomicamente i profili in RAM e re-indicizza le associazioni di tutti i dispositivi in cache."""
