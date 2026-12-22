@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 8] - In sviluppo
+### Scelta della Porta in Installazione (Linux, Proxmox, Synology)
+* **Installer Linux (`deploy/linux/install.sh`):** Alla prima installazione senza `--port` l'installer chiede la porta e propone la prima libera da `8085` (funziona anche con `curl | sudo bash`); senza terminale, o con `EERO_NONINTERACTIVE=1`, usa quella porta libera senza chiedere. `--port` viene validato e rifiutato se la porta è già occupata. Con `--update --port <n>` un'installazione esistente passa alla nuova porta e il servizio viene riavviato.
+* **Installer Proxmox LXC (`deploy/proxmox/install/eero-dashboard-install.sh`, `ct/eero-dashboard.sh`):** Stessa domanda alla prima installazione, oppure `PORT=<n>` impostato prima del comando. Il riepilogo finale mostra l'URL con la porta reale invece di `8085` fisso.
+* **Synology (`deploy/synology/docker-compose.yml`) e pacchetti `.deb`/`.rpm`:** Porta configurabile con `HOST_PORT`; README con i comandi per cambiare porta (`tests/test_v182_b8_installer_port.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b8`.
+
 ## [1.8.2 Build 7] - In sviluppo
 ### Fix Installer Linux e Proxmox: Aggiornamento e Disinstallazione
 * **Script eseguibili (`deploy/linux/*.sh`, `deploy/proxmox/**/*.sh`, `entrypoint.sh`):** Gli script erano committati senza bit di esecuzione, per cui `sudo /opt/eero-dashboard/deploy/linux/install.sh --update` e `uninstall.sh`, come indicato nei README, fallivano con `Permission denied`. Ora sono committati come `100755` e `install.sh` ripristina il bit dopo ogni aggiornamento.

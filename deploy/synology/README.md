@@ -16,7 +16,7 @@ anything on the NAS.
 3. Set `TZ` to your timezone (e.g. `Europe/Rome`, `America/New_York`). Change `/volume1` if
    your `docker` shared folder is on another volume.
 4. Skip the Web Station portal step and click **Done**.
-5. Open `http://<NAS-IP>:8085` and complete the setup wizard.
+5. Open `http://<NAS-IP>:8085` and complete the setup wizard. If `8085` is already used on the NAS, change the left side of the port mapping in the compose file (for example `"8090:8000"`) and open `http://<NAS-IP>:8090` instead.
 
 The SQLite database and eero session are stored in `/volume1/docker/eero-dashboard/data`.
 Include that folder in Hyper Backup.

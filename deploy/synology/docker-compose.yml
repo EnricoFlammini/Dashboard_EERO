@@ -24,7 +24,7 @@ services:
     #   - 8.8.8.8
     #   - 9.9.9.9
     ports:
-      - "8085:8000"            # change 8085 if the port is already in use on the NAS
+      - "${HOST_PORT:-8085}:8000"   # port on the NAS: set HOST_PORT (or change 8085) if 8085 is already in use
     volumes:
       - /volume1/docker/eero-dashboard/data:/app/data
       # Optional 1-click in-app update. Grants the container root-level control
