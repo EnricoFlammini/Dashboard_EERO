@@ -13,6 +13,7 @@ SERVICE_USER="eero"
 REPO_URL="${REPO_URL:-https://github.com/EnricoFlammini/Dashboard_EERO.git}"
 REPO_BRANCH="main"
 PORT="8085"
+PORT_GIVEN=0
 UPDATE_ONLY=0
 NO_APPRISE=0
 
@@ -22,7 +23,10 @@ Usage: sudo bash install.sh [options]
 
 Options:
   --branch <name>    Git branch or tag to install (default: main)
-  --port <port>      TCP port to bind on first install (default: 8085)
+  --port <port>      TCP port for the dashboard (default: 8085). On a first install
+                     without --port the installer asks for it, proposing the first
+                     free port from 8085. With --update it changes the port of an
+                     existing installation.
   --data-dir <path>  Persistent data directory (default: /var/lib/eero-dashboard)
   --update           Update an existing installation without overwriting config/data
   --no-apprise       Skip installing the optional apprise dependency
@@ -38,6 +42,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --port)
       PORT="${2:?missing value for --port}"
+      PORT_GIVEN=1
       shift 2
       ;;
     --data-dir)
@@ -66,6 +71,73 @@ done
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "ERROR: Please run this installer as root (sudo bash install.sh)." >&2
+  exit 1
+fi
+
+valid_port() {
+  [[ "$1" =~ ^[0-9]+$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 ))
+}
+
+# True when something already listens on the TCP port (another container, another service...).
+port_in_use() {
+  if command -v ss >/dev/null 2>&1; then
+    ss -Hltn "sport = :$1" 2>/dev/null | grep -q .
+  else
+    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+  fi
+}
+
+have_tty() {
+  [[ -z "${EERO_NONINTERACTIVE:-}" ]] && { : </dev/tty; } 2>/dev/null
+}
+
+# Picks the dashboard port on a first install: asks on a terminal (also under curl | bash),
+# otherwise takes the first free port from the default.
+choose_port() {
+  local candidate="$PORT" answer
+  while port_in_use "$candidate" && (( candidate < 65535 )); do
+    candidate=$((candidate + 1))
+  done
+  if [[ "$candidate" != "$PORT" ]]; then
+    echo "NOTE: port ${PORT} is already in use on this machine; proposing ${candidate}."
+  fi
+  if ! have_tty; then
+    PORT="$candidate"
+    return
+  fi
+  while true; do
+    read -r -p "Port for the dashboard web interface [${candidate}]: " answer </dev/tty || answer=""
+    answer="${answer:-$candidate}"
+    if ! valid_port "$answer"; then
+      echo "  '${answer}' is not a valid port (1-65535)."
+    elif port_in_use "$answer"; then
+      echo "  Port ${answer} is already in use; choose another one."
+    else
+      PORT="$answer"
+      return
+    fi
+  done
+}
+
+if [[ "$PORT_GIVEN" -eq 1 ]] && ! valid_port "$PORT"; then
+  echo "ERROR: --port must be a number between 1 and 65535 (got '${PORT}')." >&2
+  exit 1
+fi
+CURRENT_PORT=""
+if [[ -f "$ENV_FILE" ]]; then
+  CURRENT_PORT="$(grep -E '^PORT=' "$ENV_FILE" | tail -n 1 | cut -d= -f2 || true)"
+fi
+if [[ ! -f "$ENV_FILE" ]]; then
+  if [[ "$PORT_GIVEN" -eq 1 ]]; then
+    if port_in_use "$PORT"; then
+      echo "ERROR: port ${PORT} is already in use on this machine. Choose another one with --port." >&2
+      exit 1
+    fi
+  else
+    choose_port
+  fi
+elif [[ "$PORT_GIVEN" -eq 1 && "$PORT" != "$CURRENT_PORT" ]] && port_in_use "$PORT"; then
+  echo "ERROR: port ${PORT} is already in use on this machine. Choose another one with --port." >&2
   exit 1
 fi
 
@@ -144,6 +216,13 @@ EOF
   fi
   chmod 0640 "$ENV_FILE"
   chown root:"$SERVICE_USER" "$ENV_FILE"
+elif [[ "$PORT_GIVEN" -eq 1 && "$PORT" != "$CURRENT_PORT" ]]; then
+  echo "      Changing the dashboard port from ${CURRENT_PORT:-8085} to ${PORT}..."
+  if grep -qE '^PORT=' "$ENV_FILE"; then
+    sed -i "s|^PORT=.*|PORT=${PORT}|" "$ENV_FILE"
+  else
+    echo "PORT=${PORT}" >>"$ENV_FILE"
+  fi
 fi
 chown -R "$SERVICE_USER":"$SERVICE_USER" "$INSTALL_DIR" "$DATA_DIR"
 
@@ -153,7 +232,8 @@ if [[ "$DATA_DIR" != "/var/lib/eero-dashboard" ]]; then
   sed -i "s|^ReadWritePaths=.*|ReadWritePaths=${DATA_DIR}|" "$SERVICE_FILE"
 fi
 systemctl daemon-reload
-systemctl enable --now eero-dashboard.service
+systemctl enable eero-dashboard.service
+systemctl restart eero-dashboard.service
 
 # Read effective port from env file
 EFFECTIVE_PORT="$(grep -E '^PORT=' "$ENV_FILE" | tail -n 1 | cut -d= -f2 || true)"
