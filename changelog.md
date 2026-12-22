@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 7] - In sviluppo
+### Fix Installer Linux e Proxmox: Aggiornamento e Disinstallazione
+* **Script eseguibili (`deploy/linux/*.sh`, `deploy/proxmox/**/*.sh`, `entrypoint.sh`):** Gli script erano committati senza bit di esecuzione, per cui `sudo /opt/eero-dashboard/deploy/linux/install.sh --update` e `uninstall.sh`, come indicato nei README, fallivano con `Permission denied`. Ora sono committati come `100755` e `install.sh` ripristina il bit dopo ogni aggiornamento.
+* **Aggiornamento git come root (`deploy/linux/install.sh`, `deploy/proxmox/install/eero-dashboard-install.sh`):** Il codice in `/opt/eero-dashboard` appartiene all'utente del servizio, e git eseguito da root lo rifiutava come `dubious ownership`. Gli aggiornamenti ora passano `safe.directory` e ignorano le sole differenze di permessi (`tests/test_v182_b7_installer_scripts.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b7`.
+
 ## [1.8.2 Build 6] - In sviluppo
 ### Fix Creazione Profilo con Dispositivi su eero Cloud Reale
 * **Creazione in due passi (`app/services/eero/devices.py`, `app/routers/profiles.py`, `devices.js`, 9 lingue):** eero rifiutava `POST /networks/{id}/profiles` con `devices` come lista di stringhe (`400 error.form.errors`, `devices[0].url` required). Ora il profilo viene creato vuoto e i dispositivi scelti vengono assegnati uno per uno con lo stesso percorso dell'assegnazione in blocco. Se qualche assegnazione fallisce, il profilo resta creato e la UI mostra un avviso con il numero di dispositivi da riassegnare (`tests/test_v182_b6_profile_create_devices.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b6`.

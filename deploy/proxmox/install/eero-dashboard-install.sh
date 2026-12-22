@@ -39,8 +39,8 @@ fi
 
 echo "[3/6] Cloning Dashboard_EERO (${REPO_BRANCH}) into ${INSTALL_DIR}..."
 if [[ -d "${INSTALL_DIR}/.git" ]]; then
-  git -C "$INSTALL_DIR" fetch --depth 1 origin "$REPO_BRANCH"
-  git -C "$INSTALL_DIR" checkout -B "$REPO_BRANCH" FETCH_HEAD
+  git -c safe.directory="$INSTALL_DIR" -C "$INSTALL_DIR" fetch --depth 1 origin "$REPO_BRANCH"
+  git -c safe.directory="$INSTALL_DIR" -c core.fileMode=false -C "$INSTALL_DIR" checkout -B "$REPO_BRANCH" FETCH_HEAD
 else
   git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"
 fi
