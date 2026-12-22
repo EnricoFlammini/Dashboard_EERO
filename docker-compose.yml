@@ -42,6 +42,7 @@ services:
       - CORS_ORIGINS=${CORS_ORIGINS:-}
       - FRAME_ANCESTORS=${FRAME_ANCESTORS:-}
       - WATCHTOWER_URL=${WATCHTOWER_URL:-}
+      - WATCHTOWER_TOKEN=${WATCHTOWER_TOKEN:-}
       # Opzionale: credenziali admin (se vuote, primo avvio richiede Setup Wizard web)
       - ADMIN_USER=${ADMIN_USER:-}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
