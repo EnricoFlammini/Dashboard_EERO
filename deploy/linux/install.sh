@@ -105,12 +105,14 @@ if [[ -d "${INSTALL_DIR}/.git" ]]; then
   if systemctl is-active --quiet eero-dashboard.service 2>/dev/null; then
     systemctl stop eero-dashboard.service
   fi
-  git -C "$INSTALL_DIR" fetch --depth 1 origin "$REPO_BRANCH"
-  git -C "$INSTALL_DIR" checkout -B "$REPO_BRANCH" FETCH_HEAD
+  git -c safe.directory="$INSTALL_DIR" -C "$INSTALL_DIR" fetch --depth 1 origin "$REPO_BRANCH"
+  git -c safe.directory="$INSTALL_DIR" -c core.fileMode=false -C "$INSTALL_DIR" checkout -B "$REPO_BRANCH" FETCH_HEAD
 else
   echo "[3/6] Cloning ${REPO_URL} (${REPO_BRANCH}) into ${INSTALL_DIR}..."
   git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"
 fi
+# Keep the helper scripts runnable directly (sudo .../install.sh --update), whatever mode git checked out.
+chmod +x "${INSTALL_DIR}"/deploy/linux/*.sh 2>/dev/null || true
 
 echo "[4/6] Preparing Python virtualenv in ${INSTALL_DIR}/.venv..."
 if [[ ! -d "${INSTALL_DIR}/.venv" ]]; then
