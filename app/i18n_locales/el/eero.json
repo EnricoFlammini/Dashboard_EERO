@@ -33,5 +33,7 @@
   "node_name_fallback": "eero κόμβος",
   "device_name_fallback": "Συσκευή",
   "device_pause_not_confirmed": "{url}: Το eero απάντησε OK αλλά δεν εφάρμοσε την παύση",
-  "device_pause_failed": "Το eero δεν επιβεβαίωσε την παύση αυτής της συσκευής. Δεν άλλαξε τίποτα. Λεπτομέρειες: {error}"
+  "device_pause_failed": "Το eero δεν επιβεβαίωσε την παύση αυτής της συσκευής. Δεν άλλαξε τίποτα. Λεπτομέρειες: {error}",
+  "device_profile_not_confirmed": "{url}: το eero απάντησε OK αλλά δεν άλλαξε το προφίλ της συσκευής",
+  "device_profile_failed": "Το eero δεν επιβεβαίωσε την αλλαγή προφίλ αυτής της συσκευής. Δεν άλλαξε τίποτα. Λεπτομέρειες: {error}"
 }

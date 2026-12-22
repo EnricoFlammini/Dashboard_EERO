@@ -809,6 +809,104 @@ class EeroDevicesMixin:
             return bool(data.get("paused"))
         return None
 
+    @staticmethod
+    def _profile_from_response(resp: Any) -> Tuple[bool, Optional[str]]:
+        """Legge il profilo del dispositivo dalla risposta eero: (campo presente, id del profilo o None)."""
+        try:
+            body = resp.json()
+        except Exception:
+            return False, None
+        data = body.get("data", body) if isinstance(body, dict) else None
+        if not isinstance(data, dict) or "profile" not in data:
+            return False, None
+        prof = data.get("profile")
+        if not prof:
+            return True, None
+        if isinstance(prof, dict):
+            ref = prof.get("url") or prof.get("id") or ""
+        else:
+            ref = prof
+        ref = str(ref).rstrip("/").split("/")[-1]
+        return True, (ref or None)
+
+    async def _set_device_profile(
+        self,
+        device_id: str,
+        profile_id: Optional[str],
+        found_dev: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Assegna (o toglie, con profile_id None) il profilo di un dispositivo e verifica che eero l'abbia applicato.
+
+        eero cambia il profilo con `PUT /networks/{id}/devices/{id}` e `{"profile": "<url profilo>"}`
+        (`null` per toglierlo). Come per la pausa, si prova prima la 2.3 e poi la 2.2 e si considera
+        riuscita solo una risposta (o una rilettura GET) che riporta il profilo richiesto.
+        """
+        keys: List[str] = []
+        net_id = self.current_network_id
+        if found_dev:
+            dev_url = str(found_dev.get("url") or "").rstrip("/")
+            if dev_url:
+                keys.append(dev_url.split("/")[-1])
+                if not net_id:
+                    m = re.search(r"/networks/([^/]+)/", dev_url)
+                    if m:
+                        net_id = m.group(1)
+            fid = str(found_dev.get("id") or "").rstrip("/").split("/")[-1]
+            if fid:
+                keys.append(fid)
+            fmac = str(found_dev.get("mac") or "").strip().lower()
+            if fmac:
+                keys.append(re.sub(r"[^0-9a-f]", "", fmac))
+        raw = str(device_id or "").strip().rstrip("/").split("/")[-1]
+        if raw:
+            keys.append(raw)
+            if ":" in raw or "-" in raw:
+                keys.append(re.sub(r"[^0-9a-f]", "", raw.lower()))
+        keys = [k for k in dict.fromkeys(keys) if k]
+
+        if not net_id:
+            await self.fetch_account_info()
+            net_id = self.current_network_id
+
+        host = EERO_API_BASE.rsplit("/", 1)[0]
+        urls: List[str] = []
+        if net_id:
+            for ver in ("2.3", "2.2"):
+                urls += [f"{host}/{ver}/networks/{net_id}/devices/{k}" for k in keys]
+        urls = list(dict.fromkeys(urls))
+
+        target = str(profile_id).rstrip("/").split("/")[-1] if profile_id else None
+        body = {"profile": f"/2.2/networks/{net_id}/profiles/{target}" if target else None}
+        last_error = ""
+        async with self._client_session() as client:
+            for url in urls:
+                try:
+                    resp = await client.put(url, json=body, headers=self._get_headers(), cookies=self._get_cookies())
+                except Exception as e:
+                    last_error = f"PUT {url}: {e}"
+                    continue
+                if resp.status_code not in (200, 201, 204):
+                    last_error = tr("eero.device_update_http_error", method="PUT", status=resp.status_code, body=resp.text[:80], url=url)
+                    continue
+                present, got = self._profile_from_response(resp)
+                if not present:
+                    try:
+                        check = await client.get(url, headers=self._get_headers(), cookies=self._get_cookies())
+                        if check.status_code == 200:
+                            present, got = self._profile_from_response(check)
+                    except Exception:
+                        present = False
+                if not present or got != target:
+                    last_error = tr("eero.device_profile_not_confirmed", url=url)
+                    continue
+                log_event(logger, logging.INFO, "log_eero.device_updated", device_id=device_id, method="PUT", url=url, payload=body)
+                return {"confirmed": True, "url_used": url}
+
+        if not last_error:
+            last_error = tr("eero.device_profile_not_confirmed", url="-")
+        log_event(logger, logging.WARNING, "log_eero.device_update_failed", device_id=device_id, error=last_error)
+        return {"confirmed": False, "last_error": last_error}
+
     async def _set_device_paused(
         self,
         device_id: str,
@@ -1169,44 +1267,66 @@ class EeroDevicesMixin:
         except Exception as enrich_ex:
             log_event(logger, logging.WARNING, "log_eero.profile_enrichment_warning", error=str(enrich_ex))
 
-        # Sincronizzazione e override con il Database Locale (SQLite)
-        try:
-            from app.services.db import db_service
-            metadata_map = await db_service.get_all_device_metadata()
-
-            for prof in profiles:
-                prof_id = prof.get("id")
-                filtered_devs = []
-                for pd in prof.get("devices", []):
-                    pd_mac = (pd.get("mac") or "").lower()
-                    pd_id = str(pd.get("id") or "")
-                    pd_url = pd.get("url") or ""
-                    meta = metadata_map.get(pd_mac) or metadata_map.get(pd_id) or metadata_map.get(pd_url) or {}
-                    override_pid = meta.get("profile_id")
-                    if override_pid == "NONE":
-                        continue
-                    elif override_pid and override_pid != prof_id:
-                        continue
-                    filtered_devs.append(pd)
-                prof["devices"] = filtered_devs
-
+        # Override dal Database Locale (SQLite): solo fuori dalla sessione eero reale. Con eero collegato
+        # vale quello che dice eero, cosi' vecchie assegnazioni mai arrivate al cloud non compaiono (Build 9).
+        live_session = not (settings.demo_mode or not self.is_authenticated or (self.user_token and self.user_token.startswith("demo_")))
+        if live_session:
+            # eero riporta il profilo anche su ogni dispositivo (`profile`): lo si usa per completare
+            # l'elenco quando la lista dei profili non include tutti i dispositivi.
             for d in all_devs:
+                ref = d.get("profile")
+                if isinstance(ref, dict):
+                    ref = ref.get("url") or ref.get("id")
+                pid = str(ref or "").rstrip("/").split("/")[-1]
+                if not pid:
+                    continue
+                target_p = next((p for p in profiles if str(p.get("id")) == pid), None)
+                if target_p is None:
+                    continue
                 d_mac = (d.get("mac") or "").lower()
                 d_id = str(d.get("id") or "")
-                d_url = d.get("url") or ""
-                meta = metadata_map.get(d_mac) or metadata_map.get(d_id) or metadata_map.get(d_url) or {}
-                override_pid = meta.get("profile_id")
-                if override_pid and override_pid != "NONE":
-                    target_p = next((p for p in profiles if p.get("id") == override_pid or p.get("url", "").endswith(override_pid)), None)
-                    if target_p:
-                        already_in = any((x.get("mac") or "").lower() == d_mac or str(x.get("id") or "") == d_id for x in target_p.get("devices", []))
-                        if not already_in:
-                            target_p["devices"].append(d)
-
+                if not any((x.get("mac") or "").lower() == d_mac and d_mac or str(x.get("id") or "") == d_id for x in target_p.get("devices", [])):
+                    target_p.setdefault("devices", []).append(d)
             for prof in profiles:
                 prof["device_count"] = len(prof.get("devices", []))
-        except Exception as db_ex:
-            log_event(logger, logging.WARNING, "log_eero.profile_overrides_sync_failed", error=str(db_ex))
+        else:
+            try:
+                from app.services.db import db_service
+                metadata_map = await db_service.get_all_device_metadata()
+
+                for prof in profiles:
+                    prof_id = prof.get("id")
+                    filtered_devs = []
+                    for pd in prof.get("devices", []):
+                        pd_mac = (pd.get("mac") or "").lower()
+                        pd_id = str(pd.get("id") or "")
+                        pd_url = pd.get("url") or ""
+                        meta = metadata_map.get(pd_mac) or metadata_map.get(pd_id) or metadata_map.get(pd_url) or {}
+                        override_pid = meta.get("profile_id")
+                        if override_pid == "NONE":
+                            continue
+                        elif override_pid and override_pid != prof_id:
+                            continue
+                        filtered_devs.append(pd)
+                    prof["devices"] = filtered_devs
+
+                for d in all_devs:
+                    d_mac = (d.get("mac") or "").lower()
+                    d_id = str(d.get("id") or "")
+                    d_url = d.get("url") or ""
+                    meta = metadata_map.get(d_mac) or metadata_map.get(d_id) or metadata_map.get(d_url) or {}
+                    override_pid = meta.get("profile_id")
+                    if override_pid and override_pid != "NONE":
+                        target_p = next((p for p in profiles if p.get("id") == override_pid or p.get("url", "").endswith(override_pid)), None)
+                        if target_p:
+                            already_in = any((x.get("mac") or "").lower() == d_mac or str(x.get("id") or "") == d_id for x in target_p.get("devices", []))
+                            if not already_in:
+                                target_p["devices"].append(d)
+
+                for prof in profiles:
+                    prof["device_count"] = len(prof.get("devices", []))
+            except Exception as db_ex:
+                log_event(logger, logging.WARNING, "log_eero.profile_overrides_sync_failed", error=str(db_ex))
 
         return profiles
 
@@ -1552,55 +1672,14 @@ class EeroDevicesMixin:
             dev_key=dev_key, target_mac=target_mac, device_id=clean_dev_id, url=target_url, profile_id=clean_target_pid,
         )
 
-        # 1. Salva la modifica nel Database Locale per garantire persistenza ed effetto immediato
-        try:
-            from app.services.db import db_service
-            keys_to_save = set()
-            if target_mac:
-                keys_to_save.add(target_mac.lower())
-            if clean_dev_id:
-                keys_to_save.add(clean_dev_id)
-            if dev_key:
-                keys_to_save.add(dev_key.lower())
+        # eero e' la fonte di verita': nessun salvataggio locale finche' eero non conferma (v1.8.2 Build 9).
+        # Prima la dashboard scriveva il profilo solo nel DB locale e chiamava endpoint inesistenti,
+        # per cui mostrava dispositivi assegnati che nell'app eero non risultavano.
+        res = await self._set_device_profile(clean_dev_id or dev_key, clean_target_pid, matched_net_dev)
+        if not res.get("confirmed"):
+            raise ValueError(tr("eero.device_profile_failed", error=res.get("last_error") or "-"))
 
-            for k in keys_to_save:
-                await db_service.upsert_device_metadata(
-                    mac_address=k,
-                    profile_id=clean_target_pid if clean_target_pid else "NONE"
-                )
-            log_event(logger, logging.INFO, "log_eero.device_profile_mapping_persisted", keys=keys_to_save, profile_id=clean_target_pid or "NONE")
-        except Exception as db_err:
-            log_event(logger, logging.ERROR, "log_eero.device_profile_mapping_persist_failed", error=str(db_err))
-
-        # 2. Tenta la sincronizzazione diretta su eero Cloud (best effort)
-        try:
-            headers = self._get_headers()
-            async with self._client_session() as client:
-                if not clean_target_pid:
-                    unassign_endpoints = [
-                        (f"{EERO_API_BASE}/networks/{self.current_network_id}/devices/{clean_dev_id}/profile", "DELETE", None),
-                        (f"{EERO_API_BASE}/devices/{clean_dev_id}/profile", "DELETE", None),
-                    ]
-                    for url, method, payload in unassign_endpoints:
-                        try:
-                            if method == "DELETE":
-                                await client.delete(url, headers=headers)
-                        except Exception:
-                            pass
-                elif clean_target_pid:
-                    assign_endpoints = [
-                        (f"{EERO_API_BASE}/networks/{self.current_network_id}/profiles/{clean_target_pid}/devices", "POST", {"devices": [target_url]}),
-                        (f"{EERO_API_BASE}/networks/{self.current_network_id}/devices/{clean_dev_id}/profile", "POST", {"profile_id": clean_target_pid}),
-                    ]
-                    for url, method, payload in assign_endpoints:
-                        try:
-                            await client.post(url, json=payload, headers=headers)
-                        except Exception:
-                            pass
-        except Exception as cloud_ex:
-            logger.debug(f"Direct cloud profile sync attempt finished: {cloud_ex}")
-
-        return {"status": "success", "device": dev_key, "assigned_profile_id": clean_target_pid}
+        return {"status": "success", "device": dev_key, "assigned_profile_id": clean_target_pid, "cloud_synced": True}
 
     # =========================================================================
     # SIMULATORE DEMO MODE (FALLBACK & TESTING REALISTICO)
