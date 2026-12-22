@@ -16,7 +16,9 @@ Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https:/
    bash -c "$(curl -fsSL https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/deploy/proxmox/install/eero-dashboard-install.sh)"
    ```
 
-3. Open `http://<LXC-IP>:8085` and finish the setup wizard.
+   The installer asks for the dashboard port and proposes `8085` (or the first free port after it). To skip the question, set it up front: `PORT=8090 bash -c "$(curl -fsSL …)"`.
+
+3. Open `http://<LXC-IP>:<port>` (default `8085`) and finish the setup wizard.
 
 ## Updating an Existing LXC
 

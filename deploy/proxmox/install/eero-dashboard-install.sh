@@ -12,11 +12,68 @@ SERVICE_FILE="/etc/systemd/system/eero-dashboard.service"
 SERVICE_USER="eero"
 REPO_URL="${REPO_URL:-https://github.com/EnricoFlammini/Dashboard_EERO.git}"
 REPO_BRANCH="${REPO_BRANCH:-main}"
+PORT_GIVEN=0
+[[ -n "${PORT:-}" ]] && PORT_GIVEN=1
 PORT="${PORT:-8085}"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "ERROR: Run this script as root inside the LXC container." >&2
   exit 1
+fi
+
+valid_port() {
+  [[ "$1" =~ ^[0-9]+$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 ))
+}
+
+port_in_use() {
+  if command -v ss >/dev/null 2>&1; then
+    ss -Hltn "sport = :$1" 2>/dev/null | grep -q .
+  else
+    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+  fi
+}
+
+have_tty() {
+  [[ -z "${EERO_NONINTERACTIVE:-}" ]] && { : </dev/tty; } 2>/dev/null
+}
+
+# First install only: PORT=<n> in the environment wins; otherwise ask on a terminal,
+# proposing the first free port from 8085, or take that port when nobody can answer.
+if [[ ! -f "$ENV_FILE" ]]; then
+  if [[ "$PORT_GIVEN" -eq 1 ]]; then
+    if ! valid_port "$PORT"; then
+      echo "ERROR: PORT must be a number between 1 and 65535 (got '${PORT}')." >&2
+      exit 1
+    fi
+    if port_in_use "$PORT"; then
+      echo "ERROR: port ${PORT} is already in use in this container. Run again with another PORT=<n>." >&2
+      exit 1
+    fi
+  else
+    candidate="$PORT"
+    while port_in_use "$candidate" && (( candidate < 65535 )); do
+      candidate=$((candidate + 1))
+    done
+    [[ "$candidate" != "$PORT" ]] && echo "NOTE: port ${PORT} is already in use; proposing ${candidate}."
+    PORT="$candidate"
+    if have_tty; then
+      while true; do
+        read -r -p "Port for the dashboard web interface [${candidate}]: " answer </dev/tty || answer=""
+        answer="${answer:-$candidate}"
+        if ! valid_port "$answer"; then
+          echo "  '${answer}' is not a valid port (1-65535)."
+        elif port_in_use "$answer"; then
+          echo "  Port ${answer} is already in use; choose another one."
+        else
+          PORT="$answer"
+          break
+        fi
+      done
+    fi
+  fi
+else
+  PORT="$(grep -E '^PORT=' "$ENV_FILE" | tail -n 1 | cut -d= -f2 || true)"
+  PORT="${PORT:-8085}"
 fi
 
 echo "[1/6] Installing minimal Debian 12 runtime packages..."
@@ -104,7 +161,7 @@ fi
 systemctl daemon-reload
 systemctl enable --now eero-dashboard.service
 
-echo "Done! eero Custom Dashboard is running on port ${PORT}."
+echo "Done! eero Custom Dashboard is running at http://$(hostname -I | awk '{print $1}'):${PORT}"
 echo "Data directory: ${DATA_DIR}"
 echo "Config file:    ${ENV_FILE}"
 echo "Logs:           journalctl -u eero-dashboard.service -f"
