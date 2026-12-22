@@ -963,15 +963,22 @@ class EeroDevicesMixin:
             if cur.status_code != 200:
                 last_error = tr("eero.device_update_http_error", method="GET", status=cur.status_code, body=cur.text[:80], url=url)
                 continue
+            # La PUT sostituisce l'intero elenco: se non lo si legge per intero non si scrive nulla,
+            # altrimenti gli altri dispositivi uscirebbero dal profilo.
             try:
-                cur_devices = (cur.json().get("data") or {}).get("devices") or []
+                payload = cur.json()
+                data = payload.get("data", payload)
+                cur_devices = data.get("devices") if isinstance(data, dict) else None
             except Exception:
-                cur_devices = []
-            urls: List[str] = []
-            for d in cur_devices:
-                ref = (d.get("url") or "") if isinstance(d, dict) else str(d or "")
-                if ref and ref.rstrip("/").split("/")[-1] != dev_tail:
-                    urls.append(ref)
+                cur_devices = None
+            refs = [
+                str((d.get("url") if isinstance(d, dict) else d) or "").rstrip("/")
+                for d in cur_devices
+            ] if isinstance(cur_devices, list) else None
+            if refs is None or not all(refs):
+                last_error = tr("eero.device_profile_not_confirmed", url=url)
+                continue
+            urls: List[str] = [ref for ref in refs if ref.split("/")[-1] != dev_tail]
             if add:
                 urls.append(dev_url)
             body = {"devices": [{"url": u} for u in urls]}

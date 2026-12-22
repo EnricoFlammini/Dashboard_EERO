@@ -90,6 +90,24 @@ class ProfileAssignLiveTests(unittest.IsolatedAsyncioTestCase):
             await eero_client.assign_device_to_profile(DEV_MAC, None)
         self.assertEqual(self.members[PROF], [f"/2.2/networks/{NET}/devices/otherdev"])
 
+    async def test_never_rewrites_a_list_it_could_not_read(self):
+        """The PUT replaces the whole list: an unreadable list must not be overwritten."""
+        for data in ({"name": "Filippo"}, {"devices": None}, {"devices": [{"nickname": "no url"}]}):
+            calls = []
+
+            def handler(request: httpx.Request):
+                calls.append((request.method, request.url.path))
+                if "/profiles/" in request.url.path:
+                    return httpx.Response(200, json={"data": data})
+                return httpx.Response(200, json={"data": _device()})
+
+            await eero_client._http_client.aclose()
+            eero_client._http_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            with patch.object(eero_client, "get_devices", AsyncMock(return_value=[_device()])):
+                with self.assertRaises(ValueError):
+                    await eero_client.assign_device_to_profile(DEV_MAC, PROF)
+            self.assertFalse([c for c in calls if c[0] == "PUT" and "/profiles/" in c[1]], data)
+
     async def test_live_profiles_ignore_stale_local_assignments(self):
         await db_service.upsert_device_metadata(mac_address=DEV_MAC, profile_id=PROF)
         eero_profiles = [{"url": f"/2.2/networks/{NET}/profiles/{PROF}", "name": "Filippo", "devices": []}]
