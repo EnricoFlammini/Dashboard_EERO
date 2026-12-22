@@ -4,6 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 10] - In sviluppo
+### Fix Assegnazione Profili: Lista Dispositivi del Profilo
+* **Modifica sul profilo invece che sul dispositivo (`app/services/eero/devices.py`):** In collaudo eero ha risposto `200 OK` ma ha ignorato `{"profile": ...}` sul dispositivo, sia sulla 2.3 sia sulla 2.2 (la Build 9 lo ha segnalato correttamente invece di fingere). Ora la dashboard legge il profilo, aggiunge o toglie il dispositivo e riscrive l'elenco completo con `PUT /networks/{id}/profiles/{id}` e `{"devices": [{"url": ...}]}`, lo stesso formato che eero chiede alla creazione (`devices[0].url`). Prova prima la 2.3, poi la 2.2, e conferma solo se eero riporta il dispositivo nell'elenco. La modifica sul dispositivo resta come seconda strada; l'errore mostra entrambi i tentativi (`tests/test_v182_b9_profile_assign.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b10`.
+
 ## [1.8.2 Build 9] - In sviluppo
 ### Fix Assegnazione Dispositivi ai Profili su eero Cloud Reale
 * **Assegnazione verificata (`app/services/eero/devices.py`, 9 lingue):** Sul cloud eero reale l'assegnazione di un dispositivo a un profilo veniva salvata solo nel database locale, mentre le chiamate a eero andavano su endpoint inesistenti e senza controllare la risposta: la dashboard mostrava dispositivi in un profilo che nell'app eero risultava vuoto. Ora l'assegnazione usa `PUT /networks/{id}/devices/{id}` con `{"profile": "<url profilo>"}` (`null` per toglierla), prima sulla 2.3 e poi sulla 2.2, ed è considerata riuscita solo se eero riporta il nuovo profilo. Se eero non conferma, la dashboard mostra un errore tradotto e non salva nulla.

@@ -879,6 +879,27 @@ class EeroDevicesMixin:
         body = {"profile": f"/2.2/networks/{net_id}/profiles/{target}" if target else None}
         last_error = ""
         async with self._client_session() as client:
+            # Prima strada: eero ignora `profile` sul dispositivo (verificato in collaudo), quindi
+            # l'appartenenza si cambia sul profilo, inviando l'elenco completo `devices` come oggetti {"url": ...} (lo stesso formato che eero chiede
+            # alla creazione: `devices[0].url`). Per togliere un dispositivo si riscrive il profilo
+            # in cui si trova, senza di lui.
+            if net_id and keys:
+                dev_url = str((found_dev or {}).get("url") or "").rstrip("/") or f"/2.2/networks/{net_id}/devices/{keys[0]}"
+                dev_tail = dev_url.split("/")[-1]
+                if target:
+                    edits = [(target, True)]
+                else:
+                    current = (found_dev or {}).get("profile")
+                    if isinstance(current, dict):
+                        current = current.get("url") or current.get("id")
+                    current = str(current or "").rstrip("/").split("/")[-1]
+                    edits = [(current, False)] if current else []
+                for prof_id, add in edits:
+                    res = await self._edit_profile_devices(client, host, net_id, prof_id, dev_url, dev_tail, add)
+                    if res.get("confirmed"):
+                        return res
+                    last_error = res.get("last_error") or last_error
+            profile_error = last_error
             for url in urls:
                 try:
                     resp = await client.put(url, json=body, headers=self._get_headers(), cookies=self._get_cookies())
@@ -902,9 +923,78 @@ class EeroDevicesMixin:
                 log_event(logger, logging.INFO, "log_eero.device_updated", device_id=device_id, method="PUT", url=url, payload=body)
                 return {"confirmed": True, "url_used": url}
 
+        if profile_error and profile_error != last_error:
+            last_error = f"{profile_error} | {last_error}"
         if not last_error:
             last_error = tr("eero.device_profile_not_confirmed", url="-")
         log_event(logger, logging.WARNING, "log_eero.device_update_failed", device_id=device_id, error=last_error)
+        return {"confirmed": False, "last_error": last_error}
+
+    @staticmethod
+    def _device_tails(resp: Any) -> Optional[List[str]]:
+        """Id finali (ultimo pezzo dell'url) dei dispositivi di un profilo nella risposta eero."""
+        try:
+            body = resp.json()
+        except Exception:
+            return None
+        data = body.get("data", body) if isinstance(body, dict) else None
+        if not isinstance(data, dict) or not isinstance(data.get("devices"), list):
+            return None
+        tails = []
+        for d in data["devices"]:
+            ref = (d.get("url") or d.get("id")) if isinstance(d, dict) else d
+            tail = str(ref or "").rstrip("/").split("/")[-1]
+            if tail:
+                tails.append(tail)
+        return tails
+
+    async def _edit_profile_devices(
+        self, client: Any, host: str, net_id: str, profile_id: str, dev_url: str, dev_tail: str, add: bool,
+    ) -> Dict[str, Any]:
+        """Aggiunge o toglie un dispositivo riscrivendo la lista `devices` del profilo (2.3, poi 2.2)."""
+        last_error = ""
+        for ver in ("2.3", "2.2"):
+            url = f"{host}/{ver}/networks/{net_id}/profiles/{profile_id}"
+            try:
+                cur = await client.get(url, headers=self._get_headers(), cookies=self._get_cookies())
+            except Exception as e:
+                last_error = f"GET {url}: {e}"
+                continue
+            if cur.status_code != 200:
+                last_error = tr("eero.device_update_http_error", method="GET", status=cur.status_code, body=cur.text[:80], url=url)
+                continue
+            try:
+                cur_devices = (cur.json().get("data") or {}).get("devices") or []
+            except Exception:
+                cur_devices = []
+            urls: List[str] = []
+            for d in cur_devices:
+                ref = (d.get("url") or "") if isinstance(d, dict) else str(d or "")
+                if ref and ref.rstrip("/").split("/")[-1] != dev_tail:
+                    urls.append(ref)
+            if add:
+                urls.append(dev_url)
+            body = {"devices": [{"url": u} for u in urls]}
+            try:
+                resp = await client.put(url, json=body, headers=self._get_headers(), cookies=self._get_cookies())
+            except Exception as e:
+                last_error = f"PUT {url}: {e}"
+                continue
+            if resp.status_code not in (200, 201, 204):
+                last_error = tr("eero.device_update_http_error", method="PUT", status=resp.status_code, body=resp.text[:80], url=url)
+                continue
+            tails = self._device_tails(resp)
+            if tails is None:
+                try:
+                    check = await client.get(url, headers=self._get_headers(), cookies=self._get_cookies())
+                    tails = self._device_tails(check) if check.status_code == 200 else None
+                except Exception:
+                    tails = None
+            if tails is None or (dev_tail in tails) != add:
+                last_error = tr("eero.device_profile_not_confirmed", url=url)
+                continue
+            log_event(logger, logging.INFO, "log_eero.device_updated", device_id=dev_tail, method="PUT", url=url, payload=body)
+            return {"confirmed": True, "url_used": url}
         return {"confirmed": False, "last_error": last_error}
 
     async def _set_device_paused(
