@@ -23,7 +23,7 @@ Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https:/
 Re-run the installer (it preserves `/var/lib/eero-dashboard` and `/etc/eero-dashboard/eero-dashboard.env`) or use the `update_script()` function inside `ct/eero-dashboard.sh`:
 
 ```bash
-cd /opt/eero-dashboard && ./deploy/linux/install.sh --update
+cd /opt/eero-dashboard && sudo ./deploy/linux/install.sh --update
 ```
 
 ## Contributing to `community-scripts/ProxmoxVE`
