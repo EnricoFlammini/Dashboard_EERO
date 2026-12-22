@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 9] - In sviluppo
+### Fix Assegnazione Dispositivi ai Profili su eero Cloud Reale
+* **Assegnazione verificata (`app/services/eero/devices.py`, 9 lingue):** Sul cloud eero reale l'assegnazione di un dispositivo a un profilo veniva salvata solo nel database locale, mentre le chiamate a eero andavano su endpoint inesistenti e senza controllare la risposta: la dashboard mostrava dispositivi in un profilo che nell'app eero risultava vuoto. Ora l'assegnazione usa `PUT /networks/{id}/devices/{id}` con `{"profile": "<url profilo>"}` (`null` per toglierla), prima sulla 2.3 e poi sulla 2.2, ed è considerata riuscita solo se eero riporta il nuovo profilo. Se eero non conferma, la dashboard mostra un errore tradotto e non salva nulla.
+* **Elenco profili fedele a eero:** Con una sessione eero reale l'elenco dei dispositivi di ogni profilo viene solo da eero (lista del profilo e campo `profile` di ogni dispositivo). Le vecchie assegnazioni locali mai arrivate al cloud non compaiono più; restano usate solo in Demo Mode (`tests/test_v182_b9_profile_assign.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b9`.
+
 ## [1.8.2 Build 8] - In sviluppo
 ### Scelta della Porta in Installazione (Linux, Proxmox, Synology)
 * **Installer Linux (`deploy/linux/install.sh`):** Alla prima installazione senza `--port` l'installer chiede la porta e propone la prima libera da `8085` (funziona anche con `curl | sudo bash`); senza terminale, o con `EERO_NONINTERACTIVE=1`, usa quella porta libera senza chiedere. `--port` viene validato e rifiutato se la porta è già occupata. Con `--update --port <n>` un'installazione esistente passa alla nuova porta e il servizio viene riavviato.

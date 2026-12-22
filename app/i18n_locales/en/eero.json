@@ -33,5 +33,7 @@
   "node_name_fallback": "eero node",
   "device_name_fallback": "Device",
   "device_pause_not_confirmed": "{url}: eero answered OK but did not apply the pause change",
-  "device_pause_failed": "eero did not confirm the pause change for this device. Nothing was changed. Details: {error}"
+  "device_pause_failed": "eero did not confirm the pause change for this device. Nothing was changed. Details: {error}",
+  "device_profile_not_confirmed": "{url}: eero answered OK but did not change the device's profile",
+  "device_profile_failed": "eero did not confirm the profile change for this device. Nothing was changed. Details: {error}"
 }
