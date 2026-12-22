@@ -58,7 +58,8 @@
             </div>
           </div>
           <div class="max-h-40 overflow-y-auto flex flex-wrap gap-1.5 pt-1">
-            <template x-for="d in devices" :key="d.mac || d.id">
+            <div x-show="unassignedDevices.length === 0" class="text-xs text-slate-400 italic" x-text="t('profiles.no_unassigned')"></div>
+            <template x-for="d in unassignedDevices" :key="d.mac || d.id">
               <button type="button"
                       @click="toggleNewProfileDeviceSelection(d)"
                       class="px-2.5 py-1 rounded-full text-[11px] border transition cursor-pointer"
@@ -216,6 +217,8 @@
                         x-text="t('profiles_view.assign_confirm') + (assignSelectedDeviceIds.length ? ' (' + assignSelectedDeviceIds.length + ')' : '')"></button>
               </div>
               <div class="max-h-36 overflow-y-auto flex flex-wrap gap-1.5">
+                <div x-show="assignPickerCandidates.length === 0" class="text-xs text-slate-400 italic"
+                     x-text="unassignedDevices.length === 0 ? t('profiles.no_unassigned') : t('devices.no_devices_found')"></div>
                 <template x-for="cand in assignPickerCandidates" :key="cand.mac || cand.id">
                   <button type="button"
                           @click="toggleAssignPickerDevice(cand.mac || cand.id)"

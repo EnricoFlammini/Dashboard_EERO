@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 11] - In sviluppo
+### Profili: da Assegnare Solo i Dispositivi Senza Profilo
+* **Lista "Assegna dispositivi" e form "Nuovo Profilo" (`devices.js`, `profiles_section.html`):** Elencano solo i dispositivi che non appartengono a nessun profilo; prima comparivano anche quelli già assegnati ad altri. Per spostare un dispositivo lo si toglie dal profilo attuale. Se non resta nulla da assegnare compare un messaggio.
+* **Profilo mostrato nell'elenco dispositivi (`app/services/poller.py`):** Con eero collegato il profilo di ogni dispositivo viene solo da eero anche qui. Il poller dava ancora precedenza alle vecchie assegnazioni salvate nel database locale, che avrebbero nascosto o mostrato dispositivi sbagliati nella lista (`tests/test_v182_b11_unassigned_picker.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b11`.
+
 ## [1.8.2 Build 10] - In sviluppo
 ### Fix Assegnazione Profili: Lista Dispositivi del Profilo
 * **Modifica sul profilo invece che sul dispositivo (`app/services/eero/devices.py`):** In collaudo eero ha risposto `200 OK` ma ha ignorato `{"profile": ...}` sul dispositivo, sia sulla 2.3 sia sulla 2.2 (la Build 9 lo ha segnalato correttamente invece di fingere). Ora la dashboard legge il profilo, aggiunge o toglie il dispositivo e riscrive l'elenco completo con `PUT /networks/{id}/profiles/{id}` e `{"devices": [{"url": ...}]}`, lo stesso formato che eero chiede alla creazione (`devices[0].url`). Prova prima la 2.3, poi la 2.2, e conferma solo se eero riporta il dispositivo nell'elenco. La modifica sul dispositivo resta come seconda strada; l'errore mostra entrambi i tentativi (`tests/test_v182_b9_profile_assign.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b10`.
