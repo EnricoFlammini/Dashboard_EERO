@@ -33,5 +33,7 @@
   "node_name_fallback": "griezelig knooppunt",
   "device_name_fallback": "Apparaat",
   "device_pause_not_confirmed": "{url}: eero antwoordde OK maar heeft de pauze niet toegepast",
-  "device_pause_failed": "eero heeft de pauze voor dit apparaat niet bevestigd. Er is niets gewijzigd. Details: {error}"
+  "device_pause_failed": "eero heeft de pauze voor dit apparaat niet bevestigd. Er is niets gewijzigd. Details: {error}",
+  "device_profile_not_confirmed": "{url}: eero antwoordde OK maar heeft het profiel van het apparaat niet gewijzigd",
+  "device_profile_failed": "eero heeft de profielwijziging voor dit apparaat niet bevestigd. Er is niets gewijzigd. Details: {error}"
 }
