@@ -1,0 +1,49 @@
+//
+//  StatusClient.swift
+//  DesktopCore · Dashboard_EERO
+//
+//  Polls the backend over loopback and reports the current ConnectionStatus.
+//
+
+import Foundation
+
+/// Asks the running backend how things are. Never throws: a failure is itself a status.
+public struct StatusClient: Sendable {
+    private let running: BackendController.Running
+    private let session: URLSession
+
+    public init(running: BackendController.Running, session: URLSession = .shared) {
+        self.running = running
+        self.session = session
+    }
+
+    /// One poll: health first, then (only if the backend is up) the network summary.
+    public func fetch() async -> ConnectionStatus {
+        let health: BackendHealth? = await get("api/health").flatMap { decode($0.data) }
+        guard health != nil else { return StatusEvaluator.evaluate(health: nil, summary: .unavailable) }
+        return StatusEvaluator.evaluate(health: health, summary: await fetchSummary())
+    }
+
+    private func fetchSummary() async -> SummaryResult {
+        guard let (data, status) = await get("api/widget/summary") else { return .unavailable }
+        if status == 401 || status == 403 { return .needsLogin }
+        guard status == 200, let summary: NetworkSummary = decode(data) else { return .unavailable }
+        return .summary(summary)
+    }
+
+    private func get(_ path: String) async -> (data: Data, status: Int)? {
+        var request = URLRequest(url: running.baseURL.appendingPathComponent(path))
+        request.timeoutInterval = 3
+        request.setValue(running.token, forHTTPHeaderField: "X-Desktop-Token")
+        guard let (data, response) = try? await session.data(for: request),  // unreachable is reported as a status, not thrown
+            let http = response as? HTTPURLResponse
+        else { return nil }
+        return (data, http.statusCode)
+    }
+
+    private func decode<T: Decodable>(_ data: Data) -> T? {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try? decoder.decode(T.self, from: data)
+    }
+}

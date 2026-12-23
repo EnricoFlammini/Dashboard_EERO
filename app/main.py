@@ -28,6 +28,7 @@ from app.routers import (
     metrics, network, profiles, schedules, speedtest, system, users, widget
 )
 from app.services.db import db_service
+from app.services.desktop_token import enforce_desktop_token
 from app.services.maintenance import STAGE_STARTING, STAGE_STARTUP_FAILED, maintenance_state
 from app.services.eero_client import eero_client
 from app.services.poller import background_poller
@@ -338,6 +339,11 @@ async def gate_api_during_maintenance(request: Request, call_next):
             headers={"Retry-After": "2", "X-Dashboard-Maintenance": maintenance_state.stage or ""},
         )
     return await call_next(request)
+
+
+# Registered last so it runs first: with EERO_DESKTOP_TOKEN set (desktop shells) nothing else
+# is reachable on the loopback port without the per-launch token. No-op everywhere else.
+app.middleware("http")(enforce_desktop_token)
 
 
 # Definizione Percorsi Static e Template (supporta bundle PyInstaller sys._MEIPASS)
