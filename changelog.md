@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.4] - In sviluppo
+### App Nativa macOS (barra dei menu) & Launcher Backend Condiviso (Issues #126, #127)
+* **Launcher condiviso e token per avvio (`desktop/backend/launcher.py`, `app/services/desktop_token.py`):** Il backend si lega solo a `127.0.0.1`, riusa la porta scelta al primo avvio (le preferenze della UI sono nel `localStorage`, legato alla porta), stampa la porta su stdout e termina se la shell si chiude. Con `EERO_DESKTOP_TOKEN` impostato ogni richiesta richiede il token (header o cookie HttpOnly); `GET /api/health` resta pubblico. Senza la variabile non cambia nulla (container, esecuzione da sorgente).
+* **Shell nativa macOS in Swift (`desktop/macos`):** Icona nella barra dei menu a forma di unità eero con badge di stato (verde / giallo / rosso / grigio, con forme diverse), tre stili icona selezionabili, finestra dimensionata sullo schermo con zoom, Avvio al login, About, Riavvia backend. Anteprima non firmata; guida in `docs/desktop-macos.md`.
+* **Test e CI (`desktop/backend/smoke_test.py`, `.github/workflows/desktop.yml`, `AGENTS.md`):** Smoke test del contratto (avvio, health, token, riuso porta, arresto), test Swift e controllo formato, workflow separato dall'immagine Docker.
+
 ## [1.8.2 Build 2] - In sviluppo
 ### Timer Rete Ospiti, Pause Temporizzate, Quiet Hours & Cronologia Notifiche (30 Giorni)
 * **Timer Rete Ospiti persistito su SQLite (`app/services/timers.py`, `app/routers/network.py`, `overview_tab.html`, `guest_section.html`, `automations_section.html`):** Nuova tabella `timed_actions`, endpoint `POST /api/network/guest/timer` (preset `1h`, `2h`, `4h`, `8h`, `until_10am`, `none`), countdown in tempo reale e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.

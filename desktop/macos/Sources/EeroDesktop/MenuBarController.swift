@@ -2,7 +2,7 @@
 //  MenuBarController.swift
 //  EeroDesktop · Dashboard_EERO
 //
-//  The menu bar item: traffic-light status icon, status lines, Launch at Login, About and Quit.
+//  The menu bar item: status icon, status lines, Launch at Login, Icon Style, About and Quit.
 //
 
 import AppKit
@@ -22,6 +22,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     private let loginItemEntry = NSMenuItem(title: "Launch at Login", action: nil, keyEquivalent: "")
     private var status = ConnectionStatus.starting
+    /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
+    private var menuIsOpen = false
+    private var rebuildWhenClosed = false
+    private static let iconStyleKey = "menuBarIconStyle"
+    private var iconStyle = MenuBarIconStyle(stored: UserDefaults.standard.string(forKey: MenuBarController.iconStyleKey))
 
     init(appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void) {
         self.appName = appName
@@ -44,9 +49,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     private func render() {
         let description = ([status.headline] + status.details).joined(separator: " ")
-        statusItem.button?.image = StatusIcon.image(for: status.level, accessibilityDescription: description)
+        statusItem.button?.image = StatusIcon.image(for: status.level, style: iconStyle, accessibilityDescription: description)
         statusItem.button?.toolTip = status.headline
-        rebuildMenu()
+        if menuIsOpen {
+            rebuildWhenClosed = true  // the icon already changed; the menu catches up when it closes
+        } else {
+            rebuildMenu()
+        }
     }
 
     private func rebuildMenu() {
@@ -72,10 +81,33 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         loginItemEntry.action = #selector(toggleLoginItem)
         loginItemEntry.target = self
         menu.addItem(loginItemEntry)
+        menu.addItem(iconStyleMenuItem())
         menu.addItem(action("About \(appName)", #selector(showAbout)))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit \(appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         refreshLoginItemState()
+    }
+
+    /// "Icon Style" submenu: each choice previews its own icon in the current status colour.
+    private func iconStyleMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        for style in MenuBarIconStyle.allCases {
+            let item = NSMenuItem(title: style.title, action: #selector(selectIconStyle(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = style.rawValue
+            item.state = style == iconStyle ? .on : .off
+            item.image = StatusIcon.image(for: status.level, style: style, accessibilityDescription: style.title)
+            submenu.addItem(item)
+        }
+        let parent = NSMenuItem(title: "Icon Style", action: nil, keyEquivalent: "")
+        parent.submenu = submenu
+        return parent
+    }
+
+    @objc private func selectIconStyle(_ sender: NSMenuItem) {
+        iconStyle = MenuBarIconStyle(stored: sender.representedObject as? String)
+        UserDefaults.standard.set(iconStyle.rawValue, forKey: Self.iconStyleKey)
+        render()
     }
 
     private func action(_ title: String, _ selector: Selector) -> NSMenuItem {
@@ -144,7 +176,18 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     // MARK: - NSMenuDelegate
 
     /// Re-reads the login item each time the menu opens: the user may have changed it in System Settings.
-    func menuWillOpen(_ menu: NSMenu) { refreshLoginItemState() }
+    func menuWillOpen(_ menu: NSMenu) {
+        menuIsOpen = true
+        refreshLoginItemState()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        menuIsOpen = false
+        if rebuildWhenClosed {
+            rebuildWhenClosed = false
+            rebuildMenu()
+        }
+    }
 }
 
 extension NSFont {

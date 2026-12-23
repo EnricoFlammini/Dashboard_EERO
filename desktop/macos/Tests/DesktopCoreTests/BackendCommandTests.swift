@@ -2,7 +2,7 @@
 //  BackendCommandTests.swift
 //  DesktopCoreTests · Dashboard_EERO
 //
-//  Tests for how the shell finds the backend and for the launch token.
+//  Tests for finding the backend, the launch token, navigation, page zoom and the icon style.
 //
 
 import Foundation
@@ -127,5 +127,15 @@ struct PageZoomTests {
         #expect(zoom == 0.5)
         #expect(PageZoom.zoomedIn(from: 1.0) == 1.1)
         #expect(PageZoom.clamped(0.30000000001) == 0.5)
+    }
+}
+
+@Suite("Menu bar icon style")
+struct MenuBarIconStyleTests {
+    @Test func storedValuesRoundTripAndUnknownOnesFallBack() {
+        for style in MenuBarIconStyle.allCases { #expect(MenuBarIconStyle(stored: style.rawValue) == style) }
+        #expect(MenuBarIconStyle(stored: nil) == .defaultStyle)
+        #expect(MenuBarIconStyle(stored: "hologram") == .defaultStyle)
+        #expect(MenuBarIconStyle.allCases.count == 3)
     }
 }

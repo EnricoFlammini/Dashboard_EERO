@@ -1,0 +1,91 @@
+# Native macOS app (menu bar) 🍎
+
+A small native app that runs the dashboard on your Mac, with no Docker. It starts the same backend locally,
+shows the web UI in its own window, and puts a status icon in the menu bar.
+
+> **Status: preview (v1.8.4, Issue #127).** Builds are unsigned, and there is no downloadable `.dmg` yet:
+> for now you build it yourself with one command. Windows follows the same layout (`desktop/windows`, Issue #126).
+
+## Get it running (3 steps)
+
+You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
+
+```bash
+# 1. One-time: get the code and install the backend's dependencies
+git clone https://github.com/EnricoFlammini/Dashboard_EERO.git && cd Dashboard_EERO
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# 2. Build and install the app into ~/Applications
+desktop/macos/scripts/dev.sh install
+
+# 3. Open it
+open ~/Applications/EeroDashboard.app
+```
+
+Then log in with your eero account in the window, exactly as in the web version. The app stays in the menu bar
+when you close the window; use **Quit** from its menu to stop it.
+
+> The app is named `EeroDashboard` for now (placeholder name). A build made this way remembers where the code
+> and Python live, so keep the folder in place, or run the `install` command again after moving it.
+
+## The menu bar icon
+
+The icon is a small eero unit with a status badge at its corner. The badge has a colour **and** a shape, so it
+reads even if you cannot tell the colours apart.
+
+| Badge | Meaning | When |
+|---|---|---|
+| 🟢 circle | Connected | everything works |
+| 🟡 triangle | Connected, with issues | not signed in to eero, some eero nodes offline, network health below 80, eero cloud unreachable or data out of date, or the dashboard is repairing its database |
+| 🔴 square | Not connected | the dashboard backend is down, or the internet is offline |
+| ⚪ ring | Unknown | still starting, or waiting for the first network data |
+
+Click the icon to see the status in words, with the reason for any yellow or red.
+
+## The menu
+
+- **Open Dashboard**: shows the window again after you closed it.
+- **Restart Backend**: use this if the icon stays red.
+- **Launch at Login**: starts the app when you log in to your Mac.
+- **Icon Style**: choose **Router**, **Eero** or **Eero (square)**. Your choice is remembered.
+- **About**: version and project link.
+- **Quit**.
+
+## The window
+
+- It opens sized to your screen (about 80% of the width) and remembers any size you set.
+- **Zoom:** `⌘+` zoom in, `⌘-` zoom out, `⌘0` actual size, in the View menu. The zoom level is remembered.
+- `⌘R` reloads the page, `⌘W` hides the window (the app keeps running in the menu bar).
+- Links to other websites open in your browser. Backups export and restore work as in the web version.
+
+## Where your data lives
+
+In `~/Library/Application Support/eero-dashboard`. The window's settings (filters, view options) are saved per port,
+so the app keeps using the same port every time. If another program takes that port, the app tells you, picks a new one,
+and those display preferences start fresh. Your eero data is not affected.
+
+## Troubleshooting
+
+- **Red icon:** open the menu and choose **Restart Backend**. The reason is shown under the status line.
+- **"Could not find the dashboard backend":** the folder you built from moved. Run `desktop/macos/scripts/dev.sh install` again.
+- **Logs:** `log stream --predicate 'subsystem == "app.eero-dashboard.desktop"'` in Terminal.
+- **Uninstall:** `desktop/macos/scripts/dev.sh uninstall` (your data is kept).
+- **Later, with downloaded builds:** until the app is signed, macOS will block it the first time. Open
+  *System Settings → Privacy & Security* and choose **Open Anyway**.
+
+## For contributors
+
+The app is a thin shell: window, menu bar, login item and backend lifecycle. All features stay in the backend and the web UI.
+The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md). Everything is driven by
+`desktop/macos/scripts/dev.sh`:
+
+| Command | What it does |
+|---|---|
+| `test` | format check and unit tests (no Python needed) |
+| `check` | `test` plus the real-backend integration test and the backend contract smoke test |
+| `build` | assemble `desktop/macos/build/EeroDashboard.app` |
+| `run` | build and run against a throwaway data folder (never your real data) |
+| `smoke` | build, start it headless, check health, the token and a clean quit |
+| `install` / `uninstall` | copy to / remove from `~/Applications` |
+
+Layout: `desktop/backend` (shared launcher), `desktop/macos` (Swift package), `desktop/windows` (planned).

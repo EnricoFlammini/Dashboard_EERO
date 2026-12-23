@@ -237,6 +237,10 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 > **🔄 Container Update & Browser Cache Notice:**
 > When updating your container to a newer image version, static assets include cache-busting version strings (`?v=...`). If your browser has cached older JavaScript or CSS files, perform a hard reload (`Ctrl + F5` on Windows/Linux or `Cmd + Shift + R` on macOS) or clear your browser cache to ensure all new interface features load properly.
 
+### Option G: Native macOS app (menu bar, preview)
+
+Run the dashboard on your Mac with no Docker: a small menu-bar app with a status icon (green / yellow / red), its own window, zoom and *Launch at Login*. Preview build, unsigned: build it with `desktop/macos/scripts/dev.sh install` and open `~/Applications/EeroDashboard.app`. **Full guide:** [docs/desktop-macos.md](docs/desktop-macos.md).
+
 ---
 
 ## 🔑 Authentication & Login Methods
@@ -745,6 +749,10 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 > [!TIP]
 > **🔄 Nota sull'Aggiornamento del Container & Cache Browser:**
 > Quando aggiorni il container a una nuova versione dell'immagine, i file statici includono automaticamente query string di versione (`?v=...`) per il cache-busting. Tuttavia, se il tuo browser mantiene file JavaScript o CSS memorizzati nella cache locale precedente, esegui un ricaricamento forzato (`Ctrl + F5` su Windows/Linux o `Cmd + Shift + R` su macOS) oppure svuota la cache del browser per assicurarti che tutte le nuove funzionalità grafiche vengano caricate correttamente.
+
+### Opzione G: App nativa macOS (barra dei menu, anteprima)
+
+Esegui la dashboard sul tuo Mac senza Docker: una piccola app nella barra dei menu con icona di stato (verde / gialla / rossa), finestra propria, zoom e *Avvio al login*. Versione di anteprima, non firmata: compilala con `desktop/macos/scripts/dev.sh install` e apri `~/Applications/EeroDashboard.app`. **Guida completa (in inglese):** [docs/desktop-macos.md](docs/desktop-macos.md).
 
 ---
 
