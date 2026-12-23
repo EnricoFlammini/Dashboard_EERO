@@ -76,6 +76,7 @@ try:
         # Auto-Update & Docker Integration
         docker_socket_path: str = os.getenv("DOCKER_SOCKET_PATH", "/var/run/docker.sock")
         watchtower_url: str = os.getenv("WATCHTOWER_URL", "")
+        watchtower_token: str = os.getenv("WATCHTOWER_TOKEN", "")
         update_check_interval_hours: int = int(os.getenv("UPDATE_CHECK_INTERVAL_HOURS", "6"))
 
         # Local Authentication & Admin Bootstrap (v1.6.0 Module 1)
@@ -203,6 +204,7 @@ except ImportError:
             self.tz = os.getenv("TZ", "")
             self.docker_socket_path = os.getenv("DOCKER_SOCKET_PATH", "/var/run/docker.sock")
             self.watchtower_url = os.getenv("WATCHTOWER_URL", "")
+            self.watchtower_token = os.getenv("WATCHTOWER_TOKEN", "")
             self.update_check_interval_hours = int(os.getenv("UPDATE_CHECK_INTERVAL_HOURS", "6"))
             self.cors_origins = os.getenv("CORS_ORIGINS", "")
             self.frame_ancestors = os.getenv("FRAME_ANCESTORS", "")

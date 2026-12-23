@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import os
 import re
@@ -7,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
+from urllib.parse import urlsplit, urlunsplit
 from app.config import settings
 from app.paths import get_resource_file
 from app.services.runtime_info import get_runtime_info, get_update_cli_command
@@ -16,6 +18,8 @@ from app.i18n import current_language, log_event, normalize_language, tr
 CHANGELOG_LANGUAGE = "it"
 
 logger = logging.getLogger(__name__)
+
+_PROCESS_STARTED_AT = datetime.now(timezone.utc).isoformat()
 
 GITHUB_REPO = "EnricoFlammini/Dashboard_EERO"
 DOCKER_IMAGE = "enricoflammini/eero-dashboard"
@@ -167,6 +171,24 @@ def extract_condensed_changelog(version: str, raw_notes: str = "", lang: Optiona
     return highlights
 
 
+UPDATE_STATUS_FILE = "update_status.json"
+
+
+def parse_image_ref(ref: str) -> Tuple[str, str]:
+    """Splits 'repo[:tag][@sha256:...]' into (repo, tag); the tag defaults to 'latest'."""
+    ref = (ref or "").split("@", 1)[0].strip()
+    last = ref.rsplit("/", 1)[-1]
+    if ":" in last:
+        repo, tag = ref.rsplit(":", 1)
+        return repo, tag or "latest"
+    return ref, "latest"
+
+
+def digests_match(local: Optional[str], remote_digests: List[str]) -> bool:
+    """True when the local image digest equals any digest Docker Hub lists for the tag."""
+    return bool(local) and local in {d for d in remote_digests if d}
+
+
 class UpdaterService:
     """Gestisce il rilevamento e l'installazione automatica delle nuove release dell'applicazione."""
 
@@ -174,6 +196,98 @@ class UpdaterService:
         self._cached_update_info: Optional[Dict[str, Any]] = None
         self._last_check_time: Optional[datetime] = None
         self._is_updating: bool = False
+        self._self_image: Optional[Dict[str, Any]] = None
+
+    # --- Running image identity (tag + digest) -------------------------------------------------
+    async def _inspect_self_image(self) -> Dict[str, Any]:
+        """Reads the running container's image tag and digest from the Docker socket (best effort)."""
+        if self._self_image is not None:
+            return self._self_image
+        info: Dict[str, Any] = {"tag": None, "digest": None}
+        env_tag = (os.getenv("EERO_IMAGE_TAG") or "").strip()
+        if env_tag:
+            info["tag"] = env_tag
+        hostname = os.getenv("HOSTNAME", "")
+        if hostname and self.is_docker_socket_available:
+            try:
+                transport = httpx.AsyncHTTPTransport(uds=settings.docker_socket_path)
+                async with httpx.AsyncClient(transport=transport, timeout=10.0, base_url="http://docker") as client:
+                    cont = await client.get(f"/containers/{hostname}/json")
+                    if cont.status_code == 200:
+                        cdata = cont.json()
+                        repo, tag = parse_image_ref((cdata.get("Config") or {}).get("Image", ""))
+                        if repo.endswith(DOCKER_IMAGE) and not info["tag"]:
+                            info["tag"] = tag
+                        img = await client.get(f"/images/{cdata.get('Image', '')}/json")
+                        if img.status_code == 200:
+                            for rd in img.json().get("RepoDigests") or []:
+                                if rd.split("@", 1)[0].endswith(DOCKER_IMAGE):
+                                    info["digest"] = rd.split("@", 1)[1]
+                                    break
+            except Exception as e:
+                log_event(logger, logging.WARNING, "log_system.update_check_dockerhub_failed", error=e)
+        self._self_image = info
+        return info
+
+    async def running_image_tag(self) -> str:
+        """Docker tag this container runs (:latest, :test, a version...); 'latest' when unknown."""
+        return (await self._inspect_self_image()).get("tag") or "latest"
+
+    # --- Update confirmation across the restart ----------------------------------------------
+    @property
+    def _status_path(self):
+        return settings.data_path / UPDATE_STATUS_FILE
+
+    def _write_status(self, data: Dict[str, Any]) -> None:
+        try:
+            self._status_path.write_text(json.dumps(data), encoding="utf-8")
+        except OSError as e:
+            log_event(logger, logging.WARNING, "log_system.update_check_dockerhub_failed", error=e)
+
+    def read_update_status(self) -> Optional[Dict[str, Any]]:
+        """Last requested update and, once the app restarted, whether it took effect."""
+        try:
+            return json.loads(self._status_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def record_update_requested(self, method: str, tag: str) -> None:
+        self._write_status({
+            "state": "pending",
+            "method": method,
+            "tag": tag,
+            "from_version": settings.full_version,
+            "from_digest": (self._self_image or {}).get("digest"),
+            "from_started_at": _PROCESS_STARTED_AT,
+            "requested_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+    def record_update_failed(self, error: Any) -> None:
+        """Marks the pending update as failed so a later restart is not reported as 'unchanged'."""
+        status = self.read_update_status()
+        if status and status.get("state") == "pending":
+            status.update({"state": "failed", "error": str(error)[:300],
+                           "completed_at": datetime.now(timezone.utc).isoformat()})
+            self._write_status(status)
+
+    async def finalize_pending_update(self) -> Optional[Dict[str, Any]]:
+        """Called at startup: closes a pending update as 'updated' (new build/image) or 'unchanged'."""
+        status = self.read_update_status()
+        if not status or status.get("state") != "pending":
+            return status
+        digest = (await self._inspect_self_image()).get("digest")
+        new_version = settings.full_version
+        changed = new_version != status.get("from_version") or (
+            digest and status.get("from_digest") and digest != status.get("from_digest"))
+        status.update({
+            "state": "updated" if changed else "unchanged",
+            "to_version": new_version,
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+        })
+        self._write_status(status)
+        log_event(logger, logging.INFO, "log_system.update_check_completed",
+                  current=new_version, latest=status.get("tag"), update_available=not changed)
+        return status
 
     @staticmethod
     def extract_condensed_changelog(version: str, raw_notes: str = "", lang: Optional[str] = None) -> List[str]:
@@ -206,6 +320,7 @@ class UpdaterService:
         localized["release_notes"] = notes
         localized["condensed_changelog"] = condensed
         localized["language"] = active
+        localized["last_update"] = updater_service.read_update_status()
         return localized
 
     @staticmethod
@@ -223,6 +338,21 @@ class UpdaterService:
     def is_watchtower_configured(self) -> bool:
         """Verifica se è configurato un webhook URL per Watchtower."""
         return bool(settings.watchtower_url and settings.watchtower_url.startswith("http"))
+
+    @property
+    def watchtower_endpoint(self) -> str:
+        """Watchtower HTTP API URL; a bare host (e.g. http://watchtower:8080) gets the /v1/update path."""
+        url = (settings.watchtower_url or "").strip()
+        parts = urlsplit(url)
+        if parts.path in ("", "/"):
+            parts = parts._replace(path="/v1/update")
+        return urlunsplit(parts)
+
+    @property
+    def watchtower_headers(self) -> Dict[str, str]:
+        """Bearer header Watchtower requires when WATCHTOWER_HTTP_API_TOKEN is set."""
+        token = (settings.watchtower_token or "").strip()
+        return {"Authorization": f"Bearer {token}"} if token else {}
 
     async def check_for_updates(self, force: bool = False) -> Dict[str, Any]:
         """Interroga GitHub Releases e Docker Hub per verificare la disponibilità di una nuova versione."""
@@ -315,7 +445,24 @@ class UpdaterService:
         except Exception as e:
             log_event(logger, logging.WARNING, "log_system.update_check_dockerhub_failed", error=e)
 
-        update_avail = is_newer_version(current_full, latest_full_ver)
+        # 3. Compare image digests for the tag we actually run (a rebuilt :test or :latest keeps its version string)
+        running_tag = await self.running_image_tag()
+        local_digest = (await self._inspect_self_image()).get("digest")
+        remote_digest = None
+        digest_update = False
+        if local_digest:
+            try:
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.get(f"https://hub.docker.com/v2/repositories/{DOCKER_IMAGE}/tags/{running_tag}")
+                    if resp.status_code == 200:
+                        tdata = resp.json()
+                        remote_digest = tdata.get("digest")
+                        listed = [remote_digest] + [i.get("digest") for i in tdata.get("images") or []]
+                        digest_update = bool(remote_digest) and not digests_match(local_digest, listed)
+            except Exception as e:
+                log_event(logger, logging.WARNING, "log_system.update_check_dockerhub_failed", error=e)
+
+        update_avail = is_newer_version(current_full, latest_full_ver) or digest_update
         docker_sock = self.is_docker_socket_available
         watchtower = self.is_watchtower_configured
         runtime = get_runtime_info()
@@ -338,7 +485,11 @@ class UpdaterService:
             "release_notes_fallback": release_notes_fallback,
             "published_at": published_at,
             "release_url": html_url,
-            "docker_image": f"{DOCKER_IMAGE}:latest",
+            "docker_image": f"{DOCKER_IMAGE}:{running_tag}",
+            "running_tag": running_tag,
+            "local_digest": local_digest,
+            "remote_digest": remote_digest,
+            "digest_update_available": digest_update,
             "docker_socket_available": docker_sock,
             "watchtower_configured": watchtower,
             "can_auto_install": can_auto,
@@ -366,8 +517,9 @@ class UpdaterService:
         if self.is_watchtower_configured:
             try:
                 self._is_updating = True
+                self.record_update_requested("watchtower", await self.running_image_tag())
                 async with httpx.AsyncClient(timeout=30.0) as client:
-                    resp = await client.post(settings.watchtower_url)
+                    resp = await client.post(self.watchtower_endpoint, headers=self.watchtower_headers)
                     if resp.status_code in (200, 204):
                         return {
                             "success": True,
@@ -376,14 +528,25 @@ class UpdaterService:
                         }
                     else:
                         raise RuntimeError(tr("updater.watchtower_bad_status", code=resp.status_code, body=resp.text))
+            except (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError, httpx.WriteError):
+                # Watchtower answers only after it has recreated the container, and that container is us:
+                # the request is cut off mid-update. It was delivered, so the update is under way.
+                log_event(logger, logging.INFO, "log_system.watchtower_trigger_failed", error="connection closed while Watchtower recreated this container")
+                return {
+                    "success": True,
+                    "method": "watchtower",
+                    "message": tr("updater.watchtower_sent")
+                }
             except Exception as ex:
                 self._is_updating = False
+                self.record_update_failed(ex)
                 log_event(logger, logging.ERROR, "log_system.watchtower_trigger_failed", error=ex)
-                raise RuntimeError(tr("updater.watchtower_error", error=ex))
+                raise RuntimeError(tr("updater.watchtower_error", error=repr(ex) if not str(ex) else ex))
 
         # 2. Se è montato il Docker Socket (/var/run/docker.sock)
         if self.is_docker_socket_available:
             self._is_updating = True
+            self.record_update_requested("docker_socket", await self.running_image_tag())
             sock_path = settings.docker_socket_path
             log_event(logger, logging.INFO, "log_system.docker_socket_update_started", socket=sock_path)
             
@@ -411,11 +574,12 @@ class UpdaterService:
             transport = httpx.AsyncHTTPTransport(uds=sock_path)
             async with httpx.AsyncClient(transport=transport, timeout=180.0, base_url="http://docker") as client:
                 # 1. Pull immagine latest da Docker Hub
-                pull_url = f"/images/create?fromImage={DOCKER_IMAGE}&tag=latest"
+                pull_url = f"/images/create?fromImage={DOCKER_IMAGE}&tag={await self.running_image_tag()}"
                 log_event(logger, logging.INFO, "log_system.docker_api_pull", url=pull_url)
                 pull_resp = await client.post(pull_url)
                 if pull_resp.status_code != 200:
                     log_event(logger, logging.ERROR, "log_system.docker_pull_failed", status=pull_resp.status_code, response=pull_resp.text)
+                    self.record_update_failed(f"pull failed: HTTP {pull_resp.status_code}")
                     return
 
                 log_event(logger, logging.INFO, "log_system.docker_pull_completed")
@@ -430,6 +594,7 @@ class UpdaterService:
                     except Exception as e:
                         log_event(logger, logging.WARNING, "log_system.container_restart_failed", error=e)
         except Exception as ex:
+            self.record_update_failed(ex)
             log_event(logger, logging.ERROR, "log_system.docker_socket_update_failed", error=ex)
         finally:
             self._is_updating = False

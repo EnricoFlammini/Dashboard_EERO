@@ -62,6 +62,7 @@ services:
       - CORS_ORIGINS=
       - WIDGET_TOKEN=
       - WATCHTOWER_URL=
+      - WATCHTOWER_TOKEN=
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
       interval: 30s
