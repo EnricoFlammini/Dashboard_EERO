@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 13] - In sviluppo
+### Durata della Sessione di Login (Issue #198)
+* **Rinnovo durante l'uso (`app/services/db.py`, `app/routers/dependencies.py`, `app/main.py`):** La sessione scadeva sempre 7 giorni dopo il login (1 giorno senza "Resta connesso"), anche usando la dashboard ogni giorno. Ora si rinnova mentre la dashboard è in uso e scade solo dopo 7 giorni (o 1) senza aprirla, con un nuovo login richiesto al massimo ogni 90 giorni. Nuova colonna `duration_days` in `user_sessions`, aggiunta da sola all'avvio (`tests/test_issue_198_session_renewal.py`).
+* **Opzione "Mai" più chiara (`automations_section.html`, 9 lingue):** Una nota spiega che riguarda solo l'uscita per inattività. Corrette anche traduzioni sbagliate nella stessa sezione e nel login (polacco, greco, tedesco, olandese). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b13`.
+
 ## [1.8.2 Build 12] - In sviluppo
 ### Fix aggiornamento 1-click via Watchtower (Issue #121)
 * **Token e percorso (`app/services/updater.py`, `app/config.py`):** il trigger Watchtower ora invia `Authorization: Bearer <WATCHTOWER_TOKEN>` (nuova variabile, da far coincidere con `WATCHTOWER_HTTP_API_TOKEN`) e aggiunge `/v1/update` quando `WATCHTOWER_URL` contiene solo host e porta; prima Watchtower rispondeva 401/404.

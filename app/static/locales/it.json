@@ -711,6 +711,7 @@
     "session_desc": "Termina automaticamente la sessione dell'utente se non vengono rilevate interazioni (movimento del mouse, pressione tasti o tocco schermo) per il periodo selezionato, proteggendo la riservatezza della dashboard su dispositivi e postazioni condivise.",
     "session_duration_label": "Tempo di inattività prima della disconnessione:",
     "session_never": "Mai",
+    "session_never_note": "“Mai” disattiva solo l'uscita per inattività. Il login va comunque rifatto dopo 7 giorni senza aprire la dashboard (1 giorno senza “Resta connesso”) e in ogni caso ogni 90 giorni.",
     "session_default": "Predefinito",
     "session_disabled": "Disattivo",
     "session_inactivity": "Inattività",

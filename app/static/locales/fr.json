@@ -711,6 +711,7 @@
     "session_desc": "Met automatiquement fin à la session utilisateur lorsqu'aucune interaction n'est détectée pour l'intervalle choisi, sécurisant ainsi le tableau de bord sur les appareils partagés.",
     "session_duration_label": "Durée d'inactivité avant la déconnexion :",
     "session_never": "Jamais",
+    "session_never_note": "« Jamais » désactive uniquement la déconnexion pour inactivité. Vous devrez tout de même vous reconnecter après 7 jours sans ouvrir le tableau de bord (1 jour sans « Rester connecté »), et au plus tard tous les 90 jours.",
     "session_default": "Par défaut",
     "session_disabled": "Désactivé",
     "session_inactivity": "Inactivité",
