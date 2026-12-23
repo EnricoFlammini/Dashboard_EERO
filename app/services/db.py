@@ -61,6 +61,10 @@ def _anomaly_description_map(row: Dict[str, Any]) -> Dict[str, str]:
     return {lang: row[f"description_{lang}"] for lang in LEGACY_FIELD_LANGUAGES if row.get(f"description_{lang}")}
 
 
+# A renewed session still ends this many days after the login
+SESSION_MAX_DAYS = 90
+
+
 class DBService:
     # Explicit demo provenance predicate for speedtests (Issue #154: never filter by throughput
     # or broad real ISP names; narrow legacy strings only clean historical demo fixtures).
@@ -577,6 +581,11 @@ class DBService:
                     FOREIGN KEY(user_id) REFERENCES local_users(id) ON DELETE CASCADE
                 );
             """)
+            # Session length chosen at login, needed to renew it while in use (Issue #198)
+            try:
+                await db.execute("ALTER TABLE user_sessions ADD COLUMN duration_days INTEGER;")
+            except Exception:
+                pass
             await db.execute("CREATE INDEX IF NOT EXISTS idx_user_sessions_token ON user_sessions(token);")
             await db.execute("CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);")
 
@@ -3069,10 +3078,10 @@ class DBService:
         async with self.get_connection() as db:
             await db.execute(
                 """
-                INSERT INTO user_sessions (token, user_id, created_at, expires_at)
-                VALUES (?, ?, ?, ?);
+                INSERT INTO user_sessions (token, user_id, created_at, expires_at, duration_days)
+                VALUES (?, ?, ?, ?, ?);
                 """,
-                (token, user_id, now.isoformat(), expires_at.isoformat())
+                (token, user_id, now.isoformat(), expires_at.isoformat(), duration_days)
             )
             await db.commit()
         return token
@@ -3106,6 +3115,40 @@ class DBService:
                 d.pop("permissions_json", None)
                 return d
         return None
+
+    async def renew_user_session(self, token: str) -> Optional[int]:
+        """Extends a valid session that is being used, up to SESSION_MAX_DAYS from the login (Issue #198).
+
+        Returns the seconds left when it was extended, None when there was nothing to do. To avoid a write
+        on every request, a session is extended only once 1/7 of its length has passed (one day out of 7).
+        """
+        now = datetime.now(timezone.utc)
+        async with self.get_connection() as db:
+            cursor = await db.execute(
+                "SELECT created_at, expires_at, duration_days FROM user_sessions WHERE token = ? AND expires_at > ?;",
+                (token, now.isoformat())
+            )
+            row = await cursor.fetchone()
+            if not row:
+                return None
+            try:
+                created_at = datetime.fromisoformat(row["created_at"])
+                expires_at = datetime.fromisoformat(row["expires_at"])
+                # Sessions opened before this column existed were never renewed: their span is the original length
+                length = timedelta(days=row["duration_days"]) if row["duration_days"] else expires_at - created_at
+                if expires_at - now > length * 6 / 7:
+                    return None
+                new_expiry = min(now + length, created_at + timedelta(days=SESSION_MAX_DAYS))
+                if new_expiry <= expires_at:
+                    return None
+            except (TypeError, ValueError):
+                return None
+            await db.execute(
+                "UPDATE user_sessions SET expires_at = ? WHERE token = ?;",
+                (new_expiry.isoformat(), token)
+            )
+            await db.commit()
+        return int((new_expiry - now).total_seconds())
 
     async def delete_user_session(self, token: str) -> bool:
         """Elimina la sessione specificata (logout)."""

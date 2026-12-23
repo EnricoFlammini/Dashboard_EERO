@@ -76,7 +76,20 @@ async def get_current_user_optional(request: Request) -> Optional[Dict[str, Any]
     user = await db_service.get_user_by_session_token(token)
     if not user:
         return None
+    await _renew_session_in_use(request, token)
     return user
+
+
+async def _renew_session_in_use(request: Request, token: str) -> None:
+    """Keeps a session alive while the dashboard is used (Issue #198); never makes the request fail."""
+    try:
+        seconds_left = await db_service.renew_user_session(token)
+    except Exception as e:
+        logger.warning("Could not renew the local session: %s", e)
+        return
+    # The browser drops the "remember me" cookie on its own date, so it has to be sent again as well
+    if seconds_left and request.cookies.get("session_token") == token:
+        request.state.renewed_session = (token, seconds_left)
 
 
 async def get_current_user(

@@ -711,6 +711,7 @@
     "session_desc": "Encerra automaticamente a sessão do usuário quando nenhuma interação é detectada no intervalo escolhido, protegendo o painel em dispositivos compartilhados.",
     "session_duration_label": "Duração da inatividade antes do logout:",
     "session_never": "Nunca",
+    "session_never_note": "“Nunca” desativa apenas o logout por inatividade. Ainda será preciso entrar novamente após 7 dias sem abrir o painel (1 dia sem “Permaneça conectado”) e, no máximo, a cada 90 dias.",
     "session_default": "Padrão",
     "session_disabled": "Desativado",
     "session_inactivity": "Inatividade",

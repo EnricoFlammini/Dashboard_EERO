@@ -711,6 +711,7 @@
     "session_desc": "Finaliza automáticamente la sesión del usuario cuando no se detectan interacciones durante el intervalo elegido, asegurando el panel en dispositivos compartidos.",
     "session_duration_label": "Duración de la inactividad antes del cierre de sesión:",
     "session_never": "Nunca",
+    "session_never_note": "“Nunca” solo desactiva el cierre de sesión por inactividad. Aun así, tendrá que volver a iniciar sesión tras 7 días sin abrir el panel (1 día sin “Mantener la sesión iniciada”) y, como máximo, cada 90 días.",
     "session_default": "Predeterminado",
     "session_disabled": "Deshabilitado",
     "session_inactivity": "Inactividad",

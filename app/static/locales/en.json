@@ -711,6 +711,7 @@
     "session_desc": "Automatically ends the user session when no interactions are detected for the chosen interval, securing the dashboard on shared devices.",
     "session_duration_label": "Inactivity duration before logout:",
     "session_never": "Never",
+    "session_never_note": "“Never” only turns off sign-out for inactivity. You still have to sign in again after 7 days without opening the dashboard (1 day without “Stay signed in”), and every 90 days at the latest.",
     "session_default": "Default",
     "session_disabled": "Disabled",
     "session_inactivity": "Inactivity",

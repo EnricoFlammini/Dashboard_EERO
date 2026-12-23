@@ -327,6 +327,24 @@ async def enforce_local_auth(request: Request, call_next):
 
 
 @app.middleware("http")
+async def refresh_session_cookie(request: Request, call_next):
+    """Sends the session cookie again when the session behind it was extended (Issue #198)."""
+    response = await call_next(request)
+    renewed = getattr(request.state, "renewed_session", None)
+    # Login and logout set or clear the cookie themselves
+    if renewed and "session_token=" not in response.headers.get("set-cookie", ""):
+        token, seconds_left = renewed
+        # Sessions without "remember me" last a day at most: their cookie must still end with the browser
+        if seconds_left > 24 * 3600:
+            is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https"
+            response.set_cookie(
+                key="session_token", value=token, max_age=seconds_left,
+                httponly=True, samesite="lax", secure=is_https,
+            )
+    return response
+
+
+@app.middleware("http")
 async def gate_api_during_maintenance(request: Request, call_next):
     """While startup or a database repair is running, answers API calls with 503 so the UI can show its maintenance overlay (Issue #117)."""
     path = request.url.path
