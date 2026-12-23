@@ -85,7 +85,7 @@ async def get_runtime():
 
 @router.post("/update/trigger", dependencies=[Depends(require_permission("__admin__"))])
 async def trigger_update():
-    """Avvia l'aggiornamento automatico del container Docker tramite Docker Socket o Watchtower."""
+    """Avvia l'aggiornamento automatico del container Docker tramite Watchtower, o restituisce il comando manuale."""
     try:
         res = await updater_service.trigger_update()
         return res

@@ -5,12 +5,6 @@
   "update_check_dockerhub_failed": "Erreur lors de la vérification de Docker Hub : {error}",
   "update_check_completed": "Vérification de la mise à jour terminée : current={current}, last={latest}, update_available={update_available}",
   "watchtower_trigger_failed": "Échec du déclencheur de mise à jour de Watchtower : {error}",
-  "docker_socket_update_started": "Démarrage de la mise à jour automatique via le socket Docker : {socket}",
-  "docker_pull_failed": "Échec de l'extraction de l'image Docker ({status}) : {response}",
-  "docker_pull_completed": "Extraction de l’image Docker terminée. Demande de redémarrage...",
-  "container_restarted": "Le conteneur {container} a redémarré via le socket Docker.",
-  "container_restart_failed": "Impossible de redémarrer le conteneur par nom d'hôte : {error}",
-  "docker_socket_update_failed": "Échec de la mise à jour du socket Docker : {error}",
   "eero_login_failed": "La demande de connexion à eero a échoué : {error}",
   "eero_otp_failed": "Échec de la vérification eero OTP : {error}",
   "backup_export_failed": "Erreur lors de la génération de la sauvegarde du système : {error}",
@@ -39,6 +33,5 @@
   "sla_trend_failed": "Erreur lors de la récupération de la tendance SLA : {error}",
   "password_verify_failed": "Erreur lors de la vérification du mot de passe : {error}",
   "dns_cache_enabled": "Mise en cache DNS en mémoire activée (TTL : {ttl}s).",
-  "dns_cache_disabled": "Mise en cache DNS en mémoire désactivée.",
-  "docker_api_pull": "Extraction de l'API Docker : {url}"
+  "dns_cache_disabled": "Mise en cache DNS en mémoire désactivée."
 }

@@ -27,8 +27,9 @@ services:
       - "${HOST_PORT:-8085}:8000"   # port on the NAS: set HOST_PORT (or change 8085) if 8085 is already in use
     volumes:
       - /volume1/docker/eero-dashboard/data:/app/data
-      # Optional 1-click in-app update. Grants the container root-level control
-      # of Docker on the NAS; prefer Container Manager -> Action -> Build to update.
+      # Optional: only lets the dashboard identify its running image. It does not enable
+      # 1-click updates (use the Watchtower example below) and grants the container
+      # root-level control of Docker on the NAS, so leave it commented unless you need it.
       # - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - TZ=UTC                 # e.g. Europe/Rome, America/New_York
@@ -76,9 +77,9 @@ services:
 
   # Optional 1-click update sidecar (keeps docker.sock OUT of eero-dashboard).
   # Uncomment this service, set WATCHTOWER_URL=http://watchtower:8080 above,
-  # and match the token below to trigger updates safely from Settings > Updates.
+  # and set WATCHTOWER_TOKEN above to the same token as below to trigger updates safely from Settings > Updates.
   # watchtower:
-  #   image: containrrr/watchtower:latest
+  #   image: nickfedor/watchtower:latest
   #   container_name: eero_dashboard_watchtower
   #   restart: unless-stopped
   #   environment:

@@ -1,8 +1,8 @@
-import asyncio
 import json
 import logging
 import os
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -172,6 +172,7 @@ def extract_condensed_changelog(version: str, raw_notes: str = "", lang: Optiona
 
 
 UPDATE_STATUS_FILE = "update_status.json"
+UPDATE_LOCK_SECONDS = 300.0
 
 
 def parse_image_ref(ref: str) -> Tuple[str, str]:
@@ -195,7 +196,7 @@ class UpdaterService:
     def __init__(self):
         self._cached_update_info: Optional[Dict[str, Any]] = None
         self._last_check_time: Optional[datetime] = None
-        self._is_updating: bool = False
+        self._updating_until: float = 0.0
         self._self_image: Optional[Dict[str, Any]] = None
 
     # --- Running image identity (tag + digest) -------------------------------------------------
@@ -327,6 +328,12 @@ class UpdaterService:
     def extract_release_notes(version: str) -> str:
         """Estrae le note di rilascio integrali per la versione indicata."""
         return extract_release_notes_from_changelog(version)
+
+    @property
+    def is_updating(self) -> bool:
+        """True for UPDATE_LOCK_SECONDS after a trigger. A real update restarts this process well before
+        that; if Watchtower found nothing new, the button becomes usable again on its own."""
+        return time.monotonic() < self._updating_until
 
     @property
     def is_docker_socket_available(self) -> bool:
@@ -468,7 +475,7 @@ class UpdaterService:
         runtime = get_runtime_info()
         env_name = runtime["environment"]
         is_container = runtime["is_container"]
-        can_auto = bool(is_container and (docker_sock or watchtower))
+        can_auto = bool(is_container and watchtower)
         cli_cmd = runtime.get("update_cli_command") or get_update_cli_command(env_name)
 
         result = {
@@ -505,8 +512,8 @@ class UpdaterService:
         return self.localize_update_info(result)
 
     async def trigger_update(self) -> Dict[str, Any]:
-        """Esegue l'aggiornamento automatico del container Docker tramite Docker Socket o Watchtower."""
-        if self._is_updating:
+        """Esegue l'aggiornamento automatico del container Docker tramite Watchtower, o indica il comando manuale."""
+        if self.is_updating:
             return {
                 "success": True,
                 "status": "in_progress",
@@ -516,7 +523,7 @@ class UpdaterService:
         # 1. Se configurato Watchtower Webhook
         if self.is_watchtower_configured:
             try:
-                self._is_updating = True
+                self._updating_until = time.monotonic() + UPDATE_LOCK_SECONDS
                 self.record_update_requested("watchtower", await self.running_image_tag())
                 async with httpx.AsyncClient(timeout=30.0) as client:
                     resp = await client.post(self.watchtower_endpoint, headers=self.watchtower_headers)
@@ -538,28 +545,13 @@ class UpdaterService:
                     "message": tr("updater.watchtower_sent")
                 }
             except Exception as ex:
-                self._is_updating = False
+                self._updating_until = 0.0
                 self.record_update_failed(ex)
                 log_event(logger, logging.ERROR, "log_system.watchtower_trigger_failed", error=ex)
                 raise RuntimeError(tr("updater.watchtower_error", error=repr(ex) if not str(ex) else ex))
 
-        # 2. Se è montato il Docker Socket (/var/run/docker.sock)
-        if self.is_docker_socket_available:
-            self._is_updating = True
-            self.record_update_requested("docker_socket", await self.running_image_tag())
-            sock_path = settings.docker_socket_path
-            log_event(logger, logging.INFO, "log_system.docker_socket_update_started", socket=sock_path)
-            
-            # Esegui in background il pull e il recreate
-            asyncio.create_task(self._perform_docker_socket_update(sock_path))
-            
-            return {
-                "success": True,
-                "method": "docker_socket",
-                "message": tr("updater.docker_started")
-            }
-
-        # 3. Modalità assistita se nessun metodo automatico è disponibile
+        # 2. Modalità assistita. Vale anche con il solo Docker socket montato: un riavvio via socket
+        # riparte dall'immagine vecchia, quindi solo il comando manuale applica davvero l'aggiornamento.
         cli_cmd = get_runtime_info()["update_cli_command"]
         return {
             "success": False,
@@ -567,37 +559,6 @@ class UpdaterService:
             "message": tr("updater.manual_required", command=cli_cmd),
             "cli_command": cli_cmd
         }
-
-    async def _perform_docker_socket_update(self, sock_path: str):
-        """Esegue il pull della nuova immagine Docker e invia il comando di restart al Docker Daemon."""
-        try:
-            transport = httpx.AsyncHTTPTransport(uds=sock_path)
-            async with httpx.AsyncClient(transport=transport, timeout=180.0, base_url="http://docker") as client:
-                # 1. Pull immagine latest da Docker Hub
-                pull_url = f"/images/create?fromImage={DOCKER_IMAGE}&tag={await self.running_image_tag()}"
-                log_event(logger, logging.INFO, "log_system.docker_api_pull", url=pull_url)
-                pull_resp = await client.post(pull_url)
-                if pull_resp.status_code != 200:
-                    log_event(logger, logging.ERROR, "log_system.docker_pull_failed", status=pull_resp.status_code, response=pull_resp.text)
-                    self.record_update_failed(f"pull failed: HTTP {pull_resp.status_code}")
-                    return
-
-                log_event(logger, logging.INFO, "log_system.docker_pull_completed")
-                await asyncio.sleep(2.0)
-                
-                # 2. Invia segnale di restart al container corrente
-                hostname = os.getenv("HOSTNAME", "")
-                if hostname:
-                    try:
-                        await client.post(f"/containers/{hostname}/restart?t=5")
-                        log_event(logger, logging.INFO, "log_system.container_restarted", container=hostname)
-                    except Exception as e:
-                        log_event(logger, logging.WARNING, "log_system.container_restart_failed", error=e)
-        except Exception as ex:
-            self.record_update_failed(ex)
-            log_event(logger, logging.ERROR, "log_system.docker_socket_update_failed", error=ex)
-        finally:
-            self._is_updating = False
 
 
 updater_service = UpdaterService()
