@@ -53,7 +53,7 @@ struct BackendControllerTests {
     @Test func timesOutWhenNoPortIsAnnounced() async throws {
         let command = try fakeBackend("sleep 30")
         let controller = BackendController()
-        await #expect(throws: BackendController.Failure.timedOut("no port announced")) {
+        await #expect(throws: BackendController.Failure.timedOut(.portAnnouncement)) {
             _ = try await controller.start(command: command, token: "t", startupTimeout: .milliseconds(500))
         }
     }

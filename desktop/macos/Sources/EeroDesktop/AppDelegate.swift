@@ -63,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Backend
 
     private func startBackend() {
-        window.showStatus("Starting…")
+        window.showStatus(StatusMessage.starting.text)
         menuBar?.update(.starting)
         startTask = Task {
             do {
@@ -72,7 +72,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     bundleResourceURL: Bundle.main.resourceURL,
                     executablePath: Bundle.main.executableURL?.path ?? ProcessInfo.processInfo.arguments.first ?? ""
                 )
-                let running = try await backend.start(command: command, token: LaunchToken.make())
+                var extra: [String: String] = [:]
+                if ProcessInfo.processInfo.environment["DASHBOARD_LANG"] == nil,
+                    let language = PreferredLanguage.webLanguage(from: Locale.preferredLanguages)
+                {
+                    extra["DASHBOARD_LANG"] = language  // the web UI's default; a language chosen in the UI still wins
+                }
+                let running = try await backend.start(command: command, token: LaunchToken.make(), extraEnvironment: extra)
                 try Task.checkCancellation()  // a restart or quit during the last moments of startup
                 window.load(running.dashboardURL)
                 monitor(running)
@@ -81,9 +87,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             } catch {
                 log.error("Backend failed to start: \(error.localizedDescription, privacy: .public)")
-                window.showStatus("Could not start: \(error.localizedDescription)")
+                let reason = startupFailureText(for: error)
+                window.showStatus(localized("Could not start: %@", reason))
                 menuBar?.update(
-                    ConnectionStatus(level: .disconnected, headline: "Not connected", details: [error.localizedDescription]))
+                    ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.literal(reason)]))
             }
         }
     }
@@ -118,10 +125,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func notifyPortChanged() {
         let alert = NSAlert()
-        alert.messageText = "Dashboard settings were reset"
+        alert.messageText = localized("Dashboard settings were reset")
         alert.informativeText =
-            "The port used last time is now taken by another app, so a new one was chosen. "
-            + "Display preferences saved in the window (filters, view options) start fresh. Your eero data is not affected."
+            localized(
+                "The port used last time is now taken by another app, so a new one was chosen. Display preferences saved in the window (filters, view options) start fresh. Your eero data is not affected."
+            )
         alert.runModal()
     }
 
@@ -133,31 +141,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(NSMenuItem(title: "Quit \(appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        appMenu.addItem(
+            NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appMenuItem.submenu = appMenu
         main.addItem(appMenuItem)
 
         let editMenuItem = NSMenuItem()
-        let editMenu = NSMenu(title: "Edit")
-        editMenu.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
-        editMenu.addItem(NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "Z"))
+        let editMenu = NSMenu(title: localized("Edit"))
+        editMenu.addItem(NSMenuItem(title: localized("Undo"), action: Selector(("undo:")), keyEquivalent: "z"))
+        editMenu.addItem(NSMenuItem(title: localized("Redo"), action: Selector(("redo:")), keyEquivalent: "Z"))
         editMenu.addItem(.separator())
-        editMenu.addItem(NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
-        editMenu.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
-        editMenu.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
-        editMenu.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        editMenu.addItem(NSMenuItem(title: localized("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        editMenu.addItem(NSMenuItem(title: localized("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        editMenu.addItem(NSMenuItem(title: localized("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        editMenu.addItem(NSMenuItem(title: localized("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
         editMenuItem.submenu = editMenu
         main.addItem(editMenuItem)
 
         let viewMenuItem = NSMenuItem()
-        let viewMenu = NSMenu(title: "View")
-        let reload = NSMenuItem(title: "Reload", action: #selector(reloadPage), keyEquivalent: "r")
+        let viewMenu = NSMenu(title: localized("View"))
+        let reload = NSMenuItem(title: localized("Reload"), action: #selector(reloadPage), keyEquivalent: "r")
         reload.target = self
         viewMenu.addItem(reload)
         viewMenu.addItem(.separator())
         for (title, key, selector) in [
-            ("Zoom In", "+", #selector(zoomIn)), ("Zoom Out", "-", #selector(zoomOut)),
-            ("Actual Size", "0", #selector(resetZoom)),
+            (localized("Zoom In"), "+", #selector(zoomIn)), (localized("Zoom Out"), "-", #selector(zoomOut)),
+            (localized("Actual Size"), "0", #selector(resetZoom)),
         ] {
             let item = NSMenuItem(title: title, action: selector, keyEquivalent: key)
             item.target = self
@@ -176,8 +185,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         main.addItem(viewMenuItem)
 
         let windowMenuItem = NSMenuItem()
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(NSMenuItem(title: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+        let windowMenu = NSMenu(title: localized("Window"))
+        windowMenu.addItem(
+            NSMenuItem(title: localized("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
         windowMenuItem.submenu = windowMenu
         main.addItem(windowMenuItem)
 

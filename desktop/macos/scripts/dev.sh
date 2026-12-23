@@ -31,7 +31,7 @@ find_python() {
 
 build() {
   PY=$(find_python)
-  DEV_REPO_ROOT="$REPO_ROOT" DEV_PYTHON="$PY" sh scripts/make-app.sh >/dev/null
+  DEV_REPO_ROOT="$REPO_ROOT" DEV_PYTHON="$PY" bash scripts/make-app.sh >/dev/null
   echo "Built $APP"
 }
 

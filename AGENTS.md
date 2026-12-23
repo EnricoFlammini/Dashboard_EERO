@@ -31,9 +31,38 @@ Changing any of the above means changing **all** of: `launcher.py`, `desktop_tok
   certificate exists. Signing and notarization stay an **optional** CI step.
 - The app name and bundle identifier are placeholders (`desktop/macos/App.xcconfig`): keep them in one place.
 
+## Shared graphics and assets (macOS and Windows)
+
+All desktop artwork lives in `desktop/assets/` and is produced by **one** generator, so the two apps never drift:
+
+- `make-icons.swift` draws the app icon and the tray status icons; `build-icons.sh` turns them into
+  `icons/AppIcon.icns` (macOS), `icons/app-icon.ico` (Windows), `icons/app-icon-1024.png` (the master) and
+  `icons/tray-<connected|issues|disconnected|unknown>-<dark|light>-<16|32|64>.png` (Windows tray; `dark` = for a dark tray).
+- The outputs are **committed**. A Windows contributor uses them as they are and never needs a Mac. Only changing the
+  artwork needs `desktop/assets/build-icons.sh` (macOS: Swift and `iconutil`); commit the regenerated files with the change.
+- **Status vocabulary** (both apps, all styles): green circle = connected, yellow triangle = issues, red square =
+  disconnected, grey ring = unknown. Colour and shape always go together. The shapes are defined twice, in
+  `make-icons.swift` (tray PNGs) and `StatusIcon.swift` (macOS menu bar): change both in the same PR.
+- The macOS menu bar icon is drawn in code (it must follow light/dark mode); the Windows tray uses the PNGs.
+- **IP and trademarks:** the artwork is original and generic (a rounded-square mesh node with a status LED). Do not use
+  the eero logo, wordmark or brand colours, product photos, or an exact copy of Amazon's hardware design. The app says
+  "unofficial" in About. Keep the app name a placeholder until the owner decides.
+- Never hand-edit a generated icon file; edit the generator and regenerate.
+
+## Languages
+
+- The web UI supports nine languages (`app/i18n_locales`). The desktop shells' own text (menus, status lines, alerts, About)
+  ships in **English and Italian**, the owner's languages. More can be added the way the web UI does.
+- macOS: strings are in `desktop/macos/Resources/<lang>.lproj/Localizable.strings`; the English sentence is the key.
+  Add a string by adding it to **both** files; `LocalizationTests` fails if a string used in code is missing, if the files
+  differ, or if placeholders do not match. Status wording is data (`StatusMessage` in `DesktopCore`), translated in the app
+  target, so `DesktopCore` has no resources and tests do not depend on wording.
+- The shell sets `DASHBOARD_LANG` from the Mac's language list (any of the nine) unless it is already set; a language the user
+  picks in the web UI still wins. Windows should do the same and reuse the same message list and wording.
+
 ## Testing
 
 - `python desktop/backend/smoke_test.py` checks startup, health, token, port reuse and shutdown.
   CI runs it on every desktop change.
 - Backend unit tests touch `./data`: run them with `DATA_DIR=$(mktemp -d)`.
-- Swift changes: `swift build` and `swift test` in `desktop/macos`.
+- Swift changes: `desktop/macos/scripts/dev.sh test` (or `check` for the full run). Run the `swift-code-reviewer` agent before committing.

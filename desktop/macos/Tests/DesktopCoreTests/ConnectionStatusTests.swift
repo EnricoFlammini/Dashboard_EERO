@@ -38,7 +38,7 @@ struct ConnectionStatusTests {
     @Test func greenWhenEverythingWorks() {
         let status = StatusEvaluator.evaluate(health: healthy, summary: Self.network())
         #expect(status.level == .connected)
-        #expect(status.headline == "Home: connected")
+        #expect(status.headline == .connectedNamed("Home"))
     }
 
     @Test func redWhenTheBackendIsDown() {
@@ -94,5 +94,15 @@ struct ConnectionStatusTests {
                     .utf8))
         #expect(summary.mesh.nodesTotal == 3)
         #expect(summary.healthScore == 98)
+    }
+}
+
+@Suite("Preferred language")
+struct PreferredLanguageTests {
+    @Test func picksTheFirstSupportedLanguage() {
+        #expect(PreferredLanguage.webLanguage(from: ["it-IT", "en-US"]) == "it")
+        #expect(PreferredLanguage.webLanguage(from: ["ja-JP", "pt_BR", "en"]) == "pt")
+        #expect(PreferredLanguage.webLanguage(from: ["ja-JP", "ko"]) == nil)
+        #expect(PreferredLanguage.webLanguage(from: []) == nil)
     }
 }

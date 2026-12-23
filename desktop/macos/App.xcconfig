@@ -2,3 +2,5 @@
 // Change them here only; scripts/make-app.sh reads this file.
 APP_NAME = EeroDashboard
 BUNDLE_ID = com.example.eero-dashboard-desktop
+MARKETING_VERSION = 1.8.4
+COPYRIGHT = Open source (MIT). Unofficial: not affiliated with or endorsed by Amazon eero.

@@ -40,6 +40,9 @@ jobs:
           swift format lint --strict -r Sources Tests Package.swift
           swift build
           swift test
+      - name: Assemble the .app (icon, Info.plist, strings)
+        working-directory: desktop/macos
+        run: bash scripts/make-app.sh
       - name: Integration test (real backend)
         working-directory: desktop/macos
         env:

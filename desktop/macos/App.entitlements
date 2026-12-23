@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Used only when CODESIGN_IDENTITY is set (signing is optional, see AGENTS.md). Hardened runtime, not sandboxed:
+     the app starts a bundled Python backend and serves it on loopback, which needs no network entitlement
+     (those apply only inside the App Sandbox). -->
+<plist version="1.0">
+<dict>
+    <!-- The PyInstaller-bundled Python loads its own libraries, which are not signed by the same team. -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+</dict>
+</plist>

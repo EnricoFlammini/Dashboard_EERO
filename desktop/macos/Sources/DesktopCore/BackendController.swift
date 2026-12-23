@@ -24,18 +24,25 @@ public final class BackendController: Sendable {
         public var dashboardURL: URL { URL(string: "http://127.0.0.1:\(port)/?desktop_token=\(token)")! }
     }
 
+    /// The step that did not finish in time.
+    public enum StartupStep: Sendable, Equatable {
+        case portAnnouncement
+        case healthCheck
+    }
+
     /// Why ``start(command:token:startupTimeout:extraEnvironment:)`` gave up; the backend has been stopped by then.
     public enum Failure: Error, LocalizedError, Equatable {
         /// The backend exited during startup; the status is nil when it could not be read.
         case exitedEarly(Int32?)
-        case timedOut(String)
+        case timedOut(StartupStep)
         case alreadyRunning
 
         public var errorDescription: String? {
             switch self {
             case .exitedEarly(let status?): "The dashboard backend stopped during startup (exit status \(status))."
             case .exitedEarly(nil): "The dashboard backend stopped during startup."
-            case .timedOut(let step): "The dashboard backend did not become ready: \(step)."
+            case .timedOut(.portAnnouncement): "The dashboard backend did not become ready: no port announced."
+            case .timedOut(.healthCheck): "The dashboard backend did not become ready: health check."
             case .alreadyRunning: "The dashboard backend is already running."
             }
         }
@@ -179,7 +186,7 @@ public final class BackendController: Sendable {
             }
             group.addTask {
                 try await Task.sleep(for: timeout)
-                throw Failure.timedOut("no port announced")
+                throw Failure.timedOut(.portAnnouncement)
             }
             defer { group.cancelAll() }
             return try await group.next() ?? nil
@@ -204,7 +211,7 @@ public final class BackendController: Sendable {
             }
             try await Task.sleep(for: .milliseconds(250))
         }
-        throw Failure.timedOut("health check")
+        throw Failure.timedOut(.healthCheck)
     }
 
     /// The exit status, or nil while the process is still running (reading it then raises an Objective-C exception).

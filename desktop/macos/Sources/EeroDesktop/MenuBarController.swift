@@ -20,7 +20,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
-    private let loginItemEntry = NSMenuItem(title: "Launch at Login", action: nil, keyEquivalent: "")
+    private let loginItemEntry = NSMenuItem(title: localized("Launch at Login"), action: nil, keyEquivalent: "")
     private var status = ConnectionStatus.starting
     /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
     private var menuIsOpen = false
@@ -48,9 +48,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     // MARK: - Rendering
 
     private func render() {
-        let description = ([status.headline] + status.details).joined(separator: " ")
+        let description = ([status.headline] + status.details).map(\.text).joined(separator: " ")
         statusItem.button?.image = StatusIcon.image(for: status.level, style: iconStyle, accessibilityDescription: description)
-        statusItem.button?.toolTip = status.headline
+        statusItem.button?.toolTip = status.headline.text
         if menuIsOpen {
             rebuildWhenClosed = true  // the icon already changed; the menu catches up when it closes
         } else {
@@ -61,30 +61,31 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func rebuildMenu() {
         menu.removeAllItems()
 
-        let headline = NSMenuItem(title: status.headline, action: nil, keyEquivalent: "")
+        let headline = NSMenuItem(title: status.headline.text, action: nil, keyEquivalent: "")
         headline.isEnabled = false
         headline.attributedTitle = NSAttributedString(
-            string: status.headline, attributes: [.font: NSFont.menuFont(ofSize: 0).bold])
+            string: status.headline.text, attributes: [.font: NSFont.menuFont(ofSize: 0).bold])
         menu.addItem(headline)
         for line in status.details {
-            let item = NSMenuItem(title: line, action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: line.text, action: nil, keyEquivalent: "")
             item.isEnabled = false
             item.indentationLevel = 1
             menu.addItem(item)
         }
         menu.addItem(.separator())
 
-        menu.addItem(action("Open Dashboard", #selector(openDashboardClicked)))
-        menu.addItem(action("Restart Backend", #selector(restartBackendClicked)))
+        menu.addItem(action(localized("Open Dashboard"), #selector(openDashboardClicked)))
+        menu.addItem(action(localized("Restart Backend"), #selector(restartBackendClicked)))
         menu.addItem(.separator())
 
         loginItemEntry.action = #selector(toggleLoginItem)
         loginItemEntry.target = self
         menu.addItem(loginItemEntry)
         menu.addItem(iconStyleMenuItem())
-        menu.addItem(action("About \(appName)", #selector(showAbout)))
+        menu.addItem(action(localized("About %@", appName), #selector(showAbout)))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit \(appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(
+            NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         refreshLoginItemState()
     }
 
@@ -92,14 +93,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func iconStyleMenuItem() -> NSMenuItem {
         let submenu = NSMenu()
         for style in MenuBarIconStyle.allCases {
-            let item = NSMenuItem(title: style.title, action: #selector(selectIconStyle(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: style.localizedTitle, action: #selector(selectIconStyle(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = style.rawValue
             item.state = style == iconStyle ? .on : .off
-            item.image = StatusIcon.image(for: status.level, style: style, accessibilityDescription: style.title)
+            item.image = StatusIcon.image(for: status.level, style: style, accessibilityDescription: style.localizedTitle)
             submenu.addItem(item)
         }
-        let parent = NSMenuItem(title: "Icon Style", action: nil, keyEquivalent: "")
+        let parent = NSMenuItem(title: localized("Icon Style"), action: nil, keyEquivalent: "")
         parent.submenu = submenu
         return parent
     }
@@ -124,7 +125,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func showAbout() {
         let credits = NSMutableAttributedString(
             string:
-                "A native macOS shell for the eero Custom Dashboard.\nUnofficial: not affiliated with or endorsed by Amazon eero.\n\n",
+                localized("A native macOS shell for the eero Custom Dashboard.") + "\n"
+                + localized("Unofficial: not affiliated with or endorsed by Amazon eero.") + "\n\n",
             attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor])
         credits.append(
             NSAttributedString(

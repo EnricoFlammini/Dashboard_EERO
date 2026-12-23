@@ -23,18 +23,18 @@ public enum ConnectionLevel: Equatable, Sendable {
 public struct ConnectionStatus: Equatable, Sendable {
     public var level: ConnectionLevel
     /// One short line: the headline of the menu.
-    public var headline: String
+    public var headline: StatusMessage
     /// Further lines, most important first; empty when all is well.
-    public var details: [String]
+    public var details: [StatusMessage]
 
-    public init(level: ConnectionLevel, headline: String, details: [String] = []) {
+    public init(level: ConnectionLevel, headline: StatusMessage, details: [StatusMessage] = []) {
         self.level = level
         self.headline = headline
         self.details = details
     }
 
     /// Shown before the first poll, and again while the backend restarts.
-    public static let starting = ConnectionStatus(level: .unknown, headline: "Starting…")
+    public static let starting = ConnectionStatus(level: .unknown, headline: .starting)
 }
 
 /// The parts of `GET /api/health` the status needs.
@@ -104,27 +104,27 @@ public enum StatusEvaluator {
     public static func evaluate(health: BackendHealth?, summary: SummaryResult) -> ConnectionStatus {
         guard let health else {
             return ConnectionStatus(
-                level: .disconnected, headline: "Not connected", details: ["The dashboard backend is not responding."])
+                level: .disconnected, headline: .notConnected, details: [.backendNotResponding])
         }
         if health.status == "error" {
             return ConnectionStatus(
-                level: .disconnected, headline: "Not connected", details: ["The dashboard backend failed to start."])
+                level: .disconnected, headline: .notConnected, details: [.backendFailedToStart])
         }
         if health.status == "maintenance" {
             return ConnectionStatus(
-                level: .issues, headline: "Connected, with issues", details: ["The dashboard is repairing its database."])
+                level: .issues, headline: .connectedWithIssues, details: [.repairingDatabase])
         }
         if !health.isAuthenticated {
             return ConnectionStatus(
-                level: .issues, headline: "Sign in to eero", details: ["Open the dashboard and log in to your eero account."])
+                level: .issues, headline: .signInToEero, details: [.openDashboardAndLogIn])
         }
 
         switch summary {
         case .needsLogin:
             return ConnectionStatus(
-                level: .unknown, headline: "Connected", details: ["Log in to the dashboard to see network status here."])
+                level: .unknown, headline: .connected, details: [.logInToSeeStatus])
         case .unavailable:
-            return ConnectionStatus(level: .unknown, headline: "Waiting for network data…")
+            return ConnectionStatus(level: .unknown, headline: .waitingForNetworkData)
         case .summary(let network):
             return evaluate(network)
         }
@@ -138,36 +138,36 @@ public enum StatusEvaluator {
             switch network.cloudStatus {
             case "unauthorized":
                 return ConnectionStatus(
-                    level: .issues, headline: "Sign in to eero", details: ["eero login expired: sign in again."])
+                    level: .issues, headline: .signInToEero, details: [.eeroLoginExpired])
             case "unreachable":
                 return ConnectionStatus(
-                    level: .issues, headline: "Connected, with issues", details: ["The eero cloud is unreachable."])
-            default: return ConnectionStatus(level: .unknown, headline: "Waiting for network data…")
+                    level: .issues, headline: .connectedWithIssues, details: [.cloudUnreachable])
+            default: return ConnectionStatus(level: .unknown, headline: .waitingForNetworkData)
             }
         }
         if network.internet != "online" {
             return ConnectionStatus(
-                level: .disconnected, headline: "Not connected", details: ["\(name ?? "The network") has no internet connection."]
+                level: .disconnected, headline: .notConnected, details: [.noInternet(network: name)]
             )
         }
 
-        var problems: [String] = []
+        var problems: [StatusMessage] = []
         switch network.cloudStatus {
         case "connected", "unknown": break
-        case "unauthorized": problems.append("eero login expired: sign in again.")
-        case "unreachable": problems.append("The eero cloud is unreachable.")
-        default: problems.append("eero cloud: \(network.cloudStatus).")
+        case "unauthorized": problems.append(.eeroLoginExpired)
+        case "unreachable": problems.append(.cloudUnreachable)
+        default: problems.append(.cloudStatus(network.cloudStatus))
         }
-        if network.dataStale { problems.append("Network data is out of date.") }
+        if network.dataStale { problems.append(.dataStale) }
         let offline = network.mesh.nodesTotal - network.mesh.nodesOnline
-        if offline > 0 { problems.append("\(offline) of \(network.mesh.nodesTotal) eero nodes offline.") }
-        if let score = network.healthScore, score < healthScoreThreshold { problems.append("Network health is \(score)/100.") }
+        if offline > 0 { problems.append(.nodesOffline(offline, of: network.mesh.nodesTotal)) }
+        if let score = network.healthScore, score < healthScoreThreshold { problems.append(.healthScore(score)) }
 
         if !problems.isEmpty {
-            return ConnectionStatus(level: .issues, headline: "Connected, with issues", details: problems)
+            return ConnectionStatus(level: .issues, headline: .connectedWithIssues, details: problems)
         }
-        var facts = ["\(network.mesh.nodesOnline) of \(network.mesh.nodesTotal) eero nodes online."]
-        if let score = network.healthScore { facts.append("Network health \(score)/100.") }
-        return ConnectionStatus(level: .connected, headline: name.map { "\($0): connected" } ?? "Connected", details: facts)
+        var facts: [StatusMessage] = [.nodesOnline(network.mesh.nodesOnline, of: network.mesh.nodesTotal)]
+        if let score = network.healthScore { facts.append(.networkHealth(score)) }
+        return ConnectionStatus(level: .connected, headline: name.map { .connectedNamed($0) } ?? .connected, details: facts)
     }
 }

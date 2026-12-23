@@ -193,8 +193,8 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     ) async -> Bool {
         let alert = NSAlert()
         alert.messageText = message
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: localized("OK"))
+        alert.addButton(withTitle: localized("Cancel"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 
