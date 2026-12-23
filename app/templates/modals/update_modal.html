@@ -135,19 +135,19 @@
       <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" x-text="t('update_modal.methods_title')"></h4>
 
-        <!-- Method 1: Docker Socket Detected -->
+        <!-- Docker socket mounted: only identifies the running image, the update itself is manual -->
         <template x-if="updateInfo.docker_socket_available">
-          <div class="flex items-start space-x-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-            <span class="text-emerald-500 dark:text-emerald-400 text-base">🟢</span>
+          <div class="flex items-start space-x-3 p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
+            <span class="text-sky-500 dark:text-sky-400 text-base">ℹ️</span>
             <div class="text-xs space-y-0.5">
-              <span class="font-bold text-emerald-800 dark:text-emerald-300" x-text="t('update_modal.socket_detected')"></span>
+              <span class="font-bold text-sky-800 dark:text-sky-300" x-text="t('update_modal.socket_detected')"></span>
               <p class="text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('update_modal.socket_desc')"></p>
             </div>
           </div>
         </template>
 
-        <!-- Method 2: Watchtower Configured -->
-        <template x-if="updateInfo.watchtower_configured && !updateInfo.docker_socket_available">
+        <!-- Method 1: Watchtower Configured -->
+        <template x-if="updateInfo.watchtower_configured">
           <div class="flex items-start space-x-3 p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
             <span class="text-sky-500 dark:text-sky-400 text-base">🛰️</span>
             <div class="text-xs space-y-0.5">
@@ -157,7 +157,7 @@
           </div>
         </template>
 
-        <!-- Method 3: Manual Terminal Command -->
+        <!-- Method 2: Manual Terminal Command -->
         <div class="space-y-1.5">
           <span class="text-[11px] text-slate-600 dark:text-slate-400 font-medium" x-text="t('update_modal.manual_title')"></span>
           <div class="flex items-center space-x-2">

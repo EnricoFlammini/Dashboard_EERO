@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from app import i18n
 from app.i18n import log_event
 from app.config import settings
+from app.services.updater import updater_service
 from app.services.demo_i18n import is_demo_source_language, localize_demo_payload
 from app.routers.dependencies import (
     get_current_user_optional,
@@ -76,6 +77,12 @@ async def _start_services():
 
     # 6. Pre-import Apprise in background when the channel is configured (first alert without import latency)
     notification_service.schedule_apprise_warm_up()
+
+    # 7. Close an in-app update requested before this restart (Issue #121)
+    try:
+        await updater_service.finalize_pending_update()
+    except Exception:
+        logger.warning("Could not finalize pending update status", exc_info=True)
 
 
 # A normal startup finishes inside this window, exactly as before. A slower one (SQLite auto-repair,

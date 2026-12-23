@@ -129,7 +129,8 @@ in-app button on Synology:
 - **Recommended (isolated Watchtower HTTP API sidecar):** uncomment the optional `watchtower`
   service and `com.centurylinklabs.watchtower.scope=eero-dashboard` label in
   [`docker-compose.yml`](docker-compose.yml), set a strong `WATCHTOWER_HTTP_API_TOKEN`, and set
-  `WATCHTOWER_URL=http://watchtower:8080` on `eero-dashboard`. This keeps `/var/run/docker.sock`
+  `WATCHTOWER_URL=http://watchtower:8080` and `WATCHTOWER_TOKEN` (the same token) on
+  `eero-dashboard`. The example uses the maintained fork `nickfedor/watchtower`. This keeps `/var/run/docker.sock`
   out of the dashboard container itself.
 - **Without a sidecar:** the button shows the update command instead. Use
   **Project → Action → Build** or the Task Scheduler job above.
