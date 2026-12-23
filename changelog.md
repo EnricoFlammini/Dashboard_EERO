@@ -4,6 +4,10 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 14] - In sviluppo
+### Port Forwarding & Prenotazioni DHCP Richiudibili (Issue #203)
+* **Liste richiudibili (`automations_section.html`, `automations.js`):** In Impostazioni le liste delle regole di port forwarding e delle prenotazioni DHCP partono chiuse, con il numero di voci visibile, così non spingono in basso il resto della pagina. Un clic le apre con altezza massima e scorrimento interno; la scelta viene ricordata nel browser. Una ricerca le apre da sola (`tests/test_issue_203_rules_hub.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b14`.
+
 ## [1.8.2 Build 13] - In sviluppo
 ### Durata della Sessione di Login (Issue #198)
 * **Rinnovo durante l'uso (`app/services/db.py`, `app/routers/dependencies.py`, `app/main.py`):** La sessione scadeva sempre 7 giorni dopo il login (1 giorno senza "Resta connesso"), anche usando la dashboard ogni giorno. Ora si rinnova mentre la dashboard è in uso e scade solo dopo 7 giorni (o 1) senza aprirla, con un nuovo login richiesto al massimo ogni 90 giorni. Nuova colonna `duration_days` in `user_sessions`, aggiunta da sola all'avvio (`tests/test_issue_198_session_renewal.py`).
