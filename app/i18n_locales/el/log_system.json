@@ -5,12 +5,6 @@
   "update_check_dockerhub_failed": "Σφάλμα κατά τον έλεγχο του Docker Hub: {error}",
   "update_check_completed": "Ο έλεγχος ενημέρωσης ολοκληρώθηκε: τρέχον={current}, πιο πρόσφατο={latest}, update_available={update_available}",
   "watchtower_trigger_failed": "Η ενεργοποίηση ενημέρωσης της Σκοπιάς απέτυχε: {error}",
-  "docker_socket_update_started": "Έναρξη αυτόματης ενημέρωσης μέσω της υποδοχής Docker: {socket}",
-  "docker_pull_failed": "Η λήψη εικόνας Docker απέτυχε ({status}): {response}",
-  "docker_pull_completed": "Ολοκληρώθηκε η λήψη εικόνας Docker. Αίτημα επανεκκίνησης...",
-  "container_restarted": "Το κοντέινερ {container} επανεκκινήθηκε μέσω της υποδοχής Docker.",
-  "container_restart_failed": "Δεν ήταν δυνατή η επανεκκίνηση του κοντέινερ με το όνομα κεντρικού υπολογιστή: {error}",
-  "docker_socket_update_failed": "Η ενημέρωση της υποδοχής Docker απέτυχε: {error}",
   "eero_login_failed": "Το αίτημα σύνδεσης eero απέτυχε: {error}",
   "eero_otp_failed": "Η επαλήθευση OTP του eero απέτυχε: {error}",
   "backup_export_failed": "Σφάλμα κατά τη δημιουργία αντιγράφων ασφαλείας συστήματος: {error}",
@@ -39,6 +33,5 @@
   "sla_trend_failed": "Σφάλμα κατά την ανάκτηση της τάσης SLA: {error}",
   "password_verify_failed": "Σφάλμα κατά την επαλήθευση του κωδικού πρόσβασης: {error}",
   "dns_cache_enabled": "Ενεργοποιήθηκε η προσωρινή αποθήκευση DNS στη μνήμη (TTL: {ttl}s).",
-  "dns_cache_disabled": "Η προσωρινή αποθήκευση DNS στη μνήμη είναι απενεργοποιημένη.",
-  "docker_api_pull": "Εφαρμογή Docker API: {url}"
+  "dns_cache_disabled": "Η προσωρινή αποθήκευση DNS στη μνήμη είναι απενεργοποιημένη."
 }

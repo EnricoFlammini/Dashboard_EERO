@@ -10,7 +10,7 @@ summary: Perguntas frequentes sobre telemetria, atualização automática Docker
   - O painel verifica novas versões no Docker Hub e no GitHub Releases e mostra um aviso de atualização quando sai uma.
   - Para atualizar, execute `docker compose pull && docker compose up -d` na pasta que contém o seu `docker-compose.yml`. A pasta `./data` é mantida.
   - Num NAS Synology, use **Container Manager → Projeto → Ação → Compilar**, ou deixe o Agendador de tarefas do DSM atualizar automaticamente. Consulte o [guia Synology](https://github.com/EnricoFlammini/Dashboard_EERO/blob/main/deploy/synology/README.md).
-  - O botão **Atualizar contêiner agora (1 clique)** precisa do socket do Docker (`/var/run/docker.sock`) mapeado no contentor. Por agora só transfere a nova imagem, por isso execute depois o comando acima para passar a usá-la.
+  - O botão **Atualizar contêiner agora (1 clique)** só aparece se o Watchtower estiver configurado (`WATCHTOWER_URL` e `WATCHTOWER_TOKEN`). Em todos os outros casos, mesmo com o socket do Docker mapeado, use o comando acima.
 * **Que informações de dispositivos provêm diretamente da eero?**
   - Estado da ligação, endereço IP local, endereço MAC, nó de ligação, banda de frequência (**2.4 GHz, 5 GHz, 6 GHz ou Cabo**), canal, intensidade de sinal em **dBm** e débito físico de ligação (**PHY Link Rate**).
 * **Segurança e Proteção de Dados:**

@@ -10,7 +10,7 @@ summary: Frequently asked questions regarding telemetry, in-app Docker auto-upda
   - The dashboard checks Docker Hub and GitHub Releases for new versions and shows an update badge when one is out.
   - To update, run `docker compose pull && docker compose up -d` in the folder that holds your `docker-compose.yml`. Your `./data` folder is kept.
   - On a Synology NAS, use **Container Manager → Project → Action → Build**, or let DSM Task Scheduler update it automatically. See the [Synology guide](https://github.com/EnricoFlammini/Dashboard_EERO/blob/main/deploy/synology/README.md).
-  - The **Update Container Now (1-Click)** button needs the Docker socket (`/var/run/docker.sock`) mounted in the container. For now it only downloads the new image, so run the command above afterwards to switch to it.
+  - The **Update Container Now (1-Click)** button appears only when Watchtower is configured (`WATCHTOWER_URL` and `WATCHTOWER_TOKEN`). In every other case, including with the Docker socket mounted, use the command above.
 * **Which client metrics come directly from eero hardware?**
   - The dashboard reads client connection state (Online/Offline), local IP address, MAC Address, connected mesh node (Gateway or Beacon), Wi-Fi frequency band (**2.4 GHz, 5 GHz, 6 GHz, or Wired Ethernet**), wireless channel (**CH**), RSSI signal strength in **dBm**, and negotiated physical rate (**PHY Link Rate**).
 * **Security Hardening & Data Protection:**

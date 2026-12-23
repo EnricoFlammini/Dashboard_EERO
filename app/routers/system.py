@@ -49,6 +49,12 @@ async def check_for_updates(force: bool = Query(False, description="Forza il con
         raise HTTPException(status_code=500, detail=tr("system.update_check_failed", error=str(e)))
 
 
+@router.get("/update/status", dependencies=[Depends(require_permission("view_topology"))])
+async def get_update_status():
+    """Outcome of the last in-app update: pending, updated (new build/image running) or unchanged."""
+    return {"status": "success", "last_update": updater_service.read_update_status(), "running_tag": await updater_service.running_image_tag()}
+
+
 @router.get("/update/changelog", dependencies=[Depends(require_permission("view_topology"))])
 async def get_update_changelog(version: Optional[str] = Query(None, description="Versione specifica o ultima")):
     """Restituisce le note di rilascio e il changelog ridotto per una versione o per l'aggiornamento disponibile."""
@@ -77,9 +83,9 @@ async def get_runtime():
     return {"status": "success", **get_runtime_info()}
 
 
-@router.post("/update/trigger", dependencies=[Depends(require_permission("action_manage_rules"))])
+@router.post("/update/trigger", dependencies=[Depends(require_permission("__admin__"))])
 async def trigger_update():
-    """Avvia l'aggiornamento automatico del container Docker tramite Docker Socket o Watchtower."""
+    """Avvia l'aggiornamento automatico del container Docker tramite Watchtower, o restituisce il comando manuale."""
     try:
         res = await updater_service.trigger_update()
         return res

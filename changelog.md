@@ -4,6 +4,20 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 12] - In sviluppo
+### Fix aggiornamento 1-click via Watchtower (Issue #121)
+* **Token e percorso (`app/services/updater.py`, `app/config.py`):** il trigger Watchtower ora invia `Authorization: Bearer <WATCHTOWER_TOKEN>` (nuova variabile, da far coincidere con `WATCHTOWER_HTTP_API_TOKEN`) e aggiunge `/v1/update` quando `WATCHTOWER_URL` contiene solo host e porta; prima Watchtower rispondeva 401/404.
+* **Solo Admin (`app/routers/system.py`):** `POST /api/system/update/trigger` richiede il ruolo Admin (`__admin__`) invece di `action_manage_rules`.
+* **Tag e digest (`app/services/updater.py`):** l'aggiornamento tiene traccia del tag in esecuzione (`EERO_IMAGE_TAG` o ispezione del Docker socket) invece di assumere `:latest` e `update_available` considera anche il digest dell'immagine su Docker Hub (un `:test`/`:latest` ricostruito con la stessa versione viene rilevato).
+* **Conferma dopo il riavvio:** `update_status.json` in `DATA_DIR` registra la richiesta e all'avvio la chiude come `updated`/`unchanged`; esposto in `GET /api/system/update/status` e come `last_update` in `/api/system/update/check`.
+* **Richiesta interrotta dal riavvio:** Watchtower risponde solo dopo aver ricreato il container (cioè il dashboard stesso); timeout o connessione chiusa dopo l'invio sono ora trattati come "aggiornamento avviato" e non come errore. Verificato con Watchtower reale (`nickfedor/watchtower`) su Rancher Desktop: build 6 → 7, stato `updated`.
+* **Compose:** `WATCHTOWER_TOKEN` aggiunto a `docker-compose.yml`, `docker-compose.dev.yml` e `deploy/synology/docker-compose.yml`; test in `tests/test_issue_121_watchtower_updater.py`.
+
+### Aggiornamento In-App: Pulsante Non Più Bloccato & Socket Docker
+* **Pulsante "in corso" (`app/services/updater.py`, `diagnostics.js`):** Se Watchtower non trova un'immagine nuova la dashboard non si riavvia, e il pulsante restava bloccato su "aggiornamento in corso" fino al riavvio manuale. Ora si sblocca da solo dopo 5 minuti. Se Watchtower rifiuta la richiesta (es. token sbagliato) compare l'errore, invece del messaggio "aggiornamento completato".
+* **Docker socket (`app/services/updater.py`, `update_modal.html`, 9 lingue):** Con il solo socket montato la dashboard scaricava la nuova immagine ma riavviava il container con quella vecchia, senza aggiornarsi. Ora l'aggiornamento con 1 clic è disponibile solo con Watchtower; negli altri casi viene mostrato il comando da eseguire. Il socket resta utile per riconoscere tag e digest dell'immagine in uso.
+* **Guida Synology (`deploy/synology/`):** L'esempio Watchtower indica anche `WATCHTOWER_TOKEN` e usa il fork mantenuto `nickfedor/watchtower` (`tests/test_v182_b12_updater.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b12`.
+
 ## [1.8.2 Build 11] - In sviluppo
 ### Profili: da Assegnare Solo i Dispositivi Senza Profilo
 * **Lista "Assegna dispositivi" e form "Nuovo Profilo" (`devices.js`, `profiles_section.html`):** Elencano solo i dispositivi che non appartengono a nessun profilo; prima comparivano anche quelli già assegnati ad altri. Per spostare un dispositivo lo si toglie dal profilo attuale. Se non resta nulla da assegnare compare un messaggio.
