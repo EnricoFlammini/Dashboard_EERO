@@ -6,10 +6,12 @@
 //
 
 import AppKit
+import DesktopCore
 
 // Top-level code runs on the main actor, which is where AppKit objects must live.
 let application = NSApplication.shared
 let delegate = AppDelegate()
 application.delegate = delegate
-application.setActivationPolicy(.regular)
+// Dock icon on (default) or off (menu bar only): the "Show in Dock" menu item changes this at runtime.
+application.setActivationPolicy(DockPreference.isShown() ? .regular : .accessory)
 application.run()

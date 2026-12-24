@@ -72,8 +72,10 @@ struct BackendControllerTests {
         let www = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: www.appendingPathComponent("api"), withIntermediateDirectories: true)
         try Data("{}".utf8).write(to: www.appendingPathComponent("api/health"))
+        let pidFile = www.appendingPathComponent("backend.pid")
         let command = try fakeBackend(
             """
+            echo $$ > '\(pidFile.path)'
             echo EERO_DESKTOP_PORT_CHANGED=1
             echo EERO_DESKTOP_PORT=\(port)
             exec python3 -m http.server \(port) --bind 127.0.0.1 --directory '\(www.path)'
@@ -89,8 +91,15 @@ struct BackendControllerTests {
         }
 
         await controller.stopAndWait()
-        await #expect(throws: (any Error).self) {
-            _ = try await URLSession.shared.data(from: running.baseURL.appendingPathComponent("api/health"))
+        // The script `exec`s the server, so the recorded PID is the server's: it must be gone after a stop.
+        // (Checking the process, not the port, avoids depending on how fast the OS releases a socket.)
+        let pid = try #require(
+            Int32(String(contentsOf: pidFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
+        var gone = false
+        for _ in 0..<60 where !gone {
+            gone = kill(pid, 0) == -1 && errno == ESRCH
+            if !gone { try await Task.sleep(for: .milliseconds(50)) }
         }
+        #expect(gone, "the backend process \(pid) was still alive after stopAndWait")
     }
 }

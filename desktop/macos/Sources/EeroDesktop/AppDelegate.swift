@@ -145,8 +145,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
+        // Cmd+Q only closes the window; the app keeps running in the menu bar and quits from its status menu.
         appMenu.addItem(
-            NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+            NSMenuItem(
+                title: localized("Close Dashboard Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "q"))
         appMenuItem.submenu = appMenu
         main.addItem(appMenuItem)
 

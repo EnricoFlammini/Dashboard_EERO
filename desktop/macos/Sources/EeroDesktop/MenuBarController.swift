@@ -2,7 +2,7 @@
 //  MenuBarController.swift
 //  EeroDesktop · Dashboard_EERO
 //
-//  The menu bar item: status icon, status lines, Launch at Login, Icon Style, About and Quit.
+//  The menu bar item: status icon and lines, login item, Dock and icon options, About and Quit.
 //
 
 import AppKit
@@ -21,6 +21,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
     private let loginItemEntry = NSMenuItem(title: localized("Launch at Login"), action: nil, keyEquivalent: "")
+    private let dockEntry = NSMenuItem(title: localized("Show in Dock"), action: nil, keyEquivalent: "")
     private var status = ConnectionStatus.starting
     /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
     private var menuIsOpen = false
@@ -81,11 +82,16 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         loginItemEntry.action = #selector(toggleLoginItem)
         loginItemEntry.target = self
         menu.addItem(loginItemEntry)
+        dockEntry.action = #selector(toggleDockIcon)
+        dockEntry.target = self
+        dockEntry.state = DockPreference.isShown() ? .on : .off
+        menu.addItem(dockEntry)
         menu.addItem(iconStyleMenuItem())
         menu.addItem(action(localized("About %@", appName), #selector(showAbout)))
         menu.addItem(.separator())
+        // The one way to quit. No key equivalent: Cmd+Q must never end the app by accident.
         menu.addItem(
-            NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+            NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
         refreshLoginItemState()
     }
 
@@ -143,6 +149,23 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             NSApp.activate()
         } else {
             NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+
+    // MARK: - Dock icon
+
+    /// Switches between a Dock icon (regular app) and menu bar only (accessory app), and remembers the choice.
+    @objc private func toggleDockIcon() {
+        let show = !DockPreference.isShown()
+        DockPreference.set(show, in: .standard)
+        NSApp.setActivationPolicy(show ? .regular : .accessory)
+        dockEntry.state = show ? .on : .off
+        if show {  // a freshly shown Dock icon should not leave the app behind
+            if #available(macOS 14, *) {
+                NSApp.activate()
+            } else {
+                NSApp.activate(ignoringOtherApps: true)
+            }
         }
     }
 

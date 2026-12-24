@@ -54,15 +54,16 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Open Dashboard**: shows the window (it does not open by itself when you are already signed in).
 - **Restart Backend**: use this if the icon stays red.
 - **Launch at Login**: starts the app when you log in to your Mac. Because a signed-in app starts without a window, it simply appears in the menu bar.
+- **Show in Dock**: on by default. Turn it off to keep only the menu bar icon (no Dock icon, no Cmd+Tab entry); **Open Dashboard** still brings the window up. Your choice is remembered.
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
 - **About**: version and project link.
-- **Quit**.
+- **Quit**: the only way to stop the app (and its backend). `⌘Q` does **not** quit: it just closes the dashboard window, like `⌘W`, so the app keeps running in the menu bar.
 
 ## The window
 
 - It opens sized to your screen (about 80% of the width) and remembers any size you set.
 - **Zoom:** `⌘+` zoom in, `⌘-` zoom out, `⌘0` actual size, in the View menu. The zoom level is remembered.
-- `⌘R` reloads the page, `⌘W` hides the window (the app keeps running in the menu bar).
+- `⌘R` reloads the page; `⌘W` and `⌘Q` hide the window (the app keeps running in the menu bar).
 - Links to other websites open in your browser. Backups export and restore work as in the web version.
 
 ## Languages

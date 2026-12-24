@@ -32,6 +32,7 @@
 "Open Dashboard" = "Apri dashboard";
 "Restart Backend" = "Riavvia backend";
 "Launch at Login" = "Apri al login";
+"Show in Dock" = "Mostra nel Dock";
 "Icon Style" = "Stile icona";
 "About %@" = "Informazioni su %@";
 "Quit %@" = "Esci da %@";
@@ -56,5 +57,6 @@
 "Zoom Out" = "Riduci";
 "Actual Size" = "Dimensioni reali";
 "Close" = "Chiudi";
+"Close Dashboard Window" = "Chiudi la finestra della dashboard";
 "A native macOS shell for the eero Custom Dashboard." = "Un'app nativa macOS per la eero Custom Dashboard.";
 "Unofficial: not affiliated with or endorsed by Amazon eero." = "Non ufficiale: non affiliata ad Amazon eero né approvata da essa.";
