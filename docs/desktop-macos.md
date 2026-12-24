@@ -6,7 +6,7 @@ shows the web UI in its own window, and puts a status icon in the menu bar.
 > **Status: preview (v1.8.4, Issue #127).** Builds are unsigned, and there is no downloadable `.dmg` yet:
 > for now you build it yourself with one command. Windows follows the same layout (`desktop/windows`, Issue #126).
 
-![The dashboard in its own macOS window (demo data)](screenshots/macos-window.png)
+![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
 ## Get it running (3 steps)
 
@@ -41,6 +41,8 @@ reads even if you cannot tell the colours apart. Pick the look you like under **
 | 🟡 triangle | Connected, with issues | not signed in to eero, some eero nodes offline, network health below 80, eero cloud unreachable or data out of date, or the dashboard is repairing its database |
 | 🔴 square | Not connected | the dashboard backend is down, or the internet is offline |
 | ⚪ ring | Unknown | still starting, or waiting for the first network data |
+
+![The four status badges, from the shared icon set (the menu bar draws the same shapes and colours)](screenshots/status-icons.png)
 
 Click the icon to see the status in words, with the reason for any yellow or red.
 
