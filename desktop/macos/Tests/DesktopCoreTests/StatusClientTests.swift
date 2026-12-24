@@ -93,4 +93,47 @@ struct StatusClientTests {
         let down = await client { _ in (500, "") }.fetch()
         #expect(down.level == .disconnected)
     }
+
+    private let emptyCache =
+        #"{"network_name":"","internet":"offline","cloud_status":"connected","data_stale":false,"mesh":{"nodes_online":0,"nodes_total":0}}"#
+    private let expired =
+        #"{"network_name":"","internet":"offline","cloud_status":"unauthorized","data_stale":true,"mesh":{"nodes_online":0,"nodes_total":0}}"#
+
+    @Test func waitsForTheFirstPollThenOpensForAnExpiredLogin() async {
+        let summaryCalls = Counter()
+        let shows = await client {
+            if $0.url!.path.hasSuffix("health") { return (200, self.health) }
+            return (200, summaryCalls.next() < 3 ? self.emptyCache : self.expired)  // the first poll fails later
+        }.showsWindowAtLaunch(settleTimeout: .seconds(5), pollInterval: .milliseconds(10))
+        #expect(shows == true)
+        #expect(summaryCalls.count == 3)
+    }
+
+    @Test func staysQuietOnceTheFirstPollBringsData() async {
+        let summaryCalls = Counter()
+        let shows = await client {
+            if $0.url!.path.hasSuffix("health") { return (200, self.health) }
+            return (200, summaryCalls.next() < 2 ? self.emptyCache : self.summary)
+        }.showsWindowAtLaunch(settleTimeout: .seconds(5), pollInterval: .milliseconds(10))
+        #expect(shows == false)
+    }
+
+    @Test func givesUpWaitingAndStaysQuietIfNothingEverArrives() async {
+        let shows = await client { $0.url!.path.hasSuffix("health") ? (200, self.health) : (200, self.emptyCache) }
+            .showsWindowAtLaunch(settleTimeout: .milliseconds(100), pollInterval: .milliseconds(10))
+        #expect(shows == false)
+    }
+}
+
+/// Counts calls from the stub's background thread.
+final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = 0
+    var count: Int { lock.withLock { value } }
+    /// Counts this call and returns how many calls there have been, including this one.
+    func next() -> Int {
+        lock.withLock {
+            value += 1; return value
+        }
+    }
 }

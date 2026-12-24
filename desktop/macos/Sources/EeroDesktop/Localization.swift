@@ -30,6 +30,9 @@ extension StatusMessage {
         case .waitingForNetworkData: localized("Waiting for network data…")
         case .backendNotResponding: localized("The dashboard backend is not responding.")
         case .backendFailedToStart: localized("The dashboard backend failed to start.")
+        case .backendStoppedRestarting: localized("The dashboard backend stopped. Restarting it…")
+        case .backendKeepsStopping:
+            localized("The dashboard backend keeps stopping. Choose Restart Backend to try again.")
         case .repairingDatabase: localized("The dashboard is repairing its database.")
         case .openDashboardAndLogIn: localized("Open the dashboard and log in to your eero account.")
         case .logInToSeeStatus: localized("Log in to the dashboard to see network status here.")

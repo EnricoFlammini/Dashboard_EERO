@@ -19,6 +19,10 @@ public enum StatusMessage: Equatable, Sendable {
     case waitingForNetworkData
     case backendNotResponding
     case backendFailedToStart
+    /// The backend died on its own and the app is starting it again.
+    case backendStoppedRestarting
+    /// The backend died repeatedly and the app stopped trying.
+    case backendKeepsStopping
     case repairingDatabase
     case openDashboardAndLogIn
     case logInToSeeStatus

@@ -22,6 +22,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBar: MenuBarController?
     private var startTask: Task<Void, Never>?
     private var monitorTask: Task<Void, Never>?
+    /// The backend currently up, or nil while it starts or restarts.
+    private var currentRunning: BackendController.Running?
+    private var crashPolicy = CrashRestartPolicy()
+    /// After the Mac wakes, poll quickly until this time so the light catches up with the network.
+    private var quickPollingUntil = ContinuousClock.now
+    private var wakeObserver: NSObjectProtocol?
 
     // MARK: - NSApplicationDelegate
 
@@ -30,9 +36,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar = MenuBarController(
             appName: appName,
             openDashboard: { [weak self] in self?.window.present() },
-            restartBackend: { [weak self] in self?.restartBackend() },
+            restartBackend: { [weak self] in self?.restartBackendByHand() },
             isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true }
         )
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.systemDidWake() }
+        }
         startBackend()
     }
 
@@ -59,12 +70,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Last resort if the process is ended some other way: the synchronous stop is a no-op once stopped.
     func applicationWillTerminate(_ notification: Notification) {
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         backend.stop()
     }
 
     // MARK: - Backend
 
-    private func startBackend() {
+    /// - Parameter automatic: this start is the app's own retry after the backend died (see ``backendDied(startFailed:)``).
+    private func startBackend(automatic: Bool = false) {
+        let windowWasOpen = window.window?.isVisible == true  // a restart from an open window keeps it open
         window.showStatus(StatusMessage.starting.text, show: false)  // stay quiet unless sign-in is needed
         menuBar?.update(.starting)
         startTask = Task {
@@ -83,14 +97,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let running = try await backend.start(command: command, token: LaunchToken.make(), extraEnvironment: extra)
                 try Task.checkCancellation()  // a restart or quit during the last moments of startup
                 // Signed in and healthy: stay in the menu bar. Otherwise show the window (see LaunchPolicy).
-                let showWindow = await StatusClient(running: running).showsWindowAtLaunch()
+                let showWindow = windowWasOpen ? true : await StatusClient(running: running).showsWindowAtLaunch()
                 try Task.checkCancellation()
                 window.load(running.dashboardURL, show: showWindow)
+                currentRunning = running
+                crashPolicy.backendStarted()
                 monitor(running)
                 if running.portChanged { notifyPortChanged() }
             } catch is CancellationError {
                 return
             } catch {
+                if automatic, backendDied(startFailed: true) { return }  // our own retry failed: count it, try again
                 log.error("Backend failed to start: \(error.localizedDescription, privacy: .public)")
                 let reason = startupFailureText(for: error)
                 window.showStatus(localized("Could not start: %@", reason), show: true)
@@ -100,31 +117,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Polls the backend for the menu bar light: every 15 s, every 5 s while red so recovery shows quickly.
+    /// Polls the backend for the menu bar light (see ``PollSchedule``), and notices if the backend has died.
     private func monitor(_ running: BackendController.Running) {
         monitorTask?.cancel()
         let client = StatusClient(running: running)
         monitorTask = Task {
             while !Task.isCancelled {
+                if backend.hasCrashed {
+                    backendDied()
+                    return
+                }
                 let status = await client.fetch()
                 guard !Task.isCancelled else { break }  // a cancelled request looks like an outage: do not show it
                 menuBar?.update(status)
+                let quick = ContinuousClock.now < quickPollingUntil
                 // Cancellation makes the sleep throw, which ends the loop on the next check.
-                try? await Task.sleep(for: status.level == .disconnected ? .seconds(5) : .seconds(15))
+                try? await Task.sleep(for: PollSchedule.interval(after: status.level, quickPolling: quick))
             }
         }
     }
 
-    /// Stops the backend and starts a fresh one; the window reloads on the new port if it changed.
-    private func restartBackend() {
+    /// The backend process ended without being asked to: start it again, a few times, then leave it to the user.
+    ///
+    /// - Parameter startFailed: the backend did not even come up on an automatic retry.
+    /// - Returns: whether another automatic restart was scheduled.
+    @discardableResult
+    private func backendDied(startFailed: Bool = false) -> Bool {
+        log.error("Backend stopped unexpectedly")
+        currentRunning = nil  // no monitoring (and no wake-up poll) of a backend that is gone
+        guard let delay = startFailed ? crashPolicy.startFailed() : crashPolicy.backendDied() else {
+            menuBar?.update(
+                ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendKeepsStopping]))
+            window.showStatus(StatusMessage.backendKeepsStopping.text, show: true)
+            return false
+        }
+        menuBar?.update(
+            ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendStoppedRestarting]))
+        restartBackend(after: delay, automatic: true)
+        return true
+    }
+
+    /// The Mac woke from sleep: look now rather than at the next tick, then keep looking quickly for a while.
+    private func systemDidWake() {
+        guard let running = currentRunning else { return }  // starting or restarting: it will begin monitoring itself
+        quickPollingUntil = .now + .seconds(45)
+        monitor(running)
+    }
+
+    private func restartBackendByHand() {
+        crashPolicy.userRestarted()
+        restartBackend()
+    }
+
+    /// Stops the backend and, after `delay`, starts a fresh one; the window reloads on the new port if it changed.
+    private func restartBackend(after delay: Duration = .zero, automatic: Bool = false) {
         monitorTask?.cancel()
+        currentRunning = nil
         let previous = startTask
         previous?.cancel()
         startTask = Task {
             await previous?.value
             await backend.stopAndWait()
-            guard !Task.isCancelled else { return }  // a quit (or a newer restart) arrived while stopping
-            startBackend()
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            guard !Task.isCancelled else { return }  // a quit (or a newer restart) arrived while stopping or pausing
+            startBackend(automatic: automatic)
         }
     }
 

@@ -25,13 +25,25 @@ public struct StatusClient: Sendable {
     }
 
     /// Whether the window should open at launch: only when the user has something to do or see.
-    /// One health + summary look, then the pure rule in ``LaunchPolicy``.
-    public func showsWindowAtLaunch() async -> Bool {
+    /// Looks at health, then at the summary, then applies the pure rule in ``LaunchPolicy``.
+    ///
+    /// Just after launch the backend has not polled eero yet, so an expired login cannot be seen. The window is
+    /// still hidden then, so the summary is re-read until it says something (or `settleTimeout` runs out).
+    public func showsWindowAtLaunch(
+        settleTimeout: Duration = .seconds(12), pollInterval: Duration = .milliseconds(500)
+    ) async -> Bool {
         let health: BackendHealth? = await get("api/health").flatMap { decode($0.data) }
         guard let health, health.status == "healthy", health.isAuthenticated else {
             return LaunchPolicy.showsWindow(health: health, summary: .unavailable)
         }
-        return LaunchPolicy.showsWindow(health: health, summary: await fetchSummary())
+        let clock = ContinuousClock()
+        let deadline = clock.now + settleTimeout
+        var summary = await fetchSummary()
+        while !LaunchPolicy.isSettled(summary), clock.now < deadline {
+            do { try await Task.sleep(for: pollInterval) } catch { break }  // cancelled: decide with what we have
+            summary = await fetchSummary()
+        }
+        return LaunchPolicy.showsWindow(health: health, summary: summary)
     }
 
     private func fetchSummary() async -> SummaryResult {

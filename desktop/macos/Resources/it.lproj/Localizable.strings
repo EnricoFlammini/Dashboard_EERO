@@ -60,3 +60,5 @@
 "Close Dashboard Window" = "Chiudi la finestra della dashboard";
 "A native macOS shell for the eero Custom Dashboard." = "Un'app nativa macOS per la eero Custom Dashboard.";
 "Unofficial: not affiliated with or endorsed by Amazon eero." = "Non ufficiale: non affiliata ad Amazon eero né approvata da essa.";
+"The dashboard backend stopped. Restarting it…" = "Il backend della dashboard si è fermato. Lo riavvio…";
+"The dashboard backend keeps stopping. Choose Restart Backend to try again." = "Il backend della dashboard continua a fermarsi. Scegli Riavvia backend per riprovare.";

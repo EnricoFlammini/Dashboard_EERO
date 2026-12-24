@@ -69,6 +69,9 @@ public struct NetworkSummary: Decodable, Equatable, Sendable {
     public var healthScore: Int?
     public var mesh: Mesh
 
+    /// False while the backend's cache is still empty (before its first successful poll).
+    public var hasData: Bool { !(networkName ?? "").isEmpty || mesh.nodesTotal > 0 }
+
     public init(
         networkName: String? = nil, internet: String, cloudStatus: String, dataStale: Bool = false,
         healthScore: Int? = nil, mesh: Mesh

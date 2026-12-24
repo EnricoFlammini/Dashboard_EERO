@@ -37,4 +37,35 @@ struct LaunchPolicyTests {
         let health = BackendHealth(status: "healthy", isAuthenticated: true)
         #expect(LaunchPolicy.showsWindow(health: health, summary: .needsLogin) == true)
     }
+
+    private func network(name: String? = "Home", nodes: Int = 2, cloud: String = "connected") -> SummaryResult {
+        .summary(
+            NetworkSummary(
+                networkName: name, internet: "online", cloudStatus: cloud, mesh: .init(nodesOnline: nodes, nodesTotal: nodes)))
+    }
+
+    @Test func showsWindowWhenTheSavedEeroLoginHasExpired() {
+        let health = BackendHealth(status: "healthy", isAuthenticated: true)
+        #expect(LaunchPolicy.showsWindow(health: health, summary: network(cloud: "unauthorized")) == true)
+        #expect(LaunchPolicy.showsWindow(health: health, summary: network(name: nil, nodes: 0, cloud: "unauthorized")) == true)
+    }
+
+    @Test func staysQuietWhenOnlyTheCloudIsUnreachable() {
+        // Nothing the user can do in the window about an outage.
+        let health = BackendHealth(status: "healthy", isAuthenticated: true)
+        #expect(LaunchPolicy.showsWindow(health: health, summary: network(cloud: "unreachable")) == false)
+    }
+
+    @Test func waitsForTheFirstPollBeforeDeciding() {
+        #expect(LaunchPolicy.isSettled(network(name: nil, nodes: 0, cloud: "connected")) == false)
+        #expect(LaunchPolicy.isSettled(network(name: "", nodes: 0, cloud: "unknown")) == false)
+        #expect(LaunchPolicy.isSettled(.unavailable) == false)
+    }
+
+    @Test func settlesOnDataOrOnAKnownProblem() {
+        #expect(LaunchPolicy.isSettled(network()) == true)
+        #expect(LaunchPolicy.isSettled(network(name: nil, nodes: 0, cloud: "unauthorized")) == true)
+        #expect(LaunchPolicy.isSettled(network(name: nil, nodes: 0, cloud: "unreachable")) == true)
+        #expect(LaunchPolicy.isSettled(.needsLogin) == true)
+    }
 }

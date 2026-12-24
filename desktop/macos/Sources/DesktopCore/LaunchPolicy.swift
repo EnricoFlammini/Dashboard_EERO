@@ -17,6 +17,19 @@ public enum LaunchPolicy {
         guard health.isAuthenticated else { return true }
         // Local dashboard logins are on and the shell is not a user: the window shows the login form.
         if summary == .needsLogin { return true }
+        // The saved eero login stopped working: the window is where you sign in again.
+        if case .summary(let network) = summary, network.cloudStatus == "unauthorized" { return true }
         return false
+    }
+
+    /// Whether the summary already says enough to decide. Right after launch the backend's cache is empty
+    /// (no name, no nodes) and a dead login only shows after its first poll fails, so the shell waits for that.
+    public static func isSettled(_ summary: SummaryResult) -> Bool {
+        switch summary {
+        case .needsLogin: true
+        case .unavailable: false
+        case .summary(let network):
+            network.hasData || network.cloudStatus == "unauthorized" || network.cloudStatus == "unreachable"
+        }
     }
 }

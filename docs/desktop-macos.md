@@ -27,7 +27,7 @@ open ~/Applications/EeroDashboard.app
 The first time, the window opens so you can log in with your eero account, exactly as in the web version.
 **After that the app starts quietly:** when you are already signed in, no window opens and you just get the status
 icon in the menu bar. Choose **Open Dashboard** (or click the app in the Dock) whenever you want the window. If no
-eero account is saved yet, the dashboard asks for a local login, or it cannot start, the window opens by itself so you can see why. The app stays in the
+eero account is saved yet, your saved eero login has expired, the dashboard asks for a local login, or it cannot start, the window opens by itself so you can see why. The app stays in the
 menu bar when you close the window; use **Quit** from its menu to stop it.
 
 > The app is named `EeroDashboard` for now (placeholder name). A build made this way remembers where the code
@@ -52,7 +52,7 @@ Click the icon to see the status in words, with the reason for any yellow or red
 ## The menu
 
 - **Open Dashboard**: shows the window (it does not open by itself when you are already signed in).
-- **Restart Backend**: use this if the icon stays red.
+- **Restart Backend**: use this if the icon stays red. You rarely need it: if the backend stops on its own the app starts it again by itself (up to three times, after 1, 5 and 15 seconds). If it keeps stopping, the window opens with a message and this item is the way to try again.
 - **Launch at Login**: starts the app when you log in to your Mac. Because a signed-in app starts without a window, it simply appears in the menu bar.
 - **Show in Dock**: on by default. Turn it off to keep only the menu bar icon (no Dock icon, no Cmd+Tab entry); **Open Dashboard** still brings the window up. Your choice is remembered.
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
@@ -88,6 +88,7 @@ and those display preferences start fresh. Your eero data is not affected.
 
 ## Troubleshooting
 
+- **After waking the Mac:** the app looks at the status straight away and every 5 seconds for the next 45 seconds, so the icon catches up once Wi-Fi is back. The data itself still comes from the dashboard's own refresh, so it can take a moment longer.
 - **Red icon:** open the menu and choose **Restart Backend**. The reason is shown under the status line.
 - **"Could not find the dashboard backend":** the folder you built from moved. Run `desktop/macos/scripts/dev.sh install` again.
 - **Logs:** `log stream --predicate 'subsystem == "app.eero-dashboard.desktop"'` in Terminal.

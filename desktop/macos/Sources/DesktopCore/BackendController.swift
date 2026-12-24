@@ -59,6 +59,12 @@ public final class BackendController: Sendable {
 
     public init() {}
 
+    /// True when a backend was started and has since died on its own (not through ``stop(gracePeriod:)``).
+    public var hasCrashed: Bool {
+        // A process that has not been launched yet has no pid: that is "not started", not "died".
+        handles.withLock { state in state.map { $0.process.processIdentifier != 0 && !$0.process.isRunning } ?? false }
+    }
+
     /// Launches the backend and returns once `/api/health` answers.
     /// - Parameters:
     ///   - command: What to execute, from ``BackendCommand/resolve(environment:bundleResourceURL:executablePath:fileManager:)``.

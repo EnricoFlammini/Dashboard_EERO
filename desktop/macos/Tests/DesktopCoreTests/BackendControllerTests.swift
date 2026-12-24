@@ -102,4 +102,36 @@ struct BackendControllerTests {
         }
         #expect(gone, "the backend process \(pid) was still alive after stopAndWait")
     }
+
+    @Test func noticesABackendThatDiesOnItsOwnButNotOneThatWasStopped() async throws {
+        let port = try freePort()
+        let www = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: www.appendingPathComponent("api"), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: www.appendingPathComponent("api/health"))
+        let pidFile = www.appendingPathComponent("backend.pid")
+        let command = try fakeBackend(
+            """
+            echo $$ > '\(pidFile.path)'
+            echo EERO_DESKTOP_PORT=\(port)
+            exec python3 -m http.server \(port) --bind 127.0.0.1 --directory '\(www.path)'
+            """)
+
+        let controller = BackendController()
+        #expect(controller.hasCrashed == false)  // nothing started yet
+        _ = try await controller.start(command: command, token: "t")
+        #expect(controller.hasCrashed == false)
+
+        let pid = try #require(
+            Int32(String(contentsOf: pidFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
+        kill(pid, SIGKILL)  // the backend dies without the app's say-so
+        var crashed = false
+        for _ in 0..<60 where !crashed {
+            crashed = controller.hasCrashed
+            if !crashed { try await Task.sleep(for: .milliseconds(50)) }
+        }
+        #expect(crashed)
+
+        await controller.stopAndWait()  // a deliberate stop clears it
+        #expect(controller.hasCrashed == false)
+    }
 }
