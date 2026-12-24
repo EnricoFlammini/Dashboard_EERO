@@ -6,6 +6,8 @@ shows the web UI in its own window, and puts a status icon in the menu bar.
 > **Status: preview (v1.8.4, Issue #127).** Builds are unsigned, and there is no downloadable `.dmg` yet:
 > for now you build it yourself with one command. Windows follows the same layout (`desktop/windows`, Issue #126).
 
+![The dashboard in its own macOS window (demo data)](screenshots/macos-window.png)
+
 ## Get it running (3 steps)
 
 You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
