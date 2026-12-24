@@ -30,8 +30,8 @@ when you close the window; use **Quit** from its menu to stop it.
 
 ## The menu bar icon
 
-The icon is a small eero unit with a status badge at its corner. The badge has a colour **and** a shape, so it
-reads even if you cannot tell the colours apart.
+The icon is a small Wi-Fi device with a status badge at its corner. The badge has a colour **and** a shape, so it
+reads even if you cannot tell the colours apart. Pick the look you like under **Icon Style** (see below).
 
 | Badge | Meaning | When |
 |---|---|---|
@@ -47,7 +47,7 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Open Dashboard**: shows the window again after you closed it.
 - **Restart Backend**: use this if the icon stays red.
 - **Launch at Login**: starts the app when you log in to your Mac.
-- **Icon Style**: choose **Router**, **Eero** or **Eero (square)**. Your choice is remembered.
+- **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
 - **About**: version and project link.
 - **Quit**.
 
@@ -57,6 +57,20 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Zoom:** `⌘+` zoom in, `⌘-` zoom out, `⌘0` actual size, in the View menu. The zoom level is remembered.
 - `⌘R` reloads the page, `⌘W` hides the window (the app keeps running in the menu bar).
 - Links to other websites open in your browser. Backups export and restore work as in the web version.
+
+## Languages
+
+The app speaks **English and Italian** and follows your Mac's language (*System Settings → General → Language & Region*):
+menus, the status text under the icon, alerts and **About** are translated. Any other language shows English.
+
+The dashboard inside the window starts in your Mac's language too, when the web app supports it (it has nine languages).
+If you pick a language in the dashboard's own settings, that choice always wins.
+
+## The app icon
+
+The Dock and Finder icon is an original design: a navy-to-teal tile with a white rounded device, a green status light
+and linked mesh nodes. It is not the eero logo and not a copy of any Amazon hardware. The app is an unofficial
+community project (it says so in **About**).
 
 ## Where your data lives
 
