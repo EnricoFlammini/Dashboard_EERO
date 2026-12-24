@@ -16,6 +16,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let appName: String
     private let openDashboard: () -> Void
     private let restartBackend: () -> Void
+    private let isDashboardVisible: () -> Bool
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "menu")
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -29,10 +30,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private static let iconStyleKey = "menuBarIconStyle"
     private var iconStyle = MenuBarIconStyle(stored: UserDefaults.standard.string(forKey: MenuBarController.iconStyleKey))
 
-    init(appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void) {
+    init(
+        appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void,
+        isDashboardVisible: @escaping () -> Bool
+    ) {
         self.appName = appName
         self.openDashboard = openDashboard
         self.restartBackend = restartBackend
+        self.isDashboardVisible = isDashboardVisible
         super.init()
         menu.delegate = self
         statusItem.menu = menu
@@ -160,13 +165,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         DockPreference.set(show, in: .standard)
         NSApp.setActivationPolicy(show ? .regular : .accessory)
         dockEntry.state = show ? .on : .off
-        if show {  // a freshly shown Dock icon should not leave the app behind
-            if #available(macOS 14, *) {
-                NSApp.activate()
-            } else {
-                NSApp.activate(ignoringOtherApps: true)
-            }
-        }
+        // Changing the activation policy can drop a visible window behind other apps: bring it back up.
+        if isDashboardVisible() { openDashboard() }
     }
 
     // MARK: - Login item

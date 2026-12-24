@@ -100,6 +100,7 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     /// Brings the window forward, un-hiding it if it was closed.
     func present() {
         showWindow(nil)
+        window?.orderFrontRegardless()  // a menu-bar-only (accessory) app is not active yet: order the window up explicitly
         if #available(macOS 14, *) {
             NSApp.activate()
         } else {

@@ -30,7 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar = MenuBarController(
             appName: appName,
             openDashboard: { [weak self] in self?.window.present() },
-            restartBackend: { [weak self] in self?.restartBackend() }
+            restartBackend: { [weak self] in self?.restartBackend() },
+            isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true }
         )
         startBackend()
     }
