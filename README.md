@@ -239,7 +239,7 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 
 ### Option G: Native macOS app (menu bar, preview)
 
-Run the dashboard on your Mac with no Docker: a small menu-bar app with a status icon (green / yellow / red, three icon styles to choose from), its own window that fits your screen, zoom, *Launch at Login*, and an English / Italian interface that follows your Mac. Preview build, unsigned: build it with `desktop/macos/scripts/dev.sh install` and open `~/Applications/EeroDashboard.app`. **Full guide:** [docs/desktop-macos.md](docs/desktop-macos.md).
+Run the dashboard on your Mac with no Docker: a small menu-bar app with a status icon (green / yellow / red, three icon styles to choose from), its own window that fits your screen, zoom, *Launch at Login*, and an English / Italian interface that follows your Mac. Once you are signed in it starts quietly in the menu bar, with no window. Preview build, unsigned: build it with `desktop/macos/scripts/dev.sh install` and open `~/Applications/EeroDashboard.app`. **Full guide:** [docs/desktop-macos.md](docs/desktop-macos.md).
 
 ---
 
@@ -752,7 +752,7 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 
 ### Opzione G: App nativa macOS (barra dei menu, anteprima)
 
-Esegui la dashboard sul tuo Mac senza Docker: una piccola app nella barra dei menu con icona di stato (verde / gialla / rossa), finestra propria che si adatta allo schermo, zoom, *Avvio al login*, tre stili di icona a scelta e interfaccia in inglese / italiano che segue la lingua del Mac. Versione di anteprima, non firmata: compilala con `desktop/macos/scripts/dev.sh install` e apri `~/Applications/EeroDashboard.app`. **Guida completa (in inglese):** [docs/desktop-macos.md](docs/desktop-macos.md).
+Esegui la dashboard sul tuo Mac senza Docker: una piccola app nella barra dei menu con icona di stato (verde / gialla / rossa), finestra propria che si adatta allo schermo, zoom, *Avvio al login*, tre stili di icona a scelta e interfaccia in inglese / italiano che segue la lingua del Mac. Dopo l'accesso parte in silenzio nella barra dei menu, senza finestra. Versione di anteprima, non firmata: compilala con `desktop/macos/scripts/dev.sh install` e apri `~/Applications/EeroDashboard.app`. **Guida completa (in inglese):** [docs/desktop-macos.md](docs/desktop-macos.md).
 
 ---
 

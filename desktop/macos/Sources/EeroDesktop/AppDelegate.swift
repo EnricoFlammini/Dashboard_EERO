@@ -11,7 +11,8 @@ import AppKit
 import DesktopCore
 import os
 
-/// Wires the shell together: starts the backend, shows the window, owns the menu bar item.
+/// Wires the shell together: starts the backend, shows the window only when sign-in or an error needs it,
+/// owns the menu bar item.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let backend = BackendController()
@@ -63,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Backend
 
     private func startBackend() {
-        window.showStatus(StatusMessage.starting.text)
+        window.showStatus(StatusMessage.starting.text, show: false)  // stay quiet unless sign-in is needed
         menuBar?.update(.starting)
         startTask = Task {
             do {
@@ -80,7 +81,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 let running = try await backend.start(command: command, token: LaunchToken.make(), extraEnvironment: extra)
                 try Task.checkCancellation()  // a restart or quit during the last moments of startup
-                window.load(running.dashboardURL)
+                // Signed in and healthy: stay in the menu bar. Otherwise show the window (see LaunchPolicy).
+                let showWindow = await StatusClient(running: running).showsWindowAtLaunch()
+                try Task.checkCancellation()
+                window.load(running.dashboardURL, show: showWindow)
                 monitor(running)
                 if running.portChanged { notifyPortChanged() }
             } catch is CancellationError {
@@ -88,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } catch {
                 log.error("Backend failed to start: \(error.localizedDescription, privacy: .public)")
                 let reason = startupFailureText(for: error)
-                window.showStatus(localized("Could not start: %@", reason))
+                window.showStatus(localized("Could not start: %@", reason), show: true)
                 menuBar?.update(
                     ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.literal(reason)]))
             }

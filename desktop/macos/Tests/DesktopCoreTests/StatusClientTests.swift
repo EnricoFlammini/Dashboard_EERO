@@ -55,6 +55,23 @@ struct StatusClientTests {
         #expect(status.level == .connected)
     }
 
+    @Test func staysQuietWhenSignedInAndHealthy() async {
+        let quiet = await client { $0.url!.path.hasSuffix("health") ? (200, self.health) : (200, self.summary) }
+            .showsWindowAtLaunch()
+        #expect(quiet == false)
+    }
+
+    @Test func showsTheWindowWhenNotSignedInOrBackendUnreadable() async {
+        let signedOut = #"{"status":"healthy","is_authenticated":false}"#
+        #expect(await client { _ in (200, signedOut) }.showsWindowAtLaunch() == true)
+        #expect(await client { _ in (500, "oops") }.showsWindowAtLaunch() == true)
+    }
+
+    @Test func showsTheWindowWhenLocalLoginIsRequired() async {
+        let needs = await client { $0.url!.path.hasSuffix("health") ? (200, self.health) : (401, "") }.showsWindowAtLaunch()
+        #expect(needs == true)
+    }
+
     @Test func sendsTheTokenOnEveryRequest() async {
         let tokens = TokenLog()
         _ = await client { request in

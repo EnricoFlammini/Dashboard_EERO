@@ -24,8 +24,11 @@ desktop/macos/scripts/dev.sh install
 open ~/Applications/EeroDashboard.app
 ```
 
-Then log in with your eero account in the window, exactly as in the web version. The app stays in the menu bar
-when you close the window; use **Quit** from its menu to stop it.
+The first time, the window opens so you can log in with your eero account, exactly as in the web version.
+**After that the app starts quietly:** when you are already signed in, no window opens and you just get the status
+icon in the menu bar. Choose **Open Dashboard** (or click the app in the Dock) whenever you want the window. If no
+eero account is saved yet, the dashboard asks for a local login, or it cannot start, the window opens by itself so you can see why. The app stays in the
+menu bar when you close the window; use **Quit** from its menu to stop it.
 
 > The app is named `EeroDashboard` for now (placeholder name). A build made this way remembers where the code
 > and Python live, so keep the folder in place, or run the `install` command again after moving it.
@@ -48,9 +51,9 @@ Click the icon to see the status in words, with the reason for any yellow or red
 
 ## The menu
 
-- **Open Dashboard**: shows the window again after you closed it.
+- **Open Dashboard**: shows the window (it does not open by itself when you are already signed in).
 - **Restart Backend**: use this if the icon stays red.
-- **Launch at Login**: starts the app when you log in to your Mac.
+- **Launch at Login**: starts the app when you log in to your Mac. Because a signed-in app starts without a window, it simply appears in the menu bar.
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
 - **About**: version and project link.
 - **Quit**.

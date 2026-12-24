@@ -24,6 +24,16 @@ public struct StatusClient: Sendable {
         return StatusEvaluator.evaluate(health: health, summary: await fetchSummary())
     }
 
+    /// Whether the window should open at launch: only when the user has something to do or see.
+    /// One health + summary look, then the pure rule in ``LaunchPolicy``.
+    public func showsWindowAtLaunch() async -> Bool {
+        let health: BackendHealth? = await get("api/health").flatMap { decode($0.data) }
+        guard let health, health.status == "healthy", health.isAuthenticated else {
+            return LaunchPolicy.showsWindow(health: health, summary: .unavailable)
+        }
+        return LaunchPolicy.showsWindow(health: health, summary: await fetchSummary())
+    }
+
     private func fetchSummary() async -> SummaryResult {
         guard let (data, status) = await get("api/widget/summary") else { return .unavailable }
         if status == 401 || status == 403 { return .needsLogin }

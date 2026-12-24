@@ -53,11 +53,12 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    /// Loads the first page and shows the window.
-    func load(_ url: URL) {
+    /// Loads the first page. The window is only brought forward when `show` is true, so a signed-in user's
+    /// launch ends quietly in the menu bar.
+    func load(_ url: URL, show: Bool) {
         policy = NavigationPolicy(host: url.host() ?? "127.0.0.1", port: url.port ?? 80)
         webView.load(URLRequest(url: url))
-        present()
+        if show { present() }
     }
 
     // MARK: - Zoom
@@ -82,8 +83,9 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     /// Reloads the current page (Cmd+R).
     func reload() { webView.reload() }
 
-    /// Shows a short message in the window (starting up, failed) without touching the web view's history.
-    func showStatus(_ message: String) {
+    /// Puts a short message in the window (starting up, failed) without touching the web view's history.
+    /// The window is only brought forward when `show` is true; a hidden window keeps the message for "Open Dashboard".
+    func showStatus(_ message: String, show: Bool) {
         let escaped =
             message
             .replacingOccurrences(of: "&", with: "&amp;")
@@ -92,7 +94,7 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
             "<body style='font:15px -apple-system;display:grid;place-items:center;height:100vh;color:gray'>\(escaped)</body>",
             baseURL: nil
         )
-        present()
+        if show { present() }
     }
 
     /// Brings the window forward, un-hiding it if it was closed.
