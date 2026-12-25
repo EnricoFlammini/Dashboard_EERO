@@ -1,0 +1,53 @@
+name: Desktop (contract smoke test and macOS shell)
+
+# Separate from docker-publish.yml on purpose: a desktop failure must never block the Docker image.
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'app/services/desktop_token.py'
+      - 'app/main.py'
+      - 'AGENTS.md'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+jobs:
+  backend-contract:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python desktop/backend/smoke_test.py
+
+  macos-shell:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and test the Swift shell
+        working-directory: desktop/macos
+        run: |
+          swift format lint --strict -r Sources Tests Package.swift
+          swift build
+          swift test
+      - name: Assemble the .app (icon, Info.plist, strings)
+        working-directory: desktop/macos
+        run: bash scripts/make-app.sh
+      - name: Integration test (real backend)
+        working-directory: desktop/macos
+        env:
+          EERO_INTEGRATION: '1'
+        run: |
+          python -m pip install -r ../../requirements.txt
+          # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
+          EERO_PYTHON="$(which python)" swift test --filter BackendIntegration

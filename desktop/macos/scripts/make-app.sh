@@ -1,0 +1,73 @@
+#!/bin/bash
+# Assembles build/<APP_NAME>.app from the SwiftPM build. Name and bundle id come from App.xcconfig.
+# Usage: scripts/make-app.sh [path-to-bundled-backend-dir]   (optional: PyInstaller output copied into Resources/backend)
+# Dev build: set DEV_REPO_ROOT and DEV_PYTHON to record where the backend lives (no bundled backend yet).
+# Signing is optional: set CODESIGN_IDENTITY to sign with the hardened runtime. Unsigned by default (see AGENTS.md).
+set -eu
+cd "$(dirname "$0")/.."
+
+APP_NAME=$(sed -n 's/^APP_NAME *= *//p' App.xcconfig)
+BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)
+MARKETING_VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
+COPYRIGHT=$(sed -n 's/^COPYRIGHT *= *//p' App.xcconfig)
+BUILD=$(cat ../../BUILD_NUMBER 2>/dev/null || echo 0)
+ICON=../assets/icons/AppIcon.icns
+
+swift build -c release
+BIN=$(swift build -c release --show-bin-path)/EeroDesktop
+
+APP="build/$APP_NAME.app"
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
+[ -n "${1:-}" ] && cp -R "$1" "$APP/Contents/Resources/backend"
+[ -f "$ICON" ] || { echo "Missing $ICON: run desktop/assets/build-icons.sh" >&2; exit 1; }
+cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"  # en, it: macOS picks one from the Mac's language list
+
+if [ -n "${DEV_REPO_ROOT:-}" ] && [ -n "${DEV_PYTHON:-}" ]; then
+  printf '%s\n%s\n' "$DEV_REPO_ROOT" "$DEV_PYTHON" > "$APP/Contents/Resources/dev-backend.txt"
+  echo "Dev build: backend from $DEV_REPO_ROOT (not self-contained)."
+fi
+
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>$APP_NAME</string>
+  <key>CFBundleDisplayName</key><string>$APP_NAME</string>
+  <key>CFBundleExecutable</key><string>$APP_NAME</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>it</string></array>
+  <key>CFBundleVersion</key><string>$BUILD</string>
+  <key>CFBundleShortVersionString</key><string>$MARKETING_VERSION</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSHumanReadableCopyright</key><string>$COPYRIGHT</string>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <!-- The window talks to its own backend over http://127.0.0.1 -->
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>
+PLIST
+plutil -lint "$APP/Contents/Info.plist" >/dev/null
+
+if [ -n "${CODESIGN_IDENTITY:-}" ]; then
+  # Inside out: every nested Mach-O first (a bundled Python has many), then the app. Scripts with the x bit are skipped
+  # (codesign would only write extended attributes on them), and any signing failure stops the build.
+  while IFS= read -r -d '' file; do
+    if file -b "$file" | grep -q 'Mach-O'; then
+      codesign --force --options runtime --sign "$CODESIGN_IDENTITY" "$file"
+    fi
+  done < <(find "$APP/Contents/Resources" -type f -print0)
+  codesign --force --options runtime --entitlements App.entitlements --sign "$CODESIGN_IDENTITY" "$APP"
+  codesign --verify --deep --strict --verbose=1 "$APP"
+  echo "Signed with $CODESIGN_IDENTITY (notarization is a separate step)."
+else
+  echo "Unsigned preview build: testers must use System Settings > Privacy & Security > Open Anyway."
+fi
+echo "Built $APP"

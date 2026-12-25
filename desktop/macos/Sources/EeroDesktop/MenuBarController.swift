@@ -1,0 +1,223 @@
+//
+//  MenuBarController.swift
+//  EeroDesktop · Dashboard_EERO
+//
+//  The menu bar item: status icon and lines, login item, Dock and icon options, About and Quit.
+//
+
+import AppKit
+import DesktopCore
+import ServiceManagement
+import os
+
+/// Owns the status item. It only displays a ``ConnectionStatus`` it is given; the app delegate decides when it changes.
+@MainActor
+final class MenuBarController: NSObject, NSMenuDelegate {
+    private let appName: String
+    private let openDashboard: () -> Void
+    private let restartBackend: () -> Void
+    private let isDashboardVisible: () -> Bool
+    private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "menu")
+
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let menu = NSMenu()
+    private let loginItemEntry = NSMenuItem(title: localized("Launch at Login"), action: nil, keyEquivalent: "")
+    private let dockEntry = NSMenuItem(title: localized("Show in Dock"), action: nil, keyEquivalent: "")
+    private var status = ConnectionStatus.starting
+    /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
+    private var menuIsOpen = false
+    private var rebuildWhenClosed = false
+    private static let iconStyleKey = "menuBarIconStyle"
+    private var iconStyle = MenuBarIconStyle(stored: UserDefaults.standard.string(forKey: MenuBarController.iconStyleKey))
+
+    init(
+        appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void,
+        isDashboardVisible: @escaping () -> Bool
+    ) {
+        self.appName = appName
+        self.openDashboard = openDashboard
+        self.restartBackend = restartBackend
+        self.isDashboardVisible = isDashboardVisible
+        super.init()
+        menu.delegate = self
+        statusItem.menu = menu
+        render()
+    }
+
+    /// Shows a new status: recolours the icon and rewrites the status lines at the top of the menu.
+    func update(_ newStatus: ConnectionStatus) {
+        guard newStatus != status else { return }
+        status = newStatus
+        render()
+    }
+
+    // MARK: - Rendering
+
+    private func render() {
+        let description = ([status.headline] + status.details).map(\.text).joined(separator: " ")
+        statusItem.button?.image = StatusIcon.image(for: status.level, style: iconStyle, accessibilityDescription: description)
+        statusItem.button?.toolTip = status.headline.text
+        if menuIsOpen {
+            rebuildWhenClosed = true  // the icon already changed; the menu catches up when it closes
+        } else {
+            rebuildMenu()
+        }
+    }
+
+    private func rebuildMenu() {
+        menu.removeAllItems()
+
+        let headline = NSMenuItem(title: status.headline.text, action: nil, keyEquivalent: "")
+        headline.isEnabled = false
+        headline.attributedTitle = NSAttributedString(
+            string: status.headline.text, attributes: [.font: NSFont.menuFont(ofSize: 0).bold])
+        menu.addItem(headline)
+        for line in status.details {
+            let item = NSMenuItem(title: line.text, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            item.indentationLevel = 1
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+
+        menu.addItem(action(localized("Open Dashboard"), #selector(openDashboardClicked)))
+        menu.addItem(action(localized("Restart Backend"), #selector(restartBackendClicked)))
+        menu.addItem(.separator())
+
+        loginItemEntry.action = #selector(toggleLoginItem)
+        loginItemEntry.target = self
+        menu.addItem(loginItemEntry)
+        dockEntry.action = #selector(toggleDockIcon)
+        dockEntry.target = self
+        dockEntry.state = DockPreference.isShown() ? .on : .off
+        menu.addItem(dockEntry)
+        menu.addItem(iconStyleMenuItem())
+        menu.addItem(action(localized("About %@", appName), #selector(showAbout)))
+        menu.addItem(.separator())
+        // The one way to quit. No key equivalent: Cmd+Q must never end the app by accident.
+        menu.addItem(
+            NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
+        refreshLoginItemState()
+    }
+
+    /// "Icon Style" submenu: each choice previews its own icon in the current status colour.
+    private func iconStyleMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        for style in MenuBarIconStyle.allCases {
+            let item = NSMenuItem(title: style.localizedTitle, action: #selector(selectIconStyle(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = style.rawValue
+            item.state = style == iconStyle ? .on : .off
+            item.image = StatusIcon.image(for: status.level, style: style, accessibilityDescription: style.localizedTitle)
+            submenu.addItem(item)
+        }
+        let parent = NSMenuItem(title: localized("Icon Style"), action: nil, keyEquivalent: "")
+        parent.submenu = submenu
+        return parent
+    }
+
+    @objc private func selectIconStyle(_ sender: NSMenuItem) {
+        iconStyle = MenuBarIconStyle(stored: sender.representedObject as? String)
+        UserDefaults.standard.set(iconStyle.rawValue, forKey: Self.iconStyleKey)
+        render()
+    }
+
+    private func action(_ title: String, _ selector: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+        item.target = self
+        return item
+    }
+
+    @objc private func openDashboardClicked() { openDashboard() }
+    @objc private func restartBackendClicked() { restartBackend() }
+
+    // MARK: - About
+
+    @objc private func showAbout() {
+        let credits = NSMutableAttributedString(
+            string:
+                localized("A native macOS shell for the eero Custom Dashboard.") + "\n"
+                + localized("Unofficial: not affiliated with or endorsed by Amazon eero.") + "\n\n",
+            attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor])
+        credits.append(
+            NSAttributedString(
+                string: "github.com/EnricoFlammini/Dashboard_EERO",
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 11),
+                    .link: URL(string: "https://github.com/EnricoFlammini/Dashboard_EERO")!,
+                ]))
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .applicationName: appName,
+            .credits: credits,
+        ])
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+
+    // MARK: - Dock icon
+
+    /// Switches between a Dock icon (regular app) and menu bar only (accessory app), and remembers the choice.
+    @objc private func toggleDockIcon() {
+        let show = !DockPreference.isShown()
+        DockPreference.set(show, in: .standard)
+        NSApp.setActivationPolicy(show ? .regular : .accessory)
+        dockEntry.state = show ? .on : .off
+        // Changing the activation policy can drop a visible window behind other apps: bring it back up.
+        if isDashboardVisible() { openDashboard() }
+    }
+
+    // MARK: - Login item
+
+    /// Registering needs a real app bundle; from `swift run` it fails, which is logged and ignored.
+    @objc private func toggleLoginItem() {
+        let service = SMAppService.mainApp
+        Task {
+            do {
+                if service.status == .enabled {
+                    try await service.unregister()
+                } else if service.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()  // the user must approve it there
+                } else {
+                    try service.register()
+                }
+            } catch {
+                log.error("Login item change failed: \(error.localizedDescription, privacy: .public)")
+            }
+            refreshLoginItemState()
+        }
+    }
+
+    private func refreshLoginItemState() {
+        switch SMAppService.mainApp.status {
+        case .enabled: loginItemEntry.state = .on
+        case .requiresApproval: loginItemEntry.state = .mixed  // registered, waiting for the user in System Settings
+        default: loginItemEntry.state = .off
+        }
+    }
+
+    // MARK: - NSMenuDelegate
+
+    /// Re-reads the login item each time the menu opens: the user may have changed it in System Settings.
+    func menuWillOpen(_ menu: NSMenu) {
+        menuIsOpen = true
+        refreshLoginItemState()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        menuIsOpen = false
+        if rebuildWhenClosed {
+            rebuildWhenClosed = false
+            rebuildMenu()
+        }
+    }
+}
+
+extension NSFont {
+    /// The same font in bold, for the status headline.
+    fileprivate var bold: NSFont {
+        NSFontManager.shared.convert(self, toHaveTrait: .boldFontMask)
+    }
+}

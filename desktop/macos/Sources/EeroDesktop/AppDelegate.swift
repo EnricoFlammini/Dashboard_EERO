@@ -1,0 +1,264 @@
+//
+//  AppDelegate.swift
+//  EeroDesktop · Dashboard_EERO
+//
+//  App lifecycle: starts and stops the backend, polls its status, owns the window and main menu.
+//
+//  No product features here: those stay in the web UI.
+//
+
+import AppKit
+import DesktopCore
+import os
+
+/// Wires the shell together: starts the backend, shows the window only when sign-in or an error needs it,
+/// owns the menu bar item.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let backend = BackendController()
+    private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "app")
+    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Eero Dashboard"
+    private lazy var window = DashboardWindowController(title: appName)
+    private var menuBar: MenuBarController?
+    private var startTask: Task<Void, Never>?
+    private var monitorTask: Task<Void, Never>?
+    /// The backend currently up, or nil while it starts or restarts.
+    private var currentRunning: BackendController.Running?
+    private var crashPolicy = CrashRestartPolicy()
+    /// After the Mac wakes, poll quickly until this time so the light catches up with the network.
+    private var quickPollingUntil = ContinuousClock.now
+    private var wakeObserver: NSObjectProtocol?
+
+    // MARK: - NSApplicationDelegate
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        installMainMenu()
+        menuBar = MenuBarController(
+            appName: appName,
+            openDashboard: { [weak self] in self?.window.present() },
+            restartBackend: { [weak self] in self?.restartBackendByHand() },
+            isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true }
+        )
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.systemDidWake() }
+        }
+        startBackend()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// A Dock click with the window hidden brings it back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { window.present() }
+        return true
+    }
+
+    /// Stops the backend without blocking the main thread, then lets the app quit.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let starting = startTask
+        starting?.cancel()
+        monitorTask?.cancel()
+        Task {
+            await starting?.value  // a quit during startup: let the start attempt clean up first
+            await backend.stopAndWait()
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
+    /// Last resort if the process is ended some other way: the synchronous stop is a no-op once stopped.
+    func applicationWillTerminate(_ notification: Notification) {
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        backend.stop()
+    }
+
+    // MARK: - Backend
+
+    /// - Parameter automatic: this start is the app's own retry after the backend died (see ``backendDied(startFailed:)``).
+    private func startBackend(automatic: Bool = false) {
+        let windowWasOpen = window.window?.isVisible == true  // a restart from an open window keeps it open
+        window.showStatus(StatusMessage.starting.text, show: false)  // stay quiet unless sign-in is needed
+        menuBar?.update(.starting)
+        startTask = Task {
+            do {
+                let command = try BackendCommand.resolve(
+                    environment: ProcessInfo.processInfo.environment,
+                    bundleResourceURL: Bundle.main.resourceURL,
+                    executablePath: Bundle.main.executableURL?.path ?? ProcessInfo.processInfo.arguments.first ?? ""
+                )
+                var extra: [String: String] = [:]
+                if ProcessInfo.processInfo.environment["DASHBOARD_LANG"] == nil,
+                    let language = PreferredLanguage.webLanguage(from: Locale.preferredLanguages)
+                {
+                    extra["DASHBOARD_LANG"] = language  // the web UI's default; a language chosen in the UI still wins
+                }
+                let running = try await backend.start(command: command, token: LaunchToken.make(), extraEnvironment: extra)
+                try Task.checkCancellation()  // a restart or quit during the last moments of startup
+                // Signed in and healthy: stay in the menu bar. Otherwise show the window (see LaunchPolicy).
+                let showWindow = windowWasOpen ? true : await StatusClient(running: running).showsWindowAtLaunch()
+                try Task.checkCancellation()
+                window.load(running.dashboardURL, show: showWindow)
+                currentRunning = running
+                crashPolicy.backendStarted()
+                monitor(running)
+                if running.portChanged { notifyPortChanged() }
+            } catch is CancellationError {
+                return
+            } catch {
+                if automatic, backendDied(startFailed: true) { return }  // our own retry failed: count it, try again
+                log.error("Backend failed to start: \(error.localizedDescription, privacy: .public)")
+                let reason = startupFailureText(for: error)
+                window.showStatus(localized("Could not start: %@", reason), show: true)
+                menuBar?.update(
+                    ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.literal(reason)]))
+            }
+        }
+    }
+
+    /// Polls the backend for the menu bar light (see ``PollSchedule``), and notices if the backend has died.
+    private func monitor(_ running: BackendController.Running) {
+        monitorTask?.cancel()
+        let client = StatusClient(running: running)
+        monitorTask = Task {
+            while !Task.isCancelled {
+                if backend.hasCrashed {
+                    backendDied()
+                    return
+                }
+                let status = await client.fetch()
+                guard !Task.isCancelled else { break }  // a cancelled request looks like an outage: do not show it
+                menuBar?.update(status)
+                let quick = ContinuousClock.now < quickPollingUntil
+                // Cancellation makes the sleep throw, which ends the loop on the next check.
+                try? await Task.sleep(for: PollSchedule.interval(after: status.level, quickPolling: quick))
+            }
+        }
+    }
+
+    /// The backend process ended without being asked to: start it again, a few times, then leave it to the user.
+    ///
+    /// - Parameter startFailed: the backend did not even come up on an automatic retry.
+    /// - Returns: whether another automatic restart was scheduled.
+    @discardableResult
+    private func backendDied(startFailed: Bool = false) -> Bool {
+        log.error("Backend stopped unexpectedly")
+        currentRunning = nil  // no monitoring (and no wake-up poll) of a backend that is gone
+        guard let delay = startFailed ? crashPolicy.startFailed() : crashPolicy.backendDied() else {
+            menuBar?.update(
+                ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendKeepsStopping]))
+            window.showStatus(StatusMessage.backendKeepsStopping.text, show: true)
+            return false
+        }
+        menuBar?.update(
+            ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendStoppedRestarting]))
+        restartBackend(after: delay, automatic: true)
+        return true
+    }
+
+    /// The Mac woke from sleep: look now rather than at the next tick, then keep looking quickly for a while.
+    private func systemDidWake() {
+        guard let running = currentRunning else { return }  // starting or restarting: it will begin monitoring itself
+        quickPollingUntil = .now + .seconds(45)
+        monitor(running)
+    }
+
+    private func restartBackendByHand() {
+        crashPolicy.userRestarted()
+        restartBackend()
+    }
+
+    /// Stops the backend and, after `delay`, starts a fresh one; the window reloads on the new port if it changed.
+    private func restartBackend(after delay: Duration = .zero, automatic: Bool = false) {
+        monitorTask?.cancel()
+        currentRunning = nil
+        let previous = startTask
+        previous?.cancel()
+        startTask = Task {
+            await previous?.value
+            await backend.stopAndWait()
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            guard !Task.isCancelled else { return }  // a quit (or a newer restart) arrived while stopping or pausing
+            startBackend(automatic: automatic)
+        }
+    }
+
+    private func notifyPortChanged() {
+        let alert = NSAlert()
+        alert.messageText = localized("Dashboard settings were reset")
+        alert.informativeText =
+            localized(
+                "The port used last time is now taken by another app, so a new one was chosen. Display preferences saved in the window (filters, view options) start fresh. Your eero data is not affected."
+            )
+        alert.runModal()
+    }
+
+    // MARK: - Menus
+
+    /// Without a main menu the web view has no Cmd+C/V/X/A/Z, and Cmd+Q does nothing.
+    private func installMainMenu() {
+        let main = NSMenu()
+
+        let appMenuItem = NSMenuItem()
+        let appMenu = NSMenu()
+        // Cmd+Q only closes the window; the app keeps running in the menu bar and quits from its status menu.
+        appMenu.addItem(
+            NSMenuItem(
+                title: localized("Close Dashboard Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "q"))
+        appMenuItem.submenu = appMenu
+        main.addItem(appMenuItem)
+
+        let editMenuItem = NSMenuItem()
+        let editMenu = NSMenu(title: localized("Edit"))
+        editMenu.addItem(NSMenuItem(title: localized("Undo"), action: Selector(("undo:")), keyEquivalent: "z"))
+        editMenu.addItem(NSMenuItem(title: localized("Redo"), action: Selector(("redo:")), keyEquivalent: "Z"))
+        editMenu.addItem(.separator())
+        editMenu.addItem(NSMenuItem(title: localized("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        editMenu.addItem(NSMenuItem(title: localized("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        editMenu.addItem(NSMenuItem(title: localized("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        editMenu.addItem(NSMenuItem(title: localized("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        editMenuItem.submenu = editMenu
+        main.addItem(editMenuItem)
+
+        let viewMenuItem = NSMenuItem()
+        let viewMenu = NSMenu(title: localized("View"))
+        let reload = NSMenuItem(title: localized("Reload"), action: #selector(reloadPage), keyEquivalent: "r")
+        reload.target = self
+        viewMenu.addItem(reload)
+        viewMenu.addItem(.separator())
+        for (title, key, selector) in [
+            (localized("Zoom In"), "+", #selector(zoomIn)), (localized("Zoom Out"), "-", #selector(zoomOut)),
+            (localized("Actual Size"), "0", #selector(resetZoom)),
+        ] {
+            let item = NSMenuItem(title: title, action: selector, keyEquivalent: key)
+            item.target = self
+            viewMenu.addItem(item)
+            if key == "+" {
+                // "+" needs Shift on most layouts; people press Cmd+= : offer both, showing only one.
+                let alternate = NSMenuItem(title: title, action: selector, keyEquivalent: "=")
+                alternate.target = self
+                alternate.isAlternate = true
+                alternate.isHidden = true
+                alternate.keyEquivalentModifierMask = [.command]
+                viewMenu.addItem(alternate)
+            }
+        }
+        viewMenuItem.submenu = viewMenu
+        main.addItem(viewMenuItem)
+
+        let windowMenuItem = NSMenuItem()
+        let windowMenu = NSMenu(title: localized("Window"))
+        windowMenu.addItem(
+            NSMenuItem(title: localized("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+        windowMenuItem.submenu = windowMenu
+        main.addItem(windowMenuItem)
+
+        NSApp.mainMenu = main
+    }
+
+    @objc private func reloadPage() { window.reload() }
+    @objc private func zoomIn() { window.zoomIn() }
+    @objc private func zoomOut() { window.zoomOut() }
+    @objc private func resetZoom() { window.resetZoom() }
+}
