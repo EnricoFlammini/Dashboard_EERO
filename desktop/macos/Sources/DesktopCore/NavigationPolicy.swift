@@ -24,6 +24,13 @@ public struct NavigationPolicy: Sendable {
         self.port = port
     }
 
+    /// The decision while `policy` may not exist yet: before the first page is loaded, only the status page
+    /// (`about:blank`) may load, so a failed first start still shows its message.
+    public static func decide(with policy: NavigationPolicy?, for url: URL, isMainFrame: Bool) -> NavigationDecision {
+        if let policy { return policy.decide(for: url, isMainFrame: isMainFrame) }
+        return url.absoluteString == "about:blank" ? .allow : .cancel
+    }
+
     /// - Parameters:
     ///   - url: The navigation target.
     ///   - isMainFrame: False for iframes and other subframes, which must never open the browser on their own.

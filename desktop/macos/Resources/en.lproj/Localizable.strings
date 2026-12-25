@@ -28,6 +28,7 @@
 "The dashboard backend did not become ready." = "The dashboard backend did not become ready.";
 "The dashboard backend is already running." = "The dashboard backend is already running.";
 "Could not find the dashboard backend. Set EERO_BACKEND_EXECUTABLE, or run from a checkout with a .venv." = "Could not find the dashboard backend. Set EERO_BACKEND_EXECUTABLE, or run from a checkout with a .venv.";
+"Could not save the file: %@" = "Could not save the file: %@";
 "Could not start: %@" = "Could not start: %@";
 "Open Dashboard" = "Open Dashboard";
 "Restart Backend" = "Restart Backend";

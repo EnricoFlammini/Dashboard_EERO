@@ -20,6 +20,9 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     private let webView = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
     /// Only pages on this origin may load inside the window; everything else opens in the browser.
     private var policy: NavigationPolicy?
+    /// The status message on screen, or nil while the dashboard is: it cannot be reloaded, only shown again.
+    private var statusMessage: String?
+    private var downloads: [ObjectIdentifier: StagedDownload] = [:]
 
     init(title: String) {
         let window = NSWindow(
@@ -57,6 +60,7 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     /// launch ends quietly in the menu bar.
     func load(_ url: URL, show: Bool) {
         policy = NavigationPolicy(host: url.host() ?? "127.0.0.1", port: url.port ?? 80)
+        statusMessage = nil
         webView.load(URLRequest(url: url))
         if show { present() }
     }
@@ -86,6 +90,7 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     /// Puts a short message in the window (starting up, failed) without touching the web view's history.
     /// The window is only brought forward when `show` is true; a hidden window keeps the message for "Open Dashboard".
     func showStatus(_ message: String, show: Bool) {
+        statusMessage = message
         let escaped =
             message
             .replacingOccurrences(of: "&", with: "&amp;")
@@ -124,7 +129,7 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
         guard let url = navigationAction.request.url else { return .cancel }
         if navigationAction.shouldPerformDownload { return .download }
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
-        switch policy?.decide(for: url, isMainFrame: isMainFrame) ?? .cancel {
+        switch NavigationPolicy.decide(with: policy, for: url, isMainFrame: isMainFrame) {
         case .allow: return .allow
         case .openInBrowser:
             if navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
@@ -144,6 +149,15 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
         return .allow
     }
 
+    /// macOS may end the page's process while the app sits in the menu bar for days, leaving a blank window.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if let statusMessage {
+            showStatus(statusMessage, show: false)
+        } else {
+            webView.reload()
+        }
+    }
+
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
         download.delegate = self
     }
@@ -161,7 +175,38 @@ final class DashboardWindowController: NSWindowController, NSWindowDelegate, WKN
     ) async -> URL? {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = suggestedFilename
-        return panel.runModal() == .OK ? panel.url : nil
+        guard panel.runModal() == .OK, let destination = panel.url else { return nil }
+        do {
+            let staged = try StagedDownload(destination: destination)
+            downloads[ObjectIdentifier(download)] = staged
+            return staged.temporary
+        } catch {
+            showSaveFailure(error)
+            return nil
+        }
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let staged = downloads.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        do {
+            try staged.commit()
+        } catch {
+            showSaveFailure(error)
+        }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: any Error, resumeData: Data?) {
+        // No entry means the user cancelled the save panel: nothing to report.
+        guard let staged = downloads.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        staged.discard()
+        showSaveFailure(error)
+    }
+
+    private func showSaveFailure(_ error: any Error) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = localized("Could not save the file: %@", error.localizedDescription)
+        alert.runModal()
     }
 
     // MARK: - WKUIDelegate

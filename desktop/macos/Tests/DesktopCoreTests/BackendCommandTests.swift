@@ -103,6 +103,12 @@ struct NavigationPolicyTests {
         #expect(policy.decide(for: URL(string: "about:blank")!, isMainFrame: true) == .allow)
     }
 
+    @Test func allowsOnlyTheStatusPageBeforeTheFirstLoad() {
+        #expect(NavigationPolicy.decide(with: nil, for: URL(string: "about:blank")!, isMainFrame: true) == .allow)
+        #expect(
+            NavigationPolicy.decide(with: nil, for: URL(string: "http://127.0.0.1:51234/")!, isMainFrame: true) == .cancel)
+    }
+
     @Test func sendsOtherWebLinksToTheBrowserOnlyFromTheMainFrame() {
         let external = URL(string: "https://example.com/docs")!
         #expect(policy.decide(for: external, isMainFrame: true) == .openInBrowser)
