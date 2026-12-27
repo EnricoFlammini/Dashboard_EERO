@@ -52,6 +52,16 @@ jobs:
           python -m pip install -r ../../requirements.txt
           # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
           EERO_PYTHON="$(which python)" swift test --filter BackendIntegration
+      # Apple Silicon only (the runner's processor). Unsigned; an artifact of the run, not a release.
+      - name: Build the self-contained .dmg and check its backend
+        working-directory: desktop/macos
+        run: |
+          python -m pip install -r requirements.txt
+          EERO_PYTHON="$(which python)" bash scripts/dev.sh dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EeroDashboard-macOS
+          path: desktop/macos/build/*.dmg
 
   windows-app:
     runs-on: windows-latest

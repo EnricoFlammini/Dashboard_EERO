@@ -44,11 +44,17 @@ def get(url: str, headers: dict | None = None) -> tuple[int, dict, bytes]:
         return error.code, {k.lower(): v for k, v in error.headers.items()}, error.read()
 
 
+def backend_command() -> list[str]:
+    """The launcher script, or the packaged binary named by ``EERO_BACKEND_EXECUTABLE`` (as the shells read it)."""
+    packaged = os.environ.get("EERO_BACKEND_EXECUTABLE", "").strip()
+    return [packaged] if packaged else [sys.executable, str(LAUNCHER)]
+
+
 def launch(data_dir: str) -> tuple[subprocess.Popen, int]:
     """Starts the launcher and returns it with the port it announced."""
     env = {**os.environ, "DATA_DIR": data_dir, "EERO_DESKTOP_TOKEN": TOKEN}
     process = subprocess.Popen(
-        [sys.executable, str(LAUNCHER), "--exit-on-stdin-close"],
+        [*backend_command(), "--exit-on-stdin-close"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True,
     )
     deadline = time.time() + STARTUP_TIMEOUT

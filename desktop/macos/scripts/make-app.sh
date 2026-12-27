@@ -68,6 +68,9 @@ if [ -n "${CODESIGN_IDENTITY:-}" ]; then
   codesign --verify --deep --strict --verbose=1 "$APP"
   echo "Signed with $CODESIGN_IDENTITY (notarization is a separate step)."
 else
+  # A bundled backend needs a seal over the whole app (ad-hoc, no identity), or a downloaded copy can be
+  # reported as damaged instead of offering "Open Anyway".
+  [ -n "${1:-}" ] && codesign --force --sign - "$APP"
   echo "Unsigned preview build: testers must use System Settings > Privacy & Security > Open Anyway."
 fi
 echo "Built $APP"

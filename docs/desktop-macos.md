@@ -3,12 +3,18 @@
 A small native app that runs the dashboard on your Mac, with no Docker. It starts the same backend locally,
 shows the web UI in its own window, and puts a status icon in the menu bar.
 
-> **Status: preview (v1.8.4, Issue #127).** Builds are unsigned, and there is no downloadable `.dmg` yet:
-> for now you build it yourself with one command. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
+> **Status: preview (v1.8.4, Issue #127).** Builds are unsigned. CI builds a self-contained `.dmg` for
+> Apple Silicon (see below); it is not published as a release yet. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
-## Get it running (3 steps)
+## Try the .dmg (Apple Silicon)
+
+Open a run of the **Desktop** workflow on GitHub, download the `EeroDashboard-macOS` artifact, unzip it, open the
+`.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so macOS blocks it the
+first time: open *System Settings → Privacy & Security* and choose **Open Anyway**. On an Intel Mac, build it yourself.
+
+## Build it yourself (3 steps)
 
 You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
 
@@ -110,5 +116,6 @@ The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md)
 | `run` | build and run against a throwaway data folder (never your real data) |
 | `smoke` | build, start it headless, check health, the token and a clean quit |
 | `install` / `uninstall` | copy to / remove from `~/Applications` |
+| `dmg` | package the backend inside the app and make the `.dmg` (needs `desktop/macos/requirements.txt`) |
 
 Layout: `desktop/backend` (shared launcher), `desktop/macos` (Swift package), `desktop/windows` (Python).

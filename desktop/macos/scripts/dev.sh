@@ -9,6 +9,8 @@
 #   dev.sh smoke      build, start it headless, verify health/token/quit leaves no orphan (the "test build")
 #   dev.sh install    build, then copy to ~/Applications (INSTALL_DIR to override); refuses if it is running
 #   dev.sh uninstall  remove the installed copy
+#   dev.sh dmg        self-contained app (backend packaged inside) in a .dmg for this Mac's processor
+#                     (needs: pip install -r requirements.txt -r desktop/macos/requirements.txt)
 #
 # Env: EERO_PYTHON (interpreter with the app requirements; default: the checkout's .venv, else the main checkout's).
 set -eu
@@ -92,8 +94,25 @@ case "${1:-}" in
     rm -rf "$INSTALL_DIR/$APP_NAME.app"
     echo "Removed $INSTALL_DIR/$APP_NAME.app (your data was not touched)."
     ;;
+  dmg)
+    PY=$(find_python)
+    OUT="$MACOS_DIR/build/pyinstaller"
+    "$PY" -m PyInstaller --noconfirm --log-level WARN --distpath "$OUT/dist" --workpath "$OUT/work" \
+      "$REPO_ROOT/desktop/backend/eero-dashboard.spec"
+    bash scripts/make-app.sh "$OUT/dist/eero-dashboard"
+    # Check what ships: the backend inside the app, and the seal of the signature.
+    EERO_BACKEND_EXECUTABLE="$APP/Contents/Resources/backend/eero-dashboard" "$PY" "$REPO_ROOT/desktop/backend/smoke_test.py"
+    codesign --verify --deep --strict "$APP"
+    VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
+    DMG="$MACOS_DIR/build/$APP_NAME-$VERSION-$(uname -m).dmg"
+    rm -rf "$OUT/dmg" && mkdir -p "$OUT/dmg"
+    cp -R "$APP" "$OUT/dmg/"
+    ln -s /Applications "$OUT/dmg/Applications"
+    hdiutil create -volname "$APP_NAME" -srcfolder "$OUT/dmg" -ov -format UDZO "$DMG" >/dev/null
+    echo "Built $DMG"
+    ;;
   *)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,15p' "$MACOS_DIR/scripts/dev.sh" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac
