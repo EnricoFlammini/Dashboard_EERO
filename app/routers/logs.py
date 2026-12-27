@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.routers.dependencies import require_admin, require_permission
+from app.services.api_health import api_health
 from app.services.db import db_service
 from app.services.log_service import VALID_LOG_LEVELS, log_service
 from app.i18n import localize_log_entry, tr
@@ -56,6 +57,15 @@ async def get_logs_config(
         "retention_days": cfg.get("retention_days", 7),
         "stats": stats,
     }
+
+
+@router.get("/eero-api")
+async def get_eero_api_statistics(
+    days: int = Query(7, ge=1, le=90),
+    user: Optional[Dict[str, Any]] = Depends(require_permission("view_logs")),
+):
+    """Esito delle chiamate al cloud eero per endpoint, senza ID né MAC (chiamate riuscite, rifiutate, limiti, rete)."""
+    return {"status": "success", **await api_health.get_report(days)}
 
 
 @router.post("/config")

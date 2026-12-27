@@ -17,3 +17,4 @@ Het paneel **Logboekbeheer & Diagnose** biedt volledige controle over systeemgeb
 * **Automatische bewaartermijn:** Bepaal de bewaartijd: 24u, 7 dagen, 15 dagen, 1 maand of aangepast (met automatische achtergrondopschoning).
 * **Live logviewer:** Terminalweergave met monospace-lettertype, zoekfunctie, ernstfilters en automatische verversing elke 10 seconden.
 * **Exporteren & Wissen:** Downloaden in standaard `.log`-tekstformaat of als gestructureerd `.json`, en veilig wissen met bevestigingsdialoog.
+* **Aanroepen naar de eero-cloud:** Telt geslaagde en mislukte aanroepen naar de eero-cloud van de afgelopen 7 dagen. *Werkt niet meer* betekent dat een aanroep eerder werkte en daarna minstens drie keer achter elkaar is geweigerd, meestal omdat eero iets heeft gewijzigd. *Niet beschikbaar op dit netwerk* is normaal. ID's en MAC-adressen worden niet opgeslagen.

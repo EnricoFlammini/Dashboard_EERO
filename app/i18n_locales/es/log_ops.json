@@ -1,5 +1,8 @@
 {
   "poller_started": "Se inició el sondeador en segundo plano (intervalo: {interval}s).",
+  "outage_started": "Corte de Internet: ninguna dirección de comprobación responde.",
+  "outage_ended": "Internet ha vuelto tras {seconds}s.",
+  "eero_endpoint_failing": "La llamada eero {method} {endpoint} funcionaba y ahora se rechaza ({error}).",
   "poller_stopped": "El sondeador de antecedentes se detuvo.",
   "poll_loop_failed": "Error en el ciclo de sondeo en segundo plano: {error}",
   "cloud_poll_failed": "El intento de sondeo en la nube falló (errores consecutivos: {count}, estado de la nube '{status}'): {error}",

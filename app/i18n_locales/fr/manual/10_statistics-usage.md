@@ -17,5 +17,6 @@ summary: Analyse du trafic par appareil, widget Top Bandwidth Hogs, graphiques d
   - Équilibrage de charge entre les différents nœuds eero du maillage.
   - Catégories d'appareils et identification des fabricants hardware (OUI).
   - Infobulles interactives listant les appareils correspondants au survol des graphiques.
+  - **Journal des coupures Internet :** Toutes les 30 secondes, le tableau de bord ouvre une connexion vers trois adresses publiques (1.1.1.1, 8.8.8.8, 9.9.9.9), sans utiliser les serveurs eero. Si aucune ne répond deux fois de suite, il enregistre une coupure avec son début, sa fin et sa cause (*Fournisseur d'accès* ou *Réseau domestique*). Les problèmes du réseau domestique ne réduisent pas la disponibilité. Le journal ne couvre que le temps où le tableau de bord fonctionne, et les coupures de quelques secondes peuvent passer inaperçues. Modifiez les adresses avec `OUTAGE_CHECK_TARGETS`, ou indiquez `off` pour désactiver les vérifications. La liste se télécharge en CSV ou JSON.
 * **Centre d'exportation de données (CSV standard & JSON) :**
   - Export standardisé en 1 clic de l'inventaire des appareils, de l'historique des tests de vitesse, des mesures de signal et des consommations de données.

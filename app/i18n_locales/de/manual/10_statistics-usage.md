@@ -17,5 +17,6 @@ summary: Datenverkehrsanalyse pro Gerät, Top-Bandwidth-Hogs-Widget, Verteilungs
   - Lastverteilung der Clients über die verschiedenen Mesh-Knoten.
   - Gerätekategorien und Hardware-Hersteller-Erkennung (OUI).
   - Interaktive Tooltips mit Vorschau verbundener Geräte beim Überfahren von Diagrammen.
+  - **Protokoll der Internetausfälle:** Alle 30 Sekunden öffnet das Dashboard eine Verbindung zu drei öffentlichen Adressen (1.1.1.1, 8.8.8.8, 9.9.9.9), ohne eero-Server zu nutzen. Antwortet zweimal hintereinander keine davon, wird ein Ausfall mit Beginn, Ende und Ursache (*Internetanbieter* oder *Heimnetzwerk*) erfasst. Probleme im Heimnetzwerk senken die Verfügbarkeit nicht. Das Protokoll deckt nur die Zeit ab, in der das Dashboard läuft; Ausfälle von wenigen Sekunden können fehlen. Die Adressen lassen sich mit `OUTAGE_CHECK_TARGETS` ändern, `off` schaltet die Prüfungen ab. Die Liste ist als CSV oder JSON verfügbar.
 * **Daten-Export-Zentrum (Standard-CSV & JSON):**
   - 1-Klick-Export für Geräteinventar, Geschwindigkeitstests, Signalstärkemessungen und Verbrauchsdaten.

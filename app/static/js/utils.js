@@ -2,6 +2,15 @@
  * eero Custom Dashboard & Management Suite - Frontend Utilities
  * Pure helper functions & formatting logic.
  */
+// Behind Home Assistant Ingress the dashboard lives under a sub-path (Issue #123): code keeps using
+// root paths such as /api/..., and the sub-path is added here.
+const eeroUrl = (path) => path && `${(typeof window !== 'undefined' && window.EERO_BASE_PATH) || ''}${path}`;
+const eeroPathname = () => {
+  const path = window.location.pathname;
+  const base = window.EERO_BASE_PATH || '';
+  return base && path.startsWith(base) ? path.slice(base.length) || '/' : path;
+};
+
 const EeroUtils = {
   mergeModules(target, ...sources) {
     for (const source of sources) {
