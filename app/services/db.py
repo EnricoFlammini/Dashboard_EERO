@@ -61,8 +61,10 @@ def _anomaly_description_map(row: Dict[str, Any]) -> Dict[str, str]:
     return {lang: row[f"description_{lang}"] for lang in LEGACY_FIELD_LANGUAGES if row.get(f"description_{lang}")}
 
 
-# A renewed session still ends this many days after the login
+# A renewed session still ends this many days after the login, unless it was opened with a longer length
 SESSION_MAX_DAYS = 90
+# Lengths an admin can choose for "Stay signed in" sessions
+SESSION_LENGTH_CHOICES = (7, 30, 90, 365)
 
 
 class DBService:
@@ -3069,6 +3071,14 @@ class DBService:
             )
             await db.commit()
 
+    async def get_session_length_days(self) -> int:
+        """Length in days of "Stay signed in" sessions, as chosen by the admin (Issue #198)."""
+        try:
+            days = int(await self.get_setting("session_length_days", "7"))
+        except (TypeError, ValueError):
+            return 7
+        return days if days in SESSION_LENGTH_CHOICES else 7
+
     async def create_user_session(self, user_id: int, duration_days: int = 7) -> str:
         """Genera e memorizza un nuovo token di sessione per l'utente specificato."""
         from app.services.auth_service import auth_service
@@ -3138,7 +3148,7 @@ class DBService:
                 length = timedelta(days=row["duration_days"]) if row["duration_days"] else expires_at - created_at
                 if expires_at - now > length * 6 / 7:
                     return None
-                new_expiry = min(now + length, created_at + timedelta(days=SESSION_MAX_DAYS))
+                new_expiry = min(now + length, created_at + max(length, timedelta(days=SESSION_MAX_DAYS)))
                 if new_expiry <= expires_at:
                     return None
             except (TypeError, ValueError):

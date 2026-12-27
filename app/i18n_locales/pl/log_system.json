@@ -15,6 +15,7 @@
   "admin_setup_completed": "Lokalne uwierzytelnianie: początkowa konfiguracja została ukończona dla administratora „{username}”.",
   "user_logged_in": "Lokalne uwierzytelnianie: zalogowany użytkownik „{username}”.",
   "session_timeout_updated": "Lokalne uwierzytelnianie: limit czasu bezczynności ustawiony na {minutes} minut.",
+  "session_length_updated": "Uwierzytelnianie lokalne: czas trwania 'pozostań zalogowany' ustawiono na {days} dni.",
   "user_created": "Autoryzacja lokalna: użytkownik „{username}” (id: {user_id}, administrator: {is_admin}) utworzony przez „{admin}”.",
   "user_updated": "Lokalne uwierzytelnianie: identyfikator użytkownika={user_id} zaktualizowany przez administratora '{admin}'.",
   "user_deleted": "Lokalne uwierzytelnianie: użytkownik „{username}” (id={user_id}) usunięty przez administratora „{admin}”.",

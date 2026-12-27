@@ -15,6 +15,7 @@
   "admin_setup_completed": "Lokale Authentifizierung: Ersteinrichtung für Administrator „{username}“ abgeschlossen.",
   "user_logged_in": "Lokale Authentifizierung: Benutzer „{username}“ angemeldet.",
   "session_timeout_updated": "Lokale Authentifizierung: Inaktivitäts-Timeout auf {minutes} Minuten festgelegt.",
+  "session_length_updated": "Lokale Authentifizierung: Dauer von 'Angemeldet bleiben' auf {days} Tage gesetzt.",
   "user_created": "Lokale Authentifizierung: Benutzer „{username}“ (ID: {user_id}, Administrator: {is_admin}), erstellt von „{admin}“.",
   "user_updated": "Lokale Authentifizierung: Benutzer-ID={user_id}, aktualisiert vom Administrator „{admin}“.",
   "user_deleted": "Lokale Authentifizierung: Benutzer „{username}“ (id={user_id}) vom Administrator „{admin}“ gelöscht.",

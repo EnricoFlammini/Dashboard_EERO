@@ -15,6 +15,7 @@
   "admin_setup_completed": "Local Auth: Η αρχική ρύθμιση ολοκληρώθηκε για τον διαχειριστή '{username}'.",
   "user_logged_in": "Local Auth: χρήστης '{username}' συνδεδεμένος.",
   "session_timeout_updated": "Local Auth: το χρονικό όριο αδράνειας ορίστηκε σε {minutes} λεπτά.",
+  "session_length_updated": "Τοπική ταυτοποίηση: η διάρκεια του «μείνετε συνδεδεμένοι» ορίστηκε σε {days} ημέρες.",
   "user_created": "Τοπική ταυτότητα: χρήστης \"{username}\" (αναγνωριστικό: {user_id}, διαχειριστής: {is_admin}) δημιουργήθηκε από τον χρήστη \"{admin}\".",
   "user_updated": "Τοπική ταυτότητα: αναγνωριστικό χρήστη={user_id} ενημερώθηκε από τον διαχειριστή '{admin}'.",
   "user_deleted": "Τοπική ταυτότητα: χρήστης '{username}' (id={user_id}) διαγράφηκε από τον διαχειριστή '{admin}'.",

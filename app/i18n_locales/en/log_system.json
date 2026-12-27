@@ -15,6 +15,7 @@
   "admin_setup_completed": "Local Auth: initial setup completed for administrator '{username}'.",
   "user_logged_in": "Local Auth: user '{username}' signed in.",
   "session_timeout_updated": "Local Auth: inactivity timeout set to {minutes} minutes.",
+  "session_length_updated": "Local Auth: 'stay signed in' length set to {days} days.",
   "user_created": "Local Auth: user '{username}' (id: {user_id}, admin: {is_admin}) created by '{admin}'.",
   "user_updated": "Local Auth: user id={user_id} updated by admin '{admin}'.",
   "user_deleted": "Local Auth: user '{username}' (id={user_id}) deleted by admin '{admin}'.",

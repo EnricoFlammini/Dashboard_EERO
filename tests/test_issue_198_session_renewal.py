@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from app.config import settings
 from app.main import app
 from app.services.db import SESSION_MAX_DAYS, DBService, db_service
 
@@ -64,6 +65,25 @@ class SessionRenewalTests(unittest.TestCase):
                     token = self._session(days, age, timedelta(days=days) - age, legacy)
                     self.assertTrue(self._renew(token))
                     self.assertAlmostEqual(self._left(token) / timedelta(days=1), days, places=2)
+
+    def test_admin_choice_sets_the_stay_signed_in_length(self):
+        asyncio.run(db_service.set_setting("session_length_days", "365"))
+        self.assertEqual(asyncio.run(db_service.get_session_length_days()), 365)
+        # Longer than the 90-day cap: renewing must not cut it short, nor push it past its own length
+        token = self._session(365, timedelta(days=100), timedelta(days=265))
+        self.assertIsNone(self._renew(token))
+        self.assertAlmostEqual(self._left(token) / timedelta(days=1), 265, places=2)
+
+    def test_unknown_length_falls_back_to_seven_days(self):
+        for value in ("abc", "0", "99999"):
+            asyncio.run(db_service.set_setting("session_length_days", value))
+            self.assertEqual(asyncio.run(db_service.get_session_length_days()), 7)
+
+    def test_only_an_admin_can_change_the_length(self):
+        with patch.object(settings, "require_local_auth", True):
+            res = TestClient(app).post("/api/auth/local/session-length", json={"days": 365})
+        self.assertIn(res.status_code, (401, 403))
+        self.assertEqual(asyncio.run(db_service.get_session_length_days()), 7)
 
     def test_expired_session_is_not_revived(self):
         token = self._session(7, timedelta(days=8), timedelta(days=-1))

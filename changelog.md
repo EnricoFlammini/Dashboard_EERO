@@ -4,6 +4,14 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.3] - In sviluppo
+### Pi-hole: Pulizia dei Record Obsoleti (Issue #99)
+* **Registro dei record creati (`app/services/dns_manager.py`):** La dashboard ricorda quali record ha creato in ogni Pi-hole (v5 e v6) e toglie quelli che non servono più: subito se l'indirizzo è passato a un altro dispositivo, dopo 24 ore se il dispositivo è sparito dall'elenco eero. I record creati a mano, quelli già presenti e quelli creati prima di questa versione non vengono toccati (`tests/test_issue_99_pihole_stale_records.py`).
+* **Opzioni non salvate:** Le caselle "Potatura indirizzi" ed "Escludi IPv6" delle istanze DNS non venivano salvate e tornavano al valore di base. Ora vengono salvate e rispettate.
+
+### Durata dell'Accesso Configurabile (Issue #198)
+* **Scelta dell'amministratore (`local_auth.py`, `db.py`, `automations_section.html`, 9 lingue):** "Resta connesso" può durare 7, 30, 90 o 365 giorni (`POST /api/auth/local/session-length`). Vale dal login successivo.
+
 ## [1.8.2 Build 15] - In sviluppo
 ### Revisione di Documentazione, Manuale e FAQ
 * **Credenziali dei servizi (`manual/08_troubleshooting.md`, `manual/05_device-details.md`, 9 lingue):** Il manuale in italiano e inglese diceva che le credenziali DNS sono cifrate, ma sono salvate in chiaro in `metrics.db`. Testo corretto, con l'invito a proteggere la cartella `./data` e a non scrivere password nelle note.
