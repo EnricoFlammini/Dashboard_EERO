@@ -885,8 +885,8 @@
     "source_code_desc": "Explore el código fuente, envíe relaciones públicas o abra problemas",
     "license": "Licencia: Licencia MIT",
     "license_desc": "Código abierto y 100% gratuito",
-    "deployment": "Implementación: contenedor Docker",
-    "deployment_desc": "Contenedor Docker Hub de múltiples arcos (amd64/arm64)",
+    "deployment": "Instalación: Docker, Linux o NAS",
+    "deployment_desc": "Imagen multiarquitectura de Docker Hub (amd64/arm64) y paquetes Linux",
     "fun_notes_title": "Notas divertidas",
     "coffee_note": "Desarrollado por café, rastreo de paquetes nocturno y API privadas de eero.",
     "buy_me_a_coffee": "Cómprame un café",
@@ -1044,7 +1044,7 @@
     "suggested_label": "Sugerido:"
   },
   "footer": {
-    "text": "Panel de control personalizado y suite de administración de eero • Autohospedado y en contenedores en Docker • Telemetría de datos cero",
+    "text": "eero Custom Dashboard & Management Suite • Autoalojado en Docker, Linux o NAS • Sin telemetría de datos",
     "changelog": "Registro de cambios"
   },
   "top_hogs": {

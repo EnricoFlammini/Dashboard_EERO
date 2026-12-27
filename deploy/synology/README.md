@@ -1,5 +1,7 @@
 # Synology NAS (Container Manager)
 
+> **Beta:** not yet confirmed on every DSM setup. Please report how it went on [issue #121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121).
+
 A ready-to-paste `docker-compose.yml` for Synology DSM 7.2+ **Container Manager**.
 It pulls the published image from Docker Hub, so you don't need to clone the repo or build
 anything on the NAS.
@@ -29,7 +31,7 @@ There are three ways to update. All of them keep your data folder.
 | --- | --- | --- |
 | [Update now](#update-now) | One click in Container Manager | You saw the update badge in the dashboard |
 | [Automatic updates](#automatic-updates) | Set up once in Task Scheduler | You want the NAS to stay current on its own (recommended) |
-| [In-app button](#the-in-app-update-button) | Not supported on Synology yet | See the note in that section |
+| [In-app button](#the-in-app-update-button) | Set up Watchtower once | You want to update from the dashboard itself |
 
 Take a Hyper Backup of `docker/eero-dashboard/data` before moving to a new minor version
 (for example 1.7 to 1.8). The new version may upgrade the database when it starts.

@@ -885,8 +885,8 @@
     "source_code_desc": "Blader door de broncode, dien PR's in of open problemen",
     "license": "Licentie: MIT-licentie",
     "license_desc": "Open source en 100% gratis te gebruiken",
-    "deployment": "Implementatie: Docker-container",
-    "deployment_desc": "Docker Hub Multi-Arch-container (amd64/arm64)",
+    "deployment": "Installatie: Docker, Linux of NAS",
+    "deployment_desc": "Multi-arch-image op Docker Hub (amd64/arm64) en Linux-pakketten",
     "fun_notes_title": "Leuke opmerkingen",
     "coffee_note": "Mogelijk gemaakt door koffie, pakketjes snuiven tot laat op de avond en griezelige privé-API's.",
     "buy_me_a_coffee": "Koop een koffie voor mij",
@@ -1044,7 +1044,7 @@
     "suggested_label": "Voorgesteld:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Zelfgehost en gecontaineriseerd op Docker • Zero Data Telemetry",
+    "text": "eero Custom Dashboard & Management Suite • Zelf gehost op Docker, Linux of NAS • Geen datatelemetrie",
     "changelog": "Wijzigingslog"
   },
   "top_hogs": {

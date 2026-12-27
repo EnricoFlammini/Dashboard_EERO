@@ -4,6 +4,14 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 15] - In sviluppo
+### Revisione di Documentazione, Manuale e FAQ
+* **Credenziali dei servizi (`manual/08_troubleshooting.md`, `manual/05_device-details.md`, 9 lingue):** Il manuale in italiano e inglese diceva che le credenziali DNS sono cifrate, ma sono salvate in chiaro in `metrics.db`. Testo corretto, con l'invito a proteggere la cartella `./data` e a non scrivere password nelle note.
+* **Manuale (9 lingue):** Nuova FAQ sulla durata dell'accesso locale (#198); `WIDGET_TOKEN` indicato anche per `/metrics` e il widget con `REQUIRE_LOCAL_AUTH=true`; liste richiudibili (#203), elenchi con i soli dispositivi senza profilo, durata personalizzata fino a 7 giorni e installazione senza Docker.
+* **Guide di installazione:** Proxmox, Unraid e Synology indicati come beta. La guida Unraid spiega l'installazione manuale, perché il template non è ancora in Community Applications; quella Synology non dice più che il pulsante di aggiornamento non è supportato.
+* **`README.md` e `.env.example`:** Rimossi i collegamenti a `ROADMAP.md`, corrette lingue, utente del container e valori predefiniti, aggiunte le variabili mancanti (`WATCHTOWER_URL`, `WATCHTOWER_TOKEN`, `API_DOCS`, `CORS_ORIGINS`).
+* **Piè di pagina e finestra Informazioni (9 lingue):** Citano anche Linux e NAS, non solo Docker; corrette alcune traduzioni sbagliate. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b15`.
+
 ## [1.8.2 Build 14] - In sviluppo
 ### Port Forwarding & Prenotazioni DHCP Richiudibili (Issue #203)
 * **Liste richiudibili (`automations_section.html`, `automations.js`):** In Impostazioni le liste delle regole di port forwarding e delle prenotazioni DHCP partono chiuse, con il numero di voci visibile, così non spingono in basso il resto della pagina. Un clic le apre con altezza massima e scorrimento interno; la scelta viene ricordata nel browser. Una ricerca le apre da sola (`tests/test_issue_203_rules_hub.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b14`.

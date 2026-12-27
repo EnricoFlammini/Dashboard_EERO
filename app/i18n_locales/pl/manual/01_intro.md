@@ -8,7 +8,7 @@ summary: Przegląd architektury self-hosted, bezpieczeństwo 2FA/OAuth, motyw 3-
 Ta aplikacja internetowa to kompleksowa, samodzielnie hostowana platforma do zaawansowanego zarządzania i monitorowania sieci Wi-Fi mesh **Amazon eero**.
 
 #### Główne cechy architektury:
-1. **Self-Hosted i Pełna Prywatność:** Działa w izolowanym kontenerze Docker na Twoim lokalnym serwerze lub urządzeniu NAS (HomeLab). Oficjalny obraz multi-arch na Docker Hub dla `linux/amd64` i `linux/arm64` (Raspberry Pi, Synology, QNAP, TrueNAS, Apple Silicon).
+1. **Self-Hosted i Pełna Prywatność:** Działa w izolowanym kontenerze Docker na Twoim lokalnym serwerze lub urządzeniu NAS (HomeLab). Oficjalny obraz multi-arch na Docker Hub dla `linux/amd64` i `linux/arm64` (Raspberry Pi, Synology, QNAP, TrueNAS, Apple Silicon). Działa także bez Dockera w systemie Linux (`systemd`) i w kontenerze LXC Proxmox.
 2. **Elastyczne Uwierzytelnianie (2FA OTP i Amazon OAuth2):** Połączenie z chmurą eero wykorzystuje oficjalne uwierzytelnianie dwuskładnikowe (hasło jednorazowe SMS/e-mail) lub natywny przepływ federacyjny **Amazon OAuth2 / PKCE** dla kont powiązanych z profilem Amazon.
 3. **Trwałość i Izolacja:** Token sesji (`session.json`) oraz baza danych SQLite (`metrics.db`) znajdują się wyłącznie w trwałym wolumenie `./data:/app/data`.
 4. **Bezlatenencyjny Poller w Pamięci:** Asynchroniczny proces w tle cyklicznie odpytuje sieć i utrzymuje pamięć podręczną RAM, zapewniając natychmiastowe ładowanie bez ryzyka limitów zapytań (rate limiting).
