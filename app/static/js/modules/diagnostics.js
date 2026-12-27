@@ -2471,7 +2471,7 @@ newsTagKey(tag) {
     },
 
     downloadSystemLogs(format = 'log') {
-      let url = `/api/system/logs/download?format=${format}`;
+      let url = eeroUrl(`/api/system/logs/download?format=${format}`);
       if (this.localAuthToken) {
         url += `&token=${encodeURIComponent(this.localAuthToken)}`;
       }

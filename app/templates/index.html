@@ -46,7 +46,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230067c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.55a11 11 0 0 1 14.08 0'/><path d='M1.42 9a16 16 0 0 1 21.16 0'/><path d='M8.53 16.11a6 6 0 0 1 6.95 0'/><line x1='12' y1='20' x2='12.01' y2='20'/></svg>">
   
   <!-- PWA Manifest & Mobile Capability Tags -->
-  <link rel="manifest" href="/static/manifest.json">
+  <link rel="manifest" href="{{ base_path }}/static/manifest.json">
   <meta name="theme-color" content="#0067c0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,10 +54,10 @@
   <meta name="apple-mobile-web-app-title" content="eero Dashboard">
   
   <!-- Local Self-Hosted Fonts: Inter & JetBrains Mono (Offline Bundle - Issue #58) -->
-  <link rel="stylesheet" href="/static/css/fonts.css?v={{ app_version }}.b{{ build_number }}">
+  <link rel="stylesheet" href="{{ base_path }}/static/css/fonts.css?v={{ app_version }}.b{{ build_number }}">
   
   <!-- Tailwind CSS Local Bundle -->
-  <script src="/static/vendor/tailwind.min.js"></script>
+  <script src="{{ base_path }}/static/vendor/tailwind.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -84,24 +84,25 @@
   </script>
   
   <!-- Custom Stylesheet (Windows 11 Fluent Design) -->
-  <link rel="stylesheet" href="/static/css/styles.css?v={{ app_version }}.b{{ build_number }}.sidebarv4.cards2">
+  <link rel="stylesheet" href="{{ base_path }}/static/css/styles.css?v={{ app_version }}.b{{ build_number }}.sidebarv4.cards2">
 
   <!-- Chart.js & Alpine.js Local Bundles (Offline - Issue #58) -->
-  <script src="/static/vendor/chart.umd.min.js"></script>
-  <script defer src="/static/vendor/alpine.min.js"></script>
+  <script src="{{ base_path }}/static/vendor/chart.umd.min.js"></script>
+  <script defer src="{{ base_path }}/static/vendor/alpine.min.js"></script>
 
   <!-- Lucide Icons Local Bundle (Offline - Issue #58) -->
-  <script src="/static/vendor/lucide.min.js"></script>
+  <script src="{{ base_path }}/static/vendor/lucide.min.js"></script>
 
   <!-- App Modules & Logic -->
-  <script src="/static/js/utils.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/modules/auth.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/modules/devices.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/modules/mesh.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/modules/dns.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/modules/automations.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/modules/diagnostics.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="/static/js/app.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script>window.EERO_BASE_PATH = {{ base_path | tojson }};</script>
+  <script src="{{ base_path }}/static/js/utils.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/auth.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/devices.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/mesh.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/dns.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/automations.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/diagnostics.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/app.js?v={{ app_version }}.b{{ build_number }}"></script>
 
   <!-- Critical Layout Fix: Sidebar Strict Width on Desktop, Hidden on Mobile -->
   <style>
@@ -219,7 +220,8 @@
 
   <!-- PWA Service Worker Registration -->
   <script>
-    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    // Not behind Home Assistant Ingress: the worker's cache is written for the root path
+    if (!window.EERO_BASE_PATH && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('/static/sw.js').then(function(reg) {
           console.log('PWA Service Worker registered:', reg.scope);

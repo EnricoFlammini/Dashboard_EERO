@@ -484,7 +484,7 @@ loadDeviceFiltersFromUrl() {
       }
       if (this.showConnectedOnly) params.set('connected', 'true');
       const query = params.toString();
-      return `${this.routes.devices}${query ? `?${query}` : ''}`;
+      return `${eeroUrl(this.routes.devices)}${query ? `?${query}` : ''}`;
     },
 
     // Dashboard shortcut: open Devices showing only connected clients,

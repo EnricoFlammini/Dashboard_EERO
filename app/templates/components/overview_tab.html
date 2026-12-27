@@ -191,7 +191,7 @@
                       <!-- Immagine Dispositivo Ingrandita & Più Visuale (w-20 h-20) -->
                       <template x-if="getEeroProductImage(eero)">
                         <div class="w-20 h-20 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center p-2 shrink-0 shadow-sm">
-                          <img :src="getEeroProductImage(eero)" :alt="eero.model || 'eero'" class="w-full h-full object-contain drop-shadow-md">
+                          <img :src="eeroUrl(getEeroProductImage(eero))" :alt="eero.model || 'eero'" class="w-full h-full object-contain drop-shadow-md">
                         </div>
                       </template>
                       <template x-if="!getEeroProductImage(eero) && eero.is_echo_node">
@@ -519,7 +519,7 @@
                   <template x-if="getEeroProductImage(eero)">
                     <div
                       class="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-100 to-white dark:from-slate-800 dark:to-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center p-1.5 shrink-0 shadow-sm ring-1 ring-black/[0.03]">
-                      <img :src="getEeroProductImage(eero)" :alt="eero.model || 'eero'"
+                      <img :src="eeroUrl(getEeroProductImage(eero))" :alt="eero.model || 'eero'"
                         class="w-full h-full object-contain drop-shadow-xs">
                     </div>
                   </template>

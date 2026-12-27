@@ -209,6 +209,22 @@ def _is_cross_origin_write(request: Request) -> bool:
     return urlsplit(origin).netloc.lower() != host.split(",")[0].strip().lower()
 
 
+_BASE_PATH_RE = re.compile(r"(?:/[A-Za-z0-9_-][A-Za-z0-9._~-]*)+")
+
+
+def get_base_path(request: Request) -> str:
+    """
+    Sub-path added by Home Assistant Ingress or another reverse proxy (Issue #123), "" when served at the root.
+
+    The value ends up in the page's script and stylesheet URLs, so only plain path segments are accepted:
+    "//host" or a path with quotes would load code from elsewhere.
+    """
+    # Home Assistant replaces X-Ingress-Path with X-Forwarded-Prefix: same value, never to be combined
+    headers = request.headers
+    path = (headers.get("x-forwarded-prefix") or headers.get("x-ingress-path") or "").rstrip("/")
+    return path if _BASE_PATH_RE.fullmatch(path) else ""
+
+
 # A CSP frame-ancestors source: *, a scheme (https:), or a host with optional scheme, *. wildcard and port.
 # Paths, quotes other than 'self', and separators are rejected so a value can never inject other directives.
 _FRAME_SOURCE_RE = re.compile(
@@ -454,6 +470,7 @@ async def kiosk_page(request: Request):
         request=request,
         name="kiosk.html",
         context={
+            "base_path": get_base_path(request),
             "app_name": settings.app_name,
             "app_version": settings.app_version,
             "build_number": settings.build_number,
@@ -489,6 +506,7 @@ async def index_page(request: Request):
         request=request,
         name="index.html",
         context={
+            "base_path": get_base_path(request),
             "app_name": settings.app_name,
             "app_version": settings.app_version,
             "build_number": settings.build_number,

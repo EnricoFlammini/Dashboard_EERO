@@ -796,7 +796,7 @@
                     <div class="device-identity flex items-center gap-3">
                       <div class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sky-600 dark:text-sky-400 overflow-hidden">
                         <template x-if="getAmazonProductImage(dev)">
-                          <img :src="getAmazonProductImage(dev)" :alt="dev.model_name || dev.model || 'Amazon'" class="w-full h-full object-contain p-0.5">
+                          <img :src="eeroUrl(getAmazonProductImage(dev))" :alt="dev.model_name || dev.model || 'Amazon'" class="w-full h-full object-contain p-0.5">
                         </template>
                         <template x-if="!getAmazonProductImage(dev)">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="getDeviceIconPath(dev.custom_icon || dev.category || dev.device_type)"></path></svg>
@@ -1038,7 +1038,7 @@
               <div class="flex items-start gap-3 min-w-0">
                 <div class="relative shrink-0 w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sky-600 dark:text-sky-400 overflow-hidden">
                   <template x-if="getAmazonProductImage(dev)">
-                    <img :src="getAmazonProductImage(dev)" :alt="dev.model_name || dev.model || 'Amazon'" class="w-full h-full object-contain p-0.5">
+                    <img :src="eeroUrl(getAmazonProductImage(dev))" :alt="dev.model_name || dev.model || 'Amazon'" class="w-full h-full object-contain p-0.5">
                   </template>
                   <template x-if="!getAmazonProductImage(dev)">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="getDeviceIconPath(dev.custom_icon || dev.category || dev.device_type)"></path></svg>
@@ -1189,7 +1189,7 @@
               <!-- Left: Device Icon with online/offline dot -->
               <div class="relative shrink-0 w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/60 dark:border-white/[0.06] flex items-center justify-center text-sky-600 dark:text-sky-400 overflow-hidden">
                 <template x-if="getAmazonProductImage(dev)">
-                  <img :src="getAmazonProductImage(dev)" :alt="dev.model_name || dev.model || 'Amazon'" class="w-full h-full object-contain p-1">
+                  <img :src="eeroUrl(getAmazonProductImage(dev))" :alt="dev.model_name || dev.model || 'Amazon'" class="w-full h-full object-contain p-1">
                 </template>
                 <template x-if="!getAmazonProductImage(dev)">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

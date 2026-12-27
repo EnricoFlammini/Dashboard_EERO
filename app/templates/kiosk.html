@@ -31,8 +31,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="eero Kiosk">
 
-  <link rel="stylesheet" href="/static/css/fonts.css?v={{ app_version }}.b{{ build_number }}">
-  <script src="/static/vendor/tailwind.min.js"></script>
+  <link rel="stylesheet" href="{{ base_path }}/static/css/fonts.css?v={{ app_version }}.b{{ build_number }}">
+  <script src="{{ base_path }}/static/vendor/tailwind.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -159,7 +159,7 @@
           <span id="updatedAt">--</span>
           <span id="errorDot" class="hidden text-rose-500 font-sans font-semibold" data-i18n="offline_error">Connection error</span>
         </div>
-        <a href="/dashboard" class="text-sky-600 dark:text-sky-400 hover:underline font-medium" data-i18n="open_full">Open full dashboard →</a>
+        <a href="{{ base_path }}/dashboard" class="text-sky-600 dark:text-sky-400 hover:underline font-medium" data-i18n="open_full">Open full dashboard →</a>
       </footer>
     </main>
   </div>
@@ -203,7 +203,7 @@
       async function loadLocale() {
         const lang = document.documentElement.lang || 'en';
         try {
-          const res = await fetch('/static/locales/' + encodeURIComponent(lang) + '.json');
+          const res = await fetch({{ base_path | tojson }} + '/static/locales/' + encodeURIComponent(lang) + '.json');
           if (!res.ok) return;
           const catalog = await res.json();
           if (catalog && catalog.kiosk) {
@@ -235,7 +235,7 @@
         const headers = {};
         if (token) headers['Authorization'] = 'Bearer ' + token;
         try {
-          const res = await fetch('/api/widget/summary', { headers, cache: 'no-store' });
+          const res = await fetch({{ base_path | tojson }} + '/api/widget/summary', { headers, cache: 'no-store' });
           if (res.status === 401 || res.status === 403) {
             document.getElementById('authErrorBox').classList.remove('hidden');
             document.getElementById('kpiGrid').classList.add('opacity-40');
