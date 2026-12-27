@@ -1162,7 +1162,7 @@ get filteredDevices() {
     // CLOUD PROFILES & USERS MANAGEMENT ACTIONS
     // =========================================================================
     get unassignedDevices() {
-      return this.devices.filter(d => !d.profile_id);
+      return (this.devices || []).filter(d => !d.profile_id);
     },
 
     openCreateProfileModal() {
@@ -1207,8 +1207,12 @@ get filteredDevices() {
         }
 
         const title = this.t('js.create_profile.profile_created');
-        const msg = this.t('js.create_profile.profile_created_successfully_on', { name: this.newProfileForm.name });
-        this.showToast(title, msg, "success");
+        if (data.status === 'warning') {
+          this.showToast(title, data.message, "warning");
+        } else {
+          const msg = this.t('js.create_profile.profile_created_successfully_on', { name: this.newProfileForm.name });
+          this.showToast(title, msg, "success");
+        }
         this.showCreateProfileModal = false;
         await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
       } catch (err) {
@@ -1504,8 +1508,8 @@ get filteredDevices() {
 
     get assignPickerCandidates() {
       const q = (this.assignPickerSearch || '').trim().toLowerCase();
-      return (this.devices || []).filter(d => {
-        if (String(d.profile_id || '') === this.assignPickerProfileId) return false;
+      // Only devices without a profile: to move one, remove it from its current profile first.
+      return this.unassignedDevices.filter(d => {
         if (!q) return true;
         return [d.nickname, d.name, d.hostname, d.ip, d.mac].some(v => String(v || '').toLowerCase().includes(q));
       });

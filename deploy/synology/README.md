@@ -1,5 +1,7 @@
 # Synology NAS (Container Manager)
 
+> **Beta:** not yet confirmed on every DSM setup. Please report how it went on [issue #121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121).
+
 A ready-to-paste `docker-compose.yml` for Synology DSM 7.2+ **Container Manager**.
 It pulls the published image from Docker Hub, so you don't need to clone the repo or build
 anything on the NAS.
@@ -16,7 +18,7 @@ anything on the NAS.
 3. Set `TZ` to your timezone (e.g. `Europe/Rome`, `America/New_York`). Change `/volume1` if
    your `docker` shared folder is on another volume.
 4. Skip the Web Station portal step and click **Done**.
-5. Open `http://<NAS-IP>:8085` and complete the setup wizard.
+5. Open `http://<NAS-IP>:8085` and complete the setup wizard. If `8085` is already used on the NAS, change the left side of the port mapping in the compose file (for example `"8090:8000"`) and open `http://<NAS-IP>:8090` instead.
 
 The SQLite database and eero session are stored in `/volume1/docker/eero-dashboard/data`.
 Include that folder in Hyper Backup.
@@ -29,7 +31,7 @@ There are three ways to update. All of them keep your data folder.
 | --- | --- | --- |
 | [Update now](#update-now) | One click in Container Manager | You saw the update badge in the dashboard |
 | [Automatic updates](#automatic-updates) | Set up once in Task Scheduler | You want the NAS to stay current on its own (recommended) |
-| [In-app button](#the-in-app-update-button) | Not supported on Synology yet | See the note in that section |
+| [In-app button](#the-in-app-update-button) | Set up Watchtower once | You want to update from the dashboard itself |
 
 Take a Hyper Backup of `docker/eero-dashboard/data` before moving to a new minor version
 (for example 1.7 to 1.8). The new version may upgrade the database when it starts.
@@ -129,7 +131,8 @@ in-app button on Synology:
 - **Recommended (isolated Watchtower HTTP API sidecar):** uncomment the optional `watchtower`
   service and `com.centurylinklabs.watchtower.scope=eero-dashboard` label in
   [`docker-compose.yml`](docker-compose.yml), set a strong `WATCHTOWER_HTTP_API_TOKEN`, and set
-  `WATCHTOWER_URL=http://watchtower:8080` on `eero-dashboard`. This keeps `/var/run/docker.sock`
+  `WATCHTOWER_URL=http://watchtower:8080` and `WATCHTOWER_TOKEN` (the same token) on
+  `eero-dashboard`. The example uses the maintained fork `nickfedor/watchtower`. This keeps `/var/run/docker.sock`
   out of the dashboard container itself.
 - **Without a sidecar:** the button shows the update command instead. Use
   **Project → Action → Build** or the Task Scheduler job above.

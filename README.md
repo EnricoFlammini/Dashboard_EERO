@@ -54,10 +54,12 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 
 ## 🌟 Key Features
 
-* **🗄️ NAS, Proxmox VE, Native Linux, Guest Timer, Timed Pauses & Quiet Hours (v1.8.2 Build 2 - Issues #119, #120, #121, #122):**
-  - **Multi-Platform Deployment Ecosystem (#119–#122):** Ready-to-use `community-scripts/ProxmoxVE` LXC scripts (`deploy/proxmox/`), official Unraid Community Applications XML template (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` with optional isolated Watchtower HTTP API sidecar (`deploy/synology/`), and native Linux `systemd` installer + `.deb`/`.rpm` packaging (`deploy/linux/`).
-  - **Guest Wi-Fi Timer & Timed Pauses (SQLite-Persisted):** Server-side auto-off timer for Guest Wi-Fi (`1h`, `2h`, `4h`, `8h`, `Until 10:00`) via `POST /api/network/guest/timer`, and timed pause with countdown (`30m`, `1h`, `2h`, `Until 07:00`) for individual devices (`POST /api/devices/{id}/pause`) and profiles (`POST /api/profiles/{id}/pause`), executed by the background poller even with the browser closed.
+* **🗄️ NAS, Proxmox VE, Native Linux, Guest Timer, Timed Pauses & Quiet Hours (v1.8.2 - Issues #119, #120, #121, #122, #182, #198, #203):**
+  - **Multi-Platform Deployment Ecosystem (#119–#122):** Ready-to-use `community-scripts/ProxmoxVE` LXC scripts (`deploy/proxmox/`), Unraid template (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` with optional isolated Watchtower HTTP API sidecar (`deploy/synology/`), and native Linux `systemd` installer + `.deb`/`.rpm` packaging (`deploy/linux/`).
+  - **Guest Wi-Fi Timer & Timed Pauses (SQLite-Persisted):** Server-side auto-off timer for Guest Wi-Fi (`1h`, `2h`, `4h`, `8h`, `Until 10:00`) via `POST /api/network/guest/timer`, and timed pause with countdown (`30m`, `1h`, `2h`, `Until 07:00`, or custom up to 7 days) for individual devices (`POST /api/devices/{id}/pause`) and profiles (`POST /api/profiles/{id}/pause`), executed by the background poller even with the browser closed.
   - **Quiet Hours, eeroOS Update Alert Hold & 30-Day Notification Bell:** Configurable overnight quiet hours (with optional WAN-down bypass), automatic hold of `node_offline`/`cloud_unreachable`/`wan_down`/`mesh_warning` alerts during eeroOS firmware updates (`delivery_status`: `sent` | `held_quiet_hours` | `suppressed_update`), 30-day minimum retention on `alert_history`, `DELETE /api/automations/alerts`, `GET /api/automations/timers`, and a header notification bell dropdown across all 9 languages.
+  - **Pauses & Profiles Confirmed by eero:** Pausing a device, creating a profile and assigning devices are now written to the eero cloud and checked against its answer; if eero does not confirm, the dashboard says so instead of showing a change that never happened.
+  - **Also New:** Local sign-in that renews while in use (#198), collapsible port forward and DHCP reservation lists (#203), gateway ports that show every node behind a switch (#182), installer port choice, and 1-click updates fixed for Watchtower (`WATCHTOWER_TOKEN`, #121 - @todddube).
 * **🖥️ Multi-Platform Core, `/kiosk` Mode, LED Brightness, `/profiles`, Guides & Amazon Device Icons (v1.8.1 - Issues #116, #118, #135, #152):**
   - **Core Multi-Platform Foundations (#118):** Centralized `app/paths.py` supporting PyInstaller frozen bundles (`sys._MEIPASS`) and OS-standard `DATA_DIR` defaults, plus runtime detection (`docker`, `kubernetes`, `synology`, `unraid`, `ha_addon`, `systemd`, `desktop`, `pypi`, `local`) on the Updates page.
   - **Compact `/kiosk` View & `WIDGET_TOKEN` (#116):** Lightweight `/kiosk` and `/widget` views (no sidebar, `?compact=1`, `?refresh=`, `?theme=`, `?lang=`, `?token=`) and optional read-only `WIDGET_TOKEN` scoped strictly to `/api/widget/summary` and `/metrics` when `REQUIRE_LOCAL_AUTH=true`.
@@ -89,6 +91,7 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 * **🛡️ Pi-hole v6 Read-Only Check, Custom Record Preservation, Custom/Split DNS & IPv4-First Resolver (v1.7.0 - Issues #98, #99, #132, #134):** Proactive Pi-hole v6 write-permission verification (`app_sudo` check for App Passwords), strict allowlist pruning preserving all manually created local DNS records and CNAMEs, single active IPv4 owner (`ip_owner`), IPv4-first (`AF_INET`) DNS cache ordering, native **Custom & Split DNS** resolver (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`), and preserved credentials unless a server URL changes.
 * **🏠 Home Assistant MQTT, Live Telemetry Interval & Multi-Notifier Controls (v1.7.0 - Issues #90, #100, #101, #103, #104, #128):** Standardized `Mbit/s` WAN discovery unit, optional high-frequency **Live WAN Telemetry Interval** (`MQTT_LIVE_INTERVAL` / `live_interval`), `last_seen_connected` tracker attribute, 1000-device tracker cap, instant MQTT discovery republish on rename, automatic cleanup of forgotten/removed devices ("gone-away") via retained empty discovery payloads, and complete UI panels for Telegram, Webhook, Discord, Pushover, and native Ntfy.
 * **🔒 Global `REQUIRE_LOCAL_AUTH` Enforcement & Security Hardening (v1.7.0 - GHSA-r5vj-jfjp-m88q):** Global `enforce_local_auth` middleware across all `/api/*` and `/metrics` routes when `REQUIRE_LOCAL_AUTH=true`, complete RBAC permission coverage across all endpoints, masked notification secrets (`••••••••`) on `GET /api/automations/notifications`, protocol-relative `//host` link blocking in Markdown, and trusted-proxy validation for `X-Forwarded-For`.
+* **🚀 Multi-Gigabit (> 2 Gbps) WAN Speed Test Persistence & Explicit `is_demo` Provenance (v1.7.0 - Issue #154):** Removed the hardcoded 2,000 Mbps ceiling and broad ISP string filters from `speedtest_service.py`, `poller.py`, and `db.py` (`purge_all_mock_data()`, history, stats, ISP SLA analytics, and CSV/JSON exports), introducing an explicit `is_demo` provenance column on `speedtests` with idempotent migration.
 * **🤖 AI Diagnostics, IPv6 Firewall, Placement Test, Guardian VPN & 9 Languages (v1.7.0 - Issues #86, #90, #102):** Streaming eero AI Diagnostic Assistant, Band Steering pre-check, IPv6 Firewall management, RF Placement Test, Guardian VPN toggle, serial node registration, 3-state theme selector (**Light / Dark / System** with native `<meta name="color-scheme" content="light dark">` + `colorScheme` sync), global `Ctrl+K` search, and 100% parity across 9 European languages (`en`, `it`, `fr`, `es`, `de`, `nl`, `pt`, `pl`, `el`).
 * **📶 Signal Quality Live Fallback, Initial Discovery Guard & Alpine Select Binding (v1.7.0 - Issues #110, #112, #113):** Robust dBm parser (`_parse_rssi_dbm` / `parse_rssi_int`) for string/float/nested RSSI values (`"-78 dBm"`), live wireless cache fallback in `/api/metrics/signal/overview` and `/api/metrics/signal/history`, `asyncio.Lock()` + Demo Mode isolation in the poller so the first authenticated login never triggers false *"New Device"* alert storms, and explicit `:selected` binding on dynamic `x-for` `<select>` options (Daily Digest schedule hour & Signal Historian device selector).
 * **🚀 Condensed Changelog & Interactive Update Decision Prompt (v1.6.2):**
@@ -155,12 +158,12 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 * **📐 Collapsible Left Sidebar Navigation & Relocated Controls (v1.4.0):** Fluent-style vertical navigation sidebar replacing top horizontal tabs with smooth expanding (`256px` / `w-64`) and collapsing (`68px` / `w-[68px]`) animations, perfect 44x44px icon centering in collapsed mode, top-right device badge placement, `localStorage` state persistence, dedicated footer toggle buttons (`<<` / `>>`) plus header hamburger button, relocated quick controls (**Gaming Focus Mode** & **Demo Mode**), and a vibrant emerald green high-visibility indicator when Demo Mode is active.
 * **❤️ Interactive Network Health Score Breakdown & Diagnostics (v1.4.0 - Issue #15):** Clickable radial health badge opening a comprehensive diagnostics modal based on 4 health pillars (**Mesh Topology & Nodes, WAN Gateway & Internet, Client Wi-Fi Signal Quality, Channel Distribution & Density**), tracking active point deductions/penalties with affected devices/nodes and actionable recommendations.
 * **🛡️ Multi-Engine DNS Synchronizer Suite (v1.4.0):** Unified synchronizer supporting simultaneous heterogeneous instances (e.g. 2 AdGuard Home + 1 Pi-hole / Technitium) with per-instance testing and 1-click global sync.
-* **🔄 1-Click Docker In-App Auto-Update & Version Checker (v1.4.0):** Continuous background and manual version checking against Docker Hub and GitHub Releases, animated update alert badge in the header, and 1-click in-app container recreation via Docker socket (`/var/run/docker.sock`), Watchtower webhooks, or assisted terminal commands.
+* **🔄 1-Click Docker In-App Auto-Update & Version Checker (v1.4.0):** Continuous background and manual version checking against Docker Hub and GitHub Releases, animated update alert badge in the header, and 1-click in-app container update via Watchtower (`WATCHTOWER_URL` and `WATCHTOWER_TOKEN`), or assisted terminal commands.
 * **📶 Wi-Fi Signal Quality & Mesh Coverage Analytics (v1.4.0):** Continuous SQLite recording (`device_signal_history`) of client RSSI levels (dBm), frequencies and PHY rates, household average signal score, interactive Chart.js time-series analysis (24h/7d), and a Weak Signal Watchlist with mesh repositioning suggestions.
 * **🖥️ Certified Hardware Telemetry & Interactive Sorting:** Full client table with explicit frequency band badges (**2.4 GHz, 5 GHz, 6 GHz, Wired Ethernet**), wireless channels (`CH 11`, `CH 36`, etc.), eero Cloud User Profiles integration (`👤 [Profile Name]`), connected mesh node, RSSI signal strength (dBm), negotiated physical PHY rate, **Static IP vs Dynamic DHCP indicators**, **interactive column sorting (Name, IPv4, Node, Band, Signal, Status)**, and a **locked sticky header bar**.
 * **🛡️ Native In-App Multi-Instance AdGuard Home Sync:** Dedicated visual configuration panel to seamlessly sync eero device nicknames, MAC addresses, official tags (`device_laptop`, `device_phone`, `device_pc`, `device_tv`, etc.), and static/dynamic IP leases directly to **one or multiple AdGuard Home DNS servers** (e.g. Primary and Secondary DNS) with automatic background synchronization.
 * **⚙️ DHCP Reservations & Port Forwarding:** Dedicated device modals with custom nicknames (synced to eero cloud), categories, local documentation notes, favorite flags (⭐), **DHCP static IP reservations with reassignment support**, and integrated **Port Forwarding rule management** (WAN port -> LAN port, TCP/UDP).
-* **🌍 Real-Time Multi-Language (i18n):** Native bilingual interface (**English 🇬🇧 default / Italian 🇮🇹**) with instant live switcher and permanent preference persistence.
+* **🌍 Real-Time Multi-Language (i18n):** Interface in 9 languages (**English default, Italian, French, Spanish, German, Dutch, Portuguese, Polish, Greek**) with instant live switcher and permanent preference persistence.
 * **⚡ Speed Test & Performance Analytics:** Manual and scheduled automated speed tests (e.g. every 12 hours) with historical charts (Download, Upload, Ping/Latency) and aggregate statistics.
 * **📱 Dynamic Dual-Theme Guest Wi-Fi QR Code:** Scannable Wi-Fi QR Code generator (`WIFI:S:...;T:WPA;P:...;;`) with pure white background for Light Mode and dark slate for Dark Mode, instant theme synchronization, one-click enable/disable, and secure password generation.
 * **🎮 One-Click Gaming Focus Mode:** Low-latency automation that temporarily pauses non-essential streaming/IoT devices to eliminate jitter during competitive gaming or video calls.
@@ -174,7 +177,7 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 ## 🛠️ Tech Stack
 
 * **Backend:** Python 3.12 (`python:3.12-alpine` Multi-Stage Build & Non-Root User), FastAPI >= 0.115, Uvicorn >= 0.32, Pydantic v2, `asyncio`.
-* **HTTP Client:** `httpx` (async client for eero REST API 2.2).
+* **HTTP Client:** `httpx` (async client for the eero REST API 2.2 and 2.3).
 * **Storage:** Async SQLite with `aiosqlite` (WAL mode).
 * **Frontend:** Semantic HTML5, Vanilla CSS / Tailwind CSS, Alpine.js (v3.14+), Chart.js (v4.4+).
 * **Containerization:** Docker & Docker Compose (Multi-Arch `linux/amd64` & `linux/arm64`).
@@ -183,7 +186,7 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 
 ## 🚀 Quick Start
 
-> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid CA**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) and **Windows** (`.exe`) & **macOS** (`.dmg`) Desktop apps (`v1.8.4`) are scheduled on the [Roadmap](ROADMAP.md).
+> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Proxmox, Unraid and Synology are in **beta**: reports are welcome on issues [#119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119), [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) and **Windows** (`.exe`) & **macOS** (`.dmg`) Desktop apps (`v1.8.4`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
 
 ### Option A: 1-Line `docker run` (Recommended)
 
@@ -213,17 +216,17 @@ docker compose up -d
 Access the dashboard in your browser:
 👉 **`http://localhost:8085`** (or your server's IP, e.g. `http://192.168.1.100:8085`).
 
-### Option C: Synology NAS (Container Manager DSM 7.2+)
+### Option C: Synology NAS (Container Manager DSM 7.2+, Beta)
 
 A ready-to-paste Compose template and setup guide tailored for Synology DSM 7.2+ Container Manager (no git clone required, Hyper Backup friendly, `EERO_RUNTIME=synology`, optional isolated Watchtower HTTP API sidecar):  
 👉 Follow the [Synology Deployment Guide](deploy/synology/README.md) and use [`deploy/synology/docker-compose.yml`](deploy/synology/docker-compose.yml).
 
-### Option D: Unraid Community Applications
+### Option D: Unraid (Beta)
 
-Official Unraid CA template (`<Container version="2">`) pre-configured with WebUI port `8085`, persistent `/mnt/user/appdata/eero-dashboard` path, and `EERO_RUNTIME=unraid`:  
+Unraid template pre-configured with WebUI port `8085`, persistent `/mnt/user/appdata/eero-dashboard` path, and `EERO_RUNTIME=unraid`. Install it by hand until it is listed in Community Applications:  
 👉 See [`unraid/README.md`](unraid/README.md) and [`unraid/eero-dashboard.xml`](unraid/eero-dashboard.xml).
 
-### Option E: Proxmox VE LXC (Community Scripts Layout)
+### Option E: Proxmox VE LXC (Beta)
 
 Run inside a lightweight unprivileged Debian 12 LXC container without Docker (~60–90 MB RAM):  
 👉 Follow [`deploy/proxmox/README.md`](deploy/proxmox/README.md) (`ct/eero-dashboard.sh` and `install/eero-dashboard-install.sh`).
@@ -262,11 +265,11 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 | `HOST_PORT` | `8085` | Port exposed on the host machine (the container listens on 8000 internally) |
 | `TZ` | `Europe/Rome` | Timezone for timestamps and daily digests (default in the provided compose files; the bare image defaults to `UTC`) |
 | `DATA_DIR` | `/app/data` | Path to persistent storage volume (SQLite DB & session) |
-| `POLL_INTERVAL` | `30` | Seconds between samples from the eero APIs |
+| `POLL_INTERVAL` | `30` | Seconds between samples from the eero APIs (default in the provided compose files and installers; `10` if the variable is not set) |
 | `HISTORY_RETENTION_DAYS` | `30` | Days of history kept before automatic cleanup |
 | `SPEEDTEST_INTERVAL_HOURS` | `12` | Interval of the automatic Speed Test (hours, `0` to disable) |
 | `DEMO_MODE` | `false` | Enable/Disable simulated demo environment on startup |
-| `API_DOCS` | `false` | Serve the interactive API docs at `/docs`, `/redoc` and `/openapi.json` (the API has no authentication, so keep it off unless you need it) |
+| `API_DOCS` | `false` | Serve the interactive API docs at `/docs`, `/redoc` and `/openapi.json` (keep it off unless you need it: without `REQUIRE_LOCAL_AUTH=true` anyone on your network can call the API) |
 | `ADMIN_USER` | `admin` | Initial administrator username for headless Docker setup |
 | `ADMIN_PASSWORD` | *(empty)* | Initial administrator password for headless setup (if empty, web setup wizard prompts on first run) |
 | `REQUIRE_LOCAL_AUTH` | `false` | Require local authentication for API endpoints |
@@ -287,6 +290,10 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 | `CORS_ORIGINS` | *(empty)* | Comma-separated list of extra browser origins allowed to call the API (e.g. `http://homeassistant.local:8123`). Leave empty unless another web app must call the dashboard API from the browser. Write requests (POST/PUT/PATCH/DELETE) from any other web origin are rejected with 403; clients without an `Origin` header (curl, Home Assistant REST, scripts) are not affected. If a reverse proxy rewrites the `Host` header without setting `X-Forwarded-Host`, add the public dashboard URL here. `*` restores the old allow-all behaviour (not recommended). |
 | `FRAME_ANCESTORS` | *(empty)* | Comma-separated origins allowed to embed the dashboard in an iframe, e.g. Homarr, Dashy or Glance (`https://homarr.home.lan,http://192.168.1.10:7575`). Sent as CSP `frame-ancestors` in place of `X-Frame-Options: SAMEORIGIN`. Empty keeps embedding limited to the dashboard itself. Logging in inside the frame requires the embedding page to be on the same site (same domain, or the same IP on another port), because the session cookie is `SameSite=Lax`. `*` allows any site to frame the dashboard (not recommended). |
 | `WIDGET_TOKEN` | *(empty)* | Optional read-only token allowing `/kiosk`, `/api/widget/summary`, and `/metrics` (`/api/metrics/prometheus`, `/api/metrics/export`) when `REQUIRE_LOCAL_AUTH=true` (via `Authorization: Bearer`, `X-Widget-Token`, or `?token=`). |
+| `WATCHTOWER_URL` | *(empty)* | Address of the Watchtower HTTP API (e.g. `http://watchtower:8080`): enables the 1-click update button |
+| `WATCHTOWER_TOKEN` | *(empty)* | Watchtower token, same value as `WATCHTOWER_HTTP_API_TOKEN` |
+| `DASHBOARD_LANG` | `en` | Default language for the interface, API messages and alerts |
+| `EERO_USER_TOKEN` | *(empty)* | Fixed eero session token: if set, the code login is never requested |
 
 ---
 
@@ -302,7 +309,7 @@ The full set of events and their JSON payloads is listed below.
 
 All stateful data is isolated in the `./data` volume:
 * **`metrics.db`**: SQLite database containing device metadata, speed tests, and alerts.
-* **`session.json`**: Official eero cloud 2FA session token. Written with `0600` permissions (owner only). On Linux the container runs as root, so reading it from the host (e.g. to copy `user_token` into `EERO_USER_TOKEN`, or to back it up) needs `sudo cat ./data/session.json` or `docker exec eero_custom_dashboard cat /app/data/session.json`.
+* **`session.json`**: Official eero cloud 2FA session token. Written with `0600` permissions (owner only). On Linux the container runs as its own user (UID 10001), so reading it from the host (e.g. to copy `user_token` into `EERO_USER_TOKEN`, or to back it up) needs `sudo cat ./data/session.json` or `docker exec eero_custom_dashboard cat /app/data/session.json`.
 
 ```bash
 # Backup command
@@ -563,10 +570,12 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 
 ## 🌟 Caratteristiche Principali
 
-* **🗄️ Ecosistema NAS, Proxmox VE, Linux Nativo, Timer Ospiti, Pause Temporizzate & Quiet Hours (v1.8.2 Build 2 - Issues #119, #120, #121, #122):**
-  - **Packaging Multi-Piattaforma (#119–#122):** Script `community-scripts/ProxmoxVE` LXC (`deploy/proxmox/`), template XML ufficiale Unraid Community Applications (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` con esempio opzionale sidecar Watchtower HTTP API (`deploy/synology/`), installer nativo Linux `systemd` e script di build `.deb`/`.rpm` (`deploy/linux/`).
-  - **Timer Rete Ospiti & Pause Temporizzate (SQLite):** Spegnimento automatico persistito per la rete ospiti (`1h`, `2h`, `4h`, `8h`, `Fino alle 10:00`) tramite `POST /api/network/guest/timer` e pause con countdown (`30m`, `1h`, `2h`, `Fino alle 07:00`) su singoli dispositivi (`POST /api/devices/{id}/pause`) e profili (`POST /api/profiles/{id}/pause`), gestite dal `background_poller` anche a browser chiuso.
+* **🗄️ Ecosistema NAS, Proxmox VE, Linux Nativo, Timer Ospiti, Pause Temporizzate & Quiet Hours (v1.8.2 - Issues #119, #120, #121, #122, #182, #198, #203):**
+  - **Packaging Multi-Piattaforma (#119–#122):** Script `community-scripts/ProxmoxVE` LXC (`deploy/proxmox/`), template Unraid (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` con esempio opzionale sidecar Watchtower HTTP API (`deploy/synology/`), installer nativo Linux `systemd` e script di build `.deb`/`.rpm` (`deploy/linux/`).
+  - **Timer Rete Ospiti & Pause Temporizzate (SQLite):** Spegnimento automatico persistito per la rete ospiti (`1h`, `2h`, `4h`, `8h`, `Fino alle 10:00`) tramite `POST /api/network/guest/timer` e pause con countdown (`30m`, `1h`, `2h`, `Fino alle 07:00` o durata personalizzata fino a 7 giorni) su singoli dispositivi (`POST /api/devices/{id}/pause`) e profili (`POST /api/profiles/{id}/pause`), gestite dal `background_poller` anche a browser chiuso.
   - **Quiet Hours, Protezione Update eeroOS & Campanella Notifiche (30 Giorni):** Fascia silenziosa notturna configurabile (con bypass opzionale per cadute WAN/cloud), sospensione automatica degli alert `node_offline`/`cloud_unreachable`/`wan_down`/`mesh_warning` durante gli aggiornamenti firmware eeroOS (`delivery_status`: `sent` | `held_quiet_hours` | `suppressed_update`), retention minima 30 giorni su `alert_history`, endpoint `DELETE /api/automations/alerts` e `GET /api/automations/timers`, e dropdown campanella nell'header in tutte e 9 le lingue.
+  - **Pause e Profili Confermati da eero:** La pausa di un dispositivo, la creazione di un profilo e l'assegnazione dei dispositivi vengono scritte sul cloud eero e verificate con la sua risposta; se eero non conferma, la dashboard lo segnala invece di mostrare una modifica mai avvenuta.
+  - **Altre Novità:** Accesso locale che si rinnova durante l'uso (#198), liste di port forwarding e prenotazioni DHCP richiudibili (#203), porte del gateway che mostrano tutti i nodi dietro uno switch (#182), scelta della porta negli installer e aggiornamento a 1 clic corretto per Watchtower (`WATCHTOWER_TOKEN`, #121 - @todddube).
 * **🖥️ Fondamenta Multi-Piattaforma, Vista `/kiosk`, Luminosità LED, `/profiles`, Guide & Icone Amazon (v1.8.1 - Issues #116, #118, #135, #152):**
   - **Core Multi-Piattaforma (#118):** Modulo `app/paths.py` con supporto bundle PyInstaller (`sys._MEIPASS`) e fallback `DATA_DIR` standard per OS, più rilevamento runtime (`docker`, `kubernetes`, `synology`, `unraid`, `ha_addon`, `systemd`, `desktop`, `pypi`, `local`) nella pagina Aggiornamenti.
   - **Vista Compatta `/kiosk` & `WIDGET_TOKEN` (#116):** Nuove viste leggere `/kiosk` e `/widget` (senza sidebar, `?compact=1`, `?refresh=`, `?theme=`, `?lang=`, `?token=`) e token opzionale read-only `WIDGET_TOKEN` limitato a `/api/widget/summary` e `/metrics` quando `REQUIRE_LOCAL_AUTH=true`.
@@ -599,6 +608,7 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 * **🏠 Home Assistant MQTT, Telemetria Live Rapida & Pannelli Notifiche Completi (v1.7.0 - Issues #90, #100, #101, #103, #104, #128):** Unità WAN standardizzata a `Mbit/s`, intervallo opzionale ad alta frequenza per i sensori WAN live (`MQTT_LIVE_INTERVAL` / `live_interval`), attributo `last_seen_connected` sui device tracker, limite alzato a 1000 apparati, ri-pubblicazione discovery istantanea alla rinomina, rimozione automatica ("gone-away") delle entità dimenticate con payload di discovery vuoto retained e controlli UI completi per Telegram, Webhook, Discord, Pushover e Ntfy nativo.
 * **🔒 Enforcement Globale `REQUIRE_LOCAL_AUTH` & Security Hardening (v1.7.0 - GHSA-r5vj-jfjp-m88q):** Middleware globale `enforce_local_auth` su tutte le rotte `/api/*` e `/metrics` quando `REQUIRE_LOCAL_AUTH=true`, copertura RBAC completa su tutti gli endpoint, mascheramento segreti (`••••••••`) in `GET /api/automations/notifications`, blocco link `//host` nel parser Markdown e validazione proxy fidati per `X-Forwarded-For`.
 * **🤖 Assistente AI, Firewall IPv6, Placement Test, Guardian VPN & 9 Lingue Europee (v1.7.0 - Issues #86, #90, #102):** Assistente AI diagnostico in streaming SSE, verifica stato `band_steering`, regole Firewall IPv6, Placement Test RF, toggle Guardian VPN, registrazione nodo via seriale, selettore tema a 3 stati (**Chiaro / Scuro / Sistema** con sincronizzazione nativa `<meta name="color-scheme" content="light dark">` + `colorScheme`), scorciatoia `Ctrl+K` e parità al 100% su 9 lingue europee (`en`, `it`, `fr`, `es`, `de`, `nl`, `pt`, `pl`, `el`).
+* **🚀 Persistenza Speed Test Multi-Gigabit (> 2 Gbps) & Provenienza Esplicita `is_demo` (v1.7.0 - Issue #154):** Rimossa la soglia hardcoded dei 2.000 Mbps e i filtri generici per ISP da `speedtest_service.py`, `poller.py` e `db.py` (`purge_all_mock_data()`, storico, statistiche, analisi SLA ISP ed export CSV/JSON), introducendo la colonna esplicita `is_demo` su `speedtests` con migrazione automatica dello schema.
 * **📶 Signal Quality Live Fallback, Protezione Discovery Iniziale & Binding Selettori UI (v1.7.0 - Issues #110, #112, #113):** Parser dBm resiliente (`_parse_rssi_dbm` / `parse_rssi_int`) per stringhe con unità (`"-78 dBm"`), dizionari annidati e float, unione dei client wireless live in `/api/metrics/signal/overview` e `/api/metrics/signal/history`, `asyncio.Lock()` e isolamento dei cicli Demo Mode nel poller per azzerare i falsi alert *"Nuovo Dispositivo"* al primo login e binding `:selected` esplicito sui `<select>` dinamici Alpine.js (orario Daily Digest e dispositivo Signal Historian).
 * **🚀 Changelog Ridotto Dinamico & Banner di Proposta Aggiornamento (v1.6.2):**
   - **Estrazione Punti Salienti Intelligente:** Sintesi automatica delle note di rilascio locali (`changelog.md`) o remote (Docker Hub / GitHub Releases) in 4–8 punti salienti immediati tramite `extract_condensed_changelog` ed endpoint REST dedicato `GET /api/system/update/changelog`.
@@ -664,12 +674,12 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 * **📐 Navigazione a Barra Laterale Collassabile & Controlli Rapidi (v1.4.0):** Menu di navigazione verticale a sinistra in stile Windows 11 Fluent con modalità espansa (`256px`) e collassata (`68px`), animazioni fluide con margine principale dinamico, perfetta centratura geometrica 44x44px delle icone in modalità compatta con micro-badge d'angolo, salvataggio dello stato in `localStorage`, pulsanti dedicati di espansione/collasso (`<<` / `>>` e hamburger nell'header), controlli rapidi **Gaming Focus Mode** e **Demo Mode** integrati nella barra e indicatore grafico verde smeraldo brillante ad alta visibilità a simulazione attiva.
 * **❤️ Diagnostica Avanzata & Breakdown Health Score a 4 Pilastri (v1.4.0 - Issue #15):** Badge circolare dell'Health Score interattivo e cliccabile con finestra modale esplicativa basata su 4 pilastri (**Topologia Mesh, Gateway WAN, Qualità Segnale Client RSSI, Bilanciamento Canali**), analisi puntuale delle penalità attive (nodi offline, client degradati, latenza) e raccomandazioni intelligenti per massimizzare la stabilità di rete.
 * **🛡️ Multi-Engine DNS Synchronizer Suite (v1.4.0):** Sincronizzazione automatica e simultanea verso molteplici server DNS eterogenei (es. 2 AdGuard Home + 1 Pi-hole / Technitium) con test individuali e sync globale.
-* **🔄 Auto-Update Docker in-App a 1-Clic & Controllo Versioni (v1.4.0):** Verifica automatica e manuale di nuove release su Docker Hub e GitHub, badge di notifica animato nell'header e aggiornamento istantaneo del container in 1 clic tramite Docker socket (`/var/run/docker.sock`), webhook Watchtower o comando assistito per terminale.
+* **🔄 Auto-Update Docker in-App a 1-Clic & Controllo Versioni (v1.4.0):** Verifica automatica e manuale di nuove release su Docker Hub e GitHub, badge di notifica animato nell'header e aggiornamento del container in 1 clic tramite Watchtower (`WATCHTOWER_URL` e `WATCHTOWER_TOKEN`) o comando assistito per terminale.
 * **📶 Qualità Segnale Wi-Fi & Copertura Mesh (v1.4.0):** Storicizzazione continua su database SQLite (`device_signal_history`) dei valori RSSI (dBm), bande e bitrate dei dispositivi wireless, KPI del segnale medio di casa, grafico temporale Chart.js interattivo (24h/7g) e Weak Signal Watchlist con suggerimenti di posizionamento nodi mesh.
 * **🖥️ Telemetria Hardware & Ordinamento Interattivo:** Tabella completa con badge cromatici per frequenza (**2.4 GHz, 5 GHz, 6 GHz, Cablato Ethernet**), canali Wi-Fi (`CH 11`, `CH 36`, ecc.), integrazione profilo utente eero (`👤 [Nome Profilo]`), nodo di attestazione, potenza segnale RSSI (dBm), velocità di link PHY, **indicatori visivi IP Statico vs DHCP**, **ordinamento interattivo per colonna (Nome, IPv4, Profilo, Nodo, Banda, Segnale, Stato)** e **barra dei titoli bloccata (Sticky Header)**.
 * **🛡️ Sincronizzazione Nativa AdGuard Home Multi-Istanza:** Pannello di configurazione visuale dedicato per sincronizzare in automatico e in modo continuo i nomi dei dispositivi, MAC, tag ufficiali AdGuard (`device_laptop`, `device_phone`, `device_pc`, ecc.) e IP verso **uno o molteplici server DNS AdGuard Home** (es. DNS Primario e Secondario) con supporto alla sincronizzazione silenziosa in background.
 * **⚙️ Prenotazioni DHCP & Port Forwarding:** Scheda dettaglio dispositivo con sincronizzazione nomi sul cloud eero, categorie, note locali, preferiti (⭐), **prenotazione IP statico con rilevamento intelligente dei conflitti** e **gestione regole di apertura porte (Port Forwarding)**.
-* **🌍 Supporto Multilingua (i18n):** Interfaccia bilingue (**Inglese 🇬🇧 default / Italiano 🇮🇹**) con selettore istantaneo nella barra superiore e salvataggio permanente delle preferenze.
+* **🌍 Supporto Multilingua (i18n):** Interfaccia in 9 lingue (**inglese predefinito, italiano, francese, spagnolo, tedesco, olandese, portoghese, polacco, greco**) con selettore istantaneo nella barra superiore e salvataggio permanente delle preferenze.
 * **⚡ Speed Test & Diagnostica Prestazioni:** Esecuzione test manuali e schedulati (es. ogni 12h) con storico completo di Download, Upload, Ping (Latenza) e calcolo delle medie e dei picchi massimi.
 * **📱 Smart Guest Wi-Fi con QR Code Dual-Theme:** Generatore automatico di QR Code standard Wi-Fi (`WIFI:S:...;T:WPA;P:...;;`) con sfondo bianco puro ottimizzato per la modalità chiara (Light Mode) e ardesia per la modalità scura (Dark Mode), sincronizzazione istantanea al cambio tema, attivazione/disattivazione con un clic e generazione sicura di password.
 * **🎮 Gaming & Focus Mode (One-Click Low Latency):** Pulsante a un clic che mette automaticamente in pausa il traffico di background di apparati secondari e IoT preconfigurati per azzerare il jitter e la latenza durante sessioni di gaming o videoconferenze.
@@ -683,7 +693,7 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 ## 🛠️ Stack Tecnologico
 
 * **Backend:** Python 3.12 (`python:3.12-alpine` Multi-Stage Build con Utente Non-Root), FastAPI >= 0.115, Uvicorn >= 0.32, Pydantic v2, `asyncio`.
-* **Client HTTP:** `httpx` (client asincrono per REST API eero 2.2).
+* **Client HTTP:** `httpx` (client asincrono per le REST API eero 2.2 e 2.3).
 * **Database & Storico:** SQLite asincrono con `aiosqlite` (WAL mode).
 * **Frontend:** HTML5 semantico, Vanilla CSS / Tailwind CSS, Alpine.js (v3.14+), Chart.js (v4.4+).
 * **Containerizzazione:** Docker e Docker Compose (Multi-Arch `linux/amd64` e `linux/arm64`).
@@ -692,7 +702,7 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 
 ## 🚀 Avvio Rapido
 
-> **📦 Oltre Docker (v1.8.x):** I pacchetti e template per **Linux nativo** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid CA** e **Synology DSM 7.2+** sono inclusi nella **`v1.8.2`** (Opzioni C–F qui sotto). L'**Add-on Home Assistant & PyPI (`pipx`)** (`v1.8.3`) e le app Desktop **Windows** (`.exe`) e **macOS** (`.dmg`) (`v1.8.4`) restano pianificati nella [Roadmap](ROADMAP.md).
+> **📦 Oltre Docker (v1.8.x):** I pacchetti e template per **Linux nativo** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid** e **Synology DSM 7.2+** sono inclusi nella **`v1.8.2`** (Opzioni C–F qui sotto). Proxmox, Unraid e Synology sono in **beta**: segnalazioni benvenute nelle issue [#119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119), [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) e [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). L'**Add-on Home Assistant & PyPI (`pipx`)** (`v1.8.3`) e le app Desktop **Windows** (`.exe`) e **macOS** (`.dmg`) (`v1.8.4`) sono pianificati nelle [milestone](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
 
 ### Opzione A: Comando Diretto `docker run` (Consigliato)
 
@@ -722,17 +732,17 @@ docker compose up -d
 Accedi alla dashboard dal browser:
 👉 **`http://localhost:8085`** (o l'IP del tuo server Linux/NAS, es. `http://192.168.1.100:8085`).
 
-### Opzione C: NAS Synology (Container Manager DSM 7.2+)
+### Opzione C: NAS Synology (Container Manager DSM 7.2+, Beta)
 
 Template Docker Compose preconfigurato e guida passo-passo per Synology DSM 7.2+ Container Manager (nessuna clonazione Git necessaria, compatibile con Hyper Backup, `EERO_RUNTIME=synology` e sidecar opzionale Watchtower HTTP API):  
 👉 Consulta la [Guida di Installazione Synology](deploy/synology/README.md) e il template [`deploy/synology/docker-compose.yml`](deploy/synology/docker-compose.yml).
 
-### Opzione D: Unraid Community Applications
+### Opzione D: Unraid (Beta)
 
-Template ufficiale Unraid CA (`<Container version="2">`) preconfigurato con porta WebUI `8085`, percorso dati `/mnt/user/appdata/eero-dashboard` e `EERO_RUNTIME=unraid`:  
+Template Unraid preconfigurato con porta WebUI `8085`, percorso dati `/mnt/user/appdata/eero-dashboard` e `EERO_RUNTIME=unraid`. Va installato a mano finché non sarà in Community Applications:  
 👉 Consulta [`unraid/README.md`](unraid/README.md) e [`unraid/eero-dashboard.xml`](unraid/eero-dashboard.xml).
 
-### Opzione E: Proxmox VE LXC (Schema Community Scripts)
+### Opzione E: Proxmox VE LXC (Beta)
 
 Esecuzione in un container LXC Debian 12 unprivileged senza Docker (~60–90 MB RAM):  
 👉 Consulta [`deploy/proxmox/README.md`](deploy/proxmox/README.md) (`ct/eero-dashboard.sh` e `install/eero-dashboard-install.sh`).
@@ -770,11 +780,11 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 |---|---|---|
 | `HOST_PORT` | `8085` | Porta esposta sulla macchina host |
 | `DATA_DIR` | `/app/data` | Directory interna per i file SQLite e sessione |
-| `POLL_INTERVAL` | `30` | Intervallo di campionamento dalle API eero (secondi) |
+| `POLL_INTERVAL` | `30` | Intervallo di campionamento dalle API eero in secondi (predefinito nei file compose e negli installer forniti; `10` se la variabile non è impostata) |
 | `HISTORY_RETENTION_DAYS` | `30` | Giorni di conservazione dello storico prima della pulizia automatica |
 | `SPEEDTEST_INTERVAL_HOURS` | `12` | Intervallo di esecuzione dello Speed Test automatico (ore, 0 per disattivare) |
 | `DEMO_MODE` | `false` | Se impostato su `true`, abilita la simulazione completa di una rete eero |
-| `API_DOCS` | `false` | Abilita la documentazione interattiva delle API su `/docs`, `/redoc` e `/openapi.json` (le API non hanno autenticazione: lasciare disattivato se non serve) |
+| `API_DOCS` | `false` | Abilita la documentazione interattiva delle API su `/docs`, `/redoc` e `/openapi.json` (lasciare disattivato se non serve: senza `REQUIRE_LOCAL_AUTH=true` chiunque sulla rete può chiamare le API) |
 | `ADMIN_USER` | `admin` | Nome utente iniziale per l'amministratore (setup headless) |
 | `ADMIN_PASSWORD` | *(vuoto)* | Password iniziale amministratore per setup headless (se vuoto, viene mostrato il wizard web al primo avvio) |
 | `REQUIRE_LOCAL_AUTH` | `false` | Richiede autenticazione locale obbligatoria per le chiamate API |
@@ -796,6 +806,10 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 | `CORS_ORIGINS` | *(vuoto)* | Origini browser aggiuntive autorizzate a chiamare le API, separate da virgola (es. `http://homeassistant.local:8123`). Lasciare vuoto salvo che un'altra web app debba chiamare le API della dashboard dal browser. Le richieste di modifica (POST/PUT/PATCH/DELETE) da qualsiasi altra origine web ricevono 403; i client senza header `Origin` (curl, Home Assistant REST, script) non sono toccati. Se un reverse proxy riscrive l'header `Host` senza impostare `X-Forwarded-Host`, aggiungere qui l'URL pubblico della dashboard. `*` ripristina il vecchio comportamento aperto a tutti (sconsigliato). |
 | `FRAME_ANCESTORS` | *(vuoto)* | Origini autorizzate a incorporare la dashboard in un iframe, separate da virgola, es. Homarr, Dashy o Glance (`https://homarr.home.lan,http://192.168.1.10:7575`). Inviato come CSP `frame-ancestors` al posto di `X-Frame-Options: SAMEORIGIN`. Se vuoto, solo la dashboard stessa può incorporarsi. Il login dentro l'iframe funziona solo se la pagina che lo incorpora è sullo stesso sito (stesso dominio, o stesso IP su un'altra porta), perché il cookie di sessione è `SameSite=Lax`. `*` consente a qualsiasi sito di incorporare la dashboard (sconsigliato). |
 | `WIDGET_TOKEN` | *(vuoto)* | Token opzionale read-only che autorizza l'accesso a `/kiosk`, `/api/widget/summary` e `/metrics` (`/api/metrics/prometheus`, `/api/metrics/export`) quando `REQUIRE_LOCAL_AUTH=true` (via `Authorization: Bearer`, `X-Widget-Token` o `?token=`). |
+| `WATCHTOWER_URL` | *(vuoto)* | Indirizzo dell'API HTTP di Watchtower (es. `http://watchtower:8080`): attiva il pulsante di aggiornamento con 1 clic |
+| `WATCHTOWER_TOKEN` | *(vuoto)* | Token di Watchtower, uguale a `WATCHTOWER_HTTP_API_TOKEN` |
+| `DASHBOARD_LANG` | `en` | Lingua predefinita di interfaccia, messaggi API e avvisi |
+| `EERO_USER_TOKEN` | *(vuoto)* | Token di sessione eero fisso: se impostato, il login con codice non viene mai richiesto |
 
 ---
 
@@ -803,7 +817,7 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 
 Tutti i dati risiedono nella cartella montata `./data`:
 * **`metrics.db`**: Database SQLite con storico prestazioni, metadati e allarmi.
-* **`session.json`**: Token di autenticazione eero 2FA. Scritto con permessi `0600` (solo il proprietario). Su Linux il container gira come root, quindi per leggerlo dall'host (ad es. per copiare `user_token` in `EERO_USER_TOKEN` o per il backup) serve `sudo cat ./data/session.json` oppure `docker exec eero_custom_dashboard cat /app/data/session.json`.
+* **`session.json`**: Token di autenticazione eero 2FA. Scritto con permessi `0600` (solo il proprietario). Su Linux il container gira con un proprio utente (UID 10001), quindi per leggerlo dall'host (ad es. per copiare `user_token` in `EERO_USER_TOKEN` o per il backup) serve `sudo cat ./data/session.json` oppure `docker exec eero_custom_dashboard cat /app/data/session.json`.
 
 ```bash
 # Esempio di backup rapido

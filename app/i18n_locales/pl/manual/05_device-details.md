@@ -8,7 +8,7 @@ summary: Profil, własne nazwy, ikony kategorii, lokalne notatki, rezerwacje DHC
 
 * **Szczegóły Urządzenia:**
   - **Własna Nazwa i Kategoria:** Przypisywanie kategorii (Komputer, Telefon, Smart Home, Rozrywka, Gry, Serwer/NAS, Inne) zapisywanych w lokalnej bazie SQLite.
-  - **Lokalne Notatki i Dokumentacja:** Pole na własne informacje o danych logowania, lokalizacji fizycznej czy portach usług.
+  - **Lokalne Notatki i Dokumentacja:** Pole na własne informacje o lokalizacji fizycznej, portach usług czy konserwacji. Notatki nie są szyfrowane: nie zapisuj w nich haseł.
   - **Adresy Dual-Stack IPv6 i Kopiowanie 1-Kliknięciem:** Dedykowany blok prezentujący adresy SLAAC i Link-Local z przyciskiem szybkiego kopiowania do schowka.
   - **Rezerwacja DHCP (Statyczny IP):** Przypisanie stałego adresu IP z automatyczną weryfikacją konfliktów.
   - **Przekierowanie Portów i Firewall IPv6:** Konfiguracja reguł przekierowania IPv4 (Port WAN -> Port LAN) oraz otwierania portów pinhole IPv6 na protokołach TCP/UDP.

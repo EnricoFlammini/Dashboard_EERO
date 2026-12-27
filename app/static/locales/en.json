@@ -711,6 +711,10 @@
     "session_desc": "Automatically ends the user session when no interactions are detected for the chosen interval, securing the dashboard on shared devices.",
     "session_duration_label": "Inactivity duration before logout:",
     "session_never": "Never",
+    "session_never_note": "“Never” only turns off sign-out for inactivity. You still have to sign in again after {days} days without opening the dashboard (1 day without “Stay signed in”), and every {max} days at the latest.",
+    "session_length_label": "“Stay signed in” lasts for:",
+    "session_length_days": "{n} days",
+    "session_length_note": "Counts from the last time you opened the dashboard. Applies from the next sign-in.",
     "session_default": "Default",
     "session_disabled": "Disabled",
     "session_inactivity": "Inactivity",
@@ -884,8 +888,8 @@
     "source_code_desc": "Browse source code, submit PRs, or open issues",
     "license": "License: MIT License",
     "license_desc": "Open Source & 100% Free to use",
-    "deployment": "Deployment: Docker Container",
-    "deployment_desc": "Docker Hub Multi-Arch Container (amd64/arm64)",
+    "deployment": "Deployment: Docker, Linux or NAS",
+    "deployment_desc": "Multi-arch Docker Hub image (amd64/arm64) and Linux packages",
     "fun_notes_title": "Fun Notes",
     "coffee_note": "Powered by coffee, late-night packet sniffing, and private eero APIs.",
     "buy_me_a_coffee": "Buy me a coffee",
@@ -932,7 +936,7 @@
     "latest_notes_title": "Public Release Highlights:",
     "methods_title": "Supported Installation Methods",
     "socket_detected": "Docker Socket Detected (/var/run/docker.sock)",
-    "socket_desc": "You can automatically pull and recreate the container directly with a single click.",
+    "socket_desc": "The socket only identifies the running image. To update, use the command below or configure Watchtower.",
     "watchtower_detected": "Watchtower Webhook Configured",
     "watchtower_desc": "The update signal will be dispatched directly to your Watchtower instance.",
     "manual_title": "Manual Terminal Installation:",
@@ -946,7 +950,7 @@
     "banner_up_to_date_title": "Dashboard Up to Date",
     "banner_up_to_date_desc": "Installed version (v{version}) matches the latest public release on Docker Hub and GitHub.",
     "banner_update_title": "New Version Available: v{version}",
-    "banner_update_desc": "A new Docker image is ready. Install it with 1-click if the Docker socket is mounted, or with the manual command below.",
+    "banner_update_desc": "A new Docker image is ready. Install it with 1-click if Watchtower is configured, or with the manual command below.",
     "updating_short": "Updating...",
     "update_now_short": "Update Now (1-Click)",
     "condensed_changelog_title": "Key Highlights & Condensed Changelog:",
@@ -1043,7 +1047,7 @@
     "suggested_label": "Suggested:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Self-Hosted & Containerized on Docker • Zero Data Telemetry",
+    "text": "eero Custom Dashboard & Management Suite • Self-Hosted on Docker, Linux or NAS • Zero Data Telemetry",
     "changelog": "Changelog"
   },
   "top_hogs": {

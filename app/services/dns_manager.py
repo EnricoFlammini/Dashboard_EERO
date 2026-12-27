@@ -4,7 +4,7 @@ import json
 import logging
 import re
 import ssl
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 import urllib.parse
 import httpx
@@ -14,6 +14,9 @@ from app.services.eero_client import get_adguard_tags
 from app.i18n import log_event, tr
 
 logger = logging.getLogger(__name__)
+
+# How long a device must be gone from the eero list before the Pi-hole records created for it are removed (Issue #99)
+PIHOLE_STALE_GRACE = timedelta(hours=24)
 
 
 def normalize_dns_url(url: str) -> str:
@@ -406,6 +409,8 @@ class DNSManager:
                 "has_password": bool(pwd or tok),
                 "insecure_tls": parse_insecure_tls(insecure),
                 "enabled": bool(inst.get("enabled", True)),
+                "prune_stale_ips": inst.get("prune_stale_ips") is not False,
+                "drop_ipv6": bool(inst.get("drop_ipv6", False)),
                 "last_sync_time": old_inst.get("last_sync_time", ""),
                 "last_sync_status": old_inst.get("last_sync_status", ""),
                 "last_sync_count": int(old_inst.get("last_sync_count", 0) or 0)
@@ -957,7 +962,52 @@ class DNSManager:
                 return _tls_error_result(url, exc=e, engine="AdGuard")
             return {"success": False, "message": tr("dns.adguard_sync_error", error=_describe_dns_exception(e))}
 
-    async def _sync_single_pihole(self, inst: Dict[str, Any], prepared_clients: List[Dict[str, Any]]) -> Dict[str, Any]:
+    @staticmethod
+    def _obsolete_pihole_records(
+        existing: Set[Tuple[str, str]],
+        active_targets: Dict[str, str],
+        managed: Dict[str, Any],
+        now: datetime,
+    ) -> Set[Tuple[str, str]]:
+        """
+        Trova i record creati dalla dashboard che non servono più (Issue #99). `managed` associa "ip host" al momento
+        da cui il record non corrisponde ad alcun dispositivo (None = in uso) e viene aggiornato sul posto.
+
+        Un record è obsoleto subito se il suo IP o il suo nome appartiene ora a un altro record attivo; se invece il
+        dispositivo è solo sparito dall'elenco eero, dopo PIHOLE_STALE_GRACE: una risposta parziale del cloud non deve
+        cancellare record. I record assenti da `managed` (creati a mano o prima della v1.8.3) non vengono mai restituiti.
+        """
+        if not active_targets:
+            return set()
+        active_ips = {ip.lower() for ip in active_targets.values()}
+        obsolete: Set[Tuple[str, str]] = set()
+        for key in list(managed):
+            ip, _, host = key.partition(" ")
+            if (ip, host) not in existing:
+                # Tolto o modificato in Pi-hole: se ricompare è dell'utente
+                del managed[key]
+            elif active_targets.get(host, "").lower() == ip:
+                managed[key] = None
+            elif host in active_targets or ip in active_ips:
+                obsolete.add((ip, host))
+            else:
+                try:
+                    missing_since = datetime.fromisoformat(managed[key])
+                    if now - missing_since >= PIHOLE_STALE_GRACE:
+                        obsolete.add((ip, host))
+                except (TypeError, ValueError):
+                    managed[key] = now.isoformat()
+        return obsolete
+
+    async def _sync_single_pihole(
+        self,
+        inst: Dict[str, Any],
+        prepared_clients: List[Dict[str, Any]],
+        managed: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Sincronizza un'istanza Pi-hole. `managed` è il registro dei record creati dalla dashboard, aggiornato sul posto."""
+        if managed is None:
+            managed = {}
         url = normalize_dns_url(inst.get("url", ""))
         token = (inst.get("token") or inst.get("password") or "").strip()
         raw_zone = str(inst.get("zone") if inst.get("zone") is not None else "").strip().lstrip(".")
@@ -1019,6 +1069,14 @@ class DNSManager:
                     stale_records: List[str] = []
                     seen_pairs: Set[Tuple[str, str]] = set()
 
+                    existing_pairs: Set[Tuple[str, str]] = set()
+                    for entry in existing_hosts:
+                        parts = entry.strip().split(None, 1) if isinstance(entry, str) else []
+                        if len(parts) == 2:
+                            existing_pairs.add((parts[0].lower(), parts[1].strip().lower()))
+                    obsolete = self._obsolete_pihole_records(
+                        existing_pairs, managed_active_targets, managed, datetime.now(timezone.utc))
+
                     for entry in existing_hosts:
                         if not (isinstance(entry, str) and " " in entry.strip()):
                             continue
@@ -1044,6 +1102,9 @@ class DNSManager:
                                     if pair_key not in seen_pairs:
                                         seen_pairs.add(pair_key)
                                         retained_entries.append((e_ip, e_host))
+                        elif prune_stale and (e_ip.lower(), e_host_lower) in obsolete:
+                            # Creato dalla dashboard per un dispositivo che non esiste più (Issue #99)
+                            stale_records.append(f"{e_ip} {e_host}")
                         else:
                             # Record personalizzato non gestito (alias locale, CNAME o dominio manuale): preserva SEMPRE integralmente (Issue #134)
                             pair_key = (e_ip.lower(), e_host_lower)
@@ -1080,6 +1141,11 @@ class DNSManager:
                     zone_label = tr("dns.zone_label_zone", zone=raw_zone) if raw_zone else tr("dns.zone_label_direct")
 
                     if patch_res.status_code in (200, 204):
+                        for ip_val, host_val in retained_entries:
+                            if (ip_val.lower(), host_val.lower()) not in existing_pairs:
+                                managed[f"{ip_val} {host_val}".lower()] = None
+                        for stale_item in stale_records:
+                            managed.pop(stale_item.lower(), None)
                         return {
                             "success": True,
                             "added": synced,
@@ -1130,6 +1196,8 @@ class DNSManager:
                         put_res = await client.put(f"{url}/api/config/dns/hosts/{val_quoted}", headers=v6_headers)
                         if put_res.status_code in (200, 201, 204) or (put_res.status_code == 400 and "already present" in put_res.text.lower()):
                             put_synced += 1
+                            if put_res.status_code != 400 and (ip.lower().strip(), target_name.lower()) not in existing_pairs:
+                                managed[f"{ip.strip()} {target_name}".lower()] = None
                         elif put_res.status_code == 403 and any(k in put_res.text.lower() for k in ("read-only", "not allowed", "forbidden")):
                             log_event(
                                 logger, logging.WARNING, "log_ops.pihole_v6_put_host_failed",
@@ -1160,28 +1228,35 @@ class DNSManager:
                 # -------------------------------------------------------------
                 # 3. ESECUZIONE SINCRONIZZAZIONE PI-HOLE v5 (LEGACY admin/api.php)
                 # -------------------------------------------------------------
-                if prune_stale:
-                    try:
-                        v5_get_url = f"{url}/admin/api.php?customdns&action=get&auth={token}"
-                        v5_get_res = await client.get(v5_get_url)
-                        if v5_get_res.status_code == 200:
-                            v5_data = v5_get_res.json()
-                            raw_v5_entries = v5_data.get("data") if isinstance(v5_data, dict) else (v5_data if isinstance(v5_data, list) else [])
+                # None = elenco non leggibile: senza sapere cosa c'era già, i record aggiunti non vengono registrati come nostri
+                v5_existing: Optional[Set[Tuple[str, str]]] = None
+                try:
+                    v5_get_url = f"{url}/admin/api.php?customdns&action=get&auth={token}"
+                    v5_get_res = await client.get(v5_get_url)
+                    if v5_get_res.status_code == 200:
+                        v5_data = v5_get_res.json()
+                        raw_v5_entries = v5_data.get("data") if isinstance(v5_data, dict) else v5_data
+                        if isinstance(raw_v5_entries, list):
+                            v5_records: List[Tuple[str, str]] = []
                             for entry in raw_v5_entries:
                                 if isinstance(entry, (list, tuple)) and len(entry) >= 2:
                                     first_val, second_val = str(entry[0]).strip(), str(entry[1]).strip()
                                     if self._is_ipv4(first_val) or self._is_ipv6(first_val):
-                                        e_ip, e_domain = first_val, second_val
+                                        v5_records.append((first_val, second_val))
                                     else:
-                                        e_domain, e_ip = first_val, second_val
-                                    
-                                    if e_domain.lower() in managed_active_targets:
-                                        active_ip = managed_active_targets[e_domain.lower()]
-                                        if e_ip.lower() != active_ip.lower():
-                                            v5_del_url = f"{url}/admin/api.php?customdns&action=delete&ip={e_ip}&domain={e_domain}&auth={token}"
-                                            await client.get(v5_del_url)
-                    except Exception as e:
-                        log_event(logger, logging.WARNING, "log_ops.pihole_v5_prune_check_failed", error=_describe_dns_exception(e))
+                                        v5_records.append((second_val, first_val))
+                            v5_existing = {(e_ip.lower(), e_domain.lower()) for e_ip, e_domain in v5_records}
+                            obsolete = self._obsolete_pihole_records(
+                                v5_existing, managed_active_targets, managed, datetime.now(timezone.utc))
+                            if prune_stale:
+                                for e_ip, e_domain in v5_records:
+                                    active_ip = managed_active_targets.get(e_domain.lower())
+                                    moved = active_ip is not None and e_ip.lower() != active_ip.lower()
+                                    if moved or (e_ip.lower(), e_domain.lower()) in obsolete:
+                                        v5_del_url = f"{url}/admin/api.php?customdns&action=delete&ip={e_ip}&domain={e_domain}&auth={token}"
+                                        await client.get(v5_del_url)
+                except Exception as e:
+                    log_event(logger, logging.WARNING, "log_ops.pihole_v5_prune_check_failed", error=_describe_dns_exception(e))
 
                 synced = 0
                 failed = 0
@@ -1196,6 +1271,8 @@ class DNSManager:
                     res = await client.get(v5_url)
                     if res.status_code == 200:
                         synced += 1
+                        if v5_existing is not None and (ip.lower().strip(), target_name.lower()) not in v5_existing:
+                            managed[f"{ip.strip()} {target_name}".lower()] = None
                     else:
                         failed += 1
 
@@ -1327,6 +1404,17 @@ class DNSManager:
         for inst in instances:
             apply_legacy_tls_default(inst)
 
+        # Registro dei record creati in ogni Pi-hole (Issue #99), legato anche all'URL: su un altro server non vale più
+        try:
+            saved_registry = json.loads(all_s.get("dns_pihole_managed_records") or "{}")
+        except Exception:
+            saved_registry = {}
+        pihole_registry: Dict[str, Dict[str, Any]] = {}
+        for inst in instances:
+            if str(inst.get("engine", "")).lower() == "pihole":
+                registry_key = f"{inst.get('id')}|{normalize_dns_url(inst.get('url', ''))}"
+                pihole_registry[registry_key] = saved_registry.get(registry_key) or {}
+
         results = []
         all_success = True
 
@@ -1341,7 +1429,8 @@ class DNSManager:
             if engine == "adguard":
                 res = await self._sync_single_adguard(inst, prepared_clients)
             elif engine == "pihole":
-                res = await self._sync_single_pihole(inst, prepared_clients)
+                res = await self._sync_single_pihole(
+                    inst, prepared_clients, pihole_registry[f"{inst_id}|{normalize_dns_url(inst.get('url', ''))}"])
             elif engine == "technitium":
                 res = await self._sync_single_technitium(inst, prepared_clients)
             else:
@@ -1363,6 +1452,8 @@ class DNSManager:
 
         # Salva lo stato di sincronizzazione aggiornato nelle istanze
         await db_service.set_setting("dns_instances", json.dumps(instances))
+        if pihole_registry or saved_registry:
+            await db_service.set_setting("dns_pihole_managed_records", json.dumps(pihole_registry))
 
         # Se presente un'istanza AdGuard, aggiorna anche le chiavi legacy
         first_adg = next((i for i in instances if i.get("engine") == "adguard"), None)

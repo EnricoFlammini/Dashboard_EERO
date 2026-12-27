@@ -711,6 +711,10 @@
     "session_desc": "Met automatiquement fin à la session utilisateur lorsqu'aucune interaction n'est détectée pour l'intervalle choisi, sécurisant ainsi le tableau de bord sur les appareils partagés.",
     "session_duration_label": "Durée d'inactivité avant la déconnexion :",
     "session_never": "Jamais",
+    "session_never_note": "« Jamais » désactive uniquement la déconnexion pour inactivité. Vous devrez tout de même vous reconnecter après {days} jours sans ouvrir le tableau de bord (1 jour sans « Rester connecté »), et au plus tard tous les {max} jours.",
+    "session_length_label": "Durée de « Rester connecté » :",
+    "session_length_days": "{n} jours",
+    "session_length_note": "Se compte depuis la dernière ouverture du tableau de bord. S'applique à la prochaine connexion.",
     "session_default": "Par défaut",
     "session_disabled": "Désactivé",
     "session_inactivity": "Inactivité",
@@ -884,8 +888,8 @@
     "source_code_desc": "Parcourez le code source, soumettez des PR ou ouvrez des problèmes",
     "license": "Licence : Licence MIT",
     "license_desc": "Open Source et 100 % d'utilisation gratuite",
-    "deployment": "Déploiement : conteneur Docker",
-    "deployment_desc": "Conteneur multi-arch Docker Hub (amd64/arm64)",
+    "deployment": "Déploiement : Docker, Linux ou NAS",
+    "deployment_desc": "Image Docker Hub multi-architecture (amd64/arm64) et paquets Linux",
     "fun_notes_title": "Notes amusantes",
     "coffee_note": "Propulsé par le café, le reniflage de paquets en fin de soirée et les API eero privées.",
     "buy_me_a_coffee": "Offre-moi un café",
@@ -932,7 +936,7 @@
     "latest_notes_title": "Faits saillants de la diffusion publique :",
     "methods_title": "Méthodes d'installation prises en charge",
     "socket_detected": "Socket Docker détecté (/var/run/docker.sock)",
-    "socket_desc": "Vous pouvez automatiquement extraire et recréer le conteneur directement en un seul clic.",
+    "socket_desc": "Le socket sert uniquement à identifier l'image en cours d'exécution. Pour mettre à jour, utilisez la commande ci-dessous ou configurez Watchtower.",
     "watchtower_detected": "Webhook Watchtower configuré",
     "watchtower_desc": "Le signal de mise à jour sera envoyé directement à votre instance Watchtower.",
     "manual_title": "Installation manuelle des terminaux :",
@@ -946,7 +950,7 @@
     "banner_up_to_date_title": "Tableau de bord à jour",
     "banner_up_to_date_desc": "La version installée (v{version}) correspond à la dernière version publique sur Docker Hub et GitHub.",
     "banner_update_title": "Nouvelle version disponible : v{version}",
-    "banner_update_desc": "Une nouvelle image Docker est prête. Installez-le en 1 clic si le socket Docker est monté, ou avec la commande manuelle ci-dessous.",
+    "banner_update_desc": "Une nouvelle image Docker est prête. Installez-la en 1 clic si Watchtower est configuré, ou avec la commande manuelle ci-dessous.",
     "updating_short": "Mise à jour...",
     "update_now_short": "Mettre à jour maintenant (1 clic)",
     "condensed_changelog_title": "Points saillants et journal des modifications condensé :",
@@ -1043,7 +1047,7 @@
     "suggested_label": "Suggéré :"
   },
   "footer": {
-    "text": "Suite de gestion et de tableau de bord personnalisés eero • Auto-hébergé et conteneurisé sur Docker • Télémétrie sans données",
+    "text": "eero Custom Dashboard & Management Suite • Auto-hébergé sur Docker, Linux ou NAS • Aucune télémétrie",
     "changelog": "Journal des modifications"
   },
   "top_hogs": {

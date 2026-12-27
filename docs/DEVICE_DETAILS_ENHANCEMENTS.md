@@ -1,6 +1,6 @@
 # Device Details Enhancements (backlog)
 
-Findings from the Devices tab / device settings review against the eero API. Items 1–7 shipped on `feat/devices-card-view`; the rest are proposals, not yet built.
+Findings from the Devices tab / device settings review against the eero API. The items under Shipped are in the product; the rest are proposals, not yet built.
 Field names for the B items assume the usual eero device payload and should be checked against a real device object.
 
 ## Shipped
@@ -11,9 +11,9 @@ Field names for the B items assume the usual eero device payload and should be c
 5. Last active in the modal; cards show "Last seen" for offline devices.
 6. Wi-Fi standard (`phy_type`) and channel width on cards and in the modal.
 7. Guest-network flag (`is_guest`) as a badge and in the modal.
+8. Per-device pause and resume, with timers, in the modal (v1.8.2, `POST /api/devices/{id}/pause`).
 
 ## Proposed
-- **Per-device pause:** Pause/resume switch in the modal and on the card. Needs a new endpoint gated by `action_pause_devices`; the cloud call already exists (used by Focus Mode).
 - **Forget/remove or block a device**, if the eero API allows it.
 - **Device notifications:** offline/back-online for favorites, and a gaming-target-offline alert (today only "new device" notifies).
 - **Search and filters:** filter by guest, paused, and offline for more than N days; sort by last active.

@@ -672,6 +672,12 @@ newsTagKey(tag) {
       try {
         const res = await fetch('/api/system/update/trigger', { method: 'POST' });
         const data = await res.json();
+        if (!res.ok) {
+          // Refused by the server (e.g. Watchtower unreachable or wrong token): nothing is restarting
+          this.isTriggeringUpdate = false;
+          this.showToast(this.t('toasts.error'), data.detail || `HTTP ${res.status}`, 'error');
+          return;
+        }
         if (!data.success && data.method === 'manual') {
           this.isTriggeringUpdate = false;
           return;

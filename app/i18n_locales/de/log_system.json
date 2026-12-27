@@ -5,12 +5,6 @@
   "update_check_dockerhub_failed": "Fehler beim Überprüfen von Docker Hub: {error}",
   "update_check_completed": "Update-Prüfung abgeschlossen: current={current}, Latest={latest}, update_available={update_available}",
   "watchtower_trigger_failed": "Watchtower-Update-Trigger fehlgeschlagen: {error}",
-  "docker_socket_update_started": "Automatische Aktualisierung über Docker-Socket starten: {socket}",
-  "docker_pull_failed": "Docker-Image-Pull fehlgeschlagen ({status}): {response}",
-  "docker_pull_completed": "Docker-Image-Pull abgeschlossen. Neustart wird angefordert...",
-  "container_restarted": "Container {container} über Docker-Socket neu gestartet.",
-  "container_restart_failed": "Container mit Hostname konnte nicht neu gestartet werden: {error}",
-  "docker_socket_update_failed": "Docker-Socket-Update fehlgeschlagen: {error}",
   "eero_login_failed": "eero-Anmeldeanfrage fehlgeschlagen: {error}",
   "eero_otp_failed": "eero OTP-Überprüfung fehlgeschlagen: {error}",
   "backup_export_failed": "Fehler beim Generieren der Systemsicherung: {error}",
@@ -21,6 +15,7 @@
   "admin_setup_completed": "Lokale Authentifizierung: Ersteinrichtung für Administrator „{username}“ abgeschlossen.",
   "user_logged_in": "Lokale Authentifizierung: Benutzer „{username}“ angemeldet.",
   "session_timeout_updated": "Lokale Authentifizierung: Inaktivitäts-Timeout auf {minutes} Minuten festgelegt.",
+  "session_length_updated": "Lokale Authentifizierung: Dauer von 'Angemeldet bleiben' auf {days} Tage gesetzt.",
   "user_created": "Lokale Authentifizierung: Benutzer „{username}“ (ID: {user_id}, Administrator: {is_admin}), erstellt von „{admin}“.",
   "user_updated": "Lokale Authentifizierung: Benutzer-ID={user_id}, aktualisiert vom Administrator „{admin}“.",
   "user_deleted": "Lokale Authentifizierung: Benutzer „{username}“ (id={user_id}) vom Administrator „{admin}“ gelöscht.",
@@ -39,6 +34,5 @@
   "sla_trend_failed": "Fehler beim Abrufen des SLA-Trends: {error}",
   "password_verify_failed": "Fehler beim Überprüfen des Passworts: {error}",
   "dns_cache_enabled": "In-Memory-DNS-Caching aktiviert (TTL: {ttl}s).",
-  "dns_cache_disabled": "DNS-Caching im Arbeitsspeicher deaktiviert.",
-  "docker_api_pull": "Docker-API-Pull: {url}"
+  "dns_cache_disabled": "DNS-Caching im Arbeitsspeicher deaktiviert."
 }

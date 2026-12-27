@@ -640,8 +640,11 @@ get latestSpeedtest() {
     portNeighborLabel(port) {
       const nb = port.neighbor;
       if (nb && nb.name) return (nb.type === 'EERO' ? 'eero: ' : '') + nb.name + (nb.port ? ' (' + nb.port + ')' : '');
-      const l = (port.lldp || [])[0];
-      if (l && (l.name || l.ip)) return [l.name, l.ip].filter(Boolean).join(' · ');
+      // eero names the link only from the node side: list every node that uses this port as its uplink (#182)
+      const down = (port.downstream || []).filter(d => d && d.name);
+      if (down.length) return 'eero: ' + down.map(d => d.name + (d.port ? ' (' + d.port + ')' : '')).join(', ');
+      const lldp = (port.lldp || []).map(l => [l.name, l.ip].filter(Boolean).join(' · ')).filter(Boolean);
+      if (lldp.length) return lldp.join(', ');
       return this.t('dashboard.wiring_no_neighbor');
     },
 

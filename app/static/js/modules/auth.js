@@ -42,6 +42,7 @@ function createAuthModule() {
     },
     localLoginData: { username: '', password: '', remember_me: false, error: '' },
     isLocalAuthChecking: false,
+    sessionLengthDays: 7,
     sessionTimeoutMinutes: (typeof localStorage !== 'undefined' && localStorage.getItem('eero_session_timeout') !== null) ? Number(localStorage.getItem('eero_session_timeout')) : 15,
     lastUserActivity: Date.now(),
     inactivityWatchdogStarted: false,
@@ -776,6 +777,9 @@ roleLabel(role) {
         const res = await fetch('/api/auth/local/session-timeout');
         if (res.ok) {
           const data = await res.json();
+          if (data.session_length_days) {
+            this.sessionLengthDays = Number(data.session_length_days);
+          }
           if (typeof data.session_timeout_minutes !== 'undefined') {
             this.sessionTimeoutMinutes = Number(data.session_timeout_minutes);
             if (typeof localStorage !== 'undefined') {
@@ -785,6 +789,28 @@ roleLabel(role) {
         }
       } catch (e) {
         // Fallback already loaded from localStorage
+      }
+    },
+
+    async saveSessionLength(days) {
+      try {
+        const res = await fetch('/api/auth/local/session-length', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(this.localAuthToken ? { 'Authorization': `Bearer ${this.localAuthToken}` } : {})
+          },
+          body: JSON.stringify({ days })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          this.showToast(this.t('toasts.error'), data.detail || this.t('toasts.operation_failed'), 'error');
+          return;
+        }
+        this.sessionLengthDays = data.session_length_days;
+        this.showToast(this.t('js.save_session_timeout.setting_saved'), data.message, 'success');
+      } catch (e) {
+        console.error("Error saving session length:", e);
       }
     },
 

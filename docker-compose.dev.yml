@@ -22,7 +22,8 @@ services:
       - "${HOST_PORT:-8084}:8000"
     volumes:
       - ./data:/app/data
-      # Opzionale: de-commentare per abilitare l'Auto-Update del container a 1-Clic dalla Dashboard
+      # Opzionale: serve solo a riconoscere tag e digest dell'immagine in uso. Per l'aggiornamento
+      # a 1 clic configura Watchtower (WATCHTOWER_URL e WATCHTOWER_TOKEN).
       # - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - TZ=${TZ:-Europe/Rome}
@@ -43,6 +44,7 @@ services:
       - FRAME_ANCESTORS=${FRAME_ANCESTORS:-}
       - WIDGET_TOKEN=${WIDGET_TOKEN:-}
       - WATCHTOWER_URL=${WATCHTOWER_URL:-}
+      - WATCHTOWER_TOKEN=${WATCHTOWER_TOKEN:-}
       - REQUIRE_LOCAL_AUTH=${REQUIRE_LOCAL_AUTH:-false}
       - CUSTOM_DNS_SERVERS=${CUSTOM_DNS_SERVERS:-}
       - CUSTOM_DNS_DOMAINS=${CUSTOM_DNS_DOMAINS:-}

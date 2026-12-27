@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from app import i18n
 from app.i18n import log_event
 from app.config import settings
+from app.services.updater import updater_service
 from app.services.demo_i18n import is_demo_source_language, localize_demo_payload
 from app.routers.dependencies import (
     get_current_user_optional,
@@ -76,6 +77,12 @@ async def _start_services():
 
     # 6. Pre-import Apprise in background when the channel is configured (first alert without import latency)
     notification_service.schedule_apprise_warm_up()
+
+    # 7. Close an in-app update requested before this restart (Issue #121)
+    try:
+        await updater_service.finalize_pending_update()
+    except Exception:
+        logger.warning("Could not finalize pending update status", exc_info=True)
 
 
 # A normal startup finishes inside this window, exactly as before. A slower one (SQLite auto-repair,
@@ -317,6 +324,24 @@ async def enforce_local_auth(request: Request, call_next):
                     headers={"WWW-Authenticate": "Bearer"},
                 )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def refresh_session_cookie(request: Request, call_next):
+    """Sends the session cookie again when the session behind it was extended (Issue #198)."""
+    response = await call_next(request)
+    renewed = getattr(request.state, "renewed_session", None)
+    # Login and logout set or clear the cookie themselves
+    if renewed and "session_token=" not in response.headers.get("set-cookie", ""):
+        token, seconds_left = renewed
+        # Sessions without "remember me" last a day at most: their cookie must still end with the browser
+        if seconds_left > 24 * 3600:
+            is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https"
+            response.set_cookie(
+                key="session_token", value=token, max_age=seconds_left,
+                httponly=True, samesite="lax", secure=is_https,
+            )
+    return response
 
 
 @app.middleware("http")

@@ -3,5 +3,6 @@
   "updated": "Profile updated.",
   "deleted": "Profile deleted.",
   "devices_assigned": "Devices assigned to the profile: {count}.",
-  "default_name": "User Profile"
+  "default_name": "User Profile",
+  "created_partial": "Profile {name} was created, but {count} device(s) could not be assigned. Assign them from the profile card."
 }

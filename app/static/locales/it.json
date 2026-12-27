@@ -711,6 +711,10 @@
     "session_desc": "Termina automaticamente la sessione dell'utente se non vengono rilevate interazioni (movimento del mouse, pressione tasti o tocco schermo) per il periodo selezionato, proteggendo la riservatezza della dashboard su dispositivi e postazioni condivise.",
     "session_duration_label": "Tempo di inattività prima della disconnessione:",
     "session_never": "Mai",
+    "session_never_note": "“Mai” disattiva solo l'uscita per inattività. Il login va comunque rifatto dopo {days} giorni senza aprire la dashboard (1 giorno senza “Resta connesso”) e in ogni caso ogni {max} giorni.",
+    "session_length_label": "Durata di “Resta connesso”:",
+    "session_length_days": "{n} giorni",
+    "session_length_note": "Si conta dall'ultima volta che hai aperto la dashboard. Vale dal prossimo login.",
     "session_default": "Predefinito",
     "session_disabled": "Disattivo",
     "session_inactivity": "Inattività",
@@ -884,8 +888,8 @@
     "source_code_desc": "Consulta il codice sorgente, proponi PR o apri issue",
     "license": "Licenza: MIT",
     "license_desc": "Open Source e gratuito al 100%",
-    "deployment": "Deployment: Container Docker",
-    "deployment_desc": "Container Docker Hub multi-architettura (amd64/arm64)",
+    "deployment": "Installazione: Docker, Linux o NAS",
+    "deployment_desc": "Immagine Docker Hub multi-architettura (amd64/arm64) e pacchetti Linux",
     "fun_notes_title": "Curiosità",
     "coffee_note": "Alimentato da caffè, sniffing di pacchetti a notte fonda e API private eero.",
     "buy_me_a_coffee": "Offrimi un caffè (Buy me a coffee)",
@@ -932,7 +936,7 @@
     "latest_notes_title": "Note di Rilascio Pubbliche:",
     "methods_title": "Metodi di Installazione Supportati",
     "socket_detected": "Docker Socket Rilevato (/var/run/docker.sock)",
-    "socket_desc": "È possibile aggiornare e riavviare automaticamente il container direttamente da questo pannello con 1 solo clic.",
+    "socket_desc": "Il socket serve solo a riconoscere l'immagine in uso. Per aggiornare usa il comando qui sotto o configura Watchtower.",
     "watchtower_detected": "Watchtower Webhook Configurato",
     "watchtower_desc": "L'aggiornamento verrà inviato direttamente al tuo gestore Watchtower.",
     "manual_title": "Installazione Manuale da Terminale:",
@@ -946,7 +950,7 @@
     "banner_up_to_date_title": "Dashboard Perfettamente Aggiornata",
     "banner_up_to_date_desc": "La versione installata (v{version}) è allineata con l'ultima release disponibile su Docker Hub e GitHub.",
     "banner_update_title": "Nuova Versione Disponibile: v{version}",
-    "banner_update_desc": "È disponibile un aggiornamento dell'immagine Docker. Puoi avviarlo con 1 clic se il socket Docker è montato o tramite comando manuale.",
+    "banner_update_desc": "È disponibile una nuova immagine Docker. Installala con 1 clic se Watchtower è configurato, oppure con il comando manuale qui sotto.",
     "updating_short": "Aggiornamento...",
     "update_now_short": "Aggiorna Ora (1 clic)",
     "condensed_changelog_title": "Novità Principali & Changelog Ridotto:",
@@ -1043,7 +1047,7 @@
     "suggested_label": "Consigliato:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Self-Hosted e containerizzata su Docker • Zero telemetria dei dati",
+    "text": "eero Custom Dashboard & Management Suite • Self-hosted su Docker, Linux o NAS • Zero telemetria dei dati",
     "changelog": "Changelog"
   },
   "top_hogs": {

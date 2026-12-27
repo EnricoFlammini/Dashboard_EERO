@@ -3,5 +3,6 @@
   "updated": "Profilo aggiornato con successo.",
   "deleted": "Profilo eliminato con successo.",
   "devices_assigned": "Dispositivi assegnati al profilo: {count}.",
-  "default_name": "Profilo Utente"
+  "default_name": "Profilo Utente",
+  "created_partial": "Profilo {name} creato, ma non è stato possibile assegnare {count} dispositivo/i. Assegnali dalla scheda del profilo."
 }
