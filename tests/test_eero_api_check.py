@@ -65,7 +65,12 @@ class NightlyCheckTests(unittest.TestCase):
     def test_no_answer_is_reported_from_the_second_night(self):
         self.answers["/2.2/account"] = (None, None)
         self.assertEqual(self.check(), [])
-        self.assertEqual(len(self.check()), 1)
+        self.assertEqual(self.check(), ["/account: no answer for 2 checks or more"])
+
+    def test_a_silent_cloud_is_one_problem_not_nine(self):
+        self.handler = lambda request: httpx.Response(503)
+        self.check()
+        self.assertEqual(self.check(), ["the whole eero cloud: no answer for 2 checks or more"])
 
     def test_it_stops_when_limited_or_logged_out(self):
         for status in (429, 401):

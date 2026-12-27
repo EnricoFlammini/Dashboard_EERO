@@ -128,6 +128,7 @@ def check(client: httpx.Client, network_id: str, state: Dict[str, Any],
           sleep: Callable[[float], None] = time.sleep) -> List[str]:
     """Reads every endpoint once, updates the state and returns the problems."""
     problems: List[str] = []
+    silent: List[str] = []
     endpoints = state.setdefault("endpoints", {})
     for endpoint, watched in ENDPOINTS.items():
         sleep(PAUSE_SECONDS)
@@ -143,7 +144,7 @@ def check(client: httpx.Client, network_id: str, state: Dict[str, Any],
             entry["unreachable"] += 1
             print(f"  --  {endpoint}: no answer (HTTP {status})" if status else f"  --  {endpoint}: no answer")
             if entry["unreachable"] >= UNREACHABLE_NIGHTS:
-                problems.append(f"{endpoint}: no answer for {UNREACHABLE_NIGHTS} checks or more")
+                silent.append(endpoint)
             continue
         entry["unreachable"] = 0
         if status != 200:
@@ -165,7 +166,9 @@ def check(client: httpx.Client, network_id: str, state: Dict[str, Any],
             # Types already reported as wrong are not learned: the problem stays open until eero goes back
             if set(known) <= {"null"}:
                 entry["fields"][name] = types
-    return problems
+    if len(silent) == len(ENDPOINTS):
+        silent = ["the whole eero cloud"]
+    return problems + [f"{name}: no answer for {UNREACHABLE_NIGHTS} checks or more" for name in silent]
 
 
 def notify(url: str, title: str, body: str) -> bool:
@@ -193,7 +196,7 @@ def run() -> int:
     for problem in problems:
         print(f"PROBLEM: {problem}")
     if not problems:
-        print("Everything works.")
+        print("Nothing to report.")
     # The same problems are sent once, not every night
     if problems != state.get("notified", []):
         title = "eero API: problems found" if problems else "eero API: everything works again"
