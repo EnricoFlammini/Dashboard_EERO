@@ -25,4 +25,4 @@ Aplikacja udostępnia natywny punkt końcowy zgodny ze specyfikacją **Prometheu
   - Gotowy do zaimportowania plik w katalogu `deploy/grafana/eero_dashboard.json` zawierający 13 paneli diagnostycznych.
 * **Bezpieczeństwo i Uprawnienia RBAC:**
   - Dostęp do punktu `/metrics` wymaga uprawnienia `view_topology`.
-  - Gdy włączona jest opcja `REQUIRE_LOCAL_AUTH=true`, do pobrania metryk wymagana jest uwierzytelniona sesja.
+  - Przy `REQUIRE_LOCAL_AUTH=true` punkt `/metrics` wymaga zalogowanego użytkownika lokalnego albo tokenu tylko do odczytu `WIDGET_TOKEN`. Dla Prometheusa ustaw `WIDGET_TOKEN=<sekret>` w panelu i wysyłaj go jako `Authorization: Bearer <sekret>` (`authorization.credentials` w zadaniu).

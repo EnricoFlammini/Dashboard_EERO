@@ -885,8 +885,8 @@
     "source_code_desc": "Browse source code, submit PRs, or open issues",
     "license": "License: MIT License",
     "license_desc": "Open Source & 100% Free to use",
-    "deployment": "Deployment: Docker Container",
-    "deployment_desc": "Docker Hub Multi-Arch Container (amd64/arm64)",
+    "deployment": "Deployment: Docker, Linux or NAS",
+    "deployment_desc": "Multi-arch Docker Hub image (amd64/arm64) and Linux packages",
     "fun_notes_title": "Fun Notes",
     "coffee_note": "Powered by coffee, late-night packet sniffing, and private eero APIs.",
     "buy_me_a_coffee": "Buy me a coffee",
@@ -1044,7 +1044,7 @@
     "suggested_label": "Suggested:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Self-Hosted & Containerized on Docker • Zero Data Telemetry",
+    "text": "eero Custom Dashboard & Management Suite • Self-Hosted on Docker, Linux or NAS • Zero Data Telemetry",
     "changelog": "Changelog"
   },
   "top_hogs": {

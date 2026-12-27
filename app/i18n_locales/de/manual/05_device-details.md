@@ -8,7 +8,7 @@ summary: Benutzerdefinierte Namen, Kategorie-Icons, lokale Notizen, feste DHCP-L
 
 * **Gerätedetail-Dialog:**
   - **Benutzerdefinierter Name & Kategorie:** Vergabe von Kategorien (Computer, Mobilgerät, Smart Home, Unterhaltung, Gaming, Server/NAS, Sonstiges) mit lokaler SQLite-Speicherung.
-  - **Lokale Notizen & Dokumentation:** Freies Textfeld für Zugangsdaten, Gerätestandorte oder Dienstports.
+  - **Lokale Notizen & Dokumentation:** Freies Textfeld für Gerätestandorte, Dienstports oder Wartungshinweise. Notizen sind nicht verschlüsselt: Speichern Sie dort keine Passwörter.
   - **Dual-Stack IPv6-Adressen mit 1-Klick-Kopieren:** Eigener Bereich für globale SLAAC- und Link-Local-Adressen mit Schnellkopier-Schaltfläche.
   - **Feste IP-Reservierung (Statische DHCP-Lease):** Zuweisung einer dauerhaften IP-Adresse mit automatischer Adresskonfliktprüfung.
   - **Portweiterleitung & IPv6-Firewall:** Konfiguration von IPv4-Portfreigaben (WAN-Port -> LAN-Port) und IPv6-Firewall-Pinhole-Regeln für TCP/UDP-Ports.

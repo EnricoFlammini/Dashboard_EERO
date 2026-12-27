@@ -26,4 +26,4 @@ The dashboard provides a native **Prometheus / OpenMetrics** export endpoint for
   - Features 13 preconfigured panels covering speed gauges, historical bandwidth curves, frequency breakdowns, and mesh node statuses.
 * **Authentication & RBAC Security:**
   - The `/metrics` endpoint is protected by the `view_topology` RBAC permission.
-  - When `REQUIRE_LOCAL_AUTH=true` is enabled, requests to `/metrics` require an authenticated local session. In homelab environments where the Prometheus scraper does not support session cookies, keep `REQUIRE_LOCAL_AUTH=false` (relying on network-level firewall or reverse proxy access control) or forward requests through an authenticated reverse proxy.
+  - With `REQUIRE_LOCAL_AUTH=true`, `/metrics` needs a signed-in local user or the read-only `WIDGET_TOKEN`. For Prometheus, set `WIDGET_TOKEN=<secret>` on the dashboard and send it as `Authorization: Bearer <secret>` (`authorization.credentials` in the scrape job).

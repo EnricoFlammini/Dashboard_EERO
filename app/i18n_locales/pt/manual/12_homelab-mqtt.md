@@ -24,7 +24,7 @@ O sistema integra-se de forma nativa com ambientes de domótica através do prot
     - Republicação automática da configuração assim que o dispositivo obtém o seu nome de rede definitivo.
 * **Widget para dashboards Homelab (`GET /api/widget/summary`):**
   - Um único JSON compacto para mosaicos do Homarr, Dashy, Glance, Homepage e semelhantes: `internet`, `cloud_status`, `health_score`, `download_mbps` / `upload_mbps` atuais, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` e `updated_at`.
-  - Servido a partir da cache em memória do dashboard, por isso consultá-lo nunca chama a cloud eero. O acesso segue o resto da API: aberto por omissão; com `REQUIRE_LOCAL_AUTH=true` é necessário um utilizador local com sessão iniciada (como em `/metrics`).
+  - Servido a partir da cache em memória do dashboard, por isso consultá-lo nunca chama a cloud eero. O acesso segue o resto da API: aberto por omissão; com `REQUIRE_LOCAL_AUTH=true` é necessário um utilizador local com sessão iniciada ou o token só de leitura `WIDGET_TOKEN` (como em `/metrics`).
 * **Telemetria em Direto de Alta Frequência (`MQTT_LIVE_INTERVAL`):**
   - Permite definir um intervalo rápido independente (ex.: 5 segundos) para publicar o tráfego WAN e clientes sem sobrecarregar o broker.
 * **Fiabilidade e Religação:**
