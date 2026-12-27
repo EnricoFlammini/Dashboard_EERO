@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -224,6 +225,20 @@ def get_base_path(request: Request) -> str:
     headers = request.headers
     path = (headers.get("x-forwarded-prefix") or headers.get("x-ingress-path") or "").rstrip("/")
     return path if _BASE_PATH_RE.fullmatch(path) else ""
+
+
+# Address from which Home Assistant forwards Ingress requests, after checking the user's login
+_HA_INGRESS_IP = "172.30.32.2"
+
+
+@app.middleware("http")
+async def restrict_to_ha_ingress(request: Request, call_next):
+    """In the Home Assistant app (EERO_INGRESS_ONLY=true) other apps on the internal network are refused (Issue #123)."""
+    if os.getenv("EERO_INGRESS_ONLY", "").lower() == "true":
+        host = request.client.host if request.client else ""
+        if host not in (_HA_INGRESS_IP, "127.0.0.1"):  # 127.0.0.1: the container's own healthcheck
+            return JSONResponse(status_code=403, content={"detail": "Open the dashboard from Home Assistant"})
+    return await call_next(request)
 
 
 # A CSP frame-ancestors source: *, a scheme (https:), or a host with optional scheme, *. wildcard and port.
