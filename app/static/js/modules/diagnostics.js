@@ -62,6 +62,8 @@ analyticsDistribution: {
     },
     analyticsSlaDays: 30,
     outageReport: null,
+    eeroApiStats: null,
+    eeroApiExpanded: false,
     outagesExpanded: false,
     analyticsChartInstances: {},
     exportLoading: false,
@@ -2299,6 +2301,22 @@ newsTagKey(tag) {
       } catch (e) {
         console.error("Failed to fetch log config:", e);
       }
+    },
+
+    async fetchEeroApiStats() {
+      try {
+        const headers = {};
+        if (this.localAuthToken) headers['Authorization'] = `Bearer ${this.localAuthToken}`;
+        const res = await fetch('/api/system/logs/eero-api?days=7', { headers });
+        this.eeroApiStats = res.ok ? await res.json() : null;
+      } catch (e) {
+        console.error("Failed to fetch eero API statistics:", e);
+      }
+    },
+
+    get visibleEeroEndpoints() {
+      const list = this.eeroApiStats?.endpoints || [];
+      return this.eeroApiExpanded ? list : list.filter(e => e.status === 'failing' || e.status === 'errors').slice(0, 8);
     },
 
     async fetchSystemLogs() {

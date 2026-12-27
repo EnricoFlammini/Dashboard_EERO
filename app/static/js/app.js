@@ -345,6 +345,7 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
           this.fetchGuardianVpn();
           this.fetchLogConfig();
           this.fetchSystemLogs();
+          this.fetchEeroApiStats();
         } else if (tab === 'settings-users') {
           this.loadPermissionsCatalog();
           this.loadLocalUsers();
@@ -725,6 +726,10 @@ async setTab(tab, updateUrl = true) {
         await this.fetchGuestNetwork();
         await this.fetchIpv6FirewallRules();
         await this.fetchGuardianVpn();
+        // Page opened directly on this tab: the tab watcher has not loaded the logs
+        if (!this.eeroApiStats && this.can('view_logs')) {
+          await Promise.all([this.fetchLogConfig(), this.fetchSystemLogs(), this.fetchEeroApiStats()]);
+        }
       } else if (tab === 'settings-users') {
         await this.loadPermissionsCatalog();
         await this.loadLocalUsers();

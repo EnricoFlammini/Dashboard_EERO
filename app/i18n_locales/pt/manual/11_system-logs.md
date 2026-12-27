@@ -17,3 +17,4 @@ O painel **Gestão de Registos e Diagnóstico** proporciona supervisão total da
 * **Período de Retenção Automático:** Escolha o período de conservação: 24h, 7 dias, 15 dias, 1 mês ou personalizado (com limpeza automática em segundo plano).
 * **Consola de Registos em Tempo Real:** Terminal monospaçado de elevado contraste com pesquisa de texto, filtros de gravidade e atualização automática a cada 10 segundos.
 * **Exportação e Limpeza:** Transferência em formato de texto padrão `.log` ou estruturado `.json`, com eliminação segura protegida por permissões RBAC.
+* **Chamadas à cloud eero:** Conta as chamadas à cloud eero bem-sucedidas ou falhadas nos últimos 7 dias. *Já não funciona* significa que uma chamada funcionava e depois foi recusada pelo menos três vezes seguidas, normalmente porque a eero alterou algo. *Não disponível nesta rede* é normal. Identificadores e endereços MAC não são guardados.

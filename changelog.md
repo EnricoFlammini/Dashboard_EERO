@@ -12,6 +12,11 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 ### Durata dell'Accesso Configurabile (Issue #198)
 * **Scelta dell'amministratore (`local_auth.py`, `db.py`, `automations_section.html`, 9 lingue):** "Resta connesso" può durare 7, 30, 90 o 365 giorni (`POST /api/auth/local/session-length`). Vale dal login successivo.
 
+### Contatore delle Chiamate al Cloud eero
+* **Esito per tipo di chiamata (`app/services/api_health.py`):** La dashboard conta le chiamate al cloud eero riuscite, rifiutate, limitate o senza risposta, per 90 giorni e senza salvare ID o indirizzi MAC. Se una chiamata che funzionava viene rifiutata tre volte di seguito, lo scrive nei log e la segnala come "Non funziona più" (`tests/test_eero_api_health.py`).
+* **Riquadro nella sezione Log (`automations_section.html`, 9 lingue):** Riepilogo degli ultimi 7 giorni, da copiare nelle segnalazioni. `GET /api/system/logs/eero-api`.
+* **Log vuoti aprendo la pagina dal link:** Aprendo direttamente `/settings/controls` la sezione Log restava vuota fino al clic su Aggiorna. Ora si carica da sola.
+
 ### Registro delle Interruzioni Internet (Issue #163)
 * **Controlli locali (`app/services/outage_monitor.py`):** Ogni 30 secondi la dashboard prova a collegarsi a tre indirizzi pubblici, senza usare le API eero. Due errori di seguito aprono un'interruzione, salvata in `metrics.db` con inizio, fine e causa (provider o rete di casa) e conservata per almeno un anno. Se il cloud eero risponde, o se i controlli non hanno mai funzionato perché bloccati da un firewall, non viene registrato nulla.
 * **Statistiche ed esportazione (`analytics_section.html`, `export_section.html`, 9 lingue):** Nuovo riquadro sotto il report SLA con disponibilità, numero, durata totale e interruzione più lunga a 7 o 30 giorni. `GET /api/analytics/outages` ed esportazione CSV/JSON (`outages`).

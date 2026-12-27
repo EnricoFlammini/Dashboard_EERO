@@ -82,7 +82,11 @@ async def _start_services():
     from app.services.outage_monitor import outage_monitor
     await outage_monitor.start()
 
-    # 8. Close an in-app update requested before this restart (Issue #121)
+    # 8. Statistics of the calls to the eero cloud
+    from app.services.api_health import api_health
+    await api_health.start()
+
+    # 9. Close an in-app update requested before this restart (Issue #121)
     try:
         await updater_service.finalize_pending_update()
     except Exception:
@@ -141,6 +145,7 @@ async def lifespan(app: FastAPI):
 
     # Chiusura pulita dei processi in background
     from app.services.log_service import log_service
+    from app.services.api_health import api_health
     from app.services.mqtt_client import mqtt_service
     from app.services.outage_monitor import outage_monitor
     from app.services.retention_worker import retention_worker
@@ -150,6 +155,7 @@ async def lifespan(app: FastAPI):
     await retention_worker.stop()
     await background_poller.stop()
     await eero_client.close()
+    await api_health.stop()
     disable_dns_cache()
     await log_service.stop()
     log_event(logger, logging.INFO, "log_system.shutdown_completed")

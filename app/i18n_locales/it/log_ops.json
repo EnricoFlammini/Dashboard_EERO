@@ -2,6 +2,7 @@
   "poller_started": "Poller in background avviato (intervallo: {interval}s).",
   "outage_started": "Interruzione Internet: nessun indirizzo di controllo risponde.",
   "outage_ended": "Internet è tornato dopo {seconds}s.",
+  "eero_endpoint_failing": "La chiamata eero {method} {endpoint} prima funzionava e ora viene rifiutata ({error}).",
   "poller_stopped": "Poller in background arrestato.",
   "poll_loop_failed": "Errore durante il ciclo di polling in background: {error}",
   "cloud_poll_failed": "Tentativo di polling cloud non riuscito (errori consecutivi: {count}, stato cloud '{status}'): {error}",

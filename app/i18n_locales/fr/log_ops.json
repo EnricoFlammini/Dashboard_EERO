@@ -2,6 +2,7 @@
   "poller_started": "L'interrogation en arrière-plan a démarré (intervalle : {interval}s).",
   "outage_started": "Coupure Internet : aucune adresse de vérification ne répond.",
   "outage_ended": "Internet est rétabli après {seconds}s.",
+  "eero_endpoint_failing": "L'appel eero {method} {endpoint} fonctionnait et est maintenant refusé ({error}).",
   "poller_stopped": "L'interrogation en arrière-plan s'est arrêtée.",
   "poll_loop_failed": "Échec du cycle d'interrogation en arrière-plan : {error}",
   "cloud_poll_failed": "Échec de la tentative d'interrogation du cloud (échecs consécutifs : {count}, état du cloud '{status}') : {error}",

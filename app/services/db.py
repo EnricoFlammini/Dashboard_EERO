@@ -416,6 +416,33 @@ class DBService:
             """)
             await db.execute("CREATE INDEX IF NOT EXISTS idx_timed_actions_expires ON timed_actions(expires_at);")
 
+            # Outcome of the calls to the eero cloud, per endpoint (no IDs stored)
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS eero_api_daily (
+                    day TEXT NOT NULL,
+                    method TEXT NOT NULL,
+                    endpoint TEXT NOT NULL,
+                    ok INTEGER NOT NULL DEFAULT 0,
+                    rejected INTEGER NOT NULL DEFAULT 0,
+                    auth INTEGER NOT NULL DEFAULT 0,
+                    rate_limited INTEGER NOT NULL DEFAULT 0,
+                    server INTEGER NOT NULL DEFAULT 0,
+                    network INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (day, method, endpoint)
+                );
+            """)
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS eero_api_endpoints (
+                    method TEXT NOT NULL,
+                    endpoint TEXT NOT NULL,
+                    last_ok_at TEXT,
+                    last_error_at TEXT,
+                    last_error TEXT,
+                    failures INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (method, endpoint)
+                );
+            """)
+
             # Internet outage log fed by local checks (Issue #163). An open outage has ended_at NULL;
             # end_estimated marks the ones closed after a restart at the last confirmed failure.
             await db.execute("""
