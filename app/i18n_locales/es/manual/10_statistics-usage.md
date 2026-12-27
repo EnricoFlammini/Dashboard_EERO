@@ -17,5 +17,6 @@ summary: Análisis de tráfico por dispositivo, widget Top Bandwidth Hogs, gráf
   - Equilibrio de carga entre los distintos nodos eero de la malla.
   - Clasificación por categorías de dispositivo y fabricantes de hardware (OUI).
   - Información contextual detallada al situar el cursor sobre cada segmento de los gráficos.
+  - **Registro de cortes de Internet:** Cada 30 segundos el panel abre una conexión con tres direcciones públicas (1.1.1.1, 8.8.8.8, 9.9.9.9), sin usar los servidores de eero. Si ninguna responde dos veces seguidas, registra un corte con inicio, fin y causa (*Proveedor de Internet* o *Red doméstica*). Los problemas de la red doméstica no reducen la disponibilidad. El registro solo cubre el tiempo en que el panel está encendido, y los cortes de pocos segundos pueden no detectarse. Cambie las direcciones con `OUTAGE_CHECK_TARGETS`, o use `off` para desactivar las comprobaciones. La lista se descarga en CSV o JSON.
 * **Centro de Exportación de Datos (CSV Estándar y JSON):**
   - Exportación con un solo clic del inventario de dispositivos, histórico de speedtest, muestras de señal y registros de consumo de datos.

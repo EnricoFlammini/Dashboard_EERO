@@ -1,5 +1,7 @@
 {
   "poller_started": "Hintergrundabfrage gestartet (Intervall: {interval}s).",
+  "outage_started": "Internetausfall: Keine der Prüfadressen antwortet.",
+  "outage_ended": "Internet nach {seconds}s wieder verfügbar.",
   "poller_stopped": "Hintergrundabfrage gestoppt.",
   "poll_loop_failed": "Hintergrundabfragezyklus fehlgeschlagen: {error}",
   "cloud_poll_failed": "Cloud-Umfrageversuch fehlgeschlagen (aufeinanderfolgende Fehler: {count}, Cloud-Status „{status}“): {error}",

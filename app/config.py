@@ -109,6 +109,9 @@ try:
         # Public WAN IP lookup over HTTPS when eero reports a private WAN IP (Issue #115)
         public_ip_lookup: bool = (os.getenv("PUBLIC_IP_LOOKUP") or "true").strip().lower() in ("true", "1", "yes")
 
+        # Addresses used by the Internet outage log (Issue #163): "ip:port, ..." or "off"; empty = built-in list
+        outage_check_targets: str = os.getenv("OUTAGE_CHECK_TARGETS", "")
+
         # Multi-Channel Alerts: Discord, Pushover & Ntfy (v1.6.0 / v1.7.0)
         discord_webhook_url: str = os.getenv("DISCORD_WEBHOOK_URL", "")
         discord_alerts_enabled: bool = os.getenv("DISCORD_ALERTS_ENABLED", "false").lower() in ("true", "1", "yes")
@@ -229,6 +232,7 @@ except ImportError:
             self.custom_dns_servers = os.getenv("CUSTOM_DNS_SERVERS", "")
             self.custom_dns_domains = os.getenv("CUSTOM_DNS_DOMAINS", "")
             self.public_ip_lookup = (os.getenv("PUBLIC_IP_LOOKUP") or "true").strip().lower() in ("true", "1", "yes")
+            self.outage_check_targets = os.getenv("OUTAGE_CHECK_TARGETS", "")
             self.discord_webhook_url = os.getenv("DISCORD_WEBHOOK_URL", "")
             self.discord_alerts_enabled = os.getenv("DISCORD_ALERTS_ENABLED", "false").lower() in ("true", "1", "yes")
             self.pushover_user_key = os.getenv("PUSHOVER_USER_KEY", "")

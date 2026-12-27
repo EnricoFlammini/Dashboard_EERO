@@ -78,7 +78,11 @@ async def _start_services():
     # 6. Pre-import Apprise in background when the channel is configured (first alert without import latency)
     notification_service.schedule_apprise_warm_up()
 
-    # 7. Close an in-app update requested before this restart (Issue #121)
+    # 7. Internet outage log, based on local checks (Issue #163)
+    from app.services.outage_monitor import outage_monitor
+    await outage_monitor.start()
+
+    # 8. Close an in-app update requested before this restart (Issue #121)
     try:
         await updater_service.finalize_pending_update()
     except Exception:
@@ -138,8 +142,10 @@ async def lifespan(app: FastAPI):
     # Chiusura pulita dei processi in background
     from app.services.log_service import log_service
     from app.services.mqtt_client import mqtt_service
+    from app.services.outage_monitor import outage_monitor
     from app.services.retention_worker import retention_worker
     log_event(logger, logging.INFO, "log_system.shutdown_started")
+    await outage_monitor.stop()
     await mqtt_service.stop()
     await retention_worker.stop()
     await background_poller.stop()

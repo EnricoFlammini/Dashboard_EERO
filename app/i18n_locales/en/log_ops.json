@@ -1,5 +1,7 @@
 {
   "poller_started": "Background poller started (interval: {interval}s).",
+  "outage_started": "Internet outage: none of the check addresses answers.",
+  "outage_ended": "Internet is back after {seconds}s.",
   "poller_stopped": "Background poller stopped.",
   "poll_loop_failed": "Background polling cycle failed: {error}",
   "cloud_poll_failed": "Cloud poll attempt failed (consecutive failures: {count}, cloud status '{status}'): {error}",

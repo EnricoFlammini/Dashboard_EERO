@@ -1,5 +1,7 @@
 {
   "poller_started": "Έναρξη δημοσκόπησης φόντου (διάστημα: {interval}s).",
+  "outage_started": "Διακοπή Internet: καμία διεύθυνση ελέγχου δεν απαντά.",
+  "outage_ended": "Το Internet επανήλθε μετά από {seconds}s.",
   "poller_stopped": "Το poler στο παρασκήνιο σταμάτησε.",
   "poll_loop_failed": "Ο κύκλος ψηφοφορίας στο παρασκήνιο απέτυχε: {error}",
   "cloud_poll_failed": "Η προσπάθεια δημοσκόπησης στο cloud απέτυχε (διαδοχικές αποτυχίες: {count}, κατάσταση cloud '{status}'): {error}",

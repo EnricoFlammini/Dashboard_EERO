@@ -17,5 +17,6 @@ summary: Analiza ruchu dla poszczególnych urządzeń, widżet Top Bandwidth Hog
   - Równoważenie obciążenia pomiędzy poszczególnymi węzłami mesh.
   - Kategorie urządzeń i identyfikacja producentów sprzętu (OUI).
   - Interaktywne dymki z podglądem listy urządzeń po najechaniu kursorem na wykres.
+  - **Dziennik przerw w dostępie do Internetu:** Co 30 sekund dashboard otwiera połączenie z trzema publicznymi adresami (1.1.1.1, 8.8.8.8, 9.9.9.9), bez użycia serwerów eero. Gdy dwa razy z rzędu żaden nie odpowie, zapisuje przerwę z początkiem, końcem i przyczyną (*Dostawca Internetu* lub *Sieć domowa*). Problemy sieci domowej nie obniżają dostępności. Dziennik obejmuje tylko czas działania dashboardu, a kilkusekundowe przerwy mogą zostać pominięte. Adresy zmienisz w `OUTAGE_CHECK_TARGETS`, a wartość `off` wyłącza sprawdzanie. Listę można pobrać jako CSV lub JSON.
 * **Centrum Eksportu Danych (Standardowy CSV i JSON):**
   - Eksport 1-kliknięciem spisu urządzeń, historii pomiarów prędkości, próbek sygnału oraz zużycia danych.

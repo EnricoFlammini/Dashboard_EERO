@@ -12,6 +12,7 @@ from app.i18n import log_event, tr
 from app.routers.dependencies import require_permission
 from app.services.db import db_service
 from app.services.eero_client import eero_client
+from app.services.outage_monitor import outage_monitor
 from app.services.poller import background_poller
 
 logger = logging.getLogger(__name__)
@@ -346,6 +347,14 @@ async def get_isp_sla_trend(days: int = Query(30, ge=1, le=365)) -> Dict[str, An
         }
 
 
+@router.get("/outages")
+async def get_internet_outages(days: int = Query(30, ge=1, le=365)) -> Dict[str, Any]:
+    """Registro delle interruzioni Internet rilevate dai controlli locali e disponibilità della linea (Issue #163)."""
+    report = await outage_monitor.get_report(days)
+    # "status" della risposta resta l'esito della richiesta, come negli altri endpoint
+    return {"status": "success", "monitor_status": report.pop("status"), **report}
+
+
 @router.get("/export/{data_type}")
 async def export_network_data(
     data_type: str,
@@ -354,9 +363,9 @@ async def export_network_data(
 ):
     """
     Esporta i dataset di rete in formato standard CSV (RFC 4180) o JSON aperto.
-    Tipi supportati: 'devices', 'speedtest', 'signal', 'usage'.
+    Tipi supportati: 'devices', 'speedtest', 'signal', 'usage', 'outages'.
     """
-    valid_types = ("devices", "speedtest", "signal", "usage")
+    valid_types = ("devices", "speedtest", "signal", "usage", "outages")
     if data_type not in valid_types:
         raise HTTPException(status_code=400, detail=tr("analytics.invalid_data_type", types=", ".join(valid_types)))
 
@@ -407,6 +416,10 @@ async def export_network_data(
             item["rx_mb"] = round(float(item.get("rx_bytes") or 0) / (1024 * 1024), 2)
             item["tx_mb"] = round(float(item.get("tx_bytes") or 0) / (1024 * 1024), 2)
             item["total_mb"] = round(item["rx_mb"] + item["tx_mb"], 2)
+
+    # 5. Registro interruzioni Internet (ultimo anno)
+    elif data_type == "outages":
+        export_items = await outage_monitor.list_outages(days=366, limit=limit)
 
     # Formato JSON
     if format == "json":

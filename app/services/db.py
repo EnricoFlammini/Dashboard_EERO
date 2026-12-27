@@ -416,6 +416,26 @@ class DBService:
             """)
             await db.execute("CREATE INDEX IF NOT EXISTS idx_timed_actions_expires ON timed_actions(expires_at);")
 
+            # Internet outage log fed by local checks (Issue #163). An open outage has ended_at NULL;
+            # end_estimated marks the ones closed after a restart at the last confirmed failure.
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS internet_outages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    started_at TEXT NOT NULL,
+                    ended_at TEXT,
+                    last_down_at TEXT NOT NULL,
+                    cause TEXT NOT NULL DEFAULT 'internet',
+                    end_estimated INTEGER NOT NULL DEFAULT 0
+                );
+            """)
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_internet_outages_started ON internet_outages(started_at);")
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS internet_monitor_daily (
+                    day TEXT PRIMARY KEY,
+                    monitored_seconds REAL NOT NULL DEFAULT 0
+                );
+            """)
+
             # 7. Known Devices Registry (Persistent MAC registry to prevent duplicate Telegram alerts)
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS known_devices (
@@ -2294,6 +2314,12 @@ class DBService:
             alert_cutoff = (datetime.now(timezone.utc) - timedelta(days=alert_days)).strftime("%Y-%m-%d %H:%M:%S")
             c4 = await db.execute("DELETE FROM alert_history WHERE timestamp < ?", (alert_cutoff,))
             deleted_counts["alert_history"] = c4.rowcount
+
+            # Outages are few and are evidence for the provider: kept for at least a year
+            outage_cutoff = (datetime.now(timezone.utc) - timedelta(days=max(366, int(days)))).isoformat()
+            c_out = await db.execute("DELETE FROM internet_outages WHERE ended_at < ?", (outage_cutoff,))
+            deleted_counts["internet_outages"] = c_out.rowcount
+            await db.execute("DELETE FROM internet_monitor_daily WHERE day < ?", (outage_cutoff[:10],))
 
             c5 = await db.execute("DELETE FROM device_signal_history WHERE timestamp < ?", (cutoff,))
             deleted_counts["device_signal_history"] = c5.rowcount

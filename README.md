@@ -284,6 +284,7 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 | `DAILY_DIGEST_HOUR` | `21` | Hour (0-23 in local timezone) for automated daily summary dispatch |
 | `EERO_NETWORK_ID` | *(empty)* | Specific eero network ID to monitor (useful for accounts with multiple networks or delegated access) |
 | `PUBLIC_IP_LOOKUP` | `true` | Look up the real external public IPv4 over HTTPS (cached 30 min) when eero reports a private/CGNAT WAN IP (`false` disables outbound lookup) |
+| `OUTAGE_CHECK_TARGETS` | *(empty)* | Addresses (`ip:port, ...`) contacted every 30 seconds by the Internet outage log. Empty = `1.1.1.1:443, 8.8.8.8:443, 9.9.9.9:443`; `off` disables the checks |
 | `MQTT_LIVE_INTERVAL` | `0` | Optional high-frequency interval in seconds (`0` = disabled) to publish live WAN throughput & client count sensors on MQTT |
 | `CUSTOM_DNS_SERVERS` | *(empty)* | Comma-separated local DNS server IPs for resolving internal FQDNs inside the container |
 | `CUSTOM_DNS_DOMAINS` | *(empty)* | Domain-specific split-DNS rules (e.g. `*.casa.lan=192.168.4.13`) |
@@ -798,6 +799,7 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 | `TZ` | `Europe/Rome` | Fuso orario dell'applicazione per timestamp e riepilogo giornaliero (default nei compose forniti; l'immagine senza compose usa `UTC`) |
 | `EERO_NETWORK_ID` | *(vuoto)* | ID specifico della rete eero da monitorare (utile per account con reti multiple o permessi delegati) |
 | `PUBLIC_IP_LOOKUP` | `true` | Rileva il vero IPv4 pubblico esterno via HTTPS (cache 30 min) quando l'eero riporta un IP WAN privato o CGNAT (`false` disabilita il controllo esterno) |
+| `OUTAGE_CHECK_TARGETS` | *(vuoto)* | Indirizzi (`ip:porta, ...`) contattati ogni 30 secondi dal registro delle interruzioni Internet. Vuoto = `1.1.1.1:443, 8.8.8.8:443, 9.9.9.9:443`; `off` disattiva i controlli |
 | `MQTT_LIVE_INTERVAL` | `0` | Intervallo rapido opzionale in secondi (`0` = disattivato) per pubblicare i sensori WAN live e numero client su MQTT |
 | `CUSTOM_DNS_SERVERS` | *(vuoto)* | Indirizzi IP dei server DNS locali (separati da virgola) per risolvere FQDN interni nel container |
 | `CUSTOM_DNS_DOMAINS` | *(vuoto)* | Regole split-DNS per dominio (es. `*.casa.lan=192.168.4.13`) |
