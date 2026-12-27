@@ -24,6 +24,9 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Riquadro nella sezione Log (`automations_section.html`, 9 lingue):** Riepilogo degli ultimi 7 giorni, da copiare nelle segnalazioni. `GET /api/system/logs/eero-api`.
 * **Log vuoti aprendo la pagina dal link:** Aprendo direttamente `/settings/controls` la sezione Log restava vuota fino al clic su Aggiorna. Ora si carica da sola.
 
+### Controllo Notturno delle API eero
+* **Script a parte (`scripts/eero_api_check.py`):** Una volta a notte legge le API eero usate dalla dashboard e avvisa se una smette di rispondere, o se un campo sparisce o cambia tipo. Dopo l'accesso fa solo letture. Si usa sul proprio server con un secondo account eero invitato come amministratore, e l'avviso contiene solo nomi di chiamate e campi (`tests/test_eero_api_check.py`).
+
 ### Registro delle Interruzioni Internet (Issue #163)
 * **Controlli locali (`app/services/outage_monitor.py`):** Ogni 30 secondi la dashboard prova a collegarsi a tre indirizzi pubblici, senza usare le API eero. Due errori di seguito aprono un'interruzione, salvata in `metrics.db` con inizio, fine e causa (provider o rete di casa) e conservata per almeno un anno. Se il cloud eero risponde, o se i controlli non hanno mai funzionato perché bloccati da un firewall, non viene registrato nulla.
 * **Statistiche ed esportazione (`analytics_section.html`, `export_section.html`, 9 lingue):** Nuovo riquadro sotto il report SLA con disponibilità, numero, durata totale e interruzione più lunga a 7 o 30 giorni. `GET /api/analytics/outages` ed esportazione CSV/JSON (`outages`).
