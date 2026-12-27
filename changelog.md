@@ -5,6 +5,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.4] - In sviluppo
+### App Nativa Windows (Issue #126)
+* **Icona e finestra (`desktop/windows`):** La dashboard gira su Windows 10 e 11 senza Docker. L'icona accanto all'orologio mostra lo stato della rete con gli stessi colori e forme dell'app Mac; la finestra usa WebView2 (o il browser, se manca). Menu in inglese e italiano con riavvio del backend, controllo aggiornamenti e avvio automatico. Una seconda apertura mostra la finestra già aperta.
+* **Installer (`installer.iss`, `eero-dashboard.spec`):** Installazione per il solo utente, senza password di amministratore. I dati restano in `%APPDATA%\eero-dashboard`. Non è ancora firmato.
+* **Compilazione e prova automatica (`desktop.yml`):** GitHub compila l'app su Windows, la avvia, controlla pagina, icona e arresto del backend, poi prova l'installer (`tests/test_issue_126_windows_shell.py`).
+* **Backend su Windows (`launcher.py`, `enrichment_service.py`):** MQTT e la ricerca dei MAC in rete ora funzionano insieme su Windows, e una porta occupata viene riconosciuta.
+
 ### App Nativa macOS (barra dei menu) & Launcher Backend Condiviso (Issues #126, #127)
 * **Launcher condiviso e token per avvio (`desktop/backend/launcher.py`, `app/services/desktop_token.py`):** Il backend si lega solo a `127.0.0.1`, riusa la porta scelta al primo avvio (le preferenze della UI sono nel `localStorage`, legato alla porta), stampa la porta su stdout e termina se la shell si chiude. Con `EERO_DESKTOP_TOKEN` impostato ogni richiesta richiede il token (header o cookie HttpOnly); `GET /api/health` resta pubblico. Senza la variabile non cambia nulla (container, esecuzione da sorgente).
 * **Shell nativa macOS in Swift (`desktop/macos`):** Icona nella barra dei menu a forma di unità eero con badge di stato (verde / giallo / rosso / grigio, con forme diverse), tre stili icona selezionabili, finestra dimensionata sullo schermo con zoom, Avvio al login, About, Riavvia backend. Anteprima non firmata; guida in `docs/desktop-macos.md`.

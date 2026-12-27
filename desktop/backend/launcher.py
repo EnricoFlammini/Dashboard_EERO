@@ -16,6 +16,7 @@ PyInstaller bundles this same file (see ``desktop/backend/eero-dashboard.spec``)
 """
 
 import argparse
+import asyncio
 import json
 import os
 import secrets
@@ -49,7 +50,11 @@ def resolve_data_dir() -> Path:
 def port_is_free(port: int) -> bool:
     """True when nothing is listening on the loopback port."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if sys.platform == "win32":
+            # On Windows SO_REUSEADDR would let the probe share a port that is in use
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind((HOST, port))
         except OSError:
@@ -131,7 +136,12 @@ def main(argv: list[str] | None = None) -> int:
     server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port, workers=1, log_level="info"))
     if args.exit_on_stdin_close:
         watch_stdin(server)
-    server.run()
+    if sys.platform == "win32":
+        # The MQTT client needs a loop with add_reader(), which uvicorn's default (Proactor) lacks on Windows
+        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+            runner.run(server.serve())
+    else:
+        server.run()
     return 0
 
 

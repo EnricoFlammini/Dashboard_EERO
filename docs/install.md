@@ -1,6 +1,6 @@
 # Install & sign in
 
-Every way to run the dashboard (Docker, Compose, Synology, Unraid, Proxmox, Linux, macOS app) and how to log in.
+Every way to run the dashboard (Docker, Compose, Synology, Unraid, Proxmox, Linux, macOS app, Windows app) and how to log in.
 
 [← README](../README.md)
 
@@ -65,6 +65,10 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 ### Option G: Native macOS app (menu bar, preview)
 
 Run the dashboard on your Mac with no Docker: a small menu-bar app with a status icon (green / yellow / red, three icon styles to choose from), its own window that fits your screen, zoom, *Launch at Login*, and an English / Italian interface that follows your Mac. Once you are signed in it starts quietly in the menu bar, with no window. Preview build, unsigned: build it with `desktop/macos/scripts/dev.sh install` and open `~/Applications/EeroDashboard.app`. **Full guide:** [docs/desktop-macos.md](desktop-macos.md).
+
+### Option H: Native Windows app (tray icon, preview)
+
+Run the dashboard on Windows 10 or 11 with no Docker: an installer that needs no administrator password, a status icon next to the clock, its own window and *Launch at Login*. Preview build, unsigned. **Full guide:** [docs/desktop-windows.md](desktop-windows.md).
 
 ---
 

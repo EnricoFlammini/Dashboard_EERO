@@ -1,0 +1,6 @@
+# On top of the backend's requirements.txt
+pywebview==6.2.1
+pystray==0.19.5
+pyinstaller==6.22.3
+# Windows has no time zone database of its own
+tzdata

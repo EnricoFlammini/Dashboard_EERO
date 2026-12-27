@@ -1,0 +1,71 @@
+# Native Windows app (tray icon) 🪟
+
+A small app that runs the dashboard on your Windows PC, with no Docker. It starts the same backend locally, shows the
+web UI in its own window, and puts a status icon in the notification area, next to the clock.
+
+> **Status: preview (v1.8.4, Issue #126).** The installer is not signed yet, so Windows SmartScreen warns the first
+> time: choose **More info**, then **Run anyway**. The Mac app works the same way: see [desktop-macos.md](desktop-macos.md).
+
+## Install
+
+You need 64-bit Windows 10 or 11. Run `EeroDashboard-Setup-<version>.exe`: it installs for your user only and needs no
+administrator password.
+
+The first time, the window opens so you can log in with your eero account, exactly as in the web version. After that the
+app starts quietly, with only the tray icon. The window opens by itself when you have to log in again or when the
+dashboard cannot start.
+
+The window uses Microsoft Edge WebView2, which Windows 11 and up-to-date Windows 10 already have. Without it, the
+dashboard opens in your browser instead.
+
+## The tray icon
+
+| Badge | Meaning | When |
+|---|---|---|
+| 🟢 circle | Connected | everything works |
+| 🟡 triangle | Connected, with issues | not signed in to eero, some eero nodes offline, network health below 80, eero cloud unreachable or data out of date, or the dashboard is repairing its database |
+| 🔴 square | Not connected | the dashboard backend is down, or the internet is offline |
+| ⚪ ring | Unknown | still starting, or waiting for the first network data |
+
+Windows may hide new icons under the **^** arrow: drag the icon next to the clock to keep it visible.
+Click the icon to open the dashboard. Right-click it for the menu:
+
+- **Status**: the first lines say how the network is doing, with the reason for any yellow or red.
+- **Open Dashboard**: shows the window.
+- **Restart Backend**: use this if the icon stays red. If the backend stops on its own, the app restarts it up to three times (after 1, 5 and 15 seconds).
+- **Check for Updates**: opens the Updates page of the dashboard.
+- **Launch at Login**: starts the app when you sign in to Windows.
+- **Quit**: stops the app and its backend. Closing the window only hides it.
+
+The menu speaks **English and Italian** and follows the Windows display language; any other language shows English. The
+dashboard itself starts in your Windows language when it is one of its nine.
+
+## Where your data lives
+
+In `%APPDATA%\eero-dashboard`. Uninstalling the app keeps this folder: delete it yourself to remove your data.
+
+The dashboard only answers on your own PC (`127.0.0.1`), and only to the app. To open it from a phone or another
+computer, use one of the [other ways to run it](install.md).
+
+## For contributors
+
+The app is a thin shell in Python (`pywebview` and `pystray`): window, tray icon, autostart and backend lifecycle. All
+features stay in the backend and the web UI. The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md).
+
+From a checkout, on Windows with Python 3.12:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt -r desktop\windows\requirements.txt
+
+# Run from source, with throwaway demo data
+$env:DATA_DIR = "$env:TEMP\eero-dashboard-dev"; $env:DEMO_MODE = "true"
+.venv\Scripts\python desktop\windows\app.py
+
+# Build dist\EeroDashboard, then the installer (needs Inno Setup 6)
+.venv\Scripts\pyinstaller --noconfirm desktop\windows\eero-dashboard.spec
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.4 desktop\windows\installer.iss
+```
+
+`desktop.yml` does the same on GitHub for every desktop change: it builds the app, runs it with `--self-test` (backend,
+page in WebView2, tray icon), and installs and uninstalls the installer.
