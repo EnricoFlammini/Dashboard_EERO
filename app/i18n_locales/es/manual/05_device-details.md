@@ -8,7 +8,7 @@ summary: Perfil, nombres personalizados, iconos de categoría, notas locales, re
 
 * **Modal de Detalles del Dispositivo:**
   - **Nombre y Categoría Personalizada:** Asigne categorías (Ordenador, Móvil, Hogar inteligente, Entretenimiento, Gaming, Servidor/NAS, Otro) almacenadas en la base de datos local SQLite.
-  - **Notas y Documentación Local:** Espacio libre para registrar credenciales locales, ubicaciones físicas o puertos de servicios.
+  - **Notas y Documentación Local:** Espacio libre para registrar ubicaciones físicas, puertos de servicios o tareas de mantenimiento. Las notas no están cifradas: no guarde contraseñas en ellas.
   - **Direcciones IPv6 Dual-Stack y Copia en 1 Clic:** Panel dedicado que lista las direcciones SLAAC y Link-Local con botón de copia rápida al portapapeles.
   - **Reserva DHCP (IP Estática):** Asigne una dirección IP fija permanente con detección automática de colisiones y reasignación sencilla.
   - **Reenvío de Puertos y Cortafuegos IPv6:** Configure reglas de reenvío IPv4 (Puerto WAN -> Puerto LAN) y aperturas de cortafuegos IPv6 (pinholes) sobre puertos TCP/UDP del cliente.

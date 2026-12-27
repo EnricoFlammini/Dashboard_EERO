@@ -24,7 +24,7 @@ La suite s'intègre nativement à votre environnement domotique via le protocole
     - Réactualisation automatique de la configuration discovery dès qu'un appareil acquiert son nom d'hôte définitif.
 * **Widget pour dashboards Homelab (`GET /api/widget/summary`) :**
   - Un seul JSON compact pour les tuiles Homarr, Dashy, Glance, Homepage et similaires : `internet`, `cloud_status`, `health_score`, `download_mbps` / `upload_mbps` actuels, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` et `updated_at`.
-  - Servi depuis le cache mémoire du dashboard : l'interroger n'appelle jamais le cloud eero. L'accès suit le reste de l'API : ouvert par défaut ; avec `REQUIRE_LOCAL_AUTH=true`, il faut un utilisateur local connecté (comme pour `/metrics`).
+  - Servi depuis le cache mémoire du dashboard : l'interroger n'appelle jamais le cloud eero. L'accès suit le reste de l'API : ouvert par défaut ; avec `REQUIRE_LOCAL_AUTH=true`, il faut un utilisateur local connecté ou le jeton en lecture seule `WIDGET_TOKEN` (comme pour `/metrics`).
 * **Télémétrie en direct à haute fréquence (`MQTT_LIVE_INTERVAL`) :**
   - Permet d'ajuster un intervalle rapide dédié (ex. 5 secondes) pour publier les débits WAN et le nombre de clients sans surcharger le broker.
 * **Fiabilité & Reconnexion :**

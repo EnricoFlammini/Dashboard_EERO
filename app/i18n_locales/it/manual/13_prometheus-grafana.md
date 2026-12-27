@@ -26,4 +26,4 @@ La dashboard espone un endpoint nativo conforme alle specifiche **Prometheus / O
   - Comprende 13 pannelli grafici (gauge di salute, grafici di velocità, ripartizione bande Wi-Fi, metriche bufferbloat e stato nodi).
 * **Autenticazione & Sicurezza RBAC:**
   - L'endpoint `/metrics` è protetto dal permesso RBAC `view_topology`.
-  - Se `REQUIRE_LOCAL_AUTH=true` è attivo, le richieste verso `/metrics` richiedono una sessione utente locale autenticata. Per ambienti homelab con scraper Prometheus privi di gestione sessioni cookie, mantenere `REQUIRE_LOCAL_AUTH=false` (proteggendo l'accesso via reverse proxy o firewall LAN) oppure inoltrare lo scraping tramite proxy autenticato.
+  - Con `REQUIRE_LOCAL_AUTH=true`, `/metrics` richiede un utente locale autenticato oppure il token in sola lettura `WIDGET_TOKEN`. Per Prometheus imposta `WIDGET_TOKEN=<segreto>` nella dashboard e invialo come `Authorization: Bearer <segreto>` (`authorization.credentials` nel job di scrape).

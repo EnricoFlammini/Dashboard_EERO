@@ -8,7 +8,7 @@ summary: Profile, custom names, category icons, local notes, DHCP reservations, 
 
 * **Device Detail Modal:**
   - **Custom Name & Category:** Assign categories (Computer, Mobile, Smart Home, Entertainment, Gaming, Server/NAS, Other) saved to the local SQLite database.
-  - **Local Notes & Documentation:** Free-form notes for tracking device location, service ports, or internal credentials.
+  - **Local Notes & Documentation:** Free-form notes for tracking device location, service ports, or maintenance details. Notes are not encrypted, so don't store passwords in them.
   - **Dual-Stack IPv6 Addresses & 1-Click Copy:** Dedicated box in the General tab listing all IPv6 addresses with category badges (*SLAAC / Global* vs *Link-Local*) and a 1-click clipboard copy button with visual feedback.
   - **DHCP Reservation (Static IP):** Bind a permanent IP address to a client with automated conflict checking and reassignment support.
   - **Integrated Port Forwarding & IPv6 Firewall:** Create and delete IPv4 port forwarding rules (External WAN Port -> Internal LAN Port) and IPv6 TCP/UDP pinhole firewall rules linked to client addresses.

@@ -885,8 +885,8 @@
     "source_code_desc": "Περιηγηθείτε στον πηγαίο κώδικα, υποβάλετε PR ή ανοίξτε θέματα",
     "license": "Άδεια: Άδεια MIT",
     "license_desc": "Ανοιχτός κώδικας & 100% δωρεάν χρήση",
-    "deployment": "Ανάπτυξη: Docker Container",
-    "deployment_desc": "Docker Hub Multi-Arch Container (amd64/arm64)",
+    "deployment": "Εγκατάσταση: Docker, Linux ή NAS",
+    "deployment_desc": "Εικόνα multi-arch στο Docker Hub (amd64/arm64) και πακέτα Linux",
     "fun_notes_title": "Διασκεδαστικές Σημειώσεις",
     "coffee_note": "Τροφοδοτείται από καφέ, sniffing πακέτων αργά τη νύχτα και ιδιωτικά API eero.",
     "buy_me_a_coffee": "Αγόρασέ μου έναν καφέ",
@@ -1044,7 +1044,7 @@
     "suggested_label": "Προτείνεται:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Self Hosted & Containered on Docker • Zero Data Telemetry",
+    "text": "eero Custom Dashboard & Management Suite • Αυτοφιλοξενούμενο σε Docker, Linux ή NAS • Χωρίς τηλεμετρία δεδομένων",
     "changelog": "Αλλαγή"
   },
   "top_hogs": {

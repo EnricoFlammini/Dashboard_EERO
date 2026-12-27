@@ -25,4 +25,4 @@ summary: Εγγενής συλλογή OpenMetrics (/metrics), εξαγόμεν�
   - Έτοιμο αρχείο προς εισαγωγή στο `deploy/grafana/eero_dashboard.json` με 13 προρυθμισμένα γραφήματα.
 * **Ασφάλεια & Έλεγχος Πρόσβασης RBAC:**
   - Η πρόσβαση στο `/metrics` απαιτεί το δικαίωμα `view_topology`.
-  - Όταν είναι ενεργό το `REQUIRE_LOCAL_AUTH=true`, η συλλογή μετρήσεων απαιτεί επικυρωμένη συνεδρία χρήστη.
+  - Με `REQUIRE_LOCAL_AUTH=true`, το `/metrics` απαιτεί συνδεδεμένο τοπικό χρήστη ή το token μόνο ανάγνωσης `WIDGET_TOKEN`. Για το Prometheus, ορίστε `WIDGET_TOKEN=<μυστικό>` στον πίνακα και στείλτε το ως `Authorization: Bearer <μυστικό>` (`authorization.credentials` στο job).

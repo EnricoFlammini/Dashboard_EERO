@@ -1,4 +1,6 @@
-# Proxmox VE LXC (Community Scripts)
+# Proxmox VE LXC
+
+> **Beta:** tested in a Debian 12 container, not yet confirmed on a real Proxmox host. Please report how it went on [issue #119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119). The scripts are not part of `community-scripts/ProxmoxVE` yet.
 
 Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https://github.com/community-scripts/ProxmoxVE) layout for deploying **eero Custom Dashboard & Management Suite** inside a lightweight unprivileged Debian 12 LXC container without Docker (typical RAM usage: ~60-90 MB).
 

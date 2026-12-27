@@ -25,4 +25,4 @@ De applicatie biedt een native eindpunt conform de standaarden van **Prometheus 
   - Direct te importeren dashboard via `deploy/grafana/eero_dashboard.json` met 13 vooraf geconfigureerde panelen.
 * **Beveiliging & RBAC-toegangscontrole:**
   - Toegang tot `/metrics` vereist het recht `view_topology`.
-  - Bij actieve `REQUIRE_LOCAL_AUTH=true` is een geauthenticeerde sessie vereist voor scraping.
+  - Met `REQUIRE_LOCAL_AUTH=true` vereist `/metrics` een aangemelde lokale gebruiker of het alleen-lezen `WIDGET_TOKEN`. Stel voor Prometheus `WIDGET_TOKEN=<geheim>` in op het dashboard en stuur het mee als `Authorization: Bearer <geheim>` (`authorization.credentials` in de scrape-job).

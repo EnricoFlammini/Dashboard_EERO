@@ -885,8 +885,8 @@
     "source_code_desc": "Przeglądaj kod źródłowy, przesyłaj żądania PR lub otwieraj problemy",
     "license": "Licencja: Licencja MIT",
     "license_desc": "Otwarte oprogramowanie i w 100% bezpłatne",
-    "deployment": "Wdrożenie: Kontener Docker",
-    "deployment_desc": "Kontener wielołukowy Docker Hub (amd64/arm64)",
+    "deployment": "Wdrożenie: Docker, Linux lub NAS",
+    "deployment_desc": "Obraz multi-arch w Docker Hub (amd64/arm64) i pakiety dla Linuksa",
     "fun_notes_title": "Zabawne notatki",
     "coffee_note": "Obsługiwane przez kawę, nocne wąchanie pakietów i prywatne interfejsy API eero.",
     "buy_me_a_coffee": "Kup mi kawę",
@@ -1044,7 +1044,7 @@
     "suggested_label": "Sugerowane:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Samodzielnie hostowany i konteneryzowany na platformie Docker • Zerowa telemetria danych",
+    "text": "eero Custom Dashboard & Management Suite • Hostowany samodzielnie w Dockerze, Linuksie lub na NAS • Bez telemetrii danych",
     "changelog": "Lista zmian"
   },
   "top_hogs": {
