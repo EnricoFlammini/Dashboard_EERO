@@ -35,7 +35,7 @@ docker run -d \
 
 Open **http://localhost:8085** and sign in with your eero account (email or phone, then the 6-digit code), or try **Demo Mode** first.
 
-**Other ways:** [Docker Compose · Synology · Unraid · Proxmox · Linux · **Mac app**](docs/install.md)
+**Other ways:** [Docker Compose · Synology · Unraid · Proxmox · Linux · **Mac app** · **Windows app**](docs/install.md)
 
 ## 🧭 Use it
 
@@ -47,6 +47,7 @@ Open **http://localhost:8085** and sign in with your eero account (email or phon
 |---|---|
 | 🚀 [Install & sign in](docs/install.md) | every way to run it |
 | 🍎 [Native Mac app](docs/desktop-macos.md) | menu-bar status light, own window |
+| 🪟 [Native Windows app](docs/desktop-windows.md) | tray status light, own window |
 | 🌟 [Features](docs/reference.md#features) · ⚙️ [Configuration](docs/reference.md#environment-variables) · 💾 [Backup](docs/reference.md#data-backup) | |
 | 🔔 [REST API & webhooks](docs/reference.md#api-webhooks) · 🛡️ [AdGuard / Pi-hole](docs/reference.md#dns-integration) | |
 | 🧑‍💻 [Run from source](docs/reference.md#local-development) | contributing |

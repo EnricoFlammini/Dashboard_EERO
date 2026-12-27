@@ -85,6 +85,14 @@ async def create_profile(req: CreateProfileRequest):
         # Forza un polling rapido in background
         cached_p = await eero_client.get_profiles()
         background_poller.update_cached_profiles(cached_p)
+        failed = res.get("failed_device_ids") or []
+        if failed:
+            return {
+                "status": "warning",
+                "message": tr("profiles.created_partial", name=req.name, count=len(failed)),
+                "profile": res.get("profile"),
+                "failed_device_ids": failed,
+            }
         return {
             "status": "success",
             "message": tr("profiles.created", name=req.name),

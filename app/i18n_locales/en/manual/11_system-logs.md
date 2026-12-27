@@ -28,3 +28,4 @@ The **Controls & Guest QR** tab now features Card 7 dedicated to **System Logs &
 * **Export & Maintenance Actions:**
   - **Download Logs:** Export the full log stream in standard RFC 5424 `.log` format or structured `.json`.
   - **Secure Purge (Clear Logs):** RBAC-protected action with confirmation modal to zero disk files and database records.
+* **Calls to the eero Cloud:** Counts how many calls to the eero cloud succeeded or failed in the last 7 days. *No longer working* means that a call used to work and was then refused at least three times in a row, usually because eero changed something. *Not available on this network* is normal. IDs and MAC addresses are not stored.

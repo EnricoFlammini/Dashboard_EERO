@@ -17,3 +17,4 @@ Die Karte **Protokollverwaltung & Diagnose** bietet umfassende Kontrolle über S
 * **Automatische Aufbewahrungsdauer:** Festlegung der Historie: 24h, 7 Tage, 15 Tage, 1 Monat oder benutzerdefiniert (mit automatischer Hintergrundbereinigung).
 * **Live-Protokollanzeige:** Kontrastreiche Terminalkonsole mit Festbreitenschrift, Volltextsuche, Schweregradfiltern und automatischer Aktualisierung alle 10 Sekunden.
 * **Export & Bereinigung:** Download im RFC-5424-Standardtextformat `.log` oder als `.json` sowie rollengeschützte Leerung mit Bestätigungsabfrage.
+* **Aufrufe an die eero-Cloud:** Zählt erfolgreiche und fehlgeschlagene Aufrufe an die eero-Cloud der letzten 7 Tage. *Funktioniert nicht mehr* bedeutet, dass ein Aufruf früher funktionierte und dann mindestens dreimal hintereinander abgelehnt wurde, meist weil eero etwas geändert hat. *In diesem Netzwerk nicht verfügbar* ist normal. IDs und MAC-Adressen werden nicht gespeichert.

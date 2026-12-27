@@ -3,5 +3,6 @@
   "updated": "Profil aktualisiert.",
   "deleted": "Profil gelöscht.",
   "devices_assigned": "Dem Profil zugewiesene Geräte: {count}.",
-  "default_name": "Benutzerprofil"
+  "default_name": "Benutzerprofil",
+  "created_partial": "Profil {name} wurde erstellt, aber {count} Gerät(e) konnten nicht zugewiesen werden. Weise sie über die Profilkarte zu."
 }

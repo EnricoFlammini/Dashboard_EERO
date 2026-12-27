@@ -4,6 +4,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 import sys
 from typing import Any, Dict, List, Optional, Set
 import httpx
@@ -62,6 +63,17 @@ def classify_ip(ip_str: str) -> Dict[str, Any]:
     return {"valid": False, "version": None, "type": "Invalid", "normalized": clean}
 
 
+async def _run_command(cmd: List[str], timeout: float) -> str:
+    """
+    Runs a short system command in a thread and returns its output.
+
+    Not asyncio's subprocess support: on Windows it needs the Proactor event loop, while MQTT needs the Selector one.
+    """
+    result = await asyncio.to_thread(
+        subprocess.run, cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout)
+    return result.stdout.decode("utf-8", errors="ignore")
+
+
 async def probe_ip(ip_str: str, timeout_sec: float = 1.0) -> None:
     """
     Invia un probe ICMPv6/ICMP ping asincrono a bassissimo impatto per forzare
@@ -77,18 +89,7 @@ async def probe_ip(ip_str: str, timeout_sec: float = 1.0) -> None:
             # Linux / Docker: usa ping o ping6
             cmd = ["ping", "-c", "1", "-W", str(max(1, int(timeout_sec))), clean_ip]
 
-        proc = await asyncio.create_subprocess_exec(
-            *cmd,
-            stdout=asyncio.subprocess.DEVNULL,
-            stderr=asyncio.subprocess.DEVNULL
-        )
-        try:
-            await asyncio.wait_for(proc.wait(), timeout=timeout_sec + 0.5)
-        except asyncio.TimeoutError:
-            try:
-                proc.kill()
-            except Exception:
-                pass
+        await _run_command(cmd, timeout_sec + 0.5)
     except Exception as e:
         logger.debug(f"ICMP probe to {clean_ip} failed: {e}")
 
@@ -115,13 +116,7 @@ async def resolve_mac_via_ndp(ip_str: str, probe_first: bool = True) -> Optional
         # 1. Prova comando standard Linux: ip -6 neigh show <ip> (o ip neigh show <ip>)
         try:
             cmd = ["ip", "-6" if clean_info["version"] == 6 else "-4", "neigh", "show", clean_ip]
-            proc = await asyncio.create_subprocess_exec(
-                *cmd,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE
-            )
-            out, _ = await asyncio.wait_for(proc.communicate(), timeout=2.0)
-            text = out.decode("utf-8", errors="ignore")
+            text = await _run_command(cmd, 2.0)
             # Cerca pattern lladdr o MAC generico
             match = _MAC_REGEX.search(text)
             if match:
@@ -144,13 +139,7 @@ async def resolve_mac_via_ndp(ip_str: str, probe_first: bool = True) -> Optional
     else:
         # Ambiente Windows (dev / testing locale)
         try:
-            proc = await asyncio.create_subprocess_exec(
-                "arp", "-a", clean_ip,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE
-            )
-            out, _ = await asyncio.wait_for(proc.communicate(), timeout=2.0)
-            text = out.decode("utf-8", errors="ignore")
+            text = await _run_command(["arp", "-a", clean_ip], 2.0)
             match = _MAC_REGEX.search(text)
             if match:
                 resolved_mac = normalize_mac(match.group(0))

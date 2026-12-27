@@ -778,8 +778,8 @@ class DemoFixturesMixin:
         }
 
     def _get_demo_eeros(self) -> List[Dict[str, Any]]:
-        from app.services.eero.ports import normalize_node_ports
-        return [{**n, "ports": normalize_node_ports(n)} for n in self._demo_state["eeros"]]
+        from app.services.eero.ports import link_downstream_neighbors, normalize_node_ports
+        return link_downstream_neighbors([{**n, "ports": normalize_node_ports(n)} for n in self._demo_state["eeros"]])
 
     def _get_demo_profiles(self) -> List[Dict[str, Any]]:
         raw_list = self._demo_state.get("profiles", [])

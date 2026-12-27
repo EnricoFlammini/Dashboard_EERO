@@ -599,7 +599,13 @@ async def pause_device(device_id_or_mac: str, payload: PauseDeviceRequest):
     )
 
     try:
-        await eero_client.update_device(device_id=target_id, paused=payload.paused)
+        cloud_res = await eero_client.update_device(device_id=target_id, paused=payload.paused)
+        if isinstance(cloud_res, dict) and cloud_res.get("pause_confirmed") is False:
+            # eero non ha confermato: nessun timer e nessuna pausa finta in cache.
+            raise HTTPException(
+                status_code=502,
+                detail=tr("eero.device_pause_failed", error=cloud_res.get("last_error") or "-"),
+            )
         timer = None
         if payload.paused:
             preset_norm = (payload.preset or "").strip().lower()
@@ -638,6 +644,8 @@ async def pause_device(device_id_or_mac: str, payload: PauseDeviceRequest):
             "paused": bool(payload.paused),
             "timer": timer,
         }
+    except HTTPException:
+        raise
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:

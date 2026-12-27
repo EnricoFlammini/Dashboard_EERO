@@ -11,7 +11,7 @@ curl -fsSL https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/
 Optional flags:
 
 - `--branch <name>` — Install a specific branch or tag (default: `main`)
-- `--port <port>` — Listening port (default: `8085`)
+- `--port <port>` — Listening port (default: `8085`). Without it, a first install asks for the port and proposes the first free one from `8085`; when nobody can answer (no terminal, or `EERO_NONINTERACTIVE=1`) it takes that free port. With `--update`, `--port` moves an existing installation to a new port.
 - `--data-dir <path>` — Persistent SQLite & session directory (default: `/var/lib/eero-dashboard`)
 - `--update` — Update an existing install while preserving `/var/lib/eero-dashboard` and `/etc/eero-dashboard/eero-dashboard.env`
 - `--no-apprise` — Skip installing the optional `apprise` dependency for ultra-minimal setups
@@ -33,6 +33,21 @@ sudo journalctl -u eero-dashboard -f
 sudo /opt/eero-dashboard/deploy/linux/install.sh --update
 sudo /opt/eero-dashboard/deploy/linux/uninstall.sh          # keeps data/config
 sudo /opt/eero-dashboard/deploy/linux/uninstall.sh --purge  # deletes data/config
+```
+
+## Changing the Port
+
+If another service or container already uses the port, move the dashboard with:
+
+```bash
+sudo /opt/eero-dashboard/deploy/linux/install.sh --update --port 8090
+```
+
+For the `.deb` / `.rpm` packages, which always start on `8085`, edit the port and restart:
+
+```bash
+sudo sed -i 's/^PORT=.*/PORT=8090/' /etc/eero-dashboard/eero-dashboard.env
+sudo systemctl restart eero-dashboard
 ```
 
 ## Building Native Packages

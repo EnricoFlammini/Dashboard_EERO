@@ -1,5 +1,8 @@
 {
   "poller_started": "Pesquisador em segundo plano iniciado (intervalo: {interval}s).",
+  "outage_started": "Falha de Internet: nenhum endereço de verificação responde.",
+  "outage_ended": "A Internet voltou após {seconds}s.",
+  "eero_endpoint_failing": "A chamada eero {method} {endpoint} funcionava e agora é recusada ({error}).",
   "poller_stopped": "O poller em segundo plano foi interrompido.",
   "poll_loop_failed": "Falha no ciclo de pesquisa em segundo plano: {error}",
   "cloud_poll_failed": "Falha na tentativa de pesquisa na nuvem (falhas consecutivas: {count}, status da nuvem '{status}'): {error}",

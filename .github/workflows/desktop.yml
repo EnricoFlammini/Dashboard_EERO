@@ -1,4 +1,4 @@
-name: Desktop (contract smoke test and macOS shell)
+name: Desktop (contract smoke test, macOS shell, Windows app)
 
 # Separate from docker-publish.yml on purpose: a desktop failure must never block the Docker image.
 on:
@@ -7,6 +7,7 @@ on:
       - 'desktop/**'
       - 'app/services/desktop_token.py'
       - 'app/main.py'
+      - 'requirements.txt'
       - 'AGENTS.md'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,3 +52,49 @@ jobs:
           python -m pip install -r ../../requirements.txt
           # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
           EERO_PYTHON="$(which python)" swift test --filter BackendIntegration
+
+  windows-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            desktop/windows/requirements.txt
+      - run: pip install -r requirements.txt -r desktop/windows/requirements.txt
+      - name: Unit tests of the shell
+        run: python -m unittest tests.test_issue_126_windows_shell
+      - name: Build the app
+        run: pyinstaller --noconfirm desktop/windows/eero-dashboard.spec
+      - name: Check the built app (backend, WebView2 page, tray icon)
+        timeout-minutes: 5
+        env:
+          DEMO_MODE: 'true'
+        run: |
+          $env:DATA_DIR = Join-Path $env:RUNNER_TEMP 'eero-data'
+          $report = Join-Path $env:RUNNER_TEMP 'report.json'
+          $app = Start-Process dist\EeroDashboard\EeroDashboard.exe -ArgumentList '--self-test', $report -PassThru
+          if (-not $app.WaitForExit(180000)) { $app.Kill(); Write-Output 'The app did not exit.' }
+          if (-not (Test-Path $report)) { throw 'The app wrote no report.' }
+          Get-Content $report
+          if (-not (Get-Content $report -Raw | ConvertFrom-Json).ok) { throw 'The self-test failed.' }
+          if (Get-Process eero-dashboard-backend -ErrorAction SilentlyContinue) { throw 'The backend is still running.' }
+      - name: Build the installer
+        run: |
+          choco install innosetup --no-progress -y
+          $version = python -c "import app; print(app.__version__)"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" desktop\windows\installer.iss
+      - name: Install, check that the files are there, uninstall
+        run: |
+          $setup = (Get-Item dist\EeroDashboard-Setup-*.exe).FullName
+          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          $target = Join-Path $env:LOCALAPPDATA 'Programs\EeroDashboard'
+          if (-not (Test-Path "$target\EeroDashboard.exe")) { throw 'Not installed.' }
+          Start-Process "$target\unins000.exe" -ArgumentList '/VERYSILENT' -Wait
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EeroDashboard-Windows
+          path: dist/EeroDashboard-Setup-*.exe

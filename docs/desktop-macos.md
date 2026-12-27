@@ -4,7 +4,7 @@ A small native app that runs the dashboard on your Mac, with no Docker. It start
 shows the web UI in its own window, and puts a status icon in the menu bar.
 
 > **Status: preview (v1.8.4, Issue #127).** Builds are unsigned, and there is no downloadable `.dmg` yet:
-> for now you build it yourself with one command. Windows follows the same layout (`desktop/windows`, Issue #126).
+> for now you build it yourself with one command. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
@@ -111,4 +111,4 @@ The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md)
 | `smoke` | build, start it headless, check health, the token and a clean quit |
 | `install` / `uninstall` | copy to / remove from `~/Applications` |
 
-Layout: `desktop/backend` (shared launcher), `desktop/macos` (Swift package), `desktop/windows` (planned).
+Layout: `desktop/backend` (shared launcher), `desktop/macos` (Swift package), `desktop/windows` (Python).
