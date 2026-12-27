@@ -1,0 +1,4 @@
+configuration:
+  mqtt:
+    name: Publish to Home Assistant (MQTT)
+    description: Needs the Mosquitto app and the MQTT integration.
