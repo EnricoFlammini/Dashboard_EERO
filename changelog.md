@@ -31,10 +31,17 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 ### Dashboard sotto un Sottopercorso, per Home Assistant Ingress (Issue #123)
 * **Percorsi (`app/main.py`, `utils.js`, `app.js`, `index.html`, `kiosk.html`):** La dashboard legge `X-Forwarded-Prefix` (o `X-Ingress-Path` nelle versioni meno recenti di Home Assistant) e usa quel prefisso per pagine, script, immagini e chiamate `/api`. È il primo passo per l'add-on di Home Assistant e vale anche per altri reverse proxy che inviano `X-Forwarded-Prefix`. Alla radice non cambia nulla (`tests/test_issue_123_ingress.py`).
 
+### App per Home Assistant, in Prova (Issue #123)
+* **Pacchetto (`deploy/home-assistant`):** La dashboard si apre dal menu di Home Assistant OS. Solo Home Assistant può raggiungerla (`EERO_INGRESS_ONLY`), i dati sono nella cartella privata dell'app e finiscono nei backup. L'opzione `mqtt` usa da sola il broker di Home Assistant. Per ora si installa come app locale.
+* **Cartella dati (`entrypoint.sh`):** I permessi vengono sistemati sulla cartella indicata da `DATA_DIR`, non solo su `/app/data` (`tests/test_issue_123_ha_app.py`).
+
 ### Contatore delle Chiamate al Cloud eero
 * **Esito per tipo di chiamata (`app/services/api_health.py`):** La dashboard conta le chiamate al cloud eero riuscite, rifiutate, limitate o senza risposta, per 90 giorni e senza salvare ID o indirizzi MAC. Se una chiamata che funzionava viene rifiutata tre volte di seguito, lo scrive nei log e la segnala come "Non funziona più" (`tests/test_eero_api_health.py`).
 * **Riquadro nella sezione Log (`automations_section.html`, 9 lingue):** Riepilogo degli ultimi 7 giorni, da copiare nelle segnalazioni. `GET /api/system/logs/eero-api`.
 * **Log vuoti aprendo la pagina dal link:** Aprendo direttamente `/settings/controls` la sezione Log restava vuota fino al clic su Aggiorna. Ora si carica da sola.
+
+### Controllo Notturno delle API eero
+* **Script a parte (`scripts/eero_api_check.py`):** Una volta a notte legge le API eero usate dalla dashboard e avvisa se una smette di rispondere, o se un campo sparisce o cambia tipo. Dopo l'accesso fa solo letture. Si usa sul proprio server con un secondo account eero invitato come amministratore, e l'avviso contiene solo nomi di chiamate e campi (`tests/test_eero_api_check.py`).
 
 ### Registro delle Interruzioni Internet (Issue #163)
 * **Controlli locali (`app/services/outage_monitor.py`):** Ogni 30 secondi la dashboard prova a collegarsi a tre indirizzi pubblici, senza usare le API eero. Due errori di seguito aprono un'interruzione, salvata in `metrics.db` con inizio, fine e causa (provider o rete di casa) e conservata per almeno un anno. Se il cloud eero risponde, o se i controlli non hanno mai funzionato perché bloccati da un firewall, non viene registrato nulla.
