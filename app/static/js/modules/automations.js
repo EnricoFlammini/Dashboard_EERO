@@ -36,6 +36,15 @@ function createAutomationsModule() {
     rulesHubLoading: false,
     rulesHubLoaded: false,
     rulesHubFilter: '',
+    // Long lists start closed so they don't push the rest of the page down (Issue #203)
+    rulesHubOpen: (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('eero_rules_hub_open') || '{}') || {};
+        return { forwards: saved.forwards === true, reservations: saved.reservations === true };
+      } catch (e) {
+        return { forwards: false, reservations: false };
+      }
+    })(),
     networkSettingToggles: [
       { key: 'upnp', label: 'net_upnp', desc: 'net_upnp_desc' },
       { key: 'band_steering', label: 'net_band_steering', desc: 'net_band_steering_desc' },
@@ -218,6 +227,16 @@ function createAutomationsModule() {
     rulesHubMatches(text) {
       const q = (this.rulesHubFilter || '').trim().toLowerCase();
       return !q || String(text || '').toLowerCase().includes(q);
+    },
+
+    // A search opens both lists, so its matches are never hidden.
+    isRulesHubListOpen(list) {
+      return Boolean((this.rulesHubFilter || '').trim()) || this.rulesHubOpen[list] === true;
+    },
+
+    toggleRulesHubList(list) {
+      this.rulesHubOpen = { ...this.rulesHubOpen, [list]: !this.rulesHubOpen[list] };
+      try { localStorage.setItem('eero_rules_hub_open', JSON.stringify(this.rulesHubOpen)); } catch (e) {}
     },
 
     get rulesHubForwards() {

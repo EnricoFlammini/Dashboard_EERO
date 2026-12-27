@@ -1,5 +1,8 @@
 {
   "poller_started": "Uruchomiono moduł odpytujący w tle (interwał: {interval}s).",
+  "outage_started": "Przerwa w Internecie: żaden ze sprawdzanych adresów nie odpowiada.",
+  "outage_ended": "Internet wrócił po {seconds}s.",
+  "eero_endpoint_failing": "Wywołanie eero {method} {endpoint} wcześniej działało, a teraz jest odrzucane ({error}).",
   "poller_stopped": "Zatrzymano ankietę w tle.",
   "poll_loop_failed": "Cykl odpytywania w tle nie powiódł się: {error}",
   "cloud_poll_failed": "Próba odpytywania chmury nie powiodła się (kolejne błędy: {count}, stan chmury „{status}”): {error}",

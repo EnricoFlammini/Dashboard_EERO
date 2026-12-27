@@ -1,4 +1,6 @@
-# Proxmox VE LXC (Community Scripts)
+# Proxmox VE LXC
+
+> **Beta:** tested in a Debian 12 container, not yet confirmed on a real Proxmox host. Please report how it went on [issue #119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119). The scripts are not part of `community-scripts/ProxmoxVE` yet.
 
 Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https://github.com/community-scripts/ProxmoxVE) layout for deploying **eero Custom Dashboard & Management Suite** inside a lightweight unprivileged Debian 12 LXC container without Docker (typical RAM usage: ~60-90 MB).
 
@@ -16,14 +18,16 @@ Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https:/
    bash -c "$(curl -fsSL https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/deploy/proxmox/install/eero-dashboard-install.sh)"
    ```
 
-3. Open `http://<LXC-IP>:8085` and finish the setup wizard.
+   The installer asks for the dashboard port and proposes `8085` (or the first free port after it). To skip the question, set it up front: `PORT=8090 bash -c "$(curl -fsSL …)"`.
+
+3. Open `http://<LXC-IP>:<port>` (default `8085`) and finish the setup wizard.
 
 ## Updating an Existing LXC
 
 Re-run the installer (it preserves `/var/lib/eero-dashboard` and `/etc/eero-dashboard/eero-dashboard.env`) or use the `update_script()` function inside `ct/eero-dashboard.sh`:
 
 ```bash
-cd /opt/eero-dashboard && ./deploy/linux/install.sh --update
+cd /opt/eero-dashboard && sudo ./deploy/linux/install.sh --update
 ```
 
 ## Contributing to `community-scripts/ProxmoxVE`

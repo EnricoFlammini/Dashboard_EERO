@@ -28,3 +28,4 @@ La scheda **Controlli & QR Ospiti** include ora la Card 7 dedicata alla **Gestio
 * **Strumenti di Esportazione & Svuotamento:**
   - **Download Log:** Esportazione del log completo in formato testo `.log` standard RFC 5424 oppure in formato strutturato `.json`.
   - **Svuotamento Sicuro (Svuota Log):** Pulsante protetto da permessi RBAC con modale di conferma per azzerare tabella e file di log in un clic.
+* **Chiamate al cloud eero:** Conta quante chiamate al cloud eero sono riuscite o fallite negli ultimi 7 giorni. *Non funziona più* significa che una chiamata prima funzionava e poi è stata rifiutata almeno tre volte di seguito, di solito perché eero ha cambiato qualcosa. *Non disponibile su questa rete* è normale. ID e indirizzi MAC non vengono salvati.

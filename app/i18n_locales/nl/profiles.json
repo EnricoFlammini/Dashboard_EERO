@@ -3,5 +3,6 @@
   "updated": "Profiel bijgewerkt.",
   "deleted": "Profiel verwijderd.",
   "devices_assigned": "Apparaten toegewezen aan het profiel: {count}.",
-  "default_name": "Gebruikersprofiel"
+  "default_name": "Gebruikersprofiel",
+  "created_partial": "Profiel {name} is aangemaakt, maar {count} apparaat/apparaten konden niet worden toegewezen. Wijs ze toe via de profielkaart."
 }

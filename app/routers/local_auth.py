@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from app.config import settings
 from app.routers.dependencies import get_current_user, require_permission, _extract_token_from_request
 from app.services.auth_service import auth_service
-from app.services.db import db_service
+from app.services.db import SESSION_LENGTH_CHOICES, db_service
 from app.services.rate_limiter import auth_rate_limiter, get_client_ip
 from app.i18n import log_event, tr
 
@@ -26,13 +26,13 @@ class LocalAdminSetupRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50, description="Nome utente amministratore")
     password: str = Field(..., min_length=6, max_length=128, description="Password amministratore")
     display_name: Optional[str] = Field(None, max_length=60, description="Nome visualizzato opzionale")
-    remember_me: Optional[bool] = Field(False, description="Se True, sessione persistente (7 giorni), altrimenti volatile")
+    remember_me: Optional[bool] = Field(False, description="Se True, sessione persistente (durata scelta dall'admin, 7 giorni di base), altrimenti volatile")
 
 
 class LocalLoginRequest(BaseModel):
     username: str = Field(..., min_length=1, description="Nome utente locale registrato")
     password: str = Field(..., min_length=1, description="Password in chiaro")
-    remember_me: Optional[bool] = Field(False, description="Se True, sessione persistente (7 giorni), altrimenti volatile")
+    remember_me: Optional[bool] = Field(False, description="Se True, sessione persistente (durata scelta dall'admin, 7 giorni di base), altrimenti volatile")
 
 
 @router.get("/status")
@@ -87,8 +87,8 @@ async def setup_initial_admin(payload: LocalAdminSetupRequest, request: Request,
             await db.commit()
             user_id = cursor.lastrowid
 
-    duration_days = 7 if payload.remember_me else 1
-    cookie_max_age = (7 * 24 * 3600) if payload.remember_me else None
+    duration_days = await db_service.get_session_length_days() if payload.remember_me else 1
+    cookie_max_age = (duration_days * 24 * 3600) if payload.remember_me else None
 
     token = await db_service.create_user_session(user_id=user_id, duration_days=duration_days)
     await db_service.update_user_last_login(user_id=user_id)
@@ -173,8 +173,8 @@ async def local_login(payload: LocalLoginRequest, request: Request, response: Re
     auth_rate_limiter.reset(ip)
 
     user_id = user["id"]
-    duration_days = 7 if payload.remember_me else 1
-    cookie_max_age = (7 * 24 * 3600) if payload.remember_me else None
+    duration_days = await db_service.get_session_length_days() if payload.remember_me else 1
+    cookie_max_age = (duration_days * 24 * 3600) if payload.remember_me else None
 
     token = await db_service.create_user_session(user_id=user_id, duration_days=duration_days)
     await db_service.update_user_last_login(user_id=user_id)
@@ -265,7 +265,8 @@ async def get_session_timeout():
         minutes = 15
     return {
         "status": "success",
-        "session_timeout_minutes": minutes
+        "session_timeout_minutes": minutes,
+        "session_length_days": await db_service.get_session_length_days(),
     }
 
 
@@ -278,5 +279,26 @@ async def set_session_timeout(payload: SessionTimeoutRequest):
         "status": "success",
         "session_timeout_minutes": payload.minutes,
         "message": tr("auth.session_timeout_set", minutes=payload.minutes) if payload.minutes > 0 else tr("auth.session_timeout_disabled")
+    }
+
+
+class SessionLengthRequest(BaseModel):
+    days: int = Field(..., description="Durata in giorni delle sessioni con \"Resta connesso\": 7, 30, 90 o 365")
+
+
+@router.post("/session-length", dependencies=[Depends(require_permission("__admin__"))])
+async def set_session_length(payload: SessionLengthRequest):
+    """Imposta la durata delle sessioni con "Resta connesso" (Issue #198). Vale dal login successivo."""
+    if payload.days not in SESSION_LENGTH_CHOICES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=tr("auth.session_length_invalid")
+        )
+    await db_service.set_setting("session_length_days", str(payload.days))
+    log_event(logger, logging.INFO, "log_system.session_length_updated", days=payload.days)
+    return {
+        "status": "success",
+        "session_length_days": payload.days,
+        "message": tr("auth.session_length_set", days=payload.days)
     }
 

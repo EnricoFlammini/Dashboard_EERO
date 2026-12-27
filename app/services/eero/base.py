@@ -11,6 +11,7 @@ import os
 import httpx
 from app.config import settings
 from app.i18n import log_event, tr
+from app.services.api_health import CountingClient
 from app.services.eero.const import EERO_API_BASE
 
 logger = logging.getLogger(__name__)
@@ -22,7 +23,7 @@ class EeroBaseMixin:
     def _get_client(self) -> httpx.AsyncClient:
         """Restituisce il client HTTP condiviso persistente con connection pooling e keep-alive (Issue #24)."""
         if self._http_client is None or self._http_client.is_closed:
-            self._http_client = httpx.AsyncClient(
+            self._http_client = CountingClient(
                 timeout=httpx.Timeout(15.0, connect=10.0),
                 limits=httpx.Limits(
                     max_keepalive_connections=10,

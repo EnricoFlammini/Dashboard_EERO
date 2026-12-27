@@ -17,5 +17,6 @@ summary: Analyse van dataverkeer per apparaat, Top Bandwidth Hogs-widget, verdel
   - Belastingverdeling over de verschillende mesh-knooppunten.
   - Apparaatcategorieën en herkenning van hardwarefabrikanten (OUI).
   - Interactieve tooltips met apparaatvoorbeelden bij het aanwijzen van grafieken.
+  - **Logboek van internetstoringen:** Elke 30 seconden opent het dashboard een verbinding met drie openbare adressen (1.1.1.1, 8.8.8.8, 9.9.9.9), zonder eero-servers te gebruiken. Als er twee keer achter elkaar geen enkel adres antwoordt, wordt een storing vastgelegd met begin, einde en oorzaak (*Internetprovider* of *Thuisnetwerk*). Problemen in het thuisnetwerk verlagen de beschikbaarheid niet. Het logboek dekt alleen de tijd dat het dashboard draait, en storingen van enkele seconden kunnen ontbreken. Wijzig de adressen met `OUTAGE_CHECK_TARGETS`, of gebruik `off` om de controles uit te schakelen. De lijst is te downloaden als CSV of JSON.
 * **Data-exportcentrum (Standaard CSV & JSON):**
   - 1-Klik export van apparatenoverzicht, snelheidstests, signaalmetingen en dataverbruik.
