@@ -83,7 +83,7 @@
       <div class="app-header-actions flex items-center space-x-2.5 shrink-0">
 
         <!-- 30-Day In-App Notification History Bell (v1.8.2 Build 2) -->
-        <div class="relative" x-data="{ openAlertsBell: false }" x-show="currentUser && can('view_logs')" @keydown.escape.window="openAlertsBell = false">
+        <div class="sm:relative" x-data="{ openAlertsBell: false }" x-show="currentUser && can('view_logs')" @keydown.escape.window="openAlertsBell = false">
           <button
             type="button"
             @click="openAlertsBell = !openAlertsBell; if (openAlertsBell) fetchAlerts()"
@@ -111,7 +111,7 @@
             x-transition:leave="transition ease-in duration-75"
             x-transition:leave-start="opacity-100 scale-100"
             x-transition:leave-end="opacity-0 scale-95"
-            class="absolute right-0 mt-2 w-80 sm:w-96 max-h-[28rem] flex flex-col bg-white/95 dark:bg-[#202020]/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.1] z-50 overflow-hidden">
+            class="absolute inset-x-3 top-full sm:left-auto sm:right-0 mt-2 sm:w-96 max-h-[28rem] flex flex-col bg-white/95 dark:bg-[#202020]/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-black/[0.08] dark:border-white/[0.1] z-50 overflow-hidden">
             <div class="px-4 py-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-slate-900 dark:text-white" x-text="t('header.alerts_title')"></div>
