@@ -1221,7 +1221,7 @@ newsTagKey(tag) {
           if (/^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i.test(cleanHref)) {
             return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-sky-700 dark:text-sky-400 underline font-medium">${label}</a>`;
           }
-          return `<span class="text-sky-700 dark:text-sky-400 font-medium">${label}</span>`;
+          return `<span class="text-sky-400 font-medium">${label}</span>`;
         })
         .replace(/\*\*(.*?)\*\*/g, '<strong class="text-sky-700 dark:text-sky-300 font-semibold">$1</strong>')
         .replace(/\*(.*?)\*/g, '<em class="text-slate-600 dark:text-slate-300">$1</em>')
