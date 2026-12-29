@@ -16,7 +16,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Percorsi (`app/main.py`, `utils.js`, `app.js`, `index.html`, `kiosk.html`):** La dashboard legge `X-Forwarded-Prefix` (o `X-Ingress-Path` nelle versioni meno recenti di Home Assistant) e usa quel prefisso per pagine, script, immagini e chiamate `/api`. È il primo passo per l'add-on di Home Assistant e vale anche per altri reverse proxy che inviano `X-Forwarded-Prefix`. Alla radice non cambia nulla (`tests/test_issue_123_ingress.py`).
 
 ### Notifiche Tagliate sul Telefono (Issue #220)
-* **Pannello della campanella (`header.html`):** Sugli schermi stretti il pannello usciva dal bordo sinistro e i testi erano tagliati. Ora occupa la larghezza dello schermo (`tests/test_issue_220_mobile_alerts.py`).
+* **Pannello della campanella (`header.html`):** Sugli schermi stretti il pannello usciva dal bordo sinistro e i testi erano tagliati. Ora occupa la larghezza dello schermo (`tests/test_issue_220_mobile_alerts.py`). Un nome di rete lungo non finisce più sotto la campanella.
 
 ### App per Home Assistant, in Prova (Issue #123)
 * **Pacchetto (`deploy/home-assistant`):** La dashboard si apre dal menu di Home Assistant OS. Solo Home Assistant può raggiungerla (`EERO_INGRESS_ONLY`), i dati sono nella cartella privata dell'app e finiscono nei backup. L'opzione `mqtt` usa da sola il broker di Home Assistant. Per ora si installa come app locale.

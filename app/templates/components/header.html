@@ -33,12 +33,12 @@
             <button 
               @click="openNetDropdown = !openNetDropdown"
               @click.away="openNetDropdown = false"
-              class="flex items-center space-x-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium hover:text-[#0067c0] dark:hover:text-sky-400 px-1 py-0.5 rounded-md hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition group cursor-pointer"
+              class="flex items-center max-w-full space-x-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium hover:text-[#0067c0] dark:hover:text-sky-400 px-1 py-0.5 rounded-md hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition group cursor-pointer"
               :title="t('header.switch_network_title')">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="font-semibold truncate max-w-[160px] sm:max-w-[220px]" x-text="network.name || t('mesh_infra')"></span>
+              <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="font-semibold min-w-0 truncate max-w-[160px] sm:max-w-[220px]" x-text="network.name || t('mesh_infra')"></span>
               <template x-if="availableNetworks && availableNetworks.length > 1">
-                <svg class="w-3 h-3 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform duration-150" :class="openNetDropdown ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3 h-3 shrink-0 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform duration-150" :class="openNetDropdown ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </template>
