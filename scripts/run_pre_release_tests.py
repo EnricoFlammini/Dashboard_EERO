@@ -5596,7 +5596,7 @@ async def run_all_tests():
         app_js_text = Path("app/static/js/app.js").read_text(encoding="utf-8")
         runner.assert_true("cleanHref = (href || '').trim()" in app_js_text, "app.js sanitizza href dei link markdown")
         runner.assert_true("/^(?:https?:\\/\\/|mailto:|\\/(?!\\/)|#)/i.test(cleanHref)" in app_js_text, "app.js consente solo protocolli web sicuri (http, https, mailto, /, #)")
-        runner.assert_true("<span class=\"text-sky-700 dark:text-sky-400 font-medium\">${label}</span>" in app_js_text, "app.js neutralizza protocolli pericolosi (es. javascript:) in span non cliccabili")
+        runner.assert_true("<span class=\"text-sky-400 font-medium\">${label}</span>" in app_js_text, "app.js neutralizza protocolli pericolosi (es. javascript:) in span non cliccabili")
 
         # 5. Anti-Stored XSS in AI Diagnostic Summary
         index_html_text = Path("app/templates/index.html").read_text(encoding="utf-8")
