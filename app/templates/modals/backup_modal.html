@@ -14,7 +14,7 @@
       <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
         <div class="flex items-center space-x-3">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-sky-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-nav-backup"/></svg>
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="t('backup_modal.title')"></h3>
@@ -22,21 +22,21 @@
           </div>
         </div>
         <button @click="showBackupModal = false" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.05] transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-close"/></svg>
         </button>
       </div>
 
       <!-- Export Card -->
       <div class="p-4 rounded-xl bg-black/[0.02] dark:bg-white/[0.02] border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
         <div class="flex items-center space-x-2">
-          <span class="text-base">📦</span>
+          <span class="text-base"><svg class="hm-inline" aria-hidden="true"><use href="#hm-download"/></svg></span>
           <h4 class="font-bold text-slate-900 dark:text-white" x-text="t('backup_modal.export_title')"></h4>
         </div>
         <p class="text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('backup_modal.export_desc')"></p>
         <button 
           @click="downloadBackup()" 
-          class="px-4 py-2 rounded-xl bg-[#0067c0] hover:bg-[#005299] text-white font-bold transition shadow-sm cursor-pointer flex items-center space-x-2">
-          <span>⬇️</span>
+          class="px-4 py-2 rounded-xl bg-[#2457e6] hover:bg-[#1b3fc4] text-white font-bold transition shadow-sm cursor-pointer flex items-center space-x-2">
+          <svg class="hm-inline" aria-hidden="true"><use href="#hm-download"/></svg>
           <span x-text="t('backup_modal.export_btn')"></span>
         </button>
       </div>
@@ -44,7 +44,7 @@
       <!-- Restore Card -->
       <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-3 text-xs">
         <div class="flex items-center space-x-2">
-          <span class="text-base">📥</span>
+          <span class="text-base"><svg class="hm-inline" aria-hidden="true"><use href="#hm-upload"/></svg></span>
           <h4 class="font-bold text-amber-900 dark:text-amber-300" x-text="t('backup_modal.restore_title')"></h4>
         </div>
         <p class="text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('backup_modal.restore_desc')"></p>
@@ -58,7 +58,7 @@
             accept=".json" 
             @change="uploadBackup($event)"
             :disabled="backupLoading"
-            class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-[#0067c0] hover:file:bg-sky-100 dark:file:bg-sky-500/20 dark:file:text-sky-300 cursor-pointer disabled:opacity-50">
+            class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-[#2457e6] hover:file:bg-sky-100 dark:file:bg-sky-500/20 dark:file:text-sky-300 cursor-pointer disabled:opacity-50">
         </div>
 
         <template x-if="backupRestoreStatus">

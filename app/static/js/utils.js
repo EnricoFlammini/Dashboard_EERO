@@ -65,12 +65,12 @@ const EeroUtils = {
       .replace(/\[(.*?)\]\((.*?)\)/g, (match, label, href) => {
         const cleanHref = (href || '').trim();
         if (/^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i.test(cleanHref)) {
-          return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 underline font-medium">${label}</a>`;
+          return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-sky-700 dark:text-sky-400 underline font-medium">${label}</a>`;
         }
-        return `<span class="text-sky-400 font-medium">${label}</span>`;
+        return `<span class="text-sky-700 dark:text-sky-400 font-medium">${label}</span>`;
       })
-      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-sky-300 font-semibold">$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em class="text-slate-300">$1</em>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-sky-700 dark:text-sky-300 font-semibold">$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em class="text-slate-600 dark:text-slate-300">$1</em>')
       .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-mono text-[11px]">$1</code>')
       .replace(/---/g, '<hr class="border-slate-800 my-4"/>');
 
@@ -95,7 +95,7 @@ const EeroUtils = {
         if (inSubUl) { out.push('</ul>'); inSubUl = false; }
         if (inUl) { out.push('</ul>'); inUl = false; }
         if (inOl) { out.push('</ol>'); inOl = false; }
-        out.push(`<h4 class="text-sm font-bold text-sky-400 mt-4 mb-2">${trimmed.replace(/^###\s+/, '')}</h4>`);
+        out.push(`<h4 class="text-sm font-bold text-sky-700 dark:text-sky-400 mt-4 mb-2">${trimmed.replace(/^###\s+/, '')}</h4>`);
         continue;
       }
       if (/^##\s+/.test(trimmed)) {

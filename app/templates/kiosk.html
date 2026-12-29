@@ -25,19 +25,21 @@
     })();
   </script>
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230067c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.55a11 11 0 0 1 14.08 0'/><path d='M1.42 9a16 16 0 0 1 21.16 0'/><path d='M8.53 16.11a6 6 0 0 1 6.95 0'/><line x1='12' y1='20' x2='12.01' y2='20'/></svg>">
-  <meta name="theme-color" content="#0067c0">
+  <link rel="icon" type="image/svg+xml" href="{{ base_path }}/static/icons/favicon.svg">
+  <meta name="theme-color" content="#2457e6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="eero Kiosk">
 
   <link rel="stylesheet" href="{{ base_path }}/static/css/fonts.css?v={{ app_version }}.b{{ build_number }}">
   <script src="{{ base_path }}/static/vendor/tailwind.min.js"></script>
+  <script src="{{ base_path }}/static/js/tailwind-colors.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          colors: window.HM_TAILWIND_COLORS,
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
@@ -46,6 +48,7 @@
       }
     };
   </script>
+  <link rel="stylesheet" href="{{ base_path }}/static/css/tokens.css?v={{ app_version }}.b{{ build_number }}">
   <style>
     body { font-family: Inter, system-ui, -apple-system, sans-serif; }
     .tabular { font-variant-numeric: tabular-nums; }
@@ -59,16 +62,13 @@
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors">
+  {% include 'components/icon_sprite.html' %}
   <div id="kioskRoot" class="min-h-screen flex flex-col">
     <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col justify-center gap-4 sm:gap-6">
       <!-- Top Bar -->
       <header class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
-            </svg>
-          </div>
+          <img src="{{ base_path }}/static/icons/logo.svg" alt="" class="w-10 h-10 shrink-0">
           <div class="min-w-0">
             <h1 id="networkName" class="text-lg sm:text-2xl font-bold tracking-tight truncate">eero Network</h1>
             <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -82,10 +82,10 @@
         </div>
         <div class="flex items-center gap-2 hide-compact">
           <button id="refreshBtn" type="button" class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer" title="Refresh">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-refresh"/></svg>
           </button>
           <button id="themeBtn" type="button" class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer" title="Theme">
-            <span id="themeIcon" class="text-sm leading-none">🌓</span>
+            <svg id="themeIcon" class="w-4 h-4" aria-hidden="true"><use href="#hm-theme-dark"/></svg>
           </button>
         </div>
       </header>
@@ -215,7 +215,7 @@
 
       function updateThemeIcon() {
         const isDark = document.documentElement.classList.contains('dark');
-        document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        document.querySelector('#themeIcon use').setAttribute('href', isDark ? '#hm-theme-light' : '#hm-theme-dark');
       }
 
       document.getElementById('themeBtn').addEventListener('click', () => {

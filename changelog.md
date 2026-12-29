@@ -5,6 +5,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.4] - In sviluppo
+### Nuovo Stile: Colori, Caratteri e Icone
+* **Colori e caratteri (`tokens.css`, `web-app-bridge.css`, `tailwind-colors.js`):** Nuova palette blu e ambra per tema chiaro e scuro, definita in un solo file. Il testo usa Inter, i valori tecnici JetBrains Mono, su tutti i sistemi.
+* **Icone (`icon_sprite.html`):** Icone disegnate per l'app, a linee con nodi e un punto ambra, al posto di quelle standard e degli emoji. Le azioni comuni (cerca, modifica, elimina) usano Lucide. Ogni icona è definita una sola volta e richiamata per nome (`tests/test_icon_sprite.py`).
+* **Logo:** Nuovo logo nell'intestazione, nella vista kiosk, nella scheda del browser e nell'app installata sul telefono. Il nome dell'app non cambia.
+* **Leggibilità:** Link e parole in evidenza di changelog e diagnosi sono ora leggibili anche con il tema chiaro.
+
 ### App Nativa Windows (Issue #126)
 * **Icona e finestra (`desktop/windows`):** La dashboard gira su Windows 10 e 11 senza Docker. L'icona accanto all'orologio mostra lo stato della rete con gli stessi colori e forme dell'app Mac; la finestra usa WebView2 (o il browser, se manca). Menu in inglese e italiano con riavvio del backend, controllo aggiornamenti e avvio automatico. Una seconda apertura mostra la finestra già aperta.
 * **Installer (`installer.iss`, `eero-dashboard.spec`):** Installazione per il solo utente, senza password di amministratore. I dati restano in `%APPDATA%\eero-dashboard`. Non è ancora firmato.

@@ -7,7 +7,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.06] dark:border-white/5 pb-4">
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 text-xl shrink-0">
-              🐳
+              <svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-updates"/></svg>
             </div>
             <div>
               <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
@@ -23,7 +23,7 @@
               @click="checkForUpdates(true)" 
               :disabled="isCheckingUpdate || isTriggeringUpdate"
               class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-transparent text-xs font-semibold flex items-center space-x-1.5 shadow-sm dark:shadow-none transition disabled:opacity-40 cursor-pointer">
-              <svg class="w-3.5 h-3.5" :class="isCheckingUpdate ? 'animate-spin text-amber-500' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              <svg class="w-3.5 h-3.5" :class="isCheckingUpdate ? 'animate-spin text-amber-500' : ''" aria-hidden="true"><use href="#hm-refresh"/></svg>
               <span x-text="isCheckingUpdate ? t('settings_updates.checking') : t('settings_updates.recheck_btn')"></span>
             </button>
 
@@ -32,7 +32,7 @@
                 @click="triggerAutoUpdate()" 
                 :disabled="isTriggeringUpdate"
                 class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition flex items-center space-x-1.5 active:scale-95 disabled:opacity-50 cursor-pointer">
-                <span>⚡</span>
+                <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-refresh"/></svg></span>
                 <span x-text="isTriggeringUpdate ? t('update_modal.updating_short') : t('update_modal.update_now_short')"></span>
               </button>
             </template>
@@ -98,7 +98,7 @@
         <!-- Banner state -->
         <template x-if="!updateInfo.update_available">
           <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center space-x-3">
-            <span class="text-emerald-500 dark:text-emerald-400 text-2xl">✅</span>
+            <span class="text-emerald-500 dark:text-emerald-400 text-2xl"><svg class="hm-inline" aria-hidden="true"><use href="#hm-status-ok"/></svg></span>
             <div class="space-y-0.5">
               <span class="font-bold text-emerald-800 dark:text-emerald-300 block" x-text="t('update_modal.banner_up_to_date_title')"></span>
               <p class="text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('update_modal.banner_up_to_date_desc', { version: fullVersion })"></p>
@@ -109,7 +109,7 @@
         <template x-if="updateInfo.update_available">
           <div class="p-4 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs flex items-center justify-between gap-4">
             <div class="flex items-center space-x-3">
-              <span class="text-2xl">🚀</span>
+              <span class="text-2xl"><svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-updates"/></svg></span>
               <div class="space-y-0.5">
                 <span class="font-bold text-amber-900 dark:text-amber-300 block" x-text="t('update_modal.banner_update_title', { version: updateInfo.latest_full_version || updateInfo.latest_version })"></span>
                 <p class="text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('update_modal.banner_update_desc')"></p>

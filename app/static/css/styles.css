@@ -9,11 +9,11 @@
    1. DESIGN TOKENS (LIGHT MODE DEFAULT)
    ==================================================================== */
 :root {
-  --font-sans: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
   
   /* Windows 11 Light Materials & Palette */
-  --bg-canvas: #f3f3f3;
+  --bg-canvas: #f4f6fa;
   --bg-surface: #ffffff;
   --bg-acrylic: rgba(255, 255, 255, 0.85);
   --bg-card: rgba(255, 255, 255, 0.90);
@@ -25,21 +25,21 @@
   --border-card: rgba(0, 0, 0, 0.08);
   --border-divider: rgba(0, 0, 0, 0.06);
 
-  --text-primary: #1c1c1c;
+  --text-primary: #17202e;
   --text-secondary: #5c5c5c;
   --text-tertiary: #767676;
   --text-muted: #8c8c8c;
 
   /* Windows 11 Accent Blue */
-  --win-accent: #0067c0;
-  --win-accent-hover: #1975c5;
-  --win-accent-active: #005a9e;
-  --win-accent-subtle: rgba(0, 103, 192, 0.08);
-  --win-accent-border: rgba(0, 103, 192, 0.25);
-  --win-accent-text: #0067c0;
+  --win-accent: #2457e6;
+  --win-accent-hover: #1b3fc4;
+  --win-accent-active: #1b3fc4;
+  --win-accent-subtle: rgba(36, 87, 230, 0.08);
+  --win-accent-border: rgba(36, 87, 230, 0.25);
+  --win-accent-text: #2457e6;
 
   /* Status Colors (Light Fluent) */
-  --accent-cyan: #0067c0;
+  --accent-cyan: #2457e6;
   --accent-indigo: #5c2d91;
   --accent-emerald: #0f7b0f;
   --accent-amber: #9d5d00;
@@ -53,7 +53,7 @@
   /* Inputs */
   --input-bg: rgba(255, 255, 255, 0.95);
   --input-border: rgba(0, 0, 0, 0.15);
-  --input-text: #1c1c1c;
+  --input-text: #17202e;
   --input-placeholder: #8c8c8c;
 
   /* Glass/Card legacy aliases */
@@ -67,11 +67,11 @@
    ==================================================================== */
 html.dark {
   /* Windows 11 Dark Materials & Palette */
-  --bg-canvas: #202020;
-  --bg-surface: #2b2b2b;
+  --bg-canvas: #0f141d;
+  --bg-surface: #18202c;
   --bg-acrylic: rgba(43, 43, 43, 0.85);
   --bg-card: rgba(43, 43, 43, 0.90);
-  --bg-elevated: #323232;
+  --bg-elevated: #212b3a;
   --bg-subtle: rgba(255, 255, 255, 0.04);
   --bg-hover: rgba(255, 255, 255, 0.07);
 
@@ -85,15 +85,15 @@ html.dark {
   --text-muted: #767676;
 
   /* Windows 11 Dark Accent Blue */
-  --win-accent: #60cdff;
+  --win-accent: #8fb0ff;
   --win-accent-hover: #72d4ff;
   --win-accent-active: #4cc2ff;
-  --win-accent-subtle: rgba(96, 205, 255, 0.12);
-  --win-accent-border: rgba(96, 205, 255, 0.3);
-  --win-accent-text: #60cdff;
+  --win-accent-subtle: rgba(143, 176, 255, 0.12);
+  --win-accent-border: rgba(143, 176, 255, 0.3);
+  --win-accent-text: #8fb0ff;
 
   /* Status Colors (Dark Fluent) */
-  --accent-cyan: #60cdff;
+  --accent-cyan: #8fb0ff;
   --accent-indigo: #a78bfa;
   --accent-emerald: #6ccb5f;
   --accent-amber: #fce100;
@@ -391,7 +391,7 @@ html:not(.dark) .btn-slate {
 html:not(.dark) button.bg-slate-800:hover,
 html:not(.dark) button.bg-slate-900:hover {
   background-color: #f8fafc !important;
-  color: #0067c0 !important;
+  color: #2457e6 !important;
   border-color: #94a3b8 !important;
 }
 
@@ -425,9 +425,9 @@ html:not(.dark) .bg-indigo-500\/20:hover {
 }
 html:not(.dark) .bg-sky-500\/10,
 html:not(.dark) .bg-sky-500\/20 {
-  background-color: #f0f9ff !important;
-  color: #0284c7 !important;
-  border-color: #bae6fd !important;
+  background-color: #eef3ff !important;
+  color: #2457e6 !important;
+  border-color: #c5d5ff !important;
 }
 html:not(.dark) .bg-emerald-500\/20 {
   background-color: #f0fdf4 !important;
@@ -488,7 +488,7 @@ html:not(.dark) .btn-slate {
 html:not(.dark) button.bg-slate-800:hover,
 html:not(.dark) button.bg-slate-900:hover {
   background-color: #f8fafc !important;
-  color: #0067c0 !important;
+  color: #2457e6 !important;
   border-color: #94a3b8 !important;
 }
 
@@ -522,9 +522,9 @@ html:not(.dark) .bg-indigo-500\/20:hover {
 }
 html:not(.dark) .bg-sky-500\/10,
 html:not(.dark) .bg-sky-500\/20 {
-  background-color: #f0f9ff !important;
-  color: #0284c7 !important;
-  border-color: #bae6fd !important;
+  background-color: #eef3ff !important;
+  color: #2457e6 !important;
+  border-color: #c5d5ff !important;
 }
 html:not(.dark) .bg-emerald-500\/20 {
   background-color: #f0fdf4 !important;
@@ -571,7 +571,7 @@ html:not(.dark) table thead th:hover {
 /* Table Row and Borders in Light Mode */
 html:not(.dark) tbody tr:hover,
 html:not(.dark) tr.hover\:bg-slate-800\/30:hover {
-  background-color: rgba(0, 103, 192, 0.04) !important;
+  background-color: rgba(36, 87, 230, 0.04) !important;
 }
 html:not(.dark) .border-slate-800,
 html:not(.dark) .border-slate-800\/80,
@@ -633,17 +633,17 @@ html:not(.dark) .btn-accent * {
 
 /* Header Pills Contrast (Version & About) */
 html:not(.dark) .header-pill-version {
-  background-color: #e0f2fe !important;
-  color: #0369a1 !important;
-  border: 1px solid #7dd3fc !important;
+  background-color: #e0e9ff !important;
+  color: #1f4ed8 !important;
+  border: 1px solid #a9c1ff !important;
 }
 html:not(.dark) .header-pill-version:hover {
-  background-color: #bae6fd !important;
-  color: #075985 !important;
-  border-color: #38bdf8 !important;
+  background-color: #c5d5ff !important;
+  color: #1b3fc4 !important;
+  border-color: #8fb0ff !important;
 }
 html:not(.dark) .header-pill-version * {
-  color: #0369a1 !important;
+  color: #1f4ed8 !important;
 }
 html:not(.dark) .header-pill-about {
   background-color: #ede9fe !important;
@@ -703,12 +703,12 @@ aside.sidebar-collapsed {
 /* Keyboard focus: always visible, never clipped by the scroll container */
 aside.sidebar-container button:focus-visible,
 aside.sidebar-container select:focus-visible {
-  outline: 2px solid #0067c0 !important;
+  outline: 2px solid #2457e6 !important;
   outline-offset: -2px !important;
 }
 html.dark aside.sidebar-container button:focus-visible,
 html.dark aside.sidebar-container select:focus-visible {
-  outline-color: #38bdf8 !important;
+  outline-color: #8fb0ff !important;
 }
 
 /* Active page: a slim accent bar on the left edge, readable at a glance in both sidebar widths */
@@ -721,11 +721,11 @@ html.dark aside.sidebar-container select:focus-visible {
   bottom: 22%;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #0067c0;
+  background: #2457e6;
 }
 html.dark .sidebar-nav-group > button[aria-current]:not([aria-current="false"])::before,
 html.dark .sidebar-nav-group > div > button[aria-current]:not([aria-current="false"])::before {
-  background: #38bdf8;
+  background: #8fb0ff;
 }
 
 /* Sidebar Buttons & Centering */
@@ -760,15 +760,15 @@ html.dark .sidebar-nav-group > div > button[aria-current]:not([aria-current="fal
 }
 
 .sidebar-btn-active {
-  background-color: rgba(0, 103, 192, 0.12) !important;
-  color: #0067c0 !important;
-  border-color: rgba(0, 103, 192, 0.35) !important;
-  box-shadow: 0 1px 3px rgba(0, 103, 192, 0.12) !important;
+  background-color: rgba(36, 87, 230, 0.12) !important;
+  color: #2457e6 !important;
+  border-color: rgba(36, 87, 230, 0.35) !important;
+  box-shadow: 0 1px 3px rgba(36, 87, 230, 0.12) !important;
 }
 
 html.dark .sidebar-btn-active {
   background-color: rgba(56, 189, 248, 0.18) !important;
-  color: #38bdf8 !important;
+  color: #8fb0ff !important;
   border-color: rgba(56, 189, 248, 0.4) !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
 }
@@ -901,14 +901,14 @@ html.dark .sidebar-btn-inactive:hover {
 }
 
 .device-filter-select.is-active {
-  border-color: #0067c0;
-  color: #0067c0;
+  border-color: #2457e6;
+  color: #2457e6;
   font-weight: 600;
 }
 
 .dark .device-filter-select.is-active {
-  border-color: #38bdf8;
-  color: #38bdf8;
+  border-color: #8fb0ff;
+  color: #8fb0ff;
 }
 
 .device-filter-dropdown-menu {
@@ -964,12 +964,12 @@ html.dark .sidebar-btn-inactive:hover {
 
 .device-filter-option.is-selected {
   font-weight: 600;
-  color: #0067c0;
-  background-color: rgba(0, 103, 192, 0.08);
+  color: #2457e6;
+  background-color: rgba(36, 87, 230, 0.08);
 }
 
 .dark .device-filter-option.is-selected {
-  color: #38bdf8;
+  color: #8fb0ff;
   background-color: rgba(56, 189, 248, 0.12);
 }
 
@@ -1404,7 +1404,7 @@ html.dark .log-console-terminal .log-time {
 
 html:not(.dark) .log-console-terminal .log-logger,
 html.dark .log-console-terminal .log-logger {
-  color: #38bdf8 !important;
+  color: #8fb0ff !important;
 }
 
 html:not(.dark) .log-console-terminal .log-message,
@@ -1428,8 +1428,8 @@ html.dark .log-console-terminal .log-badge-debug {
 
 html:not(.dark) .log-console-terminal .log-badge-info,
 html.dark .log-console-terminal .log-badge-info {
-  background-color: rgba(14, 165, 233, 0.3) !important;
-  color: #bae6fd !important;
+  background-color: rgba(44, 101, 245, 0.3) !important;
+  color: #c5d5ff !important;
   border-color: rgba(56, 189, 248, 0.6) !important;
 }
 
@@ -1450,20 +1450,20 @@ html.dark .log-console-terminal .log-badge-error {
 
 /* Devices card view: live activity animation (quiet when idle, louder with throughput) */
 .device-card { position: relative; overflow: hidden; }
-.device-card[data-activity="1"] { box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.25); }
+.device-card[data-activity="1"] { box-shadow: 0 0 0 1px rgba(44, 101, 245, 0.25); }
 .device-card[data-activity="2"] { animation: device-glow-2 2.4s ease-in-out infinite; }
 .device-card[data-activity="3"] { animation: device-glow-3 1.2s ease-in-out infinite; }
 @keyframes device-glow-2 {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.35), 0 0 6px rgba(14, 165, 233, 0.15); }
-  50% { box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.7), 0 0 16px rgba(14, 165, 233, 0.35); }
+  0%, 100% { box-shadow: 0 0 0 1px rgba(44, 101, 245, 0.35), 0 0 6px rgba(44, 101, 245, 0.15); }
+  50% { box-shadow: 0 0 0 1px rgba(44, 101, 245, 0.7), 0 0 16px rgba(44, 101, 245, 0.35); }
 }
 @keyframes device-glow-3 {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.5), 0 0 10px rgba(16, 185, 129, 0.25); }
-  50% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.85), 0 0 24px rgba(14, 165, 233, 0.55); }
+  0%, 100% { box-shadow: 0 0 0 1px rgba(44, 101, 245, 0.5), 0 0 10px rgba(16, 185, 129, 0.25); }
+  50% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.85), 0 0 24px rgba(44, 101, 245, 0.55); }
 }
 .device-activity-track { height: 4px; border-radius: 9999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
 .device-activity-fill { position: relative; height: 100%; border-radius: 9999px; overflow: hidden; transition: width 0.6s ease; }
-.device-activity-fill.is-down { background: #0ea5e9; }
+.device-activity-fill.is-down { background: #2c65f5; }
 .device-activity-fill.is-up { background: #10b981; }
 .device-activity-fill::after {
   content: ""; position: absolute; inset: 0;
@@ -1480,7 +1480,7 @@ html.dark .log-console-terminal .log-badge-error {
 @keyframes device-bob-up { 0%, 100% { transform: translateY(1px); opacity: 0.7; } 50% { transform: translateY(-2px); opacity: 1; } }
 .device-live-dot { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
 .rate-tick { animation: device-rate-tick 0.7s ease-out; }
-@keyframes device-rate-tick { 0% { background-color: rgba(14, 165, 233, 0.35); } 100% { background-color: transparent; } }
+@keyframes device-rate-tick { 0% { background-color: rgba(44, 101, 245, 0.35); } 100% { background-color: transparent; } }
 @media (prefers-reduced-motion: reduce) {
   .device-card, .device-activity-fill::after, .device-arrow-down, .device-arrow-up, .device-live-dot, .rate-tick { animation: none !important; }
 }
