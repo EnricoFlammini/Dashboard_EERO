@@ -1,5 +1,5 @@
 {
-  "app_title": "eero Dashboard & Management Suite",
+  "app_title": "HomeMeshboard",
   "mesh_infra": "Διχτυωτή Υποδομή",
   "demo_mode": "Λειτουργία επίδειξης Ενεργή",
   "nav": {
@@ -826,7 +826,7 @@
   },
   "manual": {
     "title": "Εγχειρίδιο χρήστη & Διαδραστικός οδηγός",
-    "subtitle": "Ενσωματωμένη τεκμηρίωση για πλήρη διαχείριση του eero Dashboard",
+    "subtitle": "Ενσωματωμένη τεκμηρίωση για πλήρη διαχείριση του HomeMeshboard",
     "search_placeholder": "Αναζήτηση θεμάτων στο εγχειρίδιο...",
     "chapters_title": "Εγχειρίδιο Κεφάλαια",
     "close_guide": "Κλείσιμο Οδηγού",
@@ -927,7 +927,7 @@
   "update_modal": {
     "title": "Διαθέσιμη ενημέρωση",
     "title_up_to_date": "Πληροφορίες έκδοσης και κυκλοφορίας πίνακα ελέγχου",
-    "subtitle": "Νέα έκδοση του eero Custom Dashboard έτοιμη για εγκατάσταση",
+    "subtitle": "Νέα έκδοση του HomeMeshboard έτοιμη για εγκατάσταση",
     "subtitle_up_to_date": "Η εγκατεστημένη έκδοση είναι ενημερωμένη με τις δημόσιες εκδόσεις Docker Hub & GitHub",
     "current_version": "Τρέχουσα έκδοση:",
     "new_version": "Νέα έκδοση:",
@@ -1047,7 +1047,7 @@
     "suggested_label": "Προτείνεται:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Αυτοφιλοξενούμενο σε Docker, Linux ή NAS • Χωρίς τηλεμετρία δεδομένων",
+    "text": "HomeMeshboard • Αυτοφιλοξενούμενο σε Docker, Linux ή NAS • Χωρίς τηλεμετρία δεδομένων",
     "changelog": "Αλλαγή"
   },
   "top_hogs": {

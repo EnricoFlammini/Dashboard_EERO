@@ -7,7 +7,7 @@
   "focus_off": "Gamemodus uitgeschakeld. Verkeer hersteld via het netwerk.",
   "night_mode_saved": "Instellingen voor nachtmodus opgeslagen.",
   "notifications_saved": "Meldingsinstellingen opgeslagen.",
-  "test_notification_body": "🔔 <b>eero Dashboard-meldingstest</b>\n\nSerververbinding succesvol voltooid!",
+  "test_notification_body": "🔔 <b>HomeMeshboard-meldingstest</b>\n\nSerververbinding succesvol voltooid!",
   "test_notification_webhook": "Ping-test van griezelig Dashboard",
   "test_notification_title": "🔔 griezelige dashboardmeldingstest",
   "mqtt_config_saved": "MQTT-configuratie bijgewerkt.",

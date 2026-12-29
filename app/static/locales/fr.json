@@ -927,7 +927,7 @@
   "update_modal": {
     "title": "Mise à jour disponible",
     "title_up_to_date": "Version du tableau de bord et informations sur la version",
-    "subtitle": "Nouvelle version d'eero Custom Dashboard prête à être installée",
+    "subtitle": "Nouvelle version de HomeMeshboard prête à être installée",
     "subtitle_up_to_date": "La version installée est à jour avec les versions publiques de Docker Hub et de GitHub",
     "current_version": "Version actuelle :",
     "new_version": "Nouvelle version :",
@@ -1047,7 +1047,7 @@
     "suggested_label": "Suggéré :"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Auto-hébergé sur Docker, Linux ou NAS • Aucune télémétrie",
+    "text": "HomeMeshboard • Auto-hébergé sur Docker, Linux ou NAS • Aucune télémétrie",
     "changelog": "Journal des modifications"
   },
   "top_hogs": {

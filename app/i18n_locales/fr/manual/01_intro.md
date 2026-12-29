@@ -4,7 +4,7 @@ title: 1. Introduction & Architecture
 icon: book-open
 summary: Présentation de l'architecture auto-hébergée, sécurité 2FA/OAuth, thème à 3 états et 9 langues européennes.
 ---
-### Qu'est-ce que eero Custom Dashboard & Management Suite ?
+### Qu'est-ce que HomeMeshboard ?
 Cette application web est une plateforme complète et auto-hébergée de gestion et de surveillance avancée pour votre réseau Wi-Fi maillé **Amazon eero**.
 
 #### Caractéristiques architecturales :

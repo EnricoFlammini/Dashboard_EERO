@@ -1,3 +1,19 @@
+> [!NOTE]
+> **Preview branch.** This branch shows a proposed new look and the proposed name *HomeMeshboard*. Nothing is final and it is not a release.
+>
+> Try it with sample data, next to your current installation:
+> ```bash
+> docker build -t homemeshboard-preview "https://github.com/EnricoFlammini/Dashboard_EERO.git#preview/new-look"
+> docker run -d --name homemeshboard-preview -e DEMO_MODE=true -p 8099:8000 homemeshboard-preview
+> ```
+> Then open `http://localhost:8099` (or your server's address) and create a local user when asked.
+>
+> Remove it when you are done:
+> ```bash
+> docker rm -f homemeshboard-preview
+> docker rmi homemeshboard-preview
+> ```
+
 # eero Custom Dashboard & Mesh Management Suite 🚀
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)

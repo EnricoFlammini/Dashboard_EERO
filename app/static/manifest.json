@@ -1,6 +1,6 @@
 {
-  "name": "eero Dashboard & Management Suite",
-  "short_name": "eero Dashboard",
+  "name": "HomeMeshboard - dashboard for eero",
+  "short_name": "HomeMeshboard",
   "description": "Web application for eero mesh fleet monitoring and control",
   "start_url": "/",
   "scope": "/",

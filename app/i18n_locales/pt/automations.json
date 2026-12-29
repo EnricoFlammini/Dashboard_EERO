@@ -8,7 +8,7 @@
   "night_mode_saved": "Configurações do modo noturno salvas.",
   "notifications_saved": "Configurações de notificação salvas.",
   "test_notification_body": "🔔 <b>Teste de notificação do painel eero</b>\n\nConexão do servidor concluída com sucesso!",
-  "test_notification_webhook": "Teste de ping do eero Dashboard",
+  "test_notification_webhook": "Teste de ping do HomeMeshboard",
   "test_notification_title": "🔔 Teste de notificação do painel eero",
   "mqtt_config_saved": "Configuração MQTT atualizada.",
   "mqtt_connect_failed": "Não é possível conectar-se ao broker MQTT especificado.",

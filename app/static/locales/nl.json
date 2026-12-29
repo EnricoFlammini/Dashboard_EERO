@@ -1047,7 +1047,7 @@
     "suggested_label": "Voorgesteld:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Zelf gehost op Docker, Linux of NAS • Geen datatelemetrie",
+    "text": "HomeMeshboard • Zelf gehost op Docker, Linux of NAS • Geen datatelemetrie",
     "changelog": "Wijzigingslog"
   },
   "top_hogs": {

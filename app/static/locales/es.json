@@ -1,5 +1,5 @@
 {
-  "app_title": "eero Dashboard & Management Suite",
+  "app_title": "HomeMeshboard",
   "mesh_infra": "Infraestructura de malla",
   "demo_mode": "Modo de demostración activo",
   "nav": {
@@ -826,7 +826,7 @@
   },
   "manual": {
     "title": "Manual de usuario y guía interactiva",
-    "subtitle": "Documentación incorporada para una gestión completa de eero Dashboard",
+    "subtitle": "Documentación incorporada para una gestión completa de HomeMeshboard",
     "search_placeholder": "Buscar temas en manual...",
     "chapters_title": "Capítulos del manual",
     "close_guide": "Cerrar Guía",
@@ -927,7 +927,7 @@
   "update_modal": {
     "title": "Actualización disponible",
     "title_up_to_date": "Versión del panel e información de lanzamiento",
-    "subtitle": "Nueva versión de eero Custom Dashboard lista para instalar",
+    "subtitle": "Nueva versión de HomeMeshboard lista para instalar",
     "subtitle_up_to_date": "La versión instalada está actualizada con las versiones públicas de Docker Hub y GitHub",
     "current_version": "Versión actual:",
     "new_version": "Nueva versión:",
@@ -1047,7 +1047,7 @@
     "suggested_label": "Sugerido:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Autoalojado en Docker, Linux o NAS • Sin telemetría de datos",
+    "text": "HomeMeshboard • Autoalojado en Docker, Linux o NAS • Sin telemetría de datos",
     "changelog": "Registro de cambios"
   },
   "top_hogs": {

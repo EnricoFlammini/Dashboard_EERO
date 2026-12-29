@@ -4,7 +4,7 @@ title: 1. Introducción y Arquitectura
 icon: book-open
 summary: Descripción general de la arquitectura autoalojada, seguridad 2FA/OAuth, tema de 3 estados y 9 idiomas europeos.
 ---
-### ¿Qué es eero Custom Dashboard & Management Suite?
+### ¿Qué es HomeMeshboard?
 Esta aplicación web es una plataforma integral y autoalojada de gestión, control y monitorización avanzada para su red Wi-Fi en malla **Amazon eero**.
 
 #### Características arquitectónicas:

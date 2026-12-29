@@ -4,7 +4,7 @@ title: 1. Introduction & Architecture
 icon: book-open
 summary: Overview of self-hosted architecture, 2FA/OAuth security, 3-state theming, and 9 European languages.
 ---
-### What is eero Custom Dashboard & Management Suite?
+### What is HomeMeshboard?
 This web application is a full-featured, self-hosted management and monitoring platform for your **Amazon eero** mesh Wi-Fi network.
 
 #### Architectural Features:

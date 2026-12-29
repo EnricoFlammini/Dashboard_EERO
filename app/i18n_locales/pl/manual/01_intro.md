@@ -4,7 +4,7 @@ title: 1. Wprowadzenie i Architektura
 icon: book-open
 summary: Przegląd architektury self-hosted, bezpieczeństwo 2FA/OAuth, motyw 3-stanowy i 9 języków europejskich.
 ---
-### Czym jest eero Custom Dashboard & Management Suite?
+### Czym jest HomeMeshboard?
 Ta aplikacja internetowa to kompleksowa, samodzielnie hostowana platforma do zaawansowanego zarządzania i monitorowania sieci Wi-Fi mesh **Amazon eero**.
 
 #### Główne cechy architektury:

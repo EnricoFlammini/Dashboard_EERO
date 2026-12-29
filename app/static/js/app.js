@@ -208,7 +208,7 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
     // INITIALIZATION & I18N
     // =========================================================================
     async init() {
-      console.log("Initializing eero Custom Dashboard application...");
+      console.log("Initializing HomeMeshboard application...");
       this.currentTab = this.tabFromPath();
       // Keep the Devices table Name column fitted when the panel resizes (sidebar, window).
       this.$nextTick(() => {

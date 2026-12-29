@@ -1352,14 +1352,31 @@ html.dark .sidebar-btn-inactive:hover {
   }
 }
 
-@media (max-width: 419px) {
-  .app-brand-copy h1 span {
+@media (max-width: 479px) {
+  /* Room for the full name: the bottom bar already has the Menu button */
+  #btn-sidebar-toggle-header {
     display: none;
+  }
+
+  .app-brand-copy h1 {
+    font-size: 0.9375rem;
   }
 
   .app-brand > div:nth-child(2) {
     width: 2.25rem;
     height: 2.25rem;
+  }
+}
+
+@media (max-width: 379px) {
+  .app-brand-copy h1 {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-brand img {
+    display: none;
   }
 }
 

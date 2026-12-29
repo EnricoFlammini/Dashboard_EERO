@@ -826,7 +826,7 @@
   },
   "manual": {
     "title": "Podręcznik użytkownika i przewodnik interaktywny",
-    "subtitle": "Wbudowana dokumentacja do pełnego zarządzania eero Dashboard",
+    "subtitle": "Wbudowana dokumentacja do pełnego zarządzania HomeMeshboard",
     "search_placeholder": "Przeszukaj tematy w podręczniku...",
     "chapters_title": "Rozdziały podręcznika",
     "close_guide": "Zamknij przewodnik",
@@ -927,7 +927,7 @@
   "update_modal": {
     "title": "Dostępna aktualizacja",
     "title_up_to_date": "Informacje o wersji i wydaniu panelu kontrolnego",
-    "subtitle": "Nowa wersja eero Custom Dashboard gotowa do instalacji",
+    "subtitle": "Nowa wersja HomeMeshboard gotowa do instalacji",
     "subtitle_up_to_date": "Zainstalowana wersja jest aktualna z publicznymi wydaniami Docker Hub i GitHub",
     "current_version": "Aktualna wersja:",
     "new_version": "Nowa wersja:",
@@ -1047,7 +1047,7 @@
     "suggested_label": "Sugerowane:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Hostowany samodzielnie w Dockerze, Linuksie lub na NAS • Bez telemetrii danych",
+    "text": "HomeMeshboard • Hostowany samodzielnie w Dockerze, Linuksie lub na NAS • Bez telemetrii danych",
     "changelog": "Lista zmian"
   },
   "top_hogs": {

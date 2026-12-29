@@ -35,7 +35,7 @@ try:
     
     class Settings(BaseSettings):
         """Application settings with environment variable fallbacks."""
-        app_name: str = "eero Custom Dashboard & Management Suite"
+        app_name: str = "HomeMeshboard"
         app_version: str = os.getenv("APP_VERSION", "1.8.2")
         build_number: str = _get_default_build_number()
         debug: bool = False
@@ -189,7 +189,7 @@ except ImportError:
     # Standalone lightweight fallback if running outside Docker without pydantic-settings
     class Settings:
         def __init__(self):
-            self.app_name = "eero Custom Dashboard & Management Suite"
+            self.app_name = "HomeMeshboard"
             self.app_version = os.getenv("APP_VERSION", "1.8.2")
             self.build_number = _get_default_build_number()
             self.debug = os.getenv("DEBUG", "false").lower() in ("true", "1", "yes")

@@ -370,7 +370,7 @@ class NotificationService:
 
         clean_desc = description.replace("<b>", "**").replace("</b>", "**").replace("<code>", "`").replace("</code>", "`")
         payload = {
-            "username": "eero Dashboard Alert",
+            "username": "HomeMeshboard Alert",
             "embeds": [
                 {
                     "title": title,

@@ -1,5 +1,5 @@
 {
-  "app_title": "eero Dashboard & Management Suite",
+  "app_title": "HomeMeshboard",
   "mesh_infra": "Mesh Infrastructure",
   "demo_mode": "Demo Mode Active",
   "nav": {
@@ -826,7 +826,7 @@
   },
   "manual": {
     "title": "User Manual & Interactive Guide",
-    "subtitle": "Built-in documentation for complete management of eero Dashboard",
+    "subtitle": "Built-in documentation for complete management of HomeMeshboard",
     "search_placeholder": "Search topics in manual...",
     "chapters_title": "Manual Chapters",
     "close_guide": "Close Guide",
@@ -927,7 +927,7 @@
   "update_modal": {
     "title": "Update Available",
     "title_up_to_date": "Dashboard Version & Release Info",
-    "subtitle": "New release of eero Custom Dashboard ready to install",
+    "subtitle": "New release of HomeMeshboard ready to install",
     "subtitle_up_to_date": "Installed version is up to date with public Docker Hub & GitHub releases",
     "current_version": "Current Version:",
     "new_version": "New Version:",
@@ -1047,7 +1047,7 @@
     "suggested_label": "Suggested:"
   },
   "footer": {
-    "text": "eero Custom Dashboard & Management Suite • Self-Hosted on Docker, Linux or NAS • Zero Data Telemetry",
+    "text": "HomeMeshboard • Self-Hosted on Docker, Linux or NAS • Zero Data Telemetry",
     "changelog": "Changelog"
   },
   "top_hogs": {
