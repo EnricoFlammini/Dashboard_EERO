@@ -8,7 +8,7 @@ Every way to run the dashboard (Docker, Compose, Synology, Unraid, Proxmox, Linu
 
 ## 🚀 Quick Start
 
-> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Proxmox, Unraid and Synology are in **beta**: reports are welcome on issues [#119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119), [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) and **Windows** (`.exe`) & **macOS** (`.dmg`) Desktop apps (`v1.8.4`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
+> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Proxmox, Unraid and Synology are in **beta**: reports are welcome on issues [#119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119), [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). The **macOS** and **Windows** desktop apps (`v1.8.4`) are in **preview** (Options G and H). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
 
 ### Option A: 1-Line `docker run` (Recommended)
 
