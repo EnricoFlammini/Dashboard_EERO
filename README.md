@@ -17,7 +17,7 @@
 
 Self-hosted, containerized web dashboard and management suite for **Amazon eero** mesh Wi-Fi networks.
 
-**Highlights:** live mesh topology and per-device traffic · pause devices and profiles · guest Wi-Fi with QR code · DHCP reservations and port forwarding · speed-test history · alerts · AdGuard Home / Pi-hole sync · 9 languages · Docker, NAS, Linux, or a native Mac app (preview).
+**Highlights:** live mesh topology and per-device traffic · pause devices and profiles · guest Wi-Fi with QR code · DHCP reservations and port forwarding · speed-test history · alerts · AdGuard Home / Pi-hole sync · 9 languages · Docker, NAS, Linux, or a native Mac or Windows app (preview).
 
 ## 🚀 Run it
 
