@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Gerenciar regras de DHCP e encaminhamento de porta",
     "action_sync_dns": "Sincronizar hosts DNS externos",
     "action_manage_users": "Administrar usuários e RBAC",
-    "action_system_backup": "Backup e recuperação de desastres"
+    "action_system_backup": "Backup e recuperação de desastres",
+    "view_rules": "Ver regras de DHCP e encaminhamento de porta",
+    "view_guest_wifi": "Ver Wi-Fi de convidado",
+    "view_dns_sync": "Ver status de sincronização multi-DNS",
+    "action_edit_devices": "Editar detalhes e aliases do dispositivo",
+    "action_manage_schedules": "Gerenciar agendas e controle dos pais",
+    "action_toggle_guest": "Controlar Wi-Fi de convidados",
+    "action_run_speedtest": "Execute o teste de velocidade sob demanda",
+    "action_toggle_demo": "Alternar Modo Demo",
+    "action_change_language": "Alterar Idioma do Sistema",
+    "view_profiles": "Ver perfis",
+    "action_manage_profiles": "Gerir perfis"
   },
   "charts": {
     "download_mbps": "Download (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Perfil renomeado",
     "assigned_toast": "Dispositivos atribuídos",
     "assigned_count": "{count} dispositivo(s) atribuído(s) a \"{name}\"",
-    "action_error": "Falha na ação do perfil"
+    "action_error": "Falha na ação do perfil",
+    "forbidden_title": "Não tem acesso aos perfis",
+    "forbidden_desc": "O seu utilizador não pode ver os perfis. Peça a um administrador que ative a permissão Ver perfis."
   },
   "guides": {
     "show": "Mostrar guia",

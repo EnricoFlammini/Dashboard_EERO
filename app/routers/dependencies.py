@@ -186,6 +186,9 @@ def require_permission(perm_key: str) -> Callable:
                 "view_analytics": {"view_analytics", "view_speedtest"},
                 "view_speedtest": {"view_speedtest", "view_analytics"},
                 "view_dns_sync": {"view_dns_sync", "action_sync_dns"},
+                "view_profiles": {"view_profiles", "action_manage_profiles"},
+                "view_rules": {"view_rules", "action_manage_rules"},
+                "view_guest_wifi": {"view_guest_wifi", "action_toggle_guest"},
             }
             allowed_keys = alias_map.get(perm_key, {perm_key})
             if perms.intersection(allowed_keys) or "*" in perms:

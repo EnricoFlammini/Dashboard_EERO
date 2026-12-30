@@ -35,6 +35,14 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Statistiche ed esportazione (`analytics_section.html`, `export_section.html`, 9 lingue):** Nuovo riquadro sotto il report SLA con disponibilità, numero, durata totale e interruzione più lunga a 7 o 30 giorni. `GET /api/analytics/outages` ed esportazione CSV/JSON (`outages`).
 * **Configurazione:** `OUTAGE_CHECK_TARGETS` cambia gli indirizzi o, con `off`, disattiva i controlli (`tests/test_issue_163_outage_log.py`).
 
+## [1.8.2 Build 17] - 2026-12-30
+### Permessi di Operatori e Viewer: Profili e Altre Funzioni
+* **Permessi dedicati ai profili (`auth_service.py`, `profiles.py`, 9 lingue):** In Impostazioni > Utenti ci sono due nuovi interruttori, "Visualizzazione Profili" e "Gestione Profili" (creare, rinominare, eliminare, assegnare dispositivi). Prima la pagina Profili funzionava solo per gli Admin. La pausa di un profilo resta legata al permesso di pausa.
+* **Permessi mancanti:** Nell'elenco compaiono anche regole in sola lettura, rete ospiti, stato DNS, modifica dei dispositivi, pianificazioni e speed test, richiesti dalle API ma mai concedibili. Fanno parte dei preset Operatore e, per la sola visualizzazione, Viewer. Agli utenti già creati vanno attivati una volta.
+* **Permessi impliciti (`dependencies.py`, `auth.js`):** Chi può gestire profili, regole o rete ospiti può anche vederli. Pagina e server usano lo stesso elenco.
+* **Pagina Profili (`profiles_section.html`):** Senza permesso scrive che manca l'accesso, invece di "Nessun profilo trovato" (`tests/test_v182_operator_permissions.py`).
+* **Menu (`sidebar.html`, `mobile_drawer.html`):** La voce Profili compare solo a chi può vedere o gestire i profili. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b17`.
+
 ## [1.8.2 Build 16] - 2026-12-30
 ### Crediti dei Contributori Aggiornati
 * **Finestra Informazioni (`about_modal.html`, 9 lingue):** Riscritte tutte le note sui contributori, confrontate una per una con le issue e le PR su GitHub. Erano ferme a versioni precedenti e alcune traduzioni automatiche erano sbagliate. Aggiunte le schede di @richlilly2004, @lnlyssg, @onefish2, @tekzer0, @mrtekkid e @XprofQ. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b16`.

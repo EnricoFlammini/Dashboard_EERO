@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Attivazione Modalità Demo",
   "action_toggle_demo_desc": "Passaggio tra la modalità Demo simulata e la rete reale Live",
   "action_change_language_label": "Modifica Lingua di Sistema",
-  "action_change_language_desc": "Configurazione della lingua predefinita di sistema e delle notifiche"
+  "action_change_language_desc": "Configurazione della lingua predefinita di sistema e delle notifiche",
+  "view_profiles_label": "Visualizzazione Profili",
+  "view_profiles_desc": "Vedere i profili eero e i dispositivi assegnati",
+  "action_manage_profiles_label": "Gestione Profili",
+  "action_manage_profiles_desc": "Creare, rinominare ed eliminare i profili e assegnare i dispositivi"
 }

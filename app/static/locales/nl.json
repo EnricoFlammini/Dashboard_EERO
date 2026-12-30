@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Beheer DHCP-regels en poortdoorschakeling",
     "action_sync_dns": "Externe DNS-hosts synchroniseren",
     "action_manage_users": "Beheer gebruikers en RBAC",
-    "action_system_backup": "Back-up en noodherstel"
+    "action_system_backup": "Back-up en noodherstel",
+    "view_rules": "Bekijk DHCP-regels en poortdoorschakeling",
+    "view_guest_wifi": "Bekijk gastenwifi",
+    "view_dns_sync": "Synchronisatiestatus van meerdere DNS's bekijken",
+    "action_edit_devices": "Apparaatgegevens en aliassen bewerken",
+    "action_manage_schedules": "Beheer schema's en ouderlijk toezicht",
+    "action_toggle_guest": "Beheer gast-wifi",
+    "action_run_speedtest": "Snelheidstest op aanvraag uitvoeren",
+    "action_toggle_demo": "Demomodus in-/uitschakelen",
+    "action_change_language": "Systeemtaal wijzigen",
+    "view_profiles": "Profielen bekijken",
+    "action_manage_profiles": "Profielen beheren"
   },
   "charts": {
     "download_mbps": "Downloaden (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Profiel hernoemd",
     "assigned_toast": "Apparaten toegewezen",
     "assigned_count": "{count} apparaat/apparaten toegewezen aan \"{name}\"",
-    "action_error": "Profielactie mislukt"
+    "action_error": "Profielactie mislukt",
+    "forbidden_title": "Geen toegang tot profielen",
+    "forbidden_desc": "Uw gebruiker kan geen profielen zien. Vraag een beheerder om de machtiging Profielen bekijken in te schakelen."
   },
   "guides": {
     "show": "Toon handleiding",

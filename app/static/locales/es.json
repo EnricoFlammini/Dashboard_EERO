@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Administrar reglas DHCP y reenvío de puertos",
     "action_sync_dns": "Sincronizar hosts DNS externos",
     "action_manage_users": "Administrar usuarios y RBAC",
-    "action_system_backup": "Copia de seguridad y recuperación ante desastres"
+    "action_system_backup": "Copia de seguridad y recuperación ante desastres",
+    "view_rules": "Ver reglas DHCP y reenvío de puertos",
+    "view_guest_wifi": "Ver Wi-Fi para invitados",
+    "view_dns_sync": "Ver estado de sincronización de DNS múltiple",
+    "action_edit_devices": "Editar detalles y alias del dispositivo",
+    "action_manage_schedules": "Administrar horarios y control parental",
+    "action_toggle_guest": "Controlar Wi-Fi para invitados",
+    "action_run_speedtest": "Ejecutar prueba de velocidad bajo demanda",
+    "action_toggle_demo": "Alternar Modo Demo",
+    "action_change_language": "Cambiar Idioma del Sistema",
+    "view_profiles": "Ver perfiles",
+    "action_manage_profiles": "Gestionar perfiles"
   },
   "charts": {
     "download_mbps": "Descargar (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Perfil renombrado",
     "assigned_toast": "Dispositivos asignados",
     "assigned_count": "{count} dispositivo(s) asignado(s) a \"{name}\"",
-    "action_error": "Error en la acción del perfil"
+    "action_error": "Error en la acción del perfil",
+    "forbidden_title": "No tienes acceso a los perfiles",
+    "forbidden_desc": "Tu usuario no puede ver los perfiles. Pide a un administrador que active el permiso Ver perfiles."
   },
   "guides": {
     "show": "Mostrar guía",

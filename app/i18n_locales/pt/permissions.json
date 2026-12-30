@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Alternar Modo Demo",
   "action_toggle_demo_desc": "Alternar entre o modo Demo simulado e a rede real Live",
   "action_change_language_label": "Alterar Idioma do Sistema",
-  "action_change_language_desc": "Configurar o idioma padrão do sistema e das notificações"
+  "action_change_language_desc": "Configurar o idioma padrão do sistema e das notificações",
+  "view_profiles_label": "Ver perfis",
+  "view_profiles_desc": "Ver os perfis eero e os dispositivos atribuídos",
+  "action_manage_profiles_label": "Gerir perfis",
+  "action_manage_profiles_desc": "Criar, renomear e eliminar perfis, e atribuir-lhes dispositivos"
 }
