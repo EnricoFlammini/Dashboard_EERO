@@ -1,5 +1,7 @@
 """Issue #126: the parts of the Windows app that do not need Windows. The app itself is checked in desktop.yml."""
 import ast
+import itertools
+import json
 import os
 import re
 import sys
@@ -14,6 +16,9 @@ sys.path.insert(0, str(SHELL))
 from eero_shell import backend as backend_module  # noqa: E402
 from eero_shell import status as st  # noqa: E402
 from eero_shell.backend import Backend, BackendError, CrashRestartPolicy  # noqa: E402
+from eero_shell import instance as instance_module  # noqa: E402
+from eero_shell.instance import Instance, should_take_over  # noqa: E402
+from eero_shell.preferences import Preferences, default_size  # noqa: E402
 from eero_shell.strings import ITALIAN, Translator  # noqa: E402
 
 HEALTHY = {"status": "healthy", "is_authenticated": True}
@@ -78,6 +83,65 @@ class RestartPolicyTests(unittest.TestCase):
             policy.started()
             clock.return_value = 61
             self.assertEqual(policy.next_delay(), 1)
+
+
+class InstanceTests(unittest.TestCase):
+    """The cases of the macOS app's InstancePolicyTests."""
+
+    @staticmethod
+    def copy(pid, version="1.8.4", build="15", started=0.0, path=None):
+        return Instance(pid, path or f"/copies/{pid}/EeroDashboard.exe", version, build, started)
+
+    def test_the_same_version_opened_last_takes_over(self):
+        self.assertTrue(should_take_over(self.copy(2, started=20), self.copy(1, started=10)))
+
+    def test_a_newer_version_stays_even_if_opened_first(self):
+        self.assertFalse(should_take_over(self.copy(2, "1.8.9", started=20), self.copy(1, "1.8.10", started=10)))
+        self.assertFalse(should_take_over(self.copy(2, build="9", started=20), self.copy(1, build="16", started=10)))
+        self.assertTrue(should_take_over(self.copy(2, "1.8.10", started=20), self.copy(1, "1.8.9", started=10)))
+
+    def test_the_same_program_or_an_unknown_copy_is_shown_not_replaced(self):
+        path = "/copies/EeroDashboard.exe"
+        self.assertFalse(should_take_over(self.copy(2, started=20, path=path), self.copy(1, path=path)))
+        self.assertFalse(should_take_over(self.copy(2), None))
+
+    def test_exactly_one_of_any_two_copies_stays(self):
+        for first, second in itertools.combinations([self.copy(1), self.copy(2), self.copy(3, "1.9.0")], 2):
+            self.assertNotEqual(first.outranks(second), second.outranks(first))
+
+    def test_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(instance_module.read(Path(folder)))
+            mine = instance_module.current()
+            instance_module.write(Path(folder), mine)
+            self.assertEqual(instance_module.read(Path(folder)), mine)
+            self.assertRegex(mine.version, r"^\d+\.\d+")
+            (Path(folder) / "instance.json").write_text('{"pid": 1}', encoding="utf-8")
+            self.assertIsNone(instance_module.read(Path(folder)))
+
+
+class PreferencesTests(unittest.TestCase):
+    SCREENS = [(0, 0, 1920, 1080), (1920, 0, 1280, 1024)]
+
+    def test_first_window_fits_the_screen(self):
+        self.assertEqual(default_size(1920, 1080), (1536, 918))
+        self.assertEqual(default_size(800, 500), (800, 500))
+        self.assertEqual(Preferences().window_arguments(self.SCREENS), {"width": 1536, "height": 918})
+
+    def test_saved_window_comes_back_unless_its_screen_is_gone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Preferences(1000, 700, 2000, 50, zoom=1.25).save(Path(folder))
+            saved = Preferences.load(Path(folder))
+        self.assertEqual(saved.zoom, 1.25)
+        self.assertEqual(saved.window_arguments(self.SCREENS)["x"], 2000)
+        self.assertNotIn("x", saved.window_arguments(self.SCREENS[:1]))
+        self.assertEqual(saved.window_arguments(self.SCREENS[:1])["width"], 1000)
+
+    def test_damaged_file_means_defaults(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for text in ("", "[]", json.dumps({"unknown": 1}), json.dumps({"zoom": "big"})):
+                (Path(folder) / "window.json").write_text(text, encoding="utf-8")
+                self.assertEqual(Preferences.load(Path(folder)), Preferences())
 
 
 class BackendTests(unittest.TestCase):

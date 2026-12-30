@@ -7,6 +7,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 ## [1.8.4] - In sviluppo
 ### App Nativa Windows (Issue #126)
 * **Icona e finestra (`desktop/windows`):** La dashboard gira su Windows 10 e 11 senza Docker. L'icona accanto all'orologio mostra lo stato della rete con gli stessi colori e forme dell'app Mac; la finestra usa WebView2 (o il browser, se manca). Menu in inglese e italiano con riavvio del backend, controllo aggiornamenti e avvio automatico. Una seconda apertura mostra la finestra già aperta.
+* **Più vicina all'app Mac (`desktop/windows`):** Una sola copia aperta, la più recente; finestra adattata allo schermo, con dimensione, posizione e zoom ricordati; `Ctrl +`, `Ctrl -`, `Ctrl 0` e `Ctrl R`; stato aggiornato subito dopo la sospensione; versione in «Informazioni». Confronto con l'app Mac in `desktop/windows/SPEC.md`.
 * **Installer (`installer.iss`, `eero-dashboard.spec`):** Installazione per il solo utente, senza password di amministratore. I dati restano in `%APPDATA%\eero-dashboard`. Non è ancora firmato.
 * **Compilazione e prova automatica (`desktop.yml`):** GitHub compila l'app su Windows, la avvia, controlla pagina, icona e arresto del backend, poi prova l'installer (`tests/test_issue_126_windows_shell.py`).
 * **Backend su Windows (`launcher.py`, `enrichment_service.py`):** MQTT e la ricerca dei MAC in rete ora funzionano insieme su Windows, e una porta occupata viene riconosciuta.

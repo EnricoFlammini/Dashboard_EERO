@@ -1,0 +1,49 @@
+# Windows app: spec and parity with the Mac app
+
+What the Windows app should do so that it matches the Mac app, and where it stands. User guides:
+[Windows](../../docs/desktop-windows.md), [Mac](../../docs/desktop-macos.md). Shared rules: [`AGENTS.md`](../../AGENTS.md).
+Update this table when either app gains a feature.
+
+**CI** = checked by `desktop.yml` on a GitHub Windows machine. **By hand** = still needs a look on a real PC.
+
+## Status
+
+| Feature | Mac | Windows |
+|---|---|---|
+| Self-contained app, no Python or checkout | ✅ `.dmg` (Apple Silicon; Intel best effort) | ✅ installer, x64 (CI) |
+| Signed | ❌ Open Anyway | ❌ SmartScreen |
+| Status icon: four states, colour and shape, light and dark | ✅ | ✅ |
+| Status in words, with reasons | ✅ | ✅ |
+| Opens quietly when signed in, shows the window when needed | ✅ | ✅ |
+| Closing the window keeps the app running | ✅ | ✅ (CI) |
+| Restart Backend; automatic restarts after 1, 5 and 15 s | ✅ | ✅ |
+| Launch at Login | ✅ | ✅ |
+| English and Italian; passes the system language to the dashboard | ✅ | ✅ |
+| Alert when the port had to change | ✅ | ✅ |
+| One copy at a time, the newest stays | ✅ | ✅ (CI) |
+| Quick status check after sleep: every 5 s for 45 s | ✅ | ✅ by hand |
+| Window sized to the screen; size and position remembered | ✅ | ✅ by hand, also at 150% scaling and with two screens |
+| Zoom (remembered) and reload keys | ✅ | ✅ `Ctrl +`, `Ctrl -`, `Ctrl 0`, `Ctrl R`; the keys by hand |
+| About shows the version | ✅ | ✅ |
+| Backup download, replacing an existing file | ✅ | by hand |
+| Icon Style (three looks) | ✅ | ❌ optional: needs new tray images from `desktop/assets` |
+| Show in Dock | ✅ | not needed: the tray icon is always there |
+| Check for Updates in the menu | ❌ Mac gap | ✅ |
+| Opens in the browser if the web view is missing | not needed | ✅ |
+
+## One copy at a time
+
+All copies share one data folder and one port, so only one may run per user. When a second one opens, the higher version
+stays, then the higher build, then the one opened last. The other quits normally, so its backend stops first.
+
+On Windows (`eero_shell/instance.py` for the decision, `claim_single_instance` in `eero_shell/system.py`):
+
+1. The running copy writes `instance.json` in the data folder: process id, program path, version, build, start time.
+2. A second launch reads it. If it is the *same* program, or the running copy ranks higher, the running window is shown
+   and the second launch exits. That is the usual Windows behaviour.
+3. Otherwise it sets the event `Local\EeroDashboardDesktop.Quit`, on which the running copy quits. It first checks that
+   the process id still belongs to the recorded program.
+4. It waits up to 20 seconds (the backend gets 15), then ends the old copy by force and waits for the port.
+5. If the file is missing or the running copy is too old to know the event, the running window is shown.
+
+The installer asks to close a running app before it replaces files (`AppMutex`). `--self-test` is exempt.

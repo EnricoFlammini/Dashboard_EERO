@@ -82,6 +82,42 @@ jobs:
           Get-Content $report
           if (-not (Get-Content $report -Raw | ConvertFrom-Json).ok) { throw 'The self-test failed.' }
           if (Get-Process eero-dashboard-backend -ErrorAction SilentlyContinue) { throw 'The backend is still running.' }
+      - name: Only one copy stays open, the newest
+        timeout-minutes: 6
+        env:
+          DEMO_MODE: 'true'
+        run: |
+          $env:DATA_DIR = Join-Path $env:RUNNER_TEMP 'eero-copies'
+          foreach ($name in 'second', 'older') { Copy-Item dist\EeroDashboard "$env:RUNNER_TEMP\$name" -Recurse }
+          Set-Content "$env:RUNNER_TEMP\older\_internal\app-version.txt" '0.0.1' -NoNewline
+
+          function Open-Copy($folder) { Start-Process "$folder\EeroDashboard.exe" -PassThru }
+          function Wait-Until($what, [scriptblock]$check) {
+            foreach ($i in 1..60) { if (& $check) { Write-Output "ok: $what"; return }; Start-Sleep 1 }
+            throw "Not true after 60 seconds: $what"
+          }
+          function Test-Healthy {
+            try {
+              $port = (Get-Content "$env:DATA_DIR\desktop.json" -Raw | ConvertFrom-Json).port
+              (Invoke-RestMethod "http://127.0.0.1:$port/api/health" -TimeoutSec 2).status -eq 'healthy'
+            } catch { $false }
+          }
+          function Get-Port { (Get-Content "$env:DATA_DIR\desktop.json" -Raw | ConvertFrom-Json).port }
+
+          $first = Open-Copy dist\EeroDashboard
+          Wait-Until 'the first copy runs' { Test-Healthy }
+          $port = Get-Port
+          $again = Open-Copy dist\EeroDashboard
+          Wait-Until 'the same program opened again gives way' { $again.HasExited -and -not $first.HasExited }
+          $older = Open-Copy "$env:RUNNER_TEMP\older"
+          Wait-Until 'an older version gives way' { $older.HasExited -and -not $first.HasExited }
+          $second = Open-Copy "$env:RUNNER_TEMP\second"
+          Wait-Until 'the copy opened last takes over' { $first.HasExited -and -not $second.HasExited -and (Test-Healthy) }
+          if ((Get-Port) -ne $port) { throw 'The port changed.' }
+          if (@(Get-Process eero-dashboard-backend).Count -ne 1) { throw 'More than one backend is running.' }
+          [Threading.EventWaitHandle]::OpenExisting('Local\EeroDashboardDesktop.Quit').Set() | Out-Null
+          Wait-Until 'it quits with its backend' {
+            $second.HasExited -and -not (Get-Process eero-dashboard-backend -ErrorAction SilentlyContinue) }
       - name: Build the installer
         run: |
           choco install innosetup --no-progress -y

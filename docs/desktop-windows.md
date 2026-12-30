@@ -35,10 +35,21 @@ Click the icon to open the dashboard. Right-click it for the menu:
 - **Restart Backend**: use this if the icon stays red. If the backend stops on its own, the app restarts it up to three times (after 1, 5 and 15 seconds).
 - **Check for Updates**: opens the Updates page of the dashboard.
 - **Launch at Login**: starts the app when you sign in to Windows.
+- **About**: version and project link.
 - **Quit**: stops the app and its backend. Closing the window only hides it.
 
 The menu speaks **English and Italian** and follows the Windows display language; any other language shows English. The
 dashboard itself starts in your Windows language when it is one of its nine.
+
+## The window
+
+- It opens sized to your screen and remembers the size and position you set.
+- **Zoom:** `Ctrl +` zoom in, `Ctrl -` zoom out, `Ctrl 0` actual size. The zoom level is remembered. `Ctrl R` reloads the page.
+
+## One copy at a time
+
+Only one copy of the app runs. Opening it again shows the window. If you open a copy from another folder, the newest version
+stays and the other quits by itself.
 
 ## Where your data lives
 
@@ -48,6 +59,8 @@ The dashboard only answers on your own PC (`127.0.0.1`), and only to the app. To
 computer, use one of the [other ways to run it](install.md).
 
 ## For contributors
+
+What matches the Mac app, and what is still missing: [`desktop/windows/SPEC.md`](../desktop/windows/SPEC.md).
 
 The app is a thin shell in Python (`pywebview` and `pystray`): window, tray icon, autostart and backend lifecycle. All
 features stay in the backend and the web UI. The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md).
@@ -68,4 +81,4 @@ $env:DATA_DIR = "$env:TEMP\eero-dashboard-dev"; $env:DEMO_MODE = "true"
 ```
 
 `desktop.yml` does the same on GitHub for every desktop change: it builds the app, runs it with `--self-test` (backend,
-page in WebView2, tray icon), and installs and uninstalls the installer.
+page in WebView2, tray icon, zoom), opens several copies to check that one stays, and installs and uninstalls the installer.

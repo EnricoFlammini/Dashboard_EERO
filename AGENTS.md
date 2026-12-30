@@ -19,6 +19,9 @@ Both shells start the backend through `desktop/backend/launcher.py` and rely on:
 4. The shell waits for `GET /api/health` before showing the UI, and stops the backend on quit
    (SIGTERM). `--exit-on-stdin-close` makes the launcher exit if the shell dies.
 5. The token is a defence against other websites and other local *users*, not against other processes of the same user (they can read the child's environment). `EERO_RUNTIME=desktop`; data lives in the OS data directory, never the checkout's `./data`.
+6. One copy per user: all copies share the data directory and the port. When a second copy opens, the higher version stays,
+   then the higher build, then the one opened last; the other quits normally. The rule is written twice, in
+   `InstancePolicy.swift` (macOS) and `instance.py` (Windows): change both. Parity is tracked in `desktop/windows/SPEC.md`.
 
 Changing any of the above means changing **all** of: `launcher.py`, `desktop_token.py`,
 `desktop/backend/smoke_test.py`, every shell, and this file, in the same PR.

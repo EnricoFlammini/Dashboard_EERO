@@ -15,15 +15,18 @@ import pystray
 import webview
 from PIL import Image
 
+from . import instance, system
 from . import status as st
-from . import system
 from .backend import Backend, BackendError, CrashRestartPolicy
+from .preferences import MIN_SIZE, Preferences
 from .strings import DASHBOARD_LANGUAGES, Translator, windows_language
 
 APP_NAME = "eero Dashboard"
 PROJECT_URL = "https://github.com/EnricoFlammini/Dashboard_EERO"
 CALM_POLL = 15
 QUICK_POLL = 5
+# After sleep, poll quickly for this long, so the icon catches up with the network
+WAKE_SECONDS = 45
 # How long to wait for the first network data before deciding whether the window is needed
 SETTLE_SECONDS = 20
 
@@ -48,7 +51,12 @@ class DesktopApp:
         self.status = st.STARTING
         self.window = None
         self.quitting = threading.Event()
+        self.preferences = Preferences.load(data_dir())
         self._minimized = False
+        self._quick_until = 0.0
+        self._browser_ready = False
+        self._zoom_set = 1.0
+        self.watches_sleep = False
         self._last_error = ""
         self._wake = threading.Event()
         self._restart = threading.Event()
@@ -89,16 +97,56 @@ class DesktopApp:
         unofficial = self.t("Unofficial: not affiliated with or endorsed by Amazon eero.")
         # In a thread: the box would otherwise freeze the tray menu until it is closed
         threading.Thread(
-            target=system.message_box, args=(APP_NAME, f"{unofficial}\n\n{PROJECT_URL}"), daemon=True).start()
+            target=system.message_box, args=(APP_NAME, f"{version_text()}\n\n{unofficial}\n\n{PROJECT_URL}"),
+            daemon=True).start()
 
     # ------------------------------------------------------------------ window
 
     def on_closing(self) -> bool:
         """The close button only hides the window: Quit in the tray menu stops the app."""
+        self._remember_window()
         if self.quitting.is_set() or system.is_shutting_down():
             return True
         self.window.hide()
         return False
+
+    def _remember_window(self) -> None:
+        """Runs on the window's own thread (``closing`` event), so it may read the native window."""
+        try:
+            form = self.window.native
+            maximized = str(form.WindowState) == "Maximized"
+            # RestoreBounds: the size to go back to from maximized or minimized
+            bounds = form.Bounds if str(form.WindowState) == "Normal" else form.RestoreBounds
+            scale = form._scale
+            wanted = self.preferences
+            wanted.width, wanted.height = int(bounds.Width / scale), int(bounds.Height / scale)
+            wanted.x, wanted.y = int(bounds.X / scale), int(bounds.Y / scale)
+            wanted.maximized = maximized
+            wanted.save(data_dir())
+        except Exception:
+            traceback.print_exc()  # never keep the window from closing
+
+    def _prepare_browser(self) -> None:
+        """First page loaded: turn on the browser keys (zoom, reload, find) and bring back the zoom level."""
+        if self._browser_ready:
+            return
+        self._browser_ready = True
+        from System import Action  # .NET, available once pywebview runs
+
+        view = self.window.native.webview
+
+        def zoom_changed(_sender, _args) -> None:
+            self.preferences.zoom = float(view.ZoomFactor)
+            # Set by the app, the level also survives moving to another page
+            if self._zoom_set != self.preferences.zoom:
+                self._zoom_set = view.ZoomFactor = self.preferences.zoom
+
+        def prepare() -> None:
+            view.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = True
+            self._zoom_set = view.ZoomFactor = self.preferences.zoom
+            view.ZoomFactorChanged += zoom_changed
+
+        self.window.native.BeginInvoke(Action(prepare))
 
     def show_window(self, path: str | None = None) -> None:
         if self.window is None:  # no WebView2: the default browser is the window
@@ -124,6 +172,12 @@ class DesktopApp:
         self.policy.user_restarted()
         self._restart.set()
         self._wake.set()
+
+    def resumed(self) -> None:
+        """The PC woke from sleep: look now, then keep looking quickly for a while."""
+        self._quick_until = time.monotonic() + WAKE_SECONDS
+        if self.backend.is_running():  # otherwise the loop is waiting on purpose, before a restart or for the user
+            self._wake.set()
 
     def quit(self) -> None:
         self.quitting.set()
@@ -198,7 +252,8 @@ class DesktopApp:
                 continue
             else:
                 self.set_status(st.evaluate(*self.backend.client.read()))
-            self._sleep(QUICK_POLL if self.status.level == st.DISCONNECTED else CALM_POLL)
+            quick = self.status.level == st.DISCONNECTED or time.monotonic() < self._quick_until
+            self._sleep(QUICK_POLL if quick else CALM_POLL)
 
     def _sleep(self, seconds: float | None) -> None:
         """Waits, but returns at once on Quit or Restart Backend."""
@@ -209,13 +264,16 @@ class DesktopApp:
 
     def run(self, worker=None) -> None:
         worker = worker or self.run_backend
+        self.watches_sleep = system.on_resume(self.resumed)
         if not system.webview2_installed():
             threading.Thread(target=worker, daemon=True).start()
             self.tray.run(setup=lambda icon: self._announce_browser(icon))
             return
         webview.settings["ALLOW_DOWNLOADS"] = True
         self.window = webview.create_window(
-            APP_NAME, html=page(self.t("Starting…")), width=1280, height=850, min_size=(480, 600), hidden=True)
+            APP_NAME, html=page(self.t("Starting…")), min_size=MIN_SIZE, hidden=True,
+            **self.preferences.window_arguments(screens()))
+        self.window.events.loaded += self._prepare_browser
         self.window.events.closing += self.on_closing
         self.window.events.minimized += lambda: setattr(self, "_minimized", True)
         self.window.events.restored += lambda: setattr(self, "_minimized", False)
@@ -231,6 +289,19 @@ class DesktopApp:
         icon.notify(self.t("Microsoft Edge WebView2 is not installed, so the dashboard opens in your browser."), APP_NAME)
 
 
+def version_text() -> str:
+    version, build = instance.app_version()
+    return f"{APP_NAME} {version} (build {build})"
+
+
+def screens() -> list[tuple[int, int, int, int]]:
+    """Every screen in logical pixels, the main one first."""
+    all_screens = webview.screens  # first: it makes the process DPI aware, which the scale depends on
+    scale = system.main_screen_scale()
+    found = [tuple(int(value / scale) for value in (s.x, s.y, s.width, s.height)) for s in all_screens]
+    return sorted(found, key=lambda screen: screen[:2] != (0, 0))
+
+
 def page(text: str, details: str = "") -> str:
     """Small local page for the moments when the web UI is not there."""
     block = f"<pre>{html.escape(details)}</pre>" if details else ""
@@ -239,6 +310,33 @@ def page(text: str, details: str = "") -> str:
         "body{font:16px 'Segoe UI',sans-serif;margin:0;min-height:100vh;display:flex;flex-direction:column;"
         "align-items:center;justify-content:center}pre{max-width:90vw;overflow:auto;font-size:12px}</style>"
         f"<p>{html.escape(text)}</p>{block}")
+
+
+def system_action(function):
+    """A .NET delegate, to run ``function`` on the window's own thread."""
+    from System import Action
+
+    def run() -> None:
+        function()
+
+    return Action(run)
+
+
+def check_shell(app: DesktopApp) -> dict:
+    """Self-test of what the shell adds to the page: keys, zoom, wake-up polling, version."""
+    result = {"watches_sleep": app.watches_sleep, "version": bool(version_text())}
+    view = app.window.native.webview
+
+    def read_and_zoom() -> None:
+        result["browser_keys"] = bool(view.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled)
+        view.ZoomFactor = 1.25
+
+    app.window.native.Invoke(system_action(read_and_zoom))
+    time.sleep(1)
+    result["zoom_noticed"] = app.preferences.zoom == 1.25
+    app.resumed()
+    result["polls_quickly_after_sleep"] = app._quick_until > time.monotonic()
+    return result
 
 
 def self_test(app: DesktopApp, report: Path) -> None:
@@ -264,12 +362,15 @@ def self_test(app: DesktopApp, report: Path) -> None:
             if result["page"].get("alpine") == "object" and result["page"].get("text", 0) > 200:
                 break
         app.set_status(st.evaluate(*app.backend.client.read()))
+        result["shell"] = check_shell(app)
         result.update(level=app.status.level, tray=bool(app.tray.visible), renderer=webview.renderer)
-        app.on_closing()
+        app.window.native.Invoke(system_action(app.on_closing))
         result["hidden_on_close"] = not app.quitting.is_set()
+        result["window_saved"] = json.loads((data_dir() / "window.json").read_text(encoding="utf-8"))
         result["ok"] = bool(
             result["health"] and result.get("page", {}).get("alpine") == "object" and not result["page"]["query"]
-            and result["tray"] and result["renderer"] == "edgechromium")
+            and result["tray"] and result["renderer"] == "edgechromium" and all(result["shell"].values())
+            and result["window_saved"]["width"] and result["window_saved"]["zoom"] == 1.25)
     except Exception:
         result["error"] = traceback.format_exc()
     finally:
@@ -290,6 +391,6 @@ def main() -> int:
     if args.self_test:
         app.run(lambda: self_test(app, Path(args.self_test)))
         return 0
-    if system.claim_single_instance(lambda: app.show_window()):
+    if system.claim_single_instance(data_dir(), lambda: app.show_window(), app.quit):
         app.run()
     return 0
