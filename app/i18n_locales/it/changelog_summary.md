@@ -2,7 +2,16 @@
 
 Di seguito sono riassunti i titoli principali delle release. Il registro completo con tutti i dettagli tecnici è consultabile su GitHub.
 
+## v1.8.3
+* **Registro delle Interruzioni Internet (Issue #163):** Controlli locali ogni 30 secondi registrano quando Internet cade, per quanto tempo e perché, con la disponibilità a 7 o 30 giorni ed esportazione CSV/JSON. `OUTAGE_CHECK_TARGETS=off` li disattiva.
+* **Pulizia di Pi-hole (Issue #99 - @Hatton920):** La dashboard ricorda i record che crea in Pi-hole e toglie quelli che non servono più. I record creati a mano non vengono mai toccati.
+* **Durata dell'Accesso (Issue #198 - @Hatton920):** "Resta connesso" può durare 7, 30, 90 o 365 giorni.
+* **App per Home Assistant, Sperimentale (Issue #123 - @tekzer0):** La dashboard si può aprire dal menu di Home Assistant e funziona anche in un sottopercorso dietro un reverse proxy.
+* **Chiamate al Cloud eero:** La sezione Log mostra quali chiamate al cloud eero funzionano e quali smettono di funzionare.
+* **Notifiche sul Telefono (Issue #220 - @Hatton920):** Il pannello delle notifiche non è più tagliato sugli schermi stretti.
+
 ## v1.8.2
+* **Permessi di Operatori e Viewer:** Profili, rete ospiti, modifica dei dispositivi, pianificazioni e speed test si possono ora concedere anche a chi non è amministratore, in **Impostazioni > Utenti**.
 * **Pause e Profili Confermati da eero:** La pausa di un dispositivo, la creazione di un profilo e l'assegnazione dei dispositivi vengono scritte sul cloud eero e verificate con la sua risposta: la dashboard non mostra più modifiche che eero ha ignorato. Gli elenchi di assegnazione mostrano solo i dispositivi senza profilo.
 * **Accesso, Hub Regole e Cablaggio (Issues #198, #203, #182 - @Hatton920, @jpatchMC):** L'accesso locale si rinnova mentre usi la dashboard, le liste di port forwarding e prenotazioni DHCP si possono chiudere e le porte del gateway mostrano tutti i nodi dietro uno switch.
 * **Aggiornamento a 1 Clic con Watchtower (PR #197 - @todddube):** Corretta la richiesta a Watchtower (`WATCHTOWER_TOKEN`), aggiunto il controllo del digest dell'immagine e il pulsante non resta più bloccato; senza Watchtower la dashboard mostra il comando da eseguire.

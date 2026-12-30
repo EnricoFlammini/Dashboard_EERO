@@ -2,7 +2,16 @@
 
 Below is a summary of the main release highlights. The complete changelog with all technical details is available on GitHub.
 
+## v1.8.3
+* **Internet Outage Log (Issue #163):** Local checks every 30 seconds record when the Internet goes down, for how long and why, with availability over 7 or 30 days and CSV/JSON export. `OUTAGE_CHECK_TARGETS=off` turns them off.
+* **Pi-hole Clean-up (Issue #99 - @Hatton920):** The dashboard remembers the records it creates in Pi-hole and removes the ones no longer needed. Records made by hand are never touched.
+* **Sign-in Length (Issue #198 - @Hatton920):** "Stay signed in" can last 7, 30, 90 or 365 days.
+* **Home Assistant App, Experimental (Issue #123 - @tekzer0):** The dashboard can open from the Home Assistant menu, and it also works under a subpath behind a reverse proxy.
+* **eero Cloud Calls:** The Logs section shows which calls to the eero cloud work and which stop working.
+* **Notifications on Phones (Issue #220 - @Hatton920):** The notification panel is no longer cut off on narrow screens.
+
 ## v1.8.2
+* **Operator & Viewer Permissions:** Profiles, guest network, device editing, schedules and speed tests can now be granted to users who are not administrators, under **Settings > Users**.
 * **Pauses & Profiles Confirmed by eero:** Pausing a device, creating a profile and assigning devices are now written to the eero cloud and checked against its answer, so the dashboard no longer shows changes that eero ignored. Device pickers list only devices without a profile.
 * **Sign-in, Rules Hub & Wiring (Issues #198, #203, #182 - @Hatton920, @jpatchMC):** The local sign-in renews while the dashboard is in use, port forward and DHCP reservation lists can be collapsed, and gateway ports show every node behind a switch.
 * **1-Click Updates with Watchtower (PR #197 - @todddube):** Fixed the Watchtower request (`WATCHTOWER_TOKEN`), added image digest checks, and the button no longer stays stuck; without Watchtower the dashboard shows the command to run.
