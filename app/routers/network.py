@@ -27,10 +27,21 @@ class ToggleLEDRequest(BaseModel):
     led_on: bool = Field(..., description="Stato del LED frontale (True = Acceso, False = Spento)")
 
 
+class LEDBrightnessRequest(BaseModel):
+    brightness: int = Field(..., ge=0, le=100, description="Luminosità LED frontale (0-100%)")
+
+
 class GuestNetworkRequest(BaseModel):
     enabled: bool = Field(..., description="Attiva o disattiva la rete ospiti")
     name: Optional[str] = Field(None, description="Nome SSID della rete ospiti")
     password: Optional[str] = Field(None, description="Password di accesso WPA2/WPA3")
+    timer_preset: Optional[str] = Field(None, description="Preset timer opzionale: 1h, 2h, 4h, 8h, until_10am, none")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=10080, description="Durata opzionale in minuti (1-10080)")
+
+
+class GuestTimerRequest(BaseModel):
+    preset: Optional[str] = Field(None, description="Preset timer: 1h, 2h, 4h, 8h, until_10am o none per annullare")
+    duration_minutes: Optional[int] = Field(None, ge=1, le=10080, description="Durata opzionale in minuti (1-10080)")
 
 
 class AdvancedSettingsRequest(BaseModel):
@@ -252,11 +263,30 @@ async def reboot_single_eero(eero_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+def _find_cached_eero(eero_id: str) -> Optional[dict]:
+    """Recupera il nodo eero dalla cache del poller senza chiamate cloud aggiuntive."""
+    target = str(eero_id or "").strip().split("/")[-1]
+    if not target:
+        return None
+    for node in background_poller.cached_eeros or []:
+        if not isinstance(node, dict):
+            continue
+        node_ids = {
+            str(node.get("id") or "").strip().split("/")[-1],
+            str(node.get("serial") or "").strip(),
+            str(node.get("url") or "").strip().split("/")[-1],
+        }
+        if target in node_ids:
+            return node
+    return None
+
+
 @router.post("/eeros/{eero_id}/led", dependencies=[Depends(require_permission("action_edit_devices"))])
 async def toggle_eero_led(eero_id: str, payload: ToggleLEDRequest):
     """Accende o spegne il LED di un singolo nodo eero."""
     try:
-        res = await eero_client.set_eero_led(eero_id, payload.led_on)
+        res = await eero_client.set_eero_led(eero_id, payload.led_on, node=_find_cached_eero(eero_id))
+        background_poller.patch_cached_eero_led(eero_id, payload.led_on)
         return res
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.led_toggle_failed_api", eero_id=eero_id, error=e)
@@ -268,7 +298,40 @@ async def toggle_all_leds(payload: ToggleLEDRequest):
     """Accende o spegne contemporaneamente i LED di tutti i nodi eero."""
     try:
         res = await eero_client.set_all_leds(payload.led_on)
+        background_poller.patch_cached_eero_led(None, payload.led_on)
         return res
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.leds_toggle_all_failed", error=e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/eeros/{eero_id}/led-brightness", dependencies=[Depends(require_permission("action_edit_devices"))])
+async def update_eero_led_brightness(eero_id: str, payload: LEDBrightnessRequest):
+    """Regola la luminosità LED frontale (0-100%) di un singolo nodo eero (Issue #152)."""
+    try:
+        res = await eero_client.set_eero_led_brightness(
+            eero_id,
+            payload.brightness,
+            node=_find_cached_eero(eero_id),
+        )
+        background_poller.patch_cached_eero_led(eero_id, payload.brightness > 0, payload.brightness)
+        return res
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.led_toggle_failed_api", eero_id=eero_id, error=e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/leds/brightness", dependencies=[Depends(require_permission("action_edit_devices"))])
+async def update_all_leds_brightness(payload: LEDBrightnessRequest):
+    """Regola la luminosità LED frontale (0-100%) di tutti i nodi eero non-Echo (Issue #152)."""
+    try:
+        res = await eero_client.set_all_leds_brightness(payload.brightness)
+        background_poller.patch_cached_eero_led(None, payload.brightness > 0, payload.brightness)
+        return res
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.leds_toggle_all_failed", error=e)
         raise HTTPException(status_code=500, detail=str(e))
@@ -277,6 +340,7 @@ async def toggle_all_leds(payload: ToggleLEDRequest):
 @router.get("/guest", dependencies=[Depends(require_permission("view_guest_wifi"))])
 async def get_guest_network():
     """Restituisce le impostazioni della rete ospiti e il QR Code Wi-Fi generato."""
+    from app.services.timers import timed_action_service
     try:
         network = await eero_client.get_network_details()
         guest = network.get("guest_network", {})
@@ -291,9 +355,11 @@ async def get_guest_network():
             qr_data_url_dark = generate_wifi_qr_code(ssid=ssid, password=password, dark_mode=True)
             qr_data_url = qr_data_url_light
 
+        timer = await timed_action_service.get_guest_timer() if guest.get("enabled", False) else None
         return {
             "status": "success",
             "guest_network": guest,
+            "timer": timer,
             "qr_code_data_url": qr_data_url,
             "qr_code_data_url_light": qr_data_url_light,
             "qr_code_data_url_dark": qr_data_url_dark,
@@ -305,13 +371,29 @@ async def get_guest_network():
 
 @router.post("/guest", dependencies=[Depends(require_permission("action_toggle_guest"))])
 async def update_guest_network(payload: GuestNetworkRequest):
-    """Aggiorna le impostazioni della rete ospiti (Attiva/Disattiva, SSID, Password)."""
+    """Aggiorna le impostazioni della rete ospiti (Attiva/Disattiva, SSID, Password, Timer)."""
+    from app.services.timers import timed_action_service
     try:
         res = await eero_client.set_guest_network(
             enabled=payload.enabled,
             name=payload.name,
             password=payload.password
         )
+        timer = None
+        if payload.enabled:
+            if payload.timer_preset == "none":
+                await timed_action_service.cancel_guest_timer()
+            elif (payload.timer_preset and payload.timer_preset.strip()) or payload.duration_minutes is not None:
+                timer = await timed_action_service.set_guest_timer(
+                    preset=payload.timer_preset,
+                    duration_minutes=payload.duration_minutes,
+                    guest_name=payload.name or (res.get("name") if isinstance(res, dict) else "") or "eero Guest",
+                )
+            else:
+                timer = await timed_action_service.get_guest_timer()
+        else:
+            await timed_action_service.cancel_guest_timer()
+
         # Rigenera il QR Code aggiornato
         qr_code = ""
         qr_code_light = ""
@@ -326,10 +408,52 @@ async def update_guest_network(payload: GuestNetworkRequest):
         return {
             "status": "success",
             "guest_network": res,
+            "timer": timer,
             "qr_code_data_url": qr_code,
             "qr_code_data_url_light": qr_code_light,
             "qr_code_data_url_dark": qr_code_dark,
         }
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.guest_update_failed", error=e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/guest/timer", dependencies=[Depends(require_permission("action_toggle_guest"))])
+async def set_guest_network_timer(payload: GuestTimerRequest):
+    """Imposta o annulla lo spegnimento automatico temporizzato della rete ospiti."""
+    from app.services.timers import timed_action_service
+    try:
+        preset_norm = (payload.preset or "").strip().lower()
+        if preset_norm == "none" or (not preset_norm and payload.duration_minutes is None):
+            await timed_action_service.cancel_guest_timer()
+            return {"status": "success", "timer": None}
+
+        network = await eero_client.get_network_details()
+        guest = network.get("guest_network", {}) if isinstance(network, dict) else {}
+        ssid = guest.get("name") or "eero Guest"
+        password = guest.get("password") or ""
+        if not guest.get("enabled", False):
+            guest = await eero_client.set_guest_network(enabled=True, name=ssid, password=password)
+
+        timer = await timed_action_service.set_guest_timer(
+            preset=preset_norm or None,
+            duration_minutes=payload.duration_minutes,
+            guest_name=ssid,
+        )
+        qr_light = generate_wifi_qr_code(ssid=ssid, password=password, dark_mode=False) if ssid else ""
+        qr_dark = generate_wifi_qr_code(ssid=ssid, password=password, dark_mode=True) if ssid else ""
+        return {
+            "status": "success",
+            "guest_network": guest,
+            "timer": timer,
+            "qr_code_data_url": qr_light,
+            "qr_code_data_url_light": qr_light,
+            "qr_code_data_url_dark": qr_dark,
+        }
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         log_event(logger, logging.ERROR, "log_eero.guest_update_failed", error=e)
         raise HTTPException(status_code=500, detail=str(e))

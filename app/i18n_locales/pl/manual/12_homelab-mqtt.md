@@ -24,8 +24,13 @@ Aplikacja integruje się bezpośrednio z systemami automatyki domowej za pośred
     - Automatyczna ponowna publikacja konfiguracji w momencie ustalenia właściwej nazwy hosta.
 * **Widget dla dashboardów Homelab (`GET /api/widget/summary`):**
   - Jeden kompaktowy JSON dla kafelków w Homarr, Dashy, Glance, Homepage i podobnych: `internet`, `cloud_status`, `health_score`, bieżące `download_mbps` / `upload_mbps`, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` i `updated_at`.
-  - Dane pochodzą z pamięci podręcznej dashboardu, więc odpytywanie nigdy nie wywołuje chmury eero. Dostęp jak w reszcie API: domyślnie otwarty; przy `REQUIRE_LOCAL_AUTH=true` wymagany jest zalogowany użytkownik lokalny (jak dla `/metrics`).
+  - Dane pochodzą z pamięci podręcznej dashboardu, więc odpytywanie nigdy nie wywołuje chmury eero. Dostęp jak w reszcie API: domyślnie otwarty; przy `REQUIRE_LOCAL_AUTH=true` wymagany jest zalogowany użytkownik lokalny albo token tylko do odczytu `WIDGET_TOKEN` (jak dla `/metrics`).
 * **Telemetria na Żywo o Wysokiej Częstotliwości (`MQTT_LIVE_INTERVAL`):**
   - Osobny, krótki interwał (np. 5 sekund) do publikacji przepustowości WAN i liczby klientów bez obciążania brokera.
 * **Niezawodność i Ponowne Łączenie:**
   - Obsługa lokalnych i zdalnych brokerów (Mosquitto, EMQX, HiveMQ) z automatycznym wznawianiem połączenia.
+
+#### Szybka lista kontrolna krok po kroku
+1. Sprawdź stan połączenia i odśwież dane.
+2. Zmień tylko wybraną opcję i zapisz.
+3. Sprawdź, czy wskaźnik stanu zaktualizował się poprawnie.

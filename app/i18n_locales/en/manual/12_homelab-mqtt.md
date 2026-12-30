@@ -28,9 +28,14 @@ The dashboard natively integrates into your HomeLab ecosystem via **MQTT**:
     - Up to 1000 devices are published per cycle; if a network has more, the extras are skipped and a warning is logged once.
 * **Homelab Dashboard Widget (`GET /api/widget/summary`):**
   - One small JSON document for Homarr, Dashy, Glance, Homepage and similar tiles: `internet`, `cloud_status`, `health_score`, current `download_mbps` / `upload_mbps`, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` and `updated_at`.
-  - Served from the dashboard's in-memory cache, so polling it never calls the eero cloud. Access follows the rest of the API: open by default; with `REQUIRE_LOCAL_AUTH=true` the caller needs a signed-in local user (as for `/metrics`).
+  - Served from the dashboard's in-memory cache, so polling it never calls the eero cloud. Access follows the rest of the API: open by default; with `REQUIRE_LOCAL_AUTH=true` the caller needs a signed-in local user or the read-only `WIDGET_TOKEN` (as for `/metrics`).
 * **High-Frequency Live Telemetry (`MQTT_LIVE_INTERVAL`):**
   - Optional fast interval (e.g. 5 seconds) publishing solely WAN speed metrics and client counts to `{base_topic}/live`, preventing broker saturation from full tracker catalog cycles.
 * **Broker Configuration & Reliability:**
   - Compatible with standard brokers (Eclipse Mosquitto, EMQX, HiveMQ) with username/password authentication and in-app connection testing.
   - Asynchronous background reconnection with exponential backoff and seamless Demo mode simulation.
+
+#### Quick Step-by-Step Checklist
+1. Verify connectivity status and refresh data.
+2. Adjust only the option you need and save changes.
+3. Confirm the live status badge updates cleanly.

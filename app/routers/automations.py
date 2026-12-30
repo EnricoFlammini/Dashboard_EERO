@@ -1,7 +1,7 @@
 import json
 import logging
 from typing import Any, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 
 from app.config import settings
@@ -48,6 +48,11 @@ class NotificationSettingsRequest(BaseModel):
     ntfy_token: Optional[str] = None
     apprise_enabled: Optional[bool] = False
     apprise_urls: Optional[str] = None
+    quiet_hours_enabled: Optional[bool] = None
+    quiet_hours_start: Optional[str] = None
+    quiet_hours_end: Optional[str] = None
+    quiet_hours_allow_wan_down: Optional[bool] = None
+    suppress_alerts_during_eero_update: Optional[bool] = None
     language: Optional[str] = None
 
 
@@ -339,6 +344,11 @@ async def update_notification_settings(payload: NotificationSettingsRequest):
         ntfy_token=_keep_or_set(payload.ntfy_token, "ntfy_token"),
         apprise_enabled=bool(payload.apprise_enabled),
         apprise_urls=_keep_or_set(payload.apprise_urls, "apprise_urls"),
+        quiet_hours_enabled=payload.quiet_hours_enabled,
+        quiet_hours_start=payload.quiet_hours_start,
+        quiet_hours_end=payload.quiet_hours_end,
+        quiet_hours_allow_wan_down=payload.quiet_hours_allow_wan_down,
+        suppress_alerts_during_eero_update=payload.suppress_alerts_during_eero_update,
         language=payload.language
     )
     return {"status": "success", "message": tr("automations.notifications_saved")}
@@ -416,10 +426,11 @@ async def test_mqtt_publishing(
 
 
 @router.get("/alerts", dependencies=[Depends(require_permission("view_logs"))])
-async def get_recent_alerts():
-    """Restituisce il log degli ultimi allarmi e notifiche della dashboard."""
-    alerts = await db_service.get_alerts(limit=50)
-    return {"status": "success", "count": len(alerts), "alerts": alerts}
+async def get_recent_alerts(limit: int = Query(100, ge=1, le=500)):
+    """Restituisce la cronologia degli ultimi 30 giorni di notifiche e allarmi."""
+    alerts = await db_service.get_alerts(limit=limit, days=30)
+    unread_count = await db_service.get_unread_alerts_count(days=30)
+    return {"status": "success", "count": len(alerts), "unread_count": unread_count, "alerts": alerts}
 
 
 @router.post("/alerts/read", dependencies=[Depends(require_permission("view_logs"))])
@@ -427,6 +438,21 @@ async def mark_all_alerts_read():
     """Segna tutti gli allarmi come letti."""
     await db_service.mark_alerts_read()
     return {"status": "success", "message": tr("automations.alerts_marked_read")}
+
+
+@router.delete("/alerts", dependencies=[Depends(require_permission("action_manage_rules"))])
+async def clear_alerts_history():
+    """Svuota la cronologia in-app delle notifiche."""
+    deleted = await db_service.clear_alerts()
+    return {"status": "success", "deleted": deleted}
+
+
+@router.get("/timers", dependencies=[Depends(require_permission("view_rules"))])
+async def get_active_timers():
+    """Restituisce tutti i timer persistenti attivi (Guest Wi-Fi, dispositivi e profili)."""
+    from app.services.timers import timed_action_service
+    data = await timed_action_service.list_active_timers()
+    return {"status": "success", **data}
 
 
 @router.get("/digest", dependencies=[Depends(require_permission("view_logs"))])

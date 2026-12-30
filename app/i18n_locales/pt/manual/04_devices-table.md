@@ -15,3 +15,8 @@ summary: Tabela e cartões de dispositivos em direto, ordenação, filtros, band
 * **Vista de Lista ou Cartões:** Alterne facilmente entre a vista de tabela e cartões compactos (3 a 4 dispositivos por linha com animação de tráfego em tempo real).
 * **Atalho Global `Ctrl+K`:** Abra a barra de pesquisa rápida a partir de qualquer ecrã da aplicação.
 * **Disposição Compacta de Frequência e Canal:** A banda e o canal são apresentados na vertical (`5 GHz` sobre `CH 36`) para otimização de espaço.
+
+#### Lista rápida passo a passo
+1. Verifique o estado da ligação e atualize os dados.
+2. Ajuste apenas a opção pretendida e guarde.
+3. Confirme que o indicador de estado é atualizado.

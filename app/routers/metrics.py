@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Response
 
 from app.config import settings
 from app.i18n import log_event
-from app.routers.dependencies import require_permission
+from app.routers.dependencies import require_permission, require_widget_or_permission
 from app.services.db import db_service
 from app.services.poller import background_poller
 from app.services.eero_client import eero_client
@@ -16,11 +16,10 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/metrics",
     tags=["Metrics & Bandwidth Historian"],
-    dependencies=[Depends(require_permission("view_topology"))],
 )
 
 
-@router.get("/realtime")
+@router.get("/realtime", dependencies=[Depends(require_permission("view_topology"))])
 async def get_realtime_metrics():
     """Restituisce il throughput istantaneo aggregato e i dati live reali."""
     cached = background_poller.get_cached_state()
@@ -43,7 +42,7 @@ async def get_realtime_metrics():
     }
 
 
-@router.get("/wan")
+@router.get("/wan", dependencies=[Depends(require_permission("view_topology"))])
 async def get_wan_metrics_history(
     hours: int = Query(24, ge=1, le=720),
     start_time: Optional[str] = None,
@@ -89,7 +88,7 @@ async def get_wan_metrics_history(
     }
 
 
-@router.get("/top-hogs")
+@router.get("/top-hogs", dependencies=[Depends(require_permission("view_topology"))])
 async def get_top_bandwidth_hogs(
     hours: int = Query(24, ge=1, le=720),
     limit: int = Query(10, ge=1, le=50)
@@ -180,7 +179,7 @@ async def get_top_bandwidth_hogs(
 # SIGNAL QUALITY & MESH COVERAGE HISTORIAN (v1.04.00)
 # =========================================================================
 
-@router.get("/signal/overview")
+@router.get("/signal/overview", dependencies=[Depends(require_permission("view_topology"))])
 async def get_signal_overview():
     """Restituisce le statistiche aggregate di copertura mesh e qualità del segnale RSSI."""
     try:
@@ -264,7 +263,7 @@ async def get_signal_overview():
         }
 
 
-@router.get("/signal/history")
+@router.get("/signal/history", dependencies=[Depends(require_permission("view_topology"))])
 async def get_device_signal_history(
     mac: str = Query(..., description="Indirizzo MAC del dispositivo da interrogare"),
     hours: int = Query(24, ge=1, le=336, description="Intervallo orario storico (es. 24h, 168h = 7d)")
@@ -471,8 +470,8 @@ async def generate_prometheus_metrics() -> str:
     return "\n".join(lines)
 
 
-@router.get("/prometheus", summary="Esporta metriche formato Prometheus / OpenMetrics")
-@router.get("/export", summary="Esporta metriche formato Prometheus / OpenMetrics")
+@router.get("/prometheus", summary="Esporta metriche formato Prometheus / OpenMetrics", dependencies=[Depends(require_widget_or_permission("view_topology"))])
+@router.get("/export", summary="Esporta metriche formato Prometheus / OpenMetrics", dependencies=[Depends(require_widget_or_permission("view_topology"))])
 async def get_prometheus_metrics():
     """Restituisce le metriche nel formato OpenMetrics / Prometheus per scraping."""
     content = await generate_prometheus_metrics()

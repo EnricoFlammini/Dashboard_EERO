@@ -26,3 +26,8 @@ O separador **Controlos e QR Convidados** reúne as ferramentas de gestão em pa
    - Pausa com um único clique o tráfego de dispositivos secundários para eliminar oscilações de latência em jogos online ou videochamadas.
 6. **Regras de Firewall IPv6 Pinhole:**
    - Gestão visual para abrir ou fechar portas TCP/UDP em equipamentos IPv6 específicos.
+
+#### Lista rápida passo a passo
+1. Verifique o estado da ligação e atualize os dados.
+2. Ajuste apenas a opção pretendida e guarde.
+3. Confirme que o indicador de estado é atualizado.

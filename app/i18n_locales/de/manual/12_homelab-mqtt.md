@@ -24,8 +24,13 @@ Die Suite bindet sich über das MQTT-Protokoll nahtlos in Heimautomationssysteme
     - Automatische Neukonfiguration, sobald ein Gerät seinen echten Netzwerknamen auflöst.
 * **Homelab-Dashboard-Widget (`GET /api/widget/summary`):**
   - Ein kompaktes JSON für Kacheln in Homarr, Dashy, Glance, Homepage & Co.: `internet`, `cloud_status`, `health_score`, aktuelle `download_mbps` / `upload_mbps`, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` und `updated_at`.
-  - Wird aus dem Arbeitsspeicher-Cache der Dashboard geliefert; Abfragen lösen nie einen eero-Cloud-Aufruf aus. Zugriff wie beim Rest der API: standardmäßig offen; mit `REQUIRE_LOCAL_AUTH=true` ist ein angemeldeter lokaler Benutzer nötig (wie bei `/metrics`).
+  - Wird aus dem Arbeitsspeicher-Cache der Dashboard geliefert; Abfragen lösen nie einen eero-Cloud-Aufruf aus. Zugriff wie beim Rest der API: standardmäßig offen; mit `REQUIRE_LOCAL_AUTH=true` ist ein angemeldeter lokaler Benutzer oder das schreibgeschützte `WIDGET_TOKEN` nötig (wie bei `/metrics`).
 * **Hochfrequente Live-Telemetrie (`MQTT_LIVE_INTERVAL`):**
   - Ermöglicht ein separates, schnelles Abfrageintervall (z. B. 5 Sekunden) für Durchsatz- und Clientdaten, ohne den Broker zu überlasten.
 * **Verbindungszuverlässigkeit:**
   - Unterstützt lokale und entfernte Broker (Mosquitto, EMQX, HiveMQ) mit automatischer Wiederverbindung via exponentiellem Backoff.
+
+#### Schnelle Schritt-für-Schritt-Checkliste
+1. Verbindungsstatus prüfen und Daten aktualisieren.
+2. Nur die gewünschte Option ändern und speichern.
+3. Prüfen, ob sich das Status-Badge korrekt aktualisiert.

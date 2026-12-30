@@ -5,12 +5,6 @@
   "update_check_dockerhub_failed": "Błąd podczas sprawdzania Docker Hub: {error}",
   "update_check_completed": "Sprawdzanie aktualizacji zakończone: bieżąca={current}, ostatnia={latest}, update_available={update_available}",
   "watchtower_trigger_failed": "Wyzwolenie aktualizacji Strażnicy nie powiodło się: {error}",
-  "docker_socket_update_started": "Rozpoczęcie automatycznej aktualizacji przez gniazdo Docker: {socket}",
-  "docker_pull_failed": "Pobieranie obrazu platformy Docker nie powiodło się ({status}): {response}",
-  "docker_pull_completed": "Zakończono pobieranie obrazu platformy Docker. Żądanie ponownego uruchomienia...",
-  "container_restarted": "Kontener {container} został ponownie uruchomiony przez gniazdo Docker.",
-  "container_restart_failed": "Nie można zrestartować kontenera według nazwy hosta: {error}",
-  "docker_socket_update_failed": "Aktualizacja gniazda Docker nie powiodła się: {error}",
   "eero_login_failed": "eero żądanie logowania nie powiodło się: {error}",
   "eero_otp_failed": "eero Weryfikacja OTP nie powiodła się: {error}",
   "backup_export_failed": "Błąd podczas tworzenia kopii zapasowej systemu: {error}",
@@ -39,6 +33,5 @@
   "sla_trend_failed": "Błąd podczas pobierania trendu SLA: {error}",
   "password_verify_failed": "Błąd podczas weryfikacji hasła: {error}",
   "dns_cache_enabled": "Włączono buforowanie DNS w pamięci (TTL: {ttl}s).",
-  "dns_cache_disabled": "Buforowanie DNS w pamięci wyłączone.",
-  "docker_api_pull": "Wyciągnięcie API Dockera: {url}"
+  "dns_cache_disabled": "Buforowanie DNS w pamięci wyłączone."
 }

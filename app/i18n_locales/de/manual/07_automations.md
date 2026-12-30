@@ -26,3 +26,8 @@ Die Registerkarte **Steuerung & Gäste-QR** fasst wichtige Werkzeuge in Modulen 
    - Pausiert sekundäre Streaming- und Downloadgeräte mit einem Klick, um Jitter bei Online-Spielen oder Videokonferenzen zu minimieren.
 6. **IPv6-Pinhole-Firewallregeln:**
    - Visuelle Verwaltung zum Öffnen und Schließen von TCP/UDP-Ports auf einzelnen IPv6-Clients.
+
+#### Schnelle Schritt-für-Schritt-Checkliste
+1. Verbindungsstatus prüfen und Daten aktualisieren.
+2. Nur die gewünschte Option ändern und speichern.
+3. Prüfen, ob sich das Status-Badge korrekt aktualisiert.

@@ -24,8 +24,13 @@ La suite se integra de forma nativa con entornos domóticos a través del protoc
     - Republicación automática de la configuración en cuanto el equipo adquiere su nombre de host real.
 * **Widget para dashboards Homelab (`GET /api/widget/summary`):**
   - Un único JSON compacto para mosaicos de Homarr, Dashy, Glance, Homepage y similares: `internet`, `cloud_status`, `health_score`, `download_mbps` / `upload_mbps` actuales, `clients` (`connected`, `guests`, `known`), `mesh` (`nodes_online`, `nodes_total`), `last_speedtest` y `updated_at`.
-  - Se sirve desde la caché en memoria del dashboard, así que consultarlo nunca llama a la nube de eero. El acceso sigue al resto de la API: abierto por defecto; con `REQUIRE_LOCAL_AUTH=true` hace falta un usuario local con sesión iniciada (como en `/metrics`).
+  - Se sirve desde la caché en memoria del dashboard, así que consultarlo nunca llama a la nube de eero. El acceso sigue al resto de la API: abierto por defecto; con `REQUIRE_LOCAL_AUTH=true` hace falta un usuario local con sesión iniciada o el token de solo lectura `WIDGET_TOKEN` (como en `/metrics`).
 * **Telemetría en Vivo de Alta Frecuencia (`MQTT_LIVE_INTERVAL`):**
   - Permite configurar un intervalo rápido (ej. 5 segundos) para publicar el ancho de banda WAN y clientes activos sin sobrecargar el broker.
 * **Fiabilidad y Conectividad:**
   - Compatible con brokers locales y remotos (Mosquitto, EMQX, HiveMQ) con reconexión automática mediante retroceso exponencial.
+
+#### Lista rápida paso a paso
+1. Verifica el estado de conexión y actualiza los datos.
+2. Ajusta solo la opción necesaria y guarda.
+3. Confirma que la insignia de estado se actualice.

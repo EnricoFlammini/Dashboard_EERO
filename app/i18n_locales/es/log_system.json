@@ -5,12 +5,6 @@
   "update_check_dockerhub_failed": "Error al comprobar Docker Hub: {error}",
   "update_check_completed": "Comprobación de actualización completada: actual={current}, último={latest}, actualización_disponible={update_available}",
   "watchtower_trigger_failed": "Error en el activador de actualización de Watchtower: {error}",
-  "docker_socket_update_started": "Iniciando la actualización automática a través del socket Docker: {socket}",
-  "docker_pull_failed": "Error al extraer la imagen de Docker ({status}): {response}",
-  "docker_pull_completed": "Se completó la extracción de la imagen de Docker. Solicitando reinicio...",
-  "container_restarted": "El contenedor {container} se reinició a través del socket Docker.",
-  "container_restart_failed": "No se pudo reiniciar el contenedor por nombre de host: {error}",
-  "docker_socket_update_failed": "Error en la actualización del socket Docker: {error}",
   "eero_login_failed": "La solicitud de inicio de sesión de eero falló: {error}",
   "eero_otp_failed": "Error en la verificación de eero OTP: {error}",
   "backup_export_failed": "Error al generar la copia de seguridad del sistema: {error}",
@@ -39,6 +33,5 @@
   "sla_trend_failed": "Error al recuperar la tendencia SLA: {error}",
   "password_verify_failed": "Error al verificar la contraseña: {error}",
   "dns_cache_enabled": "Almacenamiento en caché de DNS en memoria habilitado (TTL: {ttl}s).",
-  "dns_cache_disabled": "Almacenamiento en caché de DNS en memoria deshabilitado.",
-  "docker_api_pull": "Extracción de API de Docker: {url}"
+  "dns_cache_disabled": "Almacenamiento en caché de DNS en memoria deshabilitado."
 }

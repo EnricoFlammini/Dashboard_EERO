@@ -24,15 +24,17 @@ services:
     #   - 8.8.8.8
     #   - 9.9.9.9
     ports:
-      - "8085:8000"            # change 8085 if the port is already in use on the NAS
+      - "${HOST_PORT:-8085}:8000"   # port on the NAS: set HOST_PORT (or change 8085) if 8085 is already in use
     volumes:
       - /volume1/docker/eero-dashboard/data:/app/data
-      # Optional 1-click in-app update. Grants the container root-level control
-      # of Docker on the NAS; prefer Container Manager -> Action -> Build to update.
+      # Optional: only lets the dashboard identify its running image. It does not enable
+      # 1-click updates (use the Watchtower example below) and grants the container
+      # root-level control of Docker on the NAS, so leave it commented unless you need it.
       # - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - TZ=UTC                 # e.g. Europe/Rome, America/New_York
       - DATA_DIR=/app/data
+      - EERO_RUNTIME=synology
       - POLL_INTERVAL=30
       - HISTORY_RETENTION_DAYS=30
       - SPEEDTEST_INTERVAL_HOURS=12   # 0 disables scheduled speed tests
@@ -59,7 +61,9 @@ services:
       - MQTT_USERNAME=
       - MQTT_PASSWORD=
       - CORS_ORIGINS=
+      - WIDGET_TOKEN=
       - WATCHTOWER_URL=
+      - WATCHTOWER_TOKEN=
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
       interval: 30s
@@ -67,3 +71,22 @@ services:
       retries: 3
       start_period: 10s
     mem_limit: 512m
+    # Optional label used by the Watchtower HTTP API sidecar example below.
+    # labels:
+    #   - "com.centurylinklabs.watchtower.scope=eero-dashboard"
+
+  # Optional 1-click update sidecar (keeps docker.sock OUT of eero-dashboard).
+  # Uncomment this service, set WATCHTOWER_URL=http://watchtower:8080 above,
+  # and set WATCHTOWER_TOKEN above to the same token as below to trigger updates safely from Settings > Updates.
+  # watchtower:
+  #   image: nickfedor/watchtower:latest
+  #   container_name: eero_dashboard_watchtower
+  #   restart: unless-stopped
+  #   environment:
+  #     - WATCHTOWER_HTTP_API_UPDATE=true
+  #     - WATCHTOWER_HTTP_API_TOKEN=change-me-to-a-long-random-token
+  #     - WATCHTOWER_SCOPE=eero-dashboard
+  #     - WATCHTOWER_CLEANUP=true
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   command: --http-api-periodic-polls=false

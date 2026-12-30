@@ -5,12 +5,6 @@
   "update_check_dockerhub_failed": "Fout bij het controleren van Docker Hub: {error}",
   "update_check_completed": "Updatecontrole voltooid: huidig={current}, laatste={latest}, update_available={update_available}",
   "watchtower_trigger_failed": "Watchtower-updatetrigger mislukt: {error}",
-  "docker_socket_update_started": "Automatische update starten via Docker-socket: {socket}",
-  "docker_pull_failed": "Ophalen van Docker-image mislukt ({status}): {response}",
-  "docker_pull_completed": "Ophalen van Docker-image voltooid. Opnieuw starten gevraagd...",
-  "container_restarted": "Container {container} opnieuw opgestart via Docker-socket.",
-  "container_restart_failed": "Kan de container niet herstarten op hostnaam: {error}",
-  "docker_socket_update_failed": "Docker socket-update mislukt: {error}",
   "eero_login_failed": "eero login-verzoek mislukt: {error}",
   "eero_otp_failed": "eero OTP-verificatie mislukt: {error}",
   "backup_export_failed": "Fout bij genereren van systeemback-up: {error}",
@@ -39,6 +33,5 @@
   "sla_trend_failed": "Fout bij ophalen van SLA-trend: {error}",
   "password_verify_failed": "Fout bij het verifiëren van het wachtwoord: {error}",
   "dns_cache_enabled": "DNS-caching in het geheugen ingeschakeld (TTL: {ttl}s).",
-  "dns_cache_disabled": "DNS-caching in het geheugen uitgeschakeld.",
-  "docker_api_pull": "Docker API-pull: {url}"
+  "dns_cache_disabled": "DNS-caching in het geheugen uitgeschakeld."
 }

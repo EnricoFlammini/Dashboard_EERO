@@ -25,3 +25,8 @@ summary: Netzwerk-Gesundheitswert, Knotenkarten und Schnellaktionen.
   - **Offizielle Hardware-Produktbilder:** Jeder Knoten wird mit dem originalen Produktbild seines Modells dargestellt (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot usw.).
   - **Streaming-KI-Assistent & Platzierungstest:** Interaktive Diagnose via SSE-Streaming (`/api/network/assistant`), Funkabdeckungs-Platzierungstest und Guardian VPN-Verwaltung.
 * **Dashboard-Modus (Standard vs Erweitert):** Ein Umschalter oben rechts ermöglicht den sofortigen Wechsel zwischen der **Standard-Ansicht** (optimiert für normale Benutzer mit Internet-Status, Netzwerk-Gesundheit, aktiven Knoten, Speedtest und kompakter Online-/Offline-Geräteliste) und der **Erweiterten Ansicht** (vollständig mit IP-Adressen, DNS, Subnetzen, Radio-Backhaul, Firmware-Versionen und Verwaltungsaktionen).
+
+#### Schnelle Schritt-für-Schritt-Checkliste
+1. Verbindungsstatus prüfen und Daten aktualisieren.
+2. Nur die gewünschte Option ändern und speichern.
+3. Prüfen, ob sich das Status-Badge korrekt aktualisiert.

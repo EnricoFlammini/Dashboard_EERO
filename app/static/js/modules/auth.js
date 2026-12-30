@@ -291,8 +291,21 @@ roleLabel(role) {
 
     getAuthHeaders(customHeaders = {}) {
       const headers = { ...customHeaders };
-      if (this.localAuthToken) {
-        headers['Authorization'] = `Bearer ${this.localAuthToken}`;
+      let token = null;
+      try {
+        if (typeof sessionStorage !== 'undefined' || typeof localStorage !== 'undefined') {
+          token = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('eero_local_auth_token'))
+            || (typeof localStorage !== 'undefined' && localStorage.getItem('eero_local_auth_token'))
+            || null;
+          this.localAuthToken = token;
+        } else {
+          token = this.localAuthToken || null;
+        }
+      } catch (e) {
+        token = this.localAuthToken || null;
+      }
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
       }
       return headers;
     },
@@ -653,9 +666,8 @@ roleLabel(role) {
           );
           if (this.currentTab === 'guests') {
             await this.setTab('overview');
-          } else if (this.currentTab === 'settings-users') {
-            await this.loadPermissionsCatalog();
-            await this.loadLocalUsers();
+          } else {
+            await this.setTab(this.currentTab, false);
           }
         } else {
           this.localLoginData.error = data.detail || (this.t('js.perform_local_login.invalid_credentials'));
@@ -685,6 +697,38 @@ roleLabel(role) {
         this.t('js.logout.logged_out'),
         this.t('js.perform_local_logout.local_session_terminated'),
         'info'
+      );
+    },
+
+    handleLocalSessionExpired(expiredToken = null) {
+      if (expiredToken && this.localAuthToken && this.localAuthToken !== expiredToken) {
+        return;
+      }
+      const hadSession = Boolean(this.localAuthToken || this.currentUser);
+      this.localAuthToken = null;
+      try {
+        if (typeof localStorage !== 'undefined') {
+          if (!expiredToken || localStorage.getItem('eero_local_auth_token') === expiredToken) {
+            localStorage.removeItem('eero_local_auth_token');
+          }
+        }
+        if (typeof sessionStorage !== 'undefined') {
+          if (!expiredToken || sessionStorage.getItem('eero_local_auth_token') === expiredToken) {
+            sessionStorage.removeItem('eero_local_auth_token');
+          }
+        }
+      } catch (e) {}
+      this.currentUser = null;
+      if (!hadSession) {
+        return;
+      }
+      if (!this.showLocalLoginModal && !this.showAdminSetupModal) {
+        this.openLocalLoginModal();
+      }
+      this.showToast(
+        this.t('js.init_inactivity_watchdog.session_expired'),
+        this.t('js.set_tab.please_sign_in_to'),
+        'warning'
       );
     },
 

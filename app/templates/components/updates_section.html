@@ -62,9 +62,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="min-w-0">
                 <span class="text-slate-500 dark:text-slate-500 block text-[10px] uppercase tracking-wider font-semibold" x-text="t('settings_updates.runtime_environment')"></span>
-                <span class="font-bold text-slate-900 dark:text-white text-sm"
-                      :class="runtimeInfo.environment === 'local' ? 'text-violet-700 dark:text-violet-300' : 'text-sky-700 dark:text-sky-300'"
-                      x-text="(runtimeInfo.environment === 'local' ? '💻 ' : '🐳 ') + runtimeEnvironmentLabel()"></span>
+                <span class="font-bold text-sm"
+                      :class="runtimeEnvironmentClass()"
+                      x-text="runtimeEnvironmentIcon() + ' ' + runtimeEnvironmentLabel()"></span>
               </div>
               <div class="min-w-0">
                 <span class="text-slate-500 dark:text-slate-500 block text-[10px] uppercase tracking-wider font-semibold" x-text="t('settings_updates.runtime_branch')"></span>
@@ -83,9 +83,14 @@
                 <span class="font-bold font-mono text-sm text-slate-900 dark:text-white block truncate" x-text="'Python ' + runtimeInfo.python_version + ' · ' + runtimeInfo.os"></span>
               </div>
             </div>
+            <div x-show="runtimeInfo.data_dir" class="pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="text-slate-500 uppercase tracking-wider font-semibold" x-text="t('settings_updates.runtime_data_dir')"></span>
+              <code class="font-mono text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-md break-all" x-text="runtimeInfo.data_dir"></code>
+            </div>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"
                x-text="runtimeInfo.git_source === 'checkout' ? t('settings_updates.runtime_source_checkout')
                      : runtimeInfo.git_source === 'build' ? t('settings_updates.runtime_source_build')
+                     : runtimeInfo.git_source === 'bundle' ? t('settings_updates.runtime_source_bundle')
                      : t('settings_updates.runtime_source_missing')"></p>
           </div>
         </template>
@@ -147,7 +152,10 @@
 
         <!-- Command Fallback -->
         <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-          <span class="text-[11px] text-slate-600 dark:text-slate-400 font-medium" x-text="t('update_modal.manual_title')"></span>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+            <span class="text-[11px] text-slate-600 dark:text-slate-400 font-medium" x-text="t('update_modal.manual_title')"></span>
+            <span x-show="runtimeUpdateHint()" class="text-[11px] text-slate-500 dark:text-slate-400" x-text="runtimeUpdateHint()"></span>
+          </div>
           <div class="flex items-center space-x-2">
             <code class="flex-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-amber-800 dark:text-amber-300 px-3 py-2.5 rounded-xl font-mono text-xs select-all overflow-x-auto" x-text="updateInfo.cli_command || 'docker compose pull && docker compose up -d'"></code>
             <button 

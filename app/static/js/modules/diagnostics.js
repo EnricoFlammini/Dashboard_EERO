@@ -103,7 +103,7 @@ analyticsDistribution: {
     // Changelog Modal State
     showChangelogModal: false,
     changelogContent: '',
-    changelogVersion: '1.8.0',
+    changelogVersion: '1.8.1',
     changelogLoading: false,
 
     // About Modal State
@@ -118,10 +118,10 @@ analyticsDistribution: {
     // Auto-Update State (v1.7.0)
     updateInfo: {
       update_available: false,
-      current_version: '1.8.0',
-      latest_version: '1.8.0',
+      current_version: '1.8.1',
+      latest_version: '1.8.1',
       latest_build_number: '1',
-      latest_full_version: '1.8.0 build 1',
+      latest_full_version: '1.8.1 build 1',
       release_title: '',
       release_notes: '',
       condensed_changelog: [],
@@ -619,7 +619,40 @@ newsTagKey(tag) {
 
     runtimeEnvironmentLabel() {
       const env = this.runtimeInfo && this.runtimeInfo.environment;
-      return env ? this.t(`settings_updates.env_${env}`) : '';
+      if (!env) return '';
+      const key = `settings_updates.env_${env}`;
+      const translated = this.t(key);
+      return translated !== key ? translated : env;
+    },
+
+    runtimeEnvironmentIcon() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || 'docker';
+      const icons = {
+        docker: '🐳',
+        kubernetes: '☸️',
+        synology: '🗄️',
+        unraid: '📦',
+        ha_addon: '🏠',
+        systemd: '🐧',
+        desktop: '🖥️',
+        pypi: '🐍',
+        local: '💻'
+      };
+      return icons[env] || '🐳';
+    },
+
+    runtimeEnvironmentClass() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || 'docker';
+      if (['systemd', 'pypi', 'ha_addon'].includes(env)) return 'text-emerald-700 dark:text-emerald-300';
+      if (['desktop', 'local'].includes(env)) return 'text-violet-700 dark:text-violet-300';
+      return 'text-sky-700 dark:text-sky-300';
+    },
+
+    runtimeUpdateHint() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || (this.updateInfo && this.updateInfo.environment) || 'docker';
+      const key = `settings_updates.update_hint_${env}`;
+      const translated = this.t(key);
+      return translated !== key ? translated : '';
     },
 
     openUpdateModal(force = false, showFull = false) {
@@ -639,6 +672,12 @@ newsTagKey(tag) {
       try {
         const res = await fetch('/api/system/update/trigger', { method: 'POST' });
         const data = await res.json();
+        if (!res.ok) {
+          // Refused by the server (e.g. Watchtower unreachable or wrong token): nothing is restarting
+          this.isTriggeringUpdate = false;
+          this.showToast(this.t('toasts.error'), data.detail || `HTTP ${res.status}`, 'error');
+          return;
+        }
         if (!data.success && data.method === 'manual') {
           this.isTriggeringUpdate = false;
           return;

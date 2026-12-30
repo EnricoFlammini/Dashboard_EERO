@@ -4,12 +4,13 @@ import os
 import re
 import zoneinfo
 from datetime import datetime, timezone, time as dt_time
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from app.config import settings
 from app.i18n import SUPPORTED_LANGUAGES, current_language, log_event, tr, tr_all
 from app.services.adguard import adguard_service
 from app.services.db import db_service
+from app.services.eero.devices import is_echo_builtin_eligible
 from app.services.eero_client import eero_client
 from app.services.notifications import notification_service
 from app.services.speedtest_service import speedtest_service
@@ -145,17 +146,35 @@ class BackgroundPoller:
         dev_copy["is_low_latency_target"] = bool(meta.get("is_low_latency_target", False))
         dev_copy["dns_sync_excluded"] = bool(meta.get("dns_sync_excluded", False))
         dev_copy["is_echo_builtin"] = bool(meta.get("is_echo_builtin", False))
+        dev_copy["echo_builtin_eligible"] = is_echo_builtin_eligible(dev_copy)
 
     def update_cached_device_metadata(self, mac: str, meta: Dict[str, Any]):
         """Aggiorna subito i metadati del dispositivo nella cache RAM, senza attendere il prossimo ciclo di polling."""
         mac = (mac or "").lower()
+        mac_clean = mac.replace(":", "").replace("-", "").strip()
+        updated_ids: Set[str] = set()
         for d in self.cached_devices:
             if (d.get("mac") or d.get("mac_address") or "").lower() == mac:
                 # Il dict in cache contiene già default_category/default_icon di eero, quindi fa da sorgente
                 self._apply_device_metadata(d, dict(d), meta)
+                for id_key in ("id", "serial"):
+                    raw_id = str(d.get(id_key) or "").strip().lower()
+                    if raw_id:
+                        updated_ids.add(raw_id)
 
-        # Riconcilia immediatamente i nodi Echo se un dispositivo è stato abilitato/disabilitato come eero Built-in (Issue #135)
-        if "is_echo_builtin" in meta and self.cached_eeros:
+        # Riconcilia immediatamente i nodi Echo se un dispositivo è stato rinominato o abilitato/disabilitato come eero Built-in (Issue #135)
+        if ("is_echo_builtin" in meta or "custom_name" in meta) and self.cached_eeros:
+            if isinstance(self._known_echo_specs, dict) and (mac_clean or updated_ids):
+                stale_keys = []
+                for k, spec in self._known_echo_specs.items():
+                    if not isinstance(spec, dict):
+                        continue
+                    s_mac = str(spec.get("mac") or "").replace(":", "").replace("-", "").strip().lower()
+                    s_id = str(spec.get("id") or "").strip().lower()
+                    if (mac_clean and s_mac == mac_clean) or (s_id and s_id in updated_ids):
+                        stale_keys.append(k)
+                for k in stale_keys:
+                    self._known_echo_specs.pop(k, None)
             base_physical = [n for n in self.cached_eeros if not n.get("is_echo_node")]
             self.cached_eeros = self.reconcile_echo_extender_nodes(
                 base_physical, self.cached_devices, self.cached_network, self._known_echo_specs
@@ -172,6 +191,27 @@ class BackgroundPoller:
         self.cached_iot_anomalies = []
         self._prev_device_metrics = {}
         log_event(logger, logging.INFO, "log_ops.poller_cache_invalidated")
+
+    def patch_cached_eero_led(self, eero_id: Optional[str], led_on: bool, led_brightness: Optional[int] = None):
+        """Aggiorna in-place stato/luminosità LED nei nodi in cache senza svuotare la topologia."""
+        clean_target = str(eero_id).split("/")[-1] if eero_id else None
+        for node in self.cached_eeros or []:
+            if not isinstance(node, dict):
+                continue
+            if clean_target is None:
+                if node.get("is_echo_node"):
+                    continue
+            else:
+                node_ids = {
+                    str(node.get("id") or "").split("/")[-1],
+                    str(node.get("serial") or ""),
+                    str(node.get("url") or "").split("/")[-1],
+                }
+                if clean_target not in node_ids:
+                    continue
+            node["led_on"] = bool(led_on)
+            if led_brightness is not None:
+                node["led_brightness"] = max(0, min(100, int(led_brightness)))
 
     def get_cached_state(self) -> Dict[str, Any]:
         """Restituisce istantaneamente lo stato in RAM con latenza zero."""
@@ -777,18 +817,9 @@ class BackgroundPoller:
                         "profile_name": d_prof.get("name")
                     }
                 
-                # Controllo eventuale override profilo dal database locale
-                meta_pid = meta.get("profile_id")
-                if meta_pid == "NONE":
-                    final_prof_id = None
-                    final_prof_name = None
-                elif meta_pid:
-                    final_prof_id = meta_pid
-                    target_p = next((p for p in profiles if p.get("id") == meta_pid or p.get("url", "").endswith(meta_pid)), None)
-                    final_prof_name = target_p.get("name") if target_p else None
-                else:
-                    final_prof_id = prof_info.get("profile_id")
-                    final_prof_name = prof_info.get("profile_name")
+                final_prof_id, final_prof_name = self._resolve_device_profile(
+                    meta.get("profile_id"), prof_info, profiles, is_demo_poll
+                )
                 
                 dev_copy = dict(dev)
                 dev_copy["mac"] = mac
@@ -957,6 +988,7 @@ class BackgroundPoller:
                     matched_node = echo_nodes_by_mac.get(d_mac) or echo_nodes_by_name.get(d_name)
                     if matched_node:
                         dev_copy["is_echo_node"] = True
+                        dev_copy["echo_builtin_eligible"] = True
                         if not dev_copy.get("is_echo_builtin"):
                             dev_copy["is_echo_builtin"] = True
                             if d_mac and not is_demo_poll:
@@ -1352,6 +1384,13 @@ class BackgroundPoller:
         except Exception as maint_err:
             logger.debug(f"Periodic maintenance check error: {maint_err}")
 
+        # I. Timer persistenti Guest Wi-Fi & Pause Temporizzate (v1.8.2 Build 2)
+        try:
+            from app.services.timers import timed_action_service
+            await timed_action_service.process_due_timers()
+        except Exception as timer_err:
+            logger.debug(f"Periodic timed actions error: {timer_err}")
+
     async def _send_daily_digest(self, lang: Optional[str] = None) -> Dict[str, Any]:
         try:
             stats = await db_service.get_speedtest_stats()
@@ -1407,6 +1446,25 @@ class BackgroundPoller:
             log_event(logger, logging.ERROR, "log_ops.digest_send_failed", exc_info=True, error=str(e))
             raise e
 
+    @staticmethod
+    def _resolve_device_profile(
+        meta_pid: Optional[str],
+        prof_info: Dict[str, Any],
+        profiles: List[Dict[str, Any]],
+        is_demo_poll: bool,
+    ) -> Tuple[Optional[str], Optional[str]]:
+        """Profilo (id, nome) da mostrare per un dispositivo.
+
+        Con eero collegato vale solo quello che dice eero: il profilo salvato nel database locale
+        (rimasto dalle versioni precedenti alla Build 9) si usa soltanto in Demo Mode.
+        """
+        if is_demo_poll and meta_pid == "NONE":
+            return None, None
+        if is_demo_poll and meta_pid:
+            target = next((p for p in profiles if p.get("id") == meta_pid or p.get("url", "").endswith(meta_pid)), None)
+            return meta_pid, (target.get("name") if target else None)
+        return prof_info.get("profile_id") or None, prof_info.get("profile_name")
+
     def update_cached_profiles(self, profiles: List[Dict[str, Any]]):
         """Aggiorna atomicamente i profili in RAM e re-indicizza le associazioni di tutti i dispositivi in cache."""
         self.cached_profiles = profiles
@@ -1414,16 +1472,17 @@ class BackgroundPoller:
         for prof in profiles:
             p_id = prof.get("id")
             p_name = prof.get("name")
+            p_paused = bool(prof.get("paused", False))
             for p_dev in prof.get("devices", []):
                 p_mac = (p_dev.get("mac") or "").lower()
                 p_dev_id = str(p_dev.get("id") or "")
                 p_url = p_dev.get("url") or ""
                 if p_mac:
-                    device_to_profile[p_mac] = {"profile_id": p_id, "profile_name": p_name}
+                    device_to_profile[p_mac] = {"profile_id": p_id, "profile_name": p_name, "paused": p_paused}
                 if p_dev_id:
-                    device_to_profile[p_dev_id] = {"profile_id": p_id, "profile_name": p_name}
+                    device_to_profile[p_dev_id] = {"profile_id": p_id, "profile_name": p_name, "paused": p_paused}
                 if p_url:
-                    device_to_profile[p_url] = {"profile_id": p_id, "profile_name": p_name}
+                    device_to_profile[p_url] = {"profile_id": p_id, "profile_name": p_name, "paused": p_paused}
 
         for d in self.cached_devices:
             d_mac = (d.get("mac") or "").lower()
@@ -1433,6 +1492,12 @@ class BackgroundPoller:
             if info:
                 d["profile_id"] = info["profile_id"]
                 d["profile_name"] = info["profile_name"]
+                if info["paused"]:
+                    d["paused"] = True
+                    d["is_paused"] = True
+                elif d.get("paused") and not d.get("pause_timer"):
+                    d["paused"] = False
+                    d["is_paused"] = False
             else:
                 d["profile_id"] = None
                 d["profile_name"] = None
@@ -1453,16 +1518,33 @@ class BackgroundPoller:
         result_eeros = list(eeros or [])
         existing_names = set()
         existing_ids = set()
+        existing_macs = set()
         for node in result_eeros:
             n_name = str(node.get("name") or node.get("location") or "").strip().lower()
             n_id = str(node.get("id") or "").strip().lower()
             n_serial = str(node.get("serial") or "").strip().lower()
+            n_mac = str(node.get("mac_address") or node.get("mac") or "").replace(":", "").replace("-", "").strip().lower()
             if n_name:
                 existing_names.add(n_name)
             if n_id:
                 existing_ids.add(n_id)
             if n_serial:
                 existing_ids.add(n_serial)
+            if n_mac:
+                existing_macs.add(n_mac)
+
+        def _dev_label(dev: Dict[str, Any]) -> str:
+            return str(
+                dev.get("custom_name")
+                or dev.get("nickname")
+                or dev.get("hostname")
+                or dev.get("display_name")
+                or dev.get("name")
+                or ""
+            ).strip()
+
+        def _norm_mac(raw: Any) -> str:
+            return str(raw or "").replace(":", "").replace("-", "").strip().lower()
 
         # Mappe di lookup indicizzate per risoluzione multi-criterio dispositivo Echo (Issue #96, #135)
         dev_by_name: Dict[str, Dict[str, Any]] = {}
@@ -1472,7 +1554,7 @@ class BackgroundPoller:
         echo_client_devices: List[Dict[str, Any]] = []
 
         for dev in enriched_devices or []:
-            mac_clean = str(dev.get("mac") or "").replace(":", "").replace("-", "").strip().lower()
+            mac_clean = _norm_mac(dev.get("mac"))
             if mac_clean:
                 dev_by_mac[mac_clean] = dev
             d_id = str(dev.get("id") or "").strip().lower()
@@ -1482,7 +1564,7 @@ class BackgroundPoller:
             if d_serial:
                 dev_by_id[d_serial] = dev
 
-            for field in ("hostname", "nickname", "display_name", "name"):
+            for field in ("custom_name", "hostname", "nickname", "display_name", "name"):
                 val = str(dev.get(field) or "").strip()
                 if val and val.lower() not in ("dispositivo sconosciuto", "unknown device"):
                     dev_by_name[val.lower()] = dev
@@ -1490,7 +1572,7 @@ class BackgroundPoller:
                     if clean_val:
                         dev_by_clean_name[clean_val] = dev
 
-            d_name_low = str(dev.get("nickname") or dev.get("hostname") or dev.get("name") or "").lower()
+            d_name_low = _dev_label(dev).lower()
             d_model_low = str(dev.get("model") or "").lower()
             d_mfg_low = str(dev.get("manufacturer") or "").lower()
             if "echo" in d_name_low or "echo" in d_model_low or "amazon" in d_mfg_low:
@@ -1532,12 +1614,41 @@ class BackgroundPoller:
 
             return None
 
-        # Mantieni persistenza dei nodi Echo precedentemente registrati (Issue #96)
+        # Mantieni persistenza deduplicata dei nodi Echo precedentemente registrati (Issue #96, #135)
         virtual_echo_specs: Dict[str, Dict[str, Any]] = {}
+
+        def _upsert_echo_spec(spec_key: str, spec_val: Dict[str, Any]) -> None:
+            s_mac = _norm_mac(spec_val.get("mac"))
+            s_id = str(spec_val.get("id") or "").strip().lower()
+            merged = dict(spec_val)
+            stale_keys = []
+            for ek, ev in virtual_echo_specs.items():
+                if ek == spec_key:
+                    if ev.get("from_proxied_nodes") and not merged.get("from_proxied_nodes"):
+                        merged["from_proxied_nodes"] = True
+                    continue
+                e_mac = _norm_mac(ev.get("mac"))
+                e_id = str(ev.get("id") or "").strip().lower()
+                if (s_mac and e_mac == s_mac) or (s_id and e_id == s_id):
+                    if ev.get("from_proxied_nodes") and not merged.get("from_proxied_nodes"):
+                        merged["from_proxied_nodes"] = True
+                    stale_keys.append(ek)
+            for ek in stale_keys:
+                virtual_echo_specs.pop(ek, None)
+            virtual_echo_specs[spec_key] = merged
+
         if isinstance(known_specs, dict):
             for k, v in known_specs.items():
-                if isinstance(v, dict):
-                    virtual_echo_specs[k] = dict(v)
+                if not isinstance(v, dict):
+                    continue
+                matched_dev = _match_echo_device(v)
+                if matched_dev is not None and not v.get("from_proxied_nodes"):
+                    if matched_dev.get("is_echo_builtin") is False and not matched_dev.get("is_proxied_node"):
+                        continue
+                    cur_label = _dev_label(matched_dev)
+                    if cur_label and cur_label.lower() != k:
+                        continue
+                _upsert_echo_spec(k, dict(v))
 
         # 1. Controlla `proxied_nodes` o metadati extender nei dettagli della rete (se esposti dall'API eero)
         if isinstance(network_details, dict):
@@ -1602,7 +1713,7 @@ class BackgroundPoller:
                 is_p_offline = p_status_raw in ("offline", "disconnected", "unreachable", "red")
                 is_p_online = not is_p_offline
 
-                virtual_echo_specs[p_name.lower()] = {
+                _upsert_echo_spec(p_name.lower(), {
                     "name": p_name,
                     "id": str(p_node.get("id") or p_node.get("serial") or ""),
                     "ip": str(p_node.get("ip") or p_node.get("ipv4") or ""),
@@ -1610,7 +1721,7 @@ class BackgroundPoller:
                     "model": str(p_node.get("model") or "Amazon Echo (eero Built-in)"),
                     "status": "online" if is_p_online else "offline",
                     "from_proxied_nodes": True,
-                }
+                })
 
         # 2. Controlla i client che puntano a un `connected_eero_name` non presente tra i nodi fisici eero
         for dev in enriched_devices or []:
@@ -1631,46 +1742,77 @@ class BackgroundPoller:
                 continue
 
             if c_name_low not in virtual_echo_specs:
-                virtual_echo_specs[c_name_low] = {
+                _upsert_echo_spec(c_name_low, {
                     "name": c_name,
                     "id": c_id,
                     "ip": "",
                     "mac": "",
                     "model": "Amazon Echo (eero Built-in)",
                     "status": "online" if dev.get("connected") else "offline",
-                }
+                })
             elif dev.get("connected"):
                 virtual_echo_specs[c_name_low]["status"] = "online"
 
         # 2b. Controlla dispositivi registrati direttamente come nodi proxy / eero Built-in (Issue #96, #135)
         for dev in enriched_devices or []:
             if dev.get("is_proxied_node") or dev.get("is_echo_builtin"):
-                d_name = str(dev.get("nickname") or dev.get("hostname") or dev.get("name") or "").strip()
+                d_name = _dev_label(dev)
                 if not d_name:
                     continue
                 d_name_low = d_name.lower()
                 if d_name_low in existing_names:
                     continue
+                d_mac_clean = _norm_mac(dev.get("mac"))
+                d_id_clean = str(dev.get("id") or dev.get("serial") or dev.get("mac") or "").strip().lower()
+                has_proxied_match = any(
+                    ev.get("from_proxied_nodes") and (
+                        (d_mac_clean and _norm_mac(ev.get("mac")) == d_mac_clean)
+                        or (d_id_clean and str(ev.get("id") or "").strip().lower() == d_id_clean)
+                    )
+                    for ev in virtual_echo_specs.values()
+                )
+                if has_proxied_match and not dev.get("custom_name"):
+                    continue
                 if d_name_low not in virtual_echo_specs:
-                    virtual_echo_specs[d_name_low] = {
+                    real_model = str(dev.get("model_name") or dev.get("model") or "").strip()
+                    _upsert_echo_spec(d_name_low, {
                         "name": d_name,
                         "id": str(dev.get("id") or dev.get("serial") or dev.get("mac") or ""),
                         "ip": str(dev.get("ip") or ""),
                         "mac": str(dev.get("mac") or ""),
-                        "model": str(dev.get("model") or "Amazon Echo (eero Built-in)"),
+                        "model": real_model or "Amazon Echo (eero Built-in)",
+                        "model_name": real_model,
+                        "manufacturer": str(dev.get("manufacturer") or ""),
                         "status": "online" if dev.get("connected") else "offline",
-                    }
+                    })
                 elif dev.get("connected"):
                     virtual_echo_specs[d_name_low]["status"] = "online"
 
         # 3. Costruisci i nodi virtuali arricchiti con i metadati del dispositivo Echo presente in LAN (Issue #96, #135)
+        emitted_specs: Dict[str, Dict[str, Any]] = {}
         for key_low, spec in virtual_echo_specs.items():
             echo_dev = _match_echo_device(spec)
             slug = "".join(ch if ch.isalnum() else "_" for ch in key_low).strip("_") or "node"
             node_id = spec.get("id") or (str(echo_dev.get("id") or echo_dev.get("serial") or "") if echo_dev else "") or f"echo_{slug}"
             node_ip = spec.get("ip") or (str(echo_dev.get("ip") or "") if echo_dev else "")
             node_mac = spec.get("mac") or (str(echo_dev.get("mac") or "") if echo_dev else "")
-            node_model = spec.get("model") or (str(echo_dev.get("model") or "") if echo_dev else "") or "Amazon Echo (eero Built-in)"
+            node_mac_clean = _norm_mac(node_mac)
+            dev_model = str((echo_dev.get("model_name") or echo_dev.get("model") or "") if echo_dev else "").strip()
+            spec_model = str(spec.get("model") or "").strip()
+            if spec_model and spec_model.lower() != "amazon echo (eero built-in)":
+                node_model = spec_model
+            else:
+                node_model = dev_model or spec_model or "Amazon Echo (eero Built-in)"
+            node_model_name = dev_model or str(spec.get("model_name") or "").strip()
+            node_manufacturer = str((echo_dev.get("manufacturer") if echo_dev else "") or spec.get("manufacturer") or "").strip()
+
+            # Hard deduplication guard: evita chiavi duplicate in x-for (Alpine.js)
+            if (
+                node_id.lower() in existing_ids
+                or (node_mac_clean and node_mac_clean in existing_macs)
+                or key_low in existing_names
+            ):
+                continue
 
             # Determinazione robusta dello stato Online del nodo Echo (Issue #96, #135):
             # Un nodo extender Built-in è online se:
@@ -1712,6 +1854,8 @@ class BackgroundPoller:
                 "name": spec["name"],
                 "location": spec["name"],
                 "model": node_model,
+                "model_name": node_model_name,
+                "manufacturer": node_manufacturer,
                 "ip": node_ip,
                 "mac_address": node_mac,
                 "status": spec["status"],
@@ -1732,13 +1876,16 @@ class BackgroundPoller:
                 "ethernet_ports": [],
             }
             result_eeros.append(virtual_node)
+            emitted_specs[key_low] = spec
             existing_names.add(key_low)
             existing_ids.add(node_id.lower())
+            if node_mac_clean:
+                existing_macs.add(node_mac_clean)
 
         # Salva la cache dei nodi noti se il dizionario è passato per riferimento
         if isinstance(known_specs, dict):
             known_specs.clear()
-            known_specs.update(virtual_echo_specs)
+            known_specs.update(emitted_specs)
 
         return result_eeros
 

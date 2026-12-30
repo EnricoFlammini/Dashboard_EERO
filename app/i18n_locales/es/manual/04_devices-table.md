@@ -15,3 +15,8 @@ summary: Lista y tarjetas en vivo de clientes, ordenación, filtros, bandas Wi-F
 * **Vista Lista o Tarjetas:** Alterne entre la vista de tabla tradicional y tarjetas compactas (3 a 4 dispositivos por fila con animación en vivo del tráfico).
 * **Atajo Global `Ctrl+K`:** Active la barra de búsqueda rápida desde cualquier pantalla de la suite.
 * **Diseño Compacto de Banda/Canal:** La frecuencia y el canal se muestran apilados verticalmente (`5 GHz` sobre `CH 36`) para optimizar el espacio.
+
+#### Lista rápida paso a paso
+1. Verifica el estado de conexión y actualiza los datos.
+2. Ajusta solo la opción necesaria y guarda.
+3. Confirma que la insignia de estado se actualice.

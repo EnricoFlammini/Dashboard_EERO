@@ -25,4 +25,4 @@ Die Anwendung stellt einen nativen Endpunkt gemäß den Spezifikationen von **Pr
   - Sofort importierbare Vorlage unter `deploy/grafana/eero_dashboard.json` mit 13 vorgefertigten Visualisierungen.
 * **Sicherheit & RBAC-Zugriffskontrolle:**
   - Der Zugriff auf `/metrics` erfordert die Berechtigung `view_topology`.
-  - Bei aktiver Option `REQUIRE_LOCAL_AUTH=true` ist eine authentifizierte Sitzung für das Scraping erforderlich.
+  - Mit `REQUIRE_LOCAL_AUTH=true` benötigt `/metrics` einen angemeldeten lokalen Benutzer oder das schreibgeschützte `WIDGET_TOKEN`. Für Prometheus setzen Sie `WIDGET_TOKEN=<geheim>` im Dashboard und senden es als `Authorization: Bearer <geheim>` (`authorization.credentials` im Scrape-Job).

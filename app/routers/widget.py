@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends
 
-from app.routers.dependencies import require_permission
+from app.routers.dependencies import require_widget_or_permission
 from app.services.db import db_service
 from app.services.poller import background_poller
 
@@ -68,7 +68,7 @@ def build_widget_summary(cached: Dict[str, Any], speedtests: Optional[List[Dict[
     }
 
 
-@router.get("/summary", dependencies=[Depends(require_permission("view_topology"))])
+@router.get("/summary", dependencies=[Depends(require_widget_or_permission("view_topology"))])
 async def get_widget_summary():
     """Network status at a glance for Homarr / Dashy / Glance / Homepage widgets (Issue #116)."""
     try:

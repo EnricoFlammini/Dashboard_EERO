@@ -409,6 +409,19 @@ deviceTypeOptions: [
 // Profiles & Cloud Users State
     profiles: [],
     showCreateProfileModal: false,
+    profileSearch: '',
+    showInlineCreateProfile: false,
+    editingProfileId: '',
+    editingProfileName: '',
+    assignPickerProfileId: '',
+    assignPickerSearch: '',
+    assignSelectedDeviceIds: [],
+    profileActionLoading: '',
+    customProfileTimerId: '',
+    customProfileTimerValue: 3,
+    customProfileTimerUnit: 'h',
+    customDeviceTimerValue: 3,
+    customDeviceTimerUnit: 'h',
     newProfileForm: {
       name: '',
       selectedDeviceIds: []
@@ -847,6 +860,35 @@ get filteredDevices() {
       }).join(' ');
     },
 
+    isEchoBuiltinEligible(device) {
+      if (!device || typeof device !== 'object') return false;
+      if (typeof device.echo_builtin_eligible === 'boolean') return device.echo_builtin_eligible;
+      if (device.is_proxied_node || device.is_echo_node) return true;
+      const mfg = String(device.manufacturer || '').toLowerCase();
+      const model = String(device.model || device.model_name || '').toLowerCase();
+      const dtype = String(device.device_type || '').toLowerCase();
+      const rawNames = [device.reported_hostname, device.hostname, device.nickname, device.display_name, device.name]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      const combined = `${model} ${dtype} ${rawNames}`;
+      const blocked = [
+        'fire tv', 'fire stick', 'firestick', 'fire_tv', 'fire tablet',
+        'kindle', 'ring', 'blink', 'astro', 'echo show', 'echo studio',
+        'echo plus', 'echo flex', 'echo auto', 'echo input', 'echo tap',
+        'echo frames', 'echo buds', 'echo link', 'echo sub', 'echo hub'
+      ];
+      if (blocked.some(t => combined.includes(t))) return false;
+      const oldGen = [
+        /\b(1st|2nd|3rd|first|second|third)\s*gen(?:eration)?\b/,
+        /\bgen\s*[123]\b/,
+        /\b(dot|echo)\s*[123]\b/,
+        /\b(1ª|2ª|3ª)\s*gen\b/
+      ];
+      if (oldGen.some(re => re.test(combined))) return false;
+      if (model.includes('echo') || model.includes('alexa') || dtype.includes('echo') || dtype.includes('alexa')) return true;
+      if (mfg.includes('amazon') && (rawNames.includes('echo') || rawNames.includes('alexa') || dtype.includes('smart_speaker') || dtype.includes('speaker') || dtype.includes('audio'))) return true;
+      return ['echo dot', 'echo pop', 'echo spot', 'amazon echo'].some(t => rawNames.includes(t));
+    },
+
     async openDeviceModal(device) {
       this.selectedDevice = device;
       this.deviceDetailTab = 'general';
@@ -1120,7 +1162,7 @@ get filteredDevices() {
     // CLOUD PROFILES & USERS MANAGEMENT ACTIONS
     // =========================================================================
     get unassignedDevices() {
-      return this.devices.filter(d => !d.profile_id);
+      return (this.devices || []).filter(d => !d.profile_id);
     },
 
     openCreateProfileModal() {
@@ -1165,8 +1207,12 @@ get filteredDevices() {
         }
 
         const title = this.t('js.create_profile.profile_created');
-        const msg = this.t('js.create_profile.profile_created_successfully_on', { name: this.newProfileForm.name });
-        this.showToast(title, msg, "success");
+        if (data.status === 'warning') {
+          this.showToast(title, data.message, "warning");
+        } else {
+          const msg = this.t('js.create_profile.profile_created_successfully_on', { name: this.newProfileForm.name });
+          this.showToast(title, msg, "success");
+        }
         this.showCreateProfileModal = false;
         await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
       } catch (err) {
@@ -1263,6 +1309,246 @@ get filteredDevices() {
       } catch (err) {
         this.deviceSelectedProfileId = oldId;
         this.profileChangeStatus = { state: 'error', message: this.t('device_modal.profile_error', { error: err.message }) };
+      }
+    },
+
+    // =========================================================================
+    // DEDICATED PROFILES MANAGEMENT VIEW (Issue #152)
+    // =========================================================================
+    get filteredProfiles() {
+      const q = (this.profileSearch || '').trim().toLowerCase();
+      const list = this.profiles || [];
+      if (!q) return list;
+      return list.filter(p => {
+        if (String(p.name || '').toLowerCase().includes(q)) return true;
+        const devs = this.profileDevices(p);
+        return devs.some(d => [d.nickname, d.name, d.hostname, d.ip, d.mac].some(v => String(v || '').toLowerCase().includes(q)));
+      });
+    },
+
+    profileDevices(profile) {
+      if (!profile) return [];
+      const pid = String(profile.id || '');
+      const byProfileId = (this.devices || []).filter(d => String(d.profile_id || '') === pid);
+      if (byProfileId.length > 0) return byProfileId;
+      return Array.isArray(profile.devices) ? profile.devices : [];
+    },
+
+    profileOnlineCount(profile) {
+      return this.profileDevices(profile).filter(d => Boolean(d.connected)).length;
+    },
+
+    async setDevicePause(dev, paused, preset = null, durationMinutes = null) {
+      if (!dev) return;
+      const target = dev.mac || dev.mac_address || dev.id;
+      if (!target) return;
+      this.profileActionLoading = `dev:${target}`;
+      try {
+        const body = { paused: Boolean(paused) };
+        if (paused) {
+          if (durationMinutes !== null && durationMinutes !== undefined) {
+            body.duration_minutes = Number(durationMinutes);
+          } else {
+            body.preset = preset || null;
+          }
+        } else {
+          body.preset = 'none';
+        }
+        const res = await fetch(`/api/devices/${encodeURIComponent(target)}/pause`, {
+          method: 'POST',
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        dev.paused = Boolean(paused);
+        dev.is_paused = Boolean(paused);
+        dev.pause_timer = data.timer || null;
+        if (this.selectedDevice && ((this.selectedDevice.mac || this.selectedDevice.id) === (dev.mac || dev.id))) {
+          this.selectedDevice.paused = Boolean(paused);
+          this.selectedDevice.is_paused = Boolean(paused);
+          this.selectedDevice.pause_timer = data.timer || null;
+        }
+        const devLabel = dev.custom_name || dev.nickname || dev.hostname || target;
+        const msg = paused
+          ? (data.timer
+              ? this.t('timers.device_paused_until_toast', { name: devLabel, remaining: this.formatTimerCountdown(data.timer) })
+              : this.t('timers.device_paused_toast', { name: devLabel }))
+          : this.t('timers.device_resumed_toast', { name: devLabel });
+        this.showToast(devLabel, msg, 'success');
+        await this.fetchDevices();
+      } catch (err) {
+        this.showToast(this.t('toasts.error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    async applyCustomDeviceTimer(dev) {
+      const raw = Number(this.customDeviceTimerValue);
+      const mins = this.customDeviceTimerUnit === 'h' ? Math.round(raw * 60) : Math.round(raw);
+      if (!Number.isFinite(mins) || mins < 1 || mins > 10080) {
+        this.showToast(this.t('toasts.error'), this.t('timers.invalid_custom_duration'), 'warning');
+        return;
+      }
+      await this.setDevicePause(dev, true, null, mins);
+    },
+
+    async toggleProfilePause(profile, preset = null, durationMinutes = null) {
+      if (!profile || !profile.id) return;
+      const hasTimer = Boolean((preset && preset !== 'none') || (durationMinutes !== null && durationMinutes !== undefined));
+      const nextPaused = hasTimer ? true : !profile.paused;
+      this.profileActionLoading = String(profile.id);
+      try {
+        const body = (nextPaused && durationMinutes !== null && durationMinutes !== undefined)
+          ? { paused: true, duration_minutes: Number(durationMinutes) }
+          : { paused: nextPaused, preset: nextPaused ? (preset || null) : 'none' };
+        const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}/pause`, {
+          method: 'POST',
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        profile.paused = nextPaused;
+        profile.pause_timer = data.timer || null;
+        this.showToast(
+          profile.name || this.t('profiles_view.title'),
+          nextPaused && data.timer
+            ? this.t('timers.profile_paused_until_toast', { name: profile.name, remaining: this.formatTimerCountdown(data.timer) })
+            : this.t(nextPaused ? 'profiles_view.paused_toast' : 'profiles_view.resumed_toast', { name: profile.name }),
+          'success'
+        );
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
+      } catch (err) {
+        this.showToast(this.t('profiles_view.action_error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    openCustomProfileTimer(profile) {
+      if (!profile || !profile.id) return;
+      this.customProfileTimerId = String(profile.id);
+      this.customProfileTimerValue = 3;
+      this.customProfileTimerUnit = 'h';
+    },
+
+    cancelCustomProfileTimer() {
+      this.customProfileTimerId = '';
+    },
+
+    async applyCustomProfileTimer(profile) {
+      const raw = Number(this.customProfileTimerValue);
+      const mins = this.customProfileTimerUnit === 'h' ? Math.round(raw * 60) : Math.round(raw);
+      if (!Number.isFinite(mins) || mins < 1 || mins > 10080) {
+        this.showToast(this.t('toasts.error'), this.t('timers.invalid_custom_duration'), 'warning');
+        return;
+      }
+      await this.toggleProfilePause(profile, null, mins);
+      this.customProfileTimerId = '';
+    },
+
+    startRenameProfile(profile) {
+      this.editingProfileId = String(profile.id || '');
+      this.editingProfileName = String(profile.name || '');
+    },
+
+    cancelRenameProfile() {
+      this.editingProfileId = '';
+      this.editingProfileName = '';
+    },
+
+    async saveRenameProfile(profile) {
+      const name = (this.editingProfileName || '').trim();
+      if (!profile || !profile.id || !name) return;
+      this.profileActionLoading = String(profile.id);
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        profile.name = name;
+        this.cancelRenameProfile();
+        this.showToast(this.t('profiles_view.renamed_toast'), name, 'success');
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
+      } catch (err) {
+        this.showToast(this.t('profiles_view.action_error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    openProfileAssignPicker(profile) {
+      const pid = String(profile.id || '');
+      if (this.assignPickerProfileId === pid) {
+        this.assignPickerProfileId = '';
+        this.assignSelectedDeviceIds = [];
+        return;
+      }
+      this.assignPickerProfileId = pid;
+      this.assignPickerSearch = '';
+      this.assignSelectedDeviceIds = [];
+    },
+
+    toggleAssignPickerDevice(devKey) {
+      const idx = this.assignSelectedDeviceIds.indexOf(devKey);
+      if (idx >= 0) this.assignSelectedDeviceIds.splice(idx, 1);
+      else this.assignSelectedDeviceIds.push(devKey);
+    },
+
+    get assignPickerCandidates() {
+      const q = (this.assignPickerSearch || '').trim().toLowerCase();
+      // Only devices without a profile: to move one, remove it from its current profile first.
+      return this.unassignedDevices.filter(d => {
+        if (!q) return true;
+        return [d.nickname, d.name, d.hostname, d.ip, d.mac].some(v => String(v || '').toLowerCase().includes(q));
+      });
+    },
+
+    async submitBulkAssign(profile) {
+      if (!profile || !profile.id || !this.assignSelectedDeviceIds.length) return;
+      this.profileActionLoading = String(profile.id);
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(profile.id)}/assign`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ device_ids: this.assignSelectedDeviceIds })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+        }
+        const count = this.assignSelectedDeviceIds.length;
+        this.assignPickerProfileId = '';
+        this.assignSelectedDeviceIds = [];
+        this.showToast(
+          this.t('profiles_view.assigned_toast'),
+          this.t('profiles_view.assigned_count', { count, name: profile.name }),
+          'success'
+        );
+        await Promise.all([this.fetchProfiles(), this.fetchDevices()]);
+      } catch (err) {
+        this.showToast(this.t('profiles_view.action_error'), err.message, 'error');
+      } finally {
+        this.profileActionLoading = '';
+      }
+    },
+
+    async createInlineProfile() {
+      await this.createProfile();
+      if (!this.showCreateProfileModal) {
+        this.showInlineCreateProfile = false;
+        this.newProfileForm = { name: '', selectedDeviceIds: [] };
       }
     },
 

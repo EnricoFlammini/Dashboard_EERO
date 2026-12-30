@@ -1,7 +1,9 @@
 import asyncio
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, time as dt_time, timezone
+import os
+import zoneinfo
 from typing import Any, Dict, List, Optional
 import httpx
 from app import i18n
@@ -84,6 +86,11 @@ class NotificationService:
             "ntfy_token": "",
             "apprise_enabled": True,
             "apprise_urls": "workflows://demo-tenant.environment.api.powerplatform.com:443/demoWorkflowId/demoSignature",
+            "quiet_hours_enabled": False,
+            "quiet_hours_start": "23:00",
+            "quiet_hours_end": "07:00",
+            "quiet_hours_allow_wan_down": True,
+            "suppress_alerts_during_eero_update": True,
             "system_language": settings.dashboard_lang,
         }
 
@@ -140,6 +147,11 @@ class NotificationService:
             "ntfy_token": all_s.get("ntfy_token", settings.ntfy_token),
             "apprise_enabled": all_s.get("apprise_alerts_enabled", "true" if ap_urls else "false").lower() in ("true", "1", "yes"),
             "apprise_urls": ap_urls,
+            "quiet_hours_enabled": all_s.get("quiet_hours_enabled", "false").lower() in ("true", "1", "yes"),
+            "quiet_hours_start": all_s.get("quiet_hours_start", "23:00") or "23:00",
+            "quiet_hours_end": all_s.get("quiet_hours_end", "07:00") or "07:00",
+            "quiet_hours_allow_wan_down": all_s.get("quiet_hours_allow_wan_down", "true").lower() in ("true", "1", "yes"),
+            "suppress_alerts_during_eero_update": all_s.get("suppress_alerts_during_eero_update", "true").lower() in ("true", "1", "yes"),
             "system_language": all_s.get("system_language", settings.dashboard_lang),
         }
 
@@ -161,6 +173,11 @@ class NotificationService:
         ntfy_token: Optional[str] = None,
         apprise_enabled: bool = False,
         apprise_urls: Optional[str] = None,
+        quiet_hours_enabled: Optional[bool] = None,
+        quiet_hours_start: Optional[str] = None,
+        quiet_hours_end: Optional[str] = None,
+        quiet_hours_allow_wan_down: Optional[bool] = None,
+        suppress_alerts_during_eero_update: Optional[bool] = None,
         language: Optional[str] = None
     ) -> None:
         """Salva le impostazioni di notifica per tutti i canali."""
@@ -192,6 +209,16 @@ class NotificationService:
             self._demo_settings["apprise_enabled"] = apprise_enabled
             if apprise_urls is not None:
                 self._demo_settings["apprise_urls"] = apprise_urls.strip()
+            if quiet_hours_enabled is not None:
+                self._demo_settings["quiet_hours_enabled"] = bool(quiet_hours_enabled)
+            if quiet_hours_start is not None:
+                self._demo_settings["quiet_hours_start"] = quiet_hours_start.strip() or "23:00"
+            if quiet_hours_end is not None:
+                self._demo_settings["quiet_hours_end"] = quiet_hours_end.strip() or "07:00"
+            if quiet_hours_allow_wan_down is not None:
+                self._demo_settings["quiet_hours_allow_wan_down"] = bool(quiet_hours_allow_wan_down)
+            if suppress_alerts_during_eero_update is not None:
+                self._demo_settings["suppress_alerts_during_eero_update"] = bool(suppress_alerts_during_eero_update)
             if language is not None and language.lower().strip() in i18n.SUPPORTED_LANGUAGES:
                 self._demo_settings["system_language"] = language.lower().strip()
                 i18n.set_system_language(language)
@@ -223,6 +250,16 @@ class NotificationService:
         await db_service.set_setting("apprise_alerts_enabled", "true" if apprise_enabled else "false")
         if apprise_urls is not None:
             await db_service.set_setting("apprise_urls", apprise_urls.strip())
+        if quiet_hours_enabled is not None:
+            await db_service.set_setting("quiet_hours_enabled", "true" if quiet_hours_enabled else "false")
+        if quiet_hours_start is not None:
+            await db_service.set_setting("quiet_hours_start", quiet_hours_start.strip() or "23:00")
+        if quiet_hours_end is not None:
+            await db_service.set_setting("quiet_hours_end", quiet_hours_end.strip() or "07:00")
+        if quiet_hours_allow_wan_down is not None:
+            await db_service.set_setting("quiet_hours_allow_wan_down", "true" if quiet_hours_allow_wan_down else "false")
+        if suppress_alerts_during_eero_update is not None:
+            await db_service.set_setting("suppress_alerts_during_eero_update", "true" if suppress_alerts_during_eero_update else "false")
         if apprise_enabled:
             self.schedule_apprise_warm_up()
         if language is not None and language.lower().strip() in i18n.SUPPORTED_LANGUAGES:
@@ -529,16 +566,103 @@ class NotificationService:
             log_event(logger, logging.WARNING, "log_ops.apprise_partial_failure", count=count)
         return bool(ok)
 
+    @staticmethod
+    def is_within_quiet_hours(start_str: str, end_str: str, local_now: Optional[datetime] = None) -> bool:
+        """Checks whether local_now falls inside the configured HH:MM quiet hours window."""
+        if local_now is None:
+            tz_str = (getattr(settings, "tz", "") or os.getenv("TZ", "") or "").strip()
+            if tz_str:
+                try:
+                    local_now = datetime.now(timezone.utc if tz_str.upper() == "UTC" else zoneinfo.ZoneInfo(tz_str))
+                except Exception:
+                    local_now = datetime.now().astimezone()
+            else:
+                local_now = datetime.now().astimezone()
+        try:
+            sh, sm = map(int, str(start_str or "23:00").split(":"))
+            eh, em = map(int, str(end_str or "07:00").split(":"))
+            start_t = dt_time(sh, sm)
+            end_t = dt_time(eh, em)
+            cur_t = local_now.time()
+            if start_t == end_t:
+                return False
+            if start_t < end_t:
+                return start_t <= cur_t < end_t
+            return cur_t >= start_t or cur_t < end_t
+        except Exception:
+            return False
+
+    @staticmethod
+    def is_eero_update_in_progress(
+        network_state: Optional[Dict[str, Any]] = None,
+        eeros: Optional[List[Dict[str, Any]]] = None,
+    ) -> bool:
+        """Returns True if an eeroOS firmware update is currently downloading or installing."""
+        if network_state is None or eeros is None:
+            try:
+                from app.services.poller import background_poller
+                cached = background_poller.get_cached_state() or {}
+                if network_state is None:
+                    network_state = cached.get("network") or {}
+                if eeros is None:
+                    eeros = cached.get("eeros") or []
+            except Exception:
+                network_state = network_state or {}
+                eeros = eeros or []
+
+        updates = network_state.get("updates") if isinstance(network_state, dict) else None
+        if isinstance(updates, dict):
+            if updates.get("has_update_in_progress"):
+                return True
+            u_status = str(updates.get("status") or "").strip().lower()
+            if u_status in ("updating", "downloading", "installing", "rebooting", "in_progress"):
+                return True
+
+        for node in eeros or []:
+            if not isinstance(node, dict):
+                continue
+            if node.get("is_updating"):
+                return True
+            n_status = str(node.get("status") or "").strip().lower()
+            if n_status in ("updating", "upgrading", "rebooting_for_update"):
+                return True
+        return False
+
     async def _dispatch_all_channels(self, event_type: str, title: str, text: str, db_msg: str, data: Dict[str, Any], color: int = 0x38bdf8):
         """Helper to dispatch across SQLite alerts, Telegram, Webhook, Discord, Pushover, Ntfy and Apprise."""
+        delivery_status = "sent"
+        try:
+            cfg = await self.get_settings()
+        except Exception:
+            cfg = {}
+
+        if (
+            cfg.get("suppress_alerts_during_eero_update", True)
+            and event_type in ("node_offline", "cloud_unreachable", "wan_down", "mesh_warning")
+            and self.is_eero_update_in_progress()
+        ):
+            delivery_status = "suppressed_update"
+        elif cfg.get("quiet_hours_enabled", False) and self.is_within_quiet_hours(
+            cfg.get("quiet_hours_start", "23:00"),
+            cfg.get("quiet_hours_end", "07:00"),
+        ):
+            allow_wan = bool(cfg.get("quiet_hours_allow_wan_down", True))
+            if not (allow_wan and event_type in ("cloud_unreachable", "wan_down")):
+                delivery_status = "held_quiet_hours"
+
         try:
             await db_service.save_alert(
                 alert_type=event_type,
                 title=title,
-                message=db_msg
+                message=db_msg,
+                delivery_status=delivery_status,
             )
         except Exception as e:
             log_event(logger, logging.ERROR, "log_ops.alert_persist_failed", error=str(e))
+
+        if delivery_status != "sent":
+            logger.info("Alert '%s' stored in history with delivery_status=%s (external push skipped).", event_type, delivery_status)
+            return
 
         try:
             await self.send_telegram_message(text)

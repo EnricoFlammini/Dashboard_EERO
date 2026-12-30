@@ -15,3 +15,8 @@ summary: Live lijst en kaarten van clients, sorteren, filters, Wi-Fi-banden en g
 * **Lijst- of Kaartweergave:** Wissel eenvoudig tussen tabelweergave en compacte kaarten (3 tot 4 apparaten per rij met live netwerkactiviteit-animatie).
 * **Globale sneltoets `Ctrl+K`:** Open de snelle zoekbalk vanaf elke pagina in de suite.
 * **Compacte frequentielay-out:** Frequentieband en kanaalnummer staan verticaal boven elkaar (`5 GHz` boven `CH 36`) voor optimaal ruimtegebruik.
+
+#### Snelle stapsgewijze checklist
+1. Controleer de verbindingsstatus en vernieuw gegevens.
+2. Pas alleen de gewenste optie aan en sla op.
+3. Controleer of de statusbadge correct wordt bijgewerkt.

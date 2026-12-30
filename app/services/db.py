@@ -61,6 +61,10 @@ def _anomaly_description_map(row: Dict[str, Any]) -> Dict[str, str]:
     return {lang: row[f"description_{lang}"] for lang in LEGACY_FIELD_LANGUAGES if row.get(f"description_{lang}")}
 
 
+# A renewed session still ends this many days after the login
+SESSION_MAX_DAYS = 90
+
+
 class DBService:
     # Explicit demo provenance predicate for speedtests (Issue #154: never filter by throughput
     # or broad real ISP names; narrow legacy strings only clean historical demo fixtures).
@@ -385,10 +389,30 @@ class DBService:
                     type TEXT,
                     title TEXT,
                     message TEXT,
-                    read INTEGER DEFAULT 0
+                    read INTEGER DEFAULT 0,
+                    delivery_status TEXT DEFAULT 'sent'
                 );
             """)
             await db.execute("CREATE INDEX IF NOT EXISTS idx_alerts_time ON alert_history(timestamp);")
+            try:
+                await db.execute("ALTER TABLE alert_history ADD COLUMN delivery_status TEXT DEFAULT 'sent';")
+            except Exception:
+                pass
+
+            # Persistent timed actions (v1.8.2 Build 2: Guest Wi-Fi timer & timed device/profile pauses)
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS timed_actions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    action_key TEXT UNIQUE NOT NULL,
+                    action_type TEXT NOT NULL,
+                    target_id TEXT NOT NULL,
+                    target_label TEXT DEFAULT '',
+                    expires_at TEXT NOT NULL,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    metadata TEXT DEFAULT '{}'
+                );
+            """)
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_timed_actions_expires ON timed_actions(expires_at);")
 
             # 7. Known Devices Registry (Persistent MAC registry to prevent duplicate Telegram alerts)
             await db.execute("""
@@ -557,6 +581,11 @@ class DBService:
                     FOREIGN KEY(user_id) REFERENCES local_users(id) ON DELETE CASCADE
                 );
             """)
+            # Session length chosen at login, needed to renew it while in use (Issue #198)
+            try:
+                await db.execute("ALTER TABLE user_sessions ADD COLUMN duration_days INTEGER;")
+            except Exception:
+                pass
             await db.execute("CREATE INDEX IF NOT EXISTS idx_user_sessions_token ON user_sessions(token);")
             await db.execute("CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);")
 
@@ -1269,32 +1298,169 @@ class DBService:
             return {row["key"]: row["value"] for row in rows}
 
     # ----------------- ALERTS & NOTIFICATIONS -----------------
-    async def save_alert(self, alert_type: str, title: str, message: str) -> int:
+    async def save_alert(
+        self,
+        alert_type: str,
+        title: str,
+        message: str,
+        delivery_status: str = "sent"
+    ) -> int:
         now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         async with self.get_connection() as db:
             cursor = await db.execute(
                 """
-                INSERT INTO alert_history (timestamp, type, title, message, read)
-                VALUES (?, ?, ?, ?, 0)
+                INSERT INTO alert_history (timestamp, type, title, message, read, delivery_status)
+                VALUES (?, ?, ?, ?, 0, ?)
                 """,
-                (now, alert_type, title, message)
+                (now, alert_type, title, message, delivery_status or "sent")
             )
             await db.commit()
             return cursor.lastrowid
 
-    async def get_alerts(self, limit: int = 50) -> List[Dict[str, Any]]:
+    async def get_alerts(self, limit: int = 100, days: int = 30) -> List[Dict[str, Any]]:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=max(1, int(days)))).strftime("%Y-%m-%d %H:%M:%S")
         async with self.get_connection() as db:
             cursor = await db.execute(
-                "SELECT id, timestamp, type, title, message, read FROM alert_history ORDER BY timestamp DESC LIMIT ?",
-                (limit,)
+                """
+                SELECT id, timestamp, type, title, message, read,
+                       COALESCE(delivery_status, 'sent') AS delivery_status
+                FROM alert_history
+                WHERE timestamp >= ?
+                ORDER BY timestamp DESC
+                LIMIT ?
+                """,
+                (cutoff, limit)
             )
             rows = await cursor.fetchall()
             return [dict(row) for row in rows]
+
+    async def get_unread_alerts_count(self, days: int = 30) -> int:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=max(1, int(days)))).strftime("%Y-%m-%d %H:%M:%S")
+        async with self.get_connection() as db:
+            cursor = await db.execute(
+                "SELECT COUNT(*) AS cnt FROM alert_history WHERE read = 0 AND timestamp >= ?",
+                (cutoff,)
+            )
+            row = await cursor.fetchone()
+            return int(row["cnt"]) if row else 0
 
     async def mark_alerts_read(self):
         async with self.get_connection() as db:
             await db.execute("UPDATE alert_history SET read = 1 WHERE read = 0")
             await db.commit()
+
+    async def clear_alerts(self) -> int:
+        async with self.get_connection() as db:
+            cursor = await db.execute("DELETE FROM alert_history")
+            await db.commit()
+            return cursor.rowcount
+
+    # ----------------- TIMED ACTIONS (v1.8.2 Build 2) -----------------
+    async def upsert_timed_action(
+        self,
+        action_key: str,
+        action_type: str,
+        target_id: str,
+        target_label: str,
+        expires_at: str,
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        import json as _json
+        created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        meta_str = _json.dumps(metadata or {})
+        async with self.get_connection() as db:
+            await db.execute(
+                """
+                INSERT INTO timed_actions (action_key, action_type, target_id, target_label, expires_at, created_at, metadata)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(action_key) DO UPDATE SET
+                    action_type = excluded.action_type,
+                    target_id = excluded.target_id,
+                    target_label = excluded.target_label,
+                    expires_at = excluded.expires_at,
+                    created_at = excluded.created_at,
+                    metadata = excluded.metadata
+                """,
+                (action_key, action_type, target_id, target_label or "", expires_at, created_at, meta_str),
+            )
+            await db.commit()
+        return {
+            "action_key": action_key,
+            "action_type": action_type,
+            "target_id": target_id,
+            "target_label": target_label or "",
+            "expires_at": expires_at,
+            "created_at": created_at,
+            "metadata": metadata or {},
+        }
+
+    async def delete_timed_action(self, action_key: str) -> bool:
+        async with self.get_connection() as db:
+            cursor = await db.execute("DELETE FROM timed_actions WHERE action_key = ?", (action_key,))
+            await db.commit()
+            return cursor.rowcount > 0
+
+    async def get_timed_action(self, action_key: str) -> Optional[Dict[str, Any]]:
+        import json as _json
+        async with self.get_connection() as db:
+            cursor = await db.execute(
+                "SELECT action_key, action_type, target_id, target_label, expires_at, created_at, metadata "
+                "FROM timed_actions WHERE action_key = ?",
+                (action_key,),
+            )
+            row = await cursor.fetchone()
+            if not row:
+                return None
+            item = dict(row)
+            try:
+                item["metadata"] = _json.loads(item.get("metadata") or "{}")
+            except Exception:
+                item["metadata"] = {}
+            return item
+
+    async def get_active_timed_actions(self, action_type: Optional[str] = None) -> List[Dict[str, Any]]:
+        import json as _json
+        async with self.get_connection() as db:
+            if action_type:
+                cursor = await db.execute(
+                    "SELECT action_key, action_type, target_id, target_label, expires_at, created_at, metadata "
+                    "FROM timed_actions WHERE action_type = ? ORDER BY expires_at ASC",
+                    (action_type,),
+                )
+            else:
+                cursor = await db.execute(
+                    "SELECT action_key, action_type, target_id, target_label, expires_at, created_at, metadata "
+                    "FROM timed_actions ORDER BY expires_at ASC"
+                )
+            rows = await cursor.fetchall()
+            out = []
+            for r in rows:
+                item = dict(r)
+                try:
+                    item["metadata"] = _json.loads(item.get("metadata") or "{}")
+                except Exception:
+                    item["metadata"] = {}
+                out.append(item)
+            return out
+
+    async def get_due_timed_actions(self, now_utc_iso: str) -> List[Dict[str, Any]]:
+        import json as _json
+        async with self.get_connection() as db:
+            cursor = await db.execute(
+                "SELECT action_key, action_type, target_id, target_label, expires_at, created_at, metadata "
+                "FROM timed_actions WHERE expires_at <= ? ORDER BY expires_at ASC",
+                (now_utc_iso,),
+            )
+            rows = await cursor.fetchall()
+            out = []
+            for r in rows:
+                item = dict(r)
+                try:
+                    item["metadata"] = _json.loads(item.get("metadata") or "{}")
+                except Exception:
+                    item["metadata"] = {}
+                out.append(item)
+            return out
 
     @staticmethod
     def parse_bitrate_float(val: Any) -> Optional[float]:
@@ -2122,7 +2288,9 @@ class DBService:
             c3 = await db.execute("DELETE FROM speedtests WHERE timestamp < ?", (cutoff,))
             deleted_counts["speedtests"] = c3.rowcount
 
-            c4 = await db.execute("DELETE FROM alert_history WHERE timestamp < ?", (cutoff,))
+            alert_days = max(30, int(days))
+            alert_cutoff = (datetime.now(timezone.utc) - timedelta(days=alert_days)).strftime("%Y-%m-%d %H:%M:%S")
+            c4 = await db.execute("DELETE FROM alert_history WHERE timestamp < ?", (alert_cutoff,))
             deleted_counts["alert_history"] = c4.rowcount
 
             c5 = await db.execute("DELETE FROM device_signal_history WHERE timestamp < ?", (cutoff,))
@@ -2910,10 +3078,10 @@ class DBService:
         async with self.get_connection() as db:
             await db.execute(
                 """
-                INSERT INTO user_sessions (token, user_id, created_at, expires_at)
-                VALUES (?, ?, ?, ?);
+                INSERT INTO user_sessions (token, user_id, created_at, expires_at, duration_days)
+                VALUES (?, ?, ?, ?, ?);
                 """,
-                (token, user_id, now.isoformat(), expires_at.isoformat())
+                (token, user_id, now.isoformat(), expires_at.isoformat(), duration_days)
             )
             await db.commit()
         return token
@@ -2947,6 +3115,40 @@ class DBService:
                 d.pop("permissions_json", None)
                 return d
         return None
+
+    async def renew_user_session(self, token: str) -> Optional[int]:
+        """Extends a valid session that is being used, up to SESSION_MAX_DAYS from the login (Issue #198).
+
+        Returns the seconds left when it was extended, None when there was nothing to do. To avoid a write
+        on every request, a session is extended only once 1/7 of its length has passed (one day out of 7).
+        """
+        now = datetime.now(timezone.utc)
+        async with self.get_connection() as db:
+            cursor = await db.execute(
+                "SELECT created_at, expires_at, duration_days FROM user_sessions WHERE token = ? AND expires_at > ?;",
+                (token, now.isoformat())
+            )
+            row = await cursor.fetchone()
+            if not row:
+                return None
+            try:
+                created_at = datetime.fromisoformat(row["created_at"])
+                expires_at = datetime.fromisoformat(row["expires_at"])
+                # Sessions opened before this column existed were never renewed: their span is the original length
+                length = timedelta(days=row["duration_days"]) if row["duration_days"] else expires_at - created_at
+                if expires_at - now > length * 6 / 7:
+                    return None
+                new_expiry = min(now + length, created_at + timedelta(days=SESSION_MAX_DAYS))
+                if new_expiry <= expires_at:
+                    return None
+            except (TypeError, ValueError):
+                return None
+            await db.execute(
+                "UPDATE user_sessions SET expires_at = ? WHERE token = ?;",
+                (new_expiry.isoformat(), token)
+            )
+            await db.commit()
+        return int((new_expiry - now).total_seconds())
 
     async def delete_user_session(self, token: str) -> bool:
         """Elimina la sessione specificata (logout)."""

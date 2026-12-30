@@ -13,6 +13,8 @@ network: {},
     networkThreadFetchedAt: 0,
     networkThreadNetId: '',
     publicIpFetchedAt: 0,
+    globalLedBrightness: 100,
+    ledBrightnessSaving: '',
     eeros: [],
 
 availableNetworks: [],
@@ -44,8 +46,69 @@ serialClaimForm: {
       is_active: true
     },
 
-getEeroProductImage(node) {
-      if (!node || node.is_echo_node) return null;
+    getAmazonProductImage(item) {
+      if (!item || typeof item !== 'object') return null;
+      const mfg = String(item.manufacturer || '').toLowerCase();
+      const model = [item.model_name, item.model, item.product_name, item.device_type]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      const names = [item.reported_hostname, item.hostname, item.nickname, item.custom_name, item.name]
+        .map(v => String(v || '')).join(' ').toLowerCase();
+      const combined = `${model} ${names}`.trim();
+
+      const explicitAmazonKeyword = [
+        'echo dot', 'echo pop', 'echo spot', 'echo show', 'echo studio',
+        'echo plus', 'echo hub', 'echo sub', 'amazon echo',
+        'fire tv', 'firetv', 'fire stick', 'firestick', 'fire_tv', 'firecube',
+        'fire tablet', 'fire hd', 'fire max', 'kindle',
+        'ring doorbell', 'ring camera', 'ring chime',
+        'ring stick up', 'ring spotlight', 'ring floodlight',
+        'blink camera', 'blink mini', 'blink outdoor', 'blink indoor', 'blink doorbell'
+      ].some(kw => combined.includes(kw));
+
+      const isAmazonVendor = (
+        item.is_echo_node
+        || item.is_proxied_node
+        || mfg.includes('amazon')
+        || mfg.includes('ring')
+        || mfg.includes('blink')
+        || explicitAmazonKeyword
+      );
+      if (!isAmazonVendor) return null;
+
+      if (combined.includes('fire tv cube') || combined.includes('firecube')) return '/static/img/products/fire-tv-cube.png';
+      if (combined.includes('fire tv') || combined.includes('firetv') || combined.includes('fire stick') || combined.includes('firestick') || combined.includes('fire_tv')) return '/static/img/products/fire-tv-stick.png';
+      if (combined.includes('fire tablet') || combined.includes('fire hd') || combined.includes('fire max')) return '/static/img/products/fire-tablet.png';
+      if (combined.includes('kindle')) return '/static/img/products/kindle.png';
+      if (
+        mfg.includes('ring')
+        || mfg.includes('blink')
+        || [
+          'ring doorbell', 'ring camera', 'ring chime',
+          'ring stick up', 'ring spotlight', 'ring floodlight',
+          'blink camera', 'blink mini', 'blink outdoor', 'blink indoor', 'blink doorbell'
+        ].some(kw => combined.includes(kw))
+      ) return '/static/img/products/ring-camera.png';
+      if (combined.includes('echo show') || combined.includes('echo hub')) return '/static/img/products/echo-show.png';
+      if (combined.includes('echo studio') || combined.includes('echo plus') || combined.includes('echo sub')) return '/static/img/products/echo-studio.png';
+      if (combined.includes('echo pop')) return '/static/img/products/echo-pop.png';
+      if (combined.includes('echo spot')) return '/static/img/products/echo-spot.png';
+      if (combined.includes('echo dot')) {
+        if (/\b(1st|2nd|3rd|first|second|third)\s*gen(?:eration)?\b|\bgen\s*[123]\b|\bdot\s*[123]\b|\b(1ª|2ª|3ª)\s*gen\b/.test(combined)) {
+          return '/static/img/products/echo-dot-gen3.png';
+        }
+        return '/static/img/products/echo-dot.png';
+      }
+      if (combined.includes('echo') || combined.includes('alexa') || item.is_echo_node) {
+        return '/static/img/products/echo-4th-gen.png';
+      }
+      return null;
+    },
+
+    getEeroProductImage(node) {
+      if (!node) return null;
+      if (node.is_echo_node) {
+        return this.getAmazonProductImage(node) || '/static/img/products/echo-dot.png';
+      }
       const codes = {
         A01: 'eero-gen1',
         B01: 'eero-pro',
@@ -282,6 +345,101 @@ async fetchPublicIp() {
       }
     },
 
+    dedupeEeros(list) {
+      const out = [];
+      const byKey = new Map();
+      for (const item of (Array.isArray(list) ? list : [])) {
+        if (!item || typeof item !== 'object') continue;
+        const key = String(item.id || item.serial || item.mac_address || item.name || '').trim().toLowerCase();
+        if (!key) {
+          out.push(item);
+          continue;
+        }
+        if (byKey.has(key)) {
+          out[byKey.get(key)] = item;
+        } else {
+          byKey.set(key, out.length);
+          out.push(item);
+        }
+      }
+      return out;
+    },
+
+    syncGlobalLedBrightness() {
+      if (this.ledBrightnessSaving) return;
+      const levels = (this.eeros || [])
+        .filter(e => e && !e.is_echo_node && Number.isFinite(Number(e.led_brightness)))
+        .map(e => Math.max(0, Math.min(100, Number(e.led_brightness))));
+      if (levels.length > 0) {
+        const avg = levels.reduce((a, b) => a + b, 0) / levels.length;
+        this.globalLedBrightness = Math.round(avg);
+      }
+    },
+
+    async setEeroLedBrightness(eero, rawValue) {
+      const eid = eero.id || eero.serial;
+      if (!eid) return;
+      const level = Math.max(0, Math.min(100, parseInt(rawValue, 10) || 0));
+      this.ledBrightnessSaving = String(eid);
+      try {
+        const res = await fetch(`/api/network/eeros/${encodeURIComponent(eid)}/led-brightness`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brightness: level })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || this.t('js.toggle_eero_led.failed_to_update_led'));
+        }
+        eero.led_brightness = level;
+        eero.led_on = level > 0;
+        this.showToast(
+          this.t('js.toggle_eero_led.led_updated'),
+          this.t('dashboard.led_brightness_updated', { name: eero.name, level }),
+          'success'
+        );
+      } catch (err) {
+        this.showToast(this.t('js.toggle_eero_led.led_error'), err.message, 'error');
+        if (typeof this.fetchOverview === 'function') await this.fetchOverview();
+      } finally {
+        this.ledBrightnessSaving = '';
+        this.syncGlobalLedBrightness();
+      }
+    },
+
+    async setAllLedsBrightness(rawValue) {
+      const level = Math.max(0, Math.min(100, parseInt(rawValue, 10) || 0));
+      this.globalLedBrightness = level;
+      this.ledBrightnessSaving = '__all__';
+      try {
+        const res = await fetch('/api/network/leds/brightness', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brightness: level })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.detail || data.message || this.t('js.toggle_all_leds.failed_to_update_all'));
+        }
+        (this.eeros || []).forEach(e => {
+          if (!e.is_echo_node) {
+            e.led_brightness = level;
+            e.led_on = level > 0;
+          }
+        });
+        this.showToast(
+          this.t('js.toggle_all_leds.all_leds'),
+          this.t('dashboard.led_brightness_updated', { name: this.t('dashboard.led_brightness_all'), level }),
+          'success'
+        );
+      } catch (err) {
+        this.showToast(this.t('js.toggle_eero_led.led_error'), err.message, 'error');
+        if (typeof this.fetchOverview === 'function') await this.fetchOverview();
+      } finally {
+        this.ledBrightnessSaving = '';
+      }
+    },
+
 get latestSpeedtest() {
       if (this.lastSpeedtestResult && this.lastSpeedtestResult.download_mbps) {
         return this.lastSpeedtestResult;
@@ -482,8 +640,11 @@ get latestSpeedtest() {
     portNeighborLabel(port) {
       const nb = port.neighbor;
       if (nb && nb.name) return (nb.type === 'EERO' ? 'eero: ' : '') + nb.name + (nb.port ? ' (' + nb.port + ')' : '');
-      const l = (port.lldp || [])[0];
-      if (l && (l.name || l.ip)) return [l.name, l.ip].filter(Boolean).join(' · ');
+      // eero names the link only from the node side: list every node that uses this port as its uplink (#182)
+      const down = (port.downstream || []).filter(d => d && d.name);
+      if (down.length) return 'eero: ' + down.map(d => d.name + (d.port ? ' (' + d.port + ')' : '')).join(', ');
+      const lldp = (port.lldp || []).map(l => [l.name, l.ip].filter(Boolean).join(' · ')).filter(Boolean);
+      if (lldp.length) return lldp.join(', ');
       return this.t('dashboard.wiring_no_neighbor');
     },
 
@@ -536,7 +697,8 @@ get latestSpeedtest() {
           this.activeNetworkId = data.active_network_id;
           if (data.data) {
             this.network = data.data.network || {};
-            this.eeros = data.data.eeros || [];
+            this.eeros = this.dedupeEeros(data.data.eeros || []);
+            this.syncGlobalLedBrightness();
             this.devices = data.data.devices || [];
             this.profiles = data.data.profiles || [];
             this.healthScore = data.data.health_score || 100;

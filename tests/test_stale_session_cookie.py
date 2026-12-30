@@ -60,6 +60,25 @@ class TestFetchWrapperSendsToken(unittest.TestCase):
         self.assertIn("eero_local_auth_token", wrapper)
         self.assertIn("headers.set('Authorization'", wrapper)
 
+    def test_wrapper_handles_401_expired_bearer_token(self):
+        src = Path("app/static/js/app.js").read_text(encoding="utf-8")
+        wrapper = src[: src.index("document.addEventListener('alpine:init'")]
+        self.assertIn("res.status === 401", wrapper)
+        self.assertIn("!apiPath.startsWith('/api/auth/')", wrapper)
+        self.assertIn("sessionStorage.removeItem('eero_local_auth_token')", wrapper)
+        self.assertIn("localStorage.removeItem('eero_local_auth_token')", wrapper)
+        self.assertIn("eero-local-session-expired", wrapper)
+        self.assertIn("addEventListener('eero-local-session-expired'", src)
+        self.assertIn("addEventListener('storage'", src)
+
+    def test_auth_module_syncs_storage_and_recovers_on_expired_session(self):
+        auth_src = Path("app/static/js/modules/auth.js").read_text(encoding="utf-8")
+        start = auth_src.index("getAuthHeaders(customHeaders = {})")
+        method_block = auth_src[start : start + 600]
+        self.assertIn("sessionStorage.getItem('eero_local_auth_token')", method_block)
+        self.assertIn("localStorage.getItem('eero_local_auth_token')", method_block)
+        self.assertIn("handleLocalSessionExpired(", auth_src)
+
 
 if __name__ == "__main__":
     unittest.main()

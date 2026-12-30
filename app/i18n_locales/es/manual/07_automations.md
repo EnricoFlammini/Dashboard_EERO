@@ -26,3 +26,8 @@ La pestaña **Controles y QR Invitados** organiza las herramientas en paneles mo
    - Pausa con un solo clic el tráfico de dispositivos secundarios para eliminar la latencia en sesiones de juego o videollamadas.
 6. **Reglas de Cortafuegos IPv6 Pinhole:**
    - Gestión visual para abrir o cerrar puertos TCP/UDP en clientes IPv6 específicos.
+
+#### Lista rápida paso a paso
+1. Verifica el estado de conexión y actualiza los datos.
+2. Ajusta solo la opción necesaria y guarda.
+3. Confirma que la insignia de estado se actualice.

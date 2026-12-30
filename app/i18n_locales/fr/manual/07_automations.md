@@ -26,3 +26,8 @@ L'onglet **Contrôles & QR Invités** regroupe les outils sous forme de modules 
    - Met en pause d'un clic le trafic des appareils secondaires pour éliminer la gigue lors des sessions de jeu ou réunions vidéo.
 6. **Règles de pare-feu IPv6 Pinhole :**
    - Gestion visuelle pour ouvrir ou fermer des ports TCP/UDP sur des appareils IPv6 spécifiques.
+
+#### Liste rapide étape par étape
+1. Vérifiez l'état de connexion et actualisez les données.
+2. Modifiez uniquement l'option souhaitée puis enregistrez.
+3. Vérifiez que le badge de statut se met à jour.

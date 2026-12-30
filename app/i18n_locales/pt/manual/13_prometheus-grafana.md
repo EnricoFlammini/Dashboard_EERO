@@ -25,4 +25,4 @@ A aplicação disponibiliza um ponto de recolha nativo em conformidade com as no
   - Ficheiro pronto a importar em `deploy/grafana/eero_dashboard.json` com 13 painéis pré-configurados.
 * **Segurança e Controlo de Acesso RBAC:**
   - O acesso ao endereço `/metrics` requer a permissão `view_topology`.
-  - Com a definição `REQUIRE_LOCAL_AUTH=true` ativada, a recolha de métricas exige uma sessão autenticada.
+  - Com `REQUIRE_LOCAL_AUTH=true`, `/metrics` exige um utilizador local com sessão iniciada ou o token só de leitura `WIDGET_TOKEN`. Para o Prometheus, defina `WIDGET_TOKEN=<segredo>` no painel e envie-o como `Authorization: Bearer <segredo>` (`authorization.credentials` no job).

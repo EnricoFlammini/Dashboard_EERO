@@ -1,0 +1,30 @@
+[Unit]
+Description=eero Custom Dashboard & Management Suite
+Documentation=https://github.com/EnricoFlammini/Dashboard_EERO
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=eero
+Group=eero
+WorkingDirectory=/opt/eero-dashboard
+EnvironmentFile=-/etc/eero-dashboard/eero-dashboard.env
+ExecStart=/bin/sh -c 'exec /opt/eero-dashboard/.venv/bin/uvicorn app.main:app --host "${HOST:-0.0.0.0}" --port "${PORT:-8085}" --workers 1 --log-level info'
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictRealtime=true
+ReadWritePaths=/var/lib/eero-dashboard
+
+[Install]
+WantedBy=multi-user.target

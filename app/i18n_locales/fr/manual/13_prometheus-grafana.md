@@ -25,4 +25,4 @@ L'application expose un point de terminaison natif conforme aux spécifications 
   - Modèle prêt à l'importation situé dans `deploy/grafana/eero_dashboard.json` avec 13 panneaux préconfigurés.
 * **Sécurité & Authentification RBAC :**
   - L'accès à `/metrics` requiert la permission RBAC `view_topology`.
-  - Lorsque `REQUIRE_LOCAL_AUTH=true` est activé, une session authentifiée est requise pour collecter les métriques.
+  - Avec `REQUIRE_LOCAL_AUTH=true`, `/metrics` exige un utilisateur local connecté ou le jeton en lecture seule `WIDGET_TOKEN`. Pour Prometheus, définissez `WIDGET_TOKEN=<secret>` sur le tableau de bord et envoyez-le via `Authorization: Bearer <secret>` (`authorization.credentials` dans le job).

@@ -25,3 +25,8 @@ summary: Pontuação de saúde da rede, cartões de estado dos nós e ações r�
   - **Fotografias Oficiais dos Modelos eero:** Cada nó apresenta a imagem oficial do respetivo modelo de equipamento (eero Pro 6E, Max 7, 6+, Beacon, Outdoor 7, Echo Dot, etc.).
   - **Assistente IA e Teste de Posicionamento:** Diagnóstico interativo em tempo real via streaming SSE (`/api/network/assistant`), teste de propagação de sinal RF e estado da Guardian VPN.
 * **Modo de Painel (Básico vs Avançado):** Um seletor no canto superior direito permite alternar instantaneamente entre a **Visualização Básica** (simplificada para usuários comuns, com status da Internet, saúde da rede, nós operacionais, speed test e lista mínima de dispositivos online/offline) e a **Visualização Avançada** (com IPs, DNS, sub-redes, backhaul de rádio, versões de firmware e ações de administração).
+
+#### Lista rápida passo a passo
+1. Verifique o estado da ligação e atualize os dados.
+2. Ajuste apenas a opção pretendida e guarde.
+3. Confirme que o indicador de estado é atualizado.

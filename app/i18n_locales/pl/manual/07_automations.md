@@ -26,3 +26,8 @@ Zakładka **Sterowanie i QR Gości** grupuje narzędzia w modułowe panele:
    - Jednym kliknięciem tymczasowo wstrzymuje ruch urządzeń drugorzędnych, eliminując zakłócenia podczas rozgrywek online czy telekonferencji.
 6. **Reguły Pinhole Firewalla IPv6:**
    - Wygodne otwieranie i zamykanie portów TCP/UDP dla wskazanych klientów IPv6.
+
+#### Szybka lista kontrolna krok po kroku
+1. Sprawdź stan połączenia i odśwież dane.
+2. Zmień tylko wybraną opcję i zapisz.
+3. Sprawdź, czy wskaźnik stanu zaktualizował się poprawnie.

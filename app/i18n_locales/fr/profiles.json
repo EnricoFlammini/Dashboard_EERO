@@ -3,5 +3,6 @@
   "updated": "Profil mis à jour.",
   "deleted": "Profil supprimé.",
   "devices_assigned": "Appareils attribués au profil : {count}.",
-  "default_name": "Profil utilisateur"
+  "default_name": "Profil utilisateur",
+  "created_partial": "Le profil {name} a été créé, mais {count} appareil(s) n'ont pas pu être attribués. Attribuez-les depuis la fiche du profil."
 }

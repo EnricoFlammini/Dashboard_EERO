@@ -16,8 +16,14 @@ from fastapi.templating import Jinja2Templates
 from app import i18n
 from app.i18n import log_event
 from app.config import settings
+from app.services.updater import updater_service
 from app.services.demo_i18n import is_demo_source_language, localize_demo_payload
-from app.routers.dependencies import get_current_user_optional, require_permission
+from app.routers.dependencies import (
+    get_current_user_optional,
+    is_valid_widget_token_request,
+    require_permission,
+    require_widget_or_permission,
+)
 from app.routers import (
     analytics, auth, automations, devices, local_auth, logs, manual,
     metrics, network, profiles, schedules, speedtest, system, users, widget
@@ -71,6 +77,12 @@ async def _start_services():
 
     # 6. Pre-import Apprise in background when the channel is configured (first alert without import latency)
     notification_service.schedule_apprise_warm_up()
+
+    # 7. Close an in-app update requested before this restart (Issue #121)
+    try:
+        await updater_service.finalize_pending_update()
+    except Exception:
+        logger.warning("Could not finalize pending update status", exc_info=True)
 
 
 # A normal startup finishes inside this window, exactly as before. A slower one (SQLite auto-repair,
@@ -302,6 +314,8 @@ async def enforce_local_auth(request: Request, call_next):
     if getattr(settings, "require_local_auth", False):
         path = request.url.path
         if (path.startswith("/api/") or path == "/metrics") and (request.method, path) not in _LOCAL_AUTH_PUBLIC_ROUTES:
+            if is_valid_widget_token_request(request):
+                return await call_next(request)
             user = await get_current_user_optional(request)
             if not user:
                 return JSONResponse(
@@ -310,6 +324,24 @@ async def enforce_local_auth(request: Request, call_next):
                     headers={"WWW-Authenticate": "Bearer"},
                 )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def refresh_session_cookie(request: Request, call_next):
+    """Sends the session cookie again when the session behind it was extended (Issue #198)."""
+    response = await call_next(request)
+    renewed = getattr(request.state, "renewed_session", None)
+    # Login and logout set or clear the cookie themselves
+    if renewed and "session_token=" not in response.headers.get("set-cookie", ""):
+        token, seconds_left = renewed
+        # Sessions without "remember me" last a day at most: their cookie must still end with the browser
+        if seconds_left > 24 * 3600:
+            is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https"
+            response.set_cookie(
+                key="session_token", value=token, max_age=seconds_left,
+                httponly=True, samesite="lax", secure=is_https,
+            )
+    return response
 
 
 @app.middleware("http")
@@ -333,13 +365,16 @@ async def gate_api_during_maintenance(request: Request, call_next):
     return await call_next(request)
 
 
-# Definizione Percorsi Static e Template
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
-TEMPLATES_DIR = BASE_DIR / "templates"
+# Definizione Percorsi Static e Template (supporta bundle PyInstaller sys._MEIPASS)
+from app.paths import get_app_dir, get_static_dir, get_templates_dir, is_frozen_bundle
 
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
-TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+BASE_DIR = get_app_dir()
+STATIC_DIR = get_static_dir()
+TEMPLATES_DIR = get_templates_dir()
+
+if not is_frozen_bundle():
+    STATIC_DIR.mkdir(parents=True, exist_ok=True)
+    TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
@@ -391,12 +426,30 @@ async def get_iot_night_anomalies_root_alias(limit: int = 50, days: int = 7):
     return await get_iot_night_anomalies(limit=limit, days=days)
 
 
-@app.get("/metrics", dependencies=[Depends(require_permission("view_topology"))])
+@app.get("/metrics", dependencies=[Depends(require_widget_or_permission("view_topology"))])
 async def prometheus_metrics_root():
     """Endpoint standard Prometheus / OpenMetrics per lo scraping dei dati di telemetria."""
     from app.routers.metrics import generate_prometheus_metrics
     content = await generate_prometheus_metrics()
     return Response(content=content, media_type="text/plain; version=0.0.4; charset=utf-8")
+
+
+@app.get("/kiosk", response_class=HTMLResponse)
+@app.get("/widget", response_class=HTMLResponse)
+async def kiosk_page(request: Request):
+    """Serve the ultra-lightweight Kiosk / Wall-Display / iFrame widget view (Issue #116)."""
+    return templates.TemplateResponse(
+        request=request,
+        name="kiosk.html",
+        context={
+            "app_name": settings.app_name,
+            "app_version": settings.app_version,
+            "build_number": settings.build_number,
+            "full_version": settings.full_version,
+            "default_language": i18n.get_system_language(),
+            "supported_languages": list(i18n.SUPPORTED_LANGUAGES),
+        },
+    )
 
 
 @app.get("/settings/updates", response_class=HTMLResponse)
@@ -414,6 +467,7 @@ async def prometheus_metrics_root():
 @app.get("/automations", response_class=HTMLResponse)
 @app.get("/analytics", response_class=HTMLResponse)
 @app.get("/speedtest", response_class=HTMLResponse)
+@app.get("/profiles", response_class=HTMLResponse)
 @app.get("/devices", response_class=HTMLResponse)
 @app.get("/dashboard", response_class=HTMLResponse)
 @app.get("/", response_class=HTMLResponse)

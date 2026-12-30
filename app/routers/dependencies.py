@@ -3,6 +3,7 @@ Dependency Injection per autenticazione locale e controllo accessi RBAC (v1.6.0 
 Fornisce get_current_user, require_admin e require_permission(perm_key).
 """
 
+import hmac
 import logging
 from typing import Any, Callable, Dict, Optional
 from fastapi import Depends, HTTPException, Request, Response, status
@@ -37,6 +38,28 @@ def _extract_token_from_request(request: Request) -> Optional[str]:
     return None
 
 
+# Read-only endpoints accessible via WIDGET_TOKEN when REQUIRE_LOCAL_AUTH=true (Issue #116)
+_WIDGET_TOKEN_ALLOWED_ROUTES = {
+    ("GET", "/api/widget/summary"),
+    ("GET", "/metrics"),
+    ("GET", "/api/metrics/prometheus"),
+    ("GET", "/api/metrics/export"),
+}
+
+
+def is_valid_widget_token_request(request: Request) -> bool:
+    """Returns True iff WIDGET_TOKEN is configured, route is allowlisted, and the supplied token matches."""
+    configured = str(getattr(settings, "widget_token", "") or "").strip()
+    if not configured:
+        return False
+    if (request.method, request.url.path) not in _WIDGET_TOKEN_ALLOWED_ROUTES:
+        return False
+    candidate = (request.headers.get("X-Widget-Token") or "").strip() or _extract_token_from_request(request)
+    if not candidate:
+        return False
+    return hmac.compare_digest(candidate.encode("utf-8"), configured.encode("utf-8"))
+
+
 def _token_is_cookie_only(request: Request) -> bool:
     """True when the session token came from the session_token cookie alone (no Authorization header, no ?token=)."""
     auth_header = request.headers.get("Authorization") or ""
@@ -53,7 +76,20 @@ async def get_current_user_optional(request: Request) -> Optional[Dict[str, Any]
     user = await db_service.get_user_by_session_token(token)
     if not user:
         return None
+    await _renew_session_in_use(request, token)
     return user
+
+
+async def _renew_session_in_use(request: Request, token: str) -> None:
+    """Keeps a session alive while the dashboard is used (Issue #198); never makes the request fail."""
+    try:
+        seconds_left = await db_service.renew_user_session(token)
+    except Exception as e:
+        logger.warning("Could not renew the local session: %s", e)
+        return
+    # The browser drops the "remember me" cookie on its own date, so it has to be sent again as well
+    if seconds_left and request.cookies.get("session_token") == token:
+        request.state.renewed_session = (token, seconds_left)
 
 
 async def get_current_user(
@@ -173,5 +209,18 @@ def require_permission(perm_key: str) -> Callable:
             )
 
         return None
+
+    return _dependency
+
+
+def require_widget_or_permission(perm_key: str) -> Callable:
+    """Allows read-only access via valid WIDGET_TOKEN on allowlisted routes, else delegates to require_permission."""
+    perm_dep = require_permission(perm_key)
+
+    async def _dependency(request: Request, response: Response) -> Optional[Dict[str, Any]]:
+        if is_valid_widget_token_request(request):
+            return {"username": "widget_token", "is_admin": False, "permissions": [perm_key], "is_widget_token": True}
+        user = await get_current_user_optional(request)
+        return await perm_dep(request, response, user)
 
     return _dependency
