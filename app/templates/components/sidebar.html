@@ -81,7 +81,7 @@
 
         <!-- 2b. Profili -->
         <button 
-          x-show="currentUser"
+          x-show="currentUser && can('view_profiles')"
           @click="setTab('profiles')"
           :aria-current="currentTab === 'profiles' ? 'page' : null"
           :class="[

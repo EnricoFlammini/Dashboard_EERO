@@ -408,6 +408,7 @@ deviceTypeOptions: [
 
 // Profiles & Cloud Users State
     profiles: [],
+    profilesForbidden: false,
     showCreateProfileModal: false,
     profileSearch: '',
     showInlineCreateProfile: false,

@@ -38,7 +38,7 @@ class AssignSingleDeviceRequest(BaseModel):
     profile_id: Optional[str] = Field(None, description="ID del profilo a cui assegnare il dispositivo (null per disassociare)")
 
 
-@router.get("", dependencies=[Depends(require_permission("view_rules"))])
+@router.get("", dependencies=[Depends(require_permission("view_profiles"))])
 async def list_profiles():
     """Restituisce l'elenco dei profili utente configurati e i relativi dispositivi."""
     cached = background_poller.get_cached_state()
@@ -77,7 +77,7 @@ async def list_profiles():
     }
 
 
-@router.post("", dependencies=[Depends(require_permission("action_manage_rules"))])
+@router.post("", dependencies=[Depends(require_permission("action_manage_profiles"))])
 async def create_profile(req: CreateProfileRequest):
     """Crea un nuovo profilo utente su eero Cloud."""
     try:
@@ -103,7 +103,7 @@ async def create_profile(req: CreateProfileRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.put("/{profile_id}", dependencies=[Depends(require_permission("action_manage_rules"))])
+@router.put("/{profile_id}", dependencies=[Depends(require_permission("action_manage_profiles"))])
 async def update_profile(profile_id: str, req: UpdateProfileRequest):
     """Aggiorna il nome o i dispositivi di un profilo."""
     try:
@@ -169,7 +169,7 @@ async def pause_profile(profile_id: str, req: PauseProfileRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.delete("/{profile_id}", dependencies=[Depends(require_permission("action_manage_rules"))])
+@router.delete("/{profile_id}", dependencies=[Depends(require_permission("action_manage_profiles"))])
 async def delete_profile(profile_id: str):
     """Elimina un profilo utente da eero Cloud."""
     try:
@@ -186,7 +186,7 @@ async def delete_profile(profile_id: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/{profile_id}/assign", dependencies=[Depends(require_permission("action_edit_devices"))])
+@router.post("/{profile_id}/assign", dependencies=[Depends(require_permission("action_manage_profiles"))])
 async def assign_devices_to_profile(profile_id: str, req: AssignDevicesRequest):
     """Assegna una lista di dispositivi al profilo specificato."""
     try:
