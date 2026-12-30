@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Εναλλαγή Λειτουργίας Επίδειξης",
   "action_toggle_demo_desc": "Εναλλαγή μεταξύ προσομοιωμένης λειτουργίας Demo και ζωντανού δικτύου",
   "action_change_language_label": "Αλλαγή Γλώσσας Συστήματος",
-  "action_change_language_desc": "Διαμόρφωση προεπιλεγμένης γλώσσας συστήματος και ειδοποιήσεων"
+  "action_change_language_desc": "Διαμόρφωση προεπιλεγμένης γλώσσας συστήματος και ειδοποιήσεων",
+  "view_profiles_label": "Προβολή προφίλ",
+  "view_profiles_desc": "Προβολή των προφίλ eero και των συσκευών που τους έχουν ανατεθεί",
+  "action_manage_profiles_label": "Διαχείριση προφίλ",
+  "action_manage_profiles_desc": "Δημιουργία, μετονομασία και διαγραφή προφίλ, και ανάθεση συσκευών"
 }

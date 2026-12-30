@@ -25,7 +25,7 @@
                    x-model="profileSearch"
                    :placeholder="t('profiles_view.search_placeholder')"
                    class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 w-52">
-            <button x-show="can('action_manage_rules')"
+            <button x-show="can('action_manage_profiles')"
                     @click="showInlineCreateProfile = !showInlineCreateProfile; if (showInlineCreateProfile) newProfileForm = { name: '', selectedDeviceIds: [] }"
                     class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer">
               <span>+</span>
@@ -75,8 +75,8 @@
       <!-- Empty State -->
       <div x-show="filteredProfiles.length === 0" class="glass-panel rounded-2xl p-10 text-center space-y-2">
         <div class="text-3xl">👥</div>
-        <p class="text-sm font-bold text-slate-800 dark:text-slate-200" x-text="t('profiles_view.empty_title')"></p>
-        <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('profiles_view.empty_desc')"></p>
+        <p class="text-sm font-bold text-slate-800 dark:text-slate-200" x-text="profilesForbidden ? t('profiles_view.forbidden_title') : t('profiles_view.empty_title')"></p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" x-text="profilesForbidden ? t('profiles_view.forbidden_desc') : t('profiles_view.empty_desc')"></p>
       </div>
 
       <!-- Profiles Grid -->
@@ -142,17 +142,17 @@
                   <option value="custom" x-text="t('timers.custom_option')"></option>
                 </select>
                 <button type="button"
-                        x-show="can('action_manage_rules')"
+                        x-show="can('action_manage_profiles')"
                         @click="startRenameProfile(profile)"
                         :title="t('profiles_view.rename_btn')"
                         class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-violet-600 cursor-pointer">✏️</button>
                 <button type="button"
-                        x-show="can('action_edit_devices')"
+                        x-show="can('action_manage_profiles')"
                         @click="openProfileAssignPicker(profile)"
                         :title="t('profiles_view.assign_btn')"
                         class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-sky-600 cursor-pointer">➕</button>
                 <button type="button"
-                        x-show="can('action_manage_rules')"
+                        x-show="can('action_manage_profiles')"
                         @click="deleteProfile(profile)"
                         :title="t('profiles_view.delete_btn')"
                         class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 cursor-pointer">🗑️</button>
@@ -194,7 +194,7 @@
                     <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="dev.connected ? 'bg-emerald-500' : 'bg-slate-400'"></span>
                     <button type="button" @click="openDeviceModal(dev)" class="hover:underline cursor-pointer truncate max-w-[160px]" x-text="dev.nickname || dev.name || dev.hostname || dev.mac"></button>
                     <button type="button"
-                            x-show="can('action_edit_devices')"
+                            x-show="can('action_manage_profiles')"
                             @click="assignDeviceToProfile(dev.mac || dev.id, null)"
                             class="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
                             :title="t('profiles_view.remove_device')">×</button>

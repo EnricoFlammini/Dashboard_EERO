@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Verwalten Sie DHCP-Regeln und Portweiterleitung",
     "action_sync_dns": "Externe DNS-Hosts synchronisieren",
     "action_manage_users": "Benutzer und RBAC verwalten",
-    "action_system_backup": "Backup und Notfallwiederherstellung"
+    "action_system_backup": "Backup und Notfallwiederherstellung",
+    "view_rules": "DHCP-Regeln und Portweiterleitung anzeigen",
+    "view_guest_wifi": "Gäste-WLAN anzeigen",
+    "view_dns_sync": "Multi-DNS-Synchronisierungsstatus anzeigen",
+    "action_edit_devices": "Gerätedetails und Aliase bearbeiten",
+    "action_manage_schedules": "Zeitpläne und Kindersicherung verwalten",
+    "action_toggle_guest": "Steuern Sie das Gast-WLAN",
+    "action_run_speedtest": "Geschwindigkeitstest bei Bedarf ausführen",
+    "action_toggle_demo": "Demo-Modus umschalten",
+    "action_change_language": "Systemsprache ändern",
+    "view_profiles": "Profile anzeigen",
+    "action_manage_profiles": "Profile verwalten"
   },
   "charts": {
     "download_mbps": "Download (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Profil umbenannt",
     "assigned_toast": "Geräte zugewiesen",
     "assigned_count": "{count} Gerät(e) zu „{name}“ zugewiesen",
-    "action_error": "Profilaktion fehlgeschlagen"
+    "action_error": "Profilaktion fehlgeschlagen",
+    "forbidden_title": "Kein Zugriff auf Profile",
+    "forbidden_desc": "Ihr Benutzer darf keine Profile sehen. Bitten Sie einen Administrator, die Berechtigung Profile anzeigen zu aktivieren."
   },
   "guides": {
     "show": "Anleitung anzeigen",

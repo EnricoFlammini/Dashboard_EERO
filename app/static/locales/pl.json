@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Zarządzaj regułami DHCP i przekierowaniem portów",
     "action_sync_dns": "Synchronizuj zewnętrzne hosty DNS",
     "action_manage_users": "Administrowanie użytkownikami i kontrolą RBAC",
-    "action_system_backup": "Kopie zapasowe i odzyskiwanie po awarii"
+    "action_system_backup": "Kopie zapasowe i odzyskiwanie po awarii",
+    "view_rules": "Wyświetl reguły DHCP i przekierowanie portów",
+    "view_guest_wifi": "Zobacz Wi-Fi dla gości",
+    "view_dns_sync": "Wyświetl stan synchronizacji wielu DNS",
+    "action_edit_devices": "Edytuj szczegóły urządzenia i aliasy",
+    "action_manage_schedules": "Zarządzaj harmonogramami i kontrolą rodzicielską",
+    "action_toggle_guest": "Kontroluj Wi-Fi dla gości",
+    "action_run_speedtest": "Uruchom test prędkości na żądanie",
+    "action_toggle_demo": "Przełączanie trybu demonstracyjnego",
+    "action_change_language": "Zmiana języka systemu",
+    "view_profiles": "Wyświetlanie profili",
+    "action_manage_profiles": "Zarządzanie profilami"
   },
   "charts": {
     "download_mbps": "Pobieranie (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Zmieniono nazwę profilu",
     "assigned_toast": "Przypisano urządzenia",
     "assigned_count": "Przypisano {count} urządzeń do „{name}”",
-    "action_error": "Operacja na profilu nie powiodła się"
+    "action_error": "Operacja na profilu nie powiodła się",
+    "forbidden_title": "Brak dostępu do profili",
+    "forbidden_desc": "Twój użytkownik nie może wyświetlać profili. Poproś administratora o włączenie uprawnienia Wyświetlanie profili."
   },
   "guides": {
     "show": "Pokaż przewodnik",

@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Manage DHCP Rules & Port Forwarding",
     "action_sync_dns": "Sync External DNS Hosts",
     "action_manage_users": "Administer Users & RBAC",
-    "action_system_backup": "Backup & Disaster Recovery"
+    "action_system_backup": "Backup & Disaster Recovery",
+    "view_rules": "View DHCP Rules & Port Forwarding",
+    "view_guest_wifi": "View Guest Wi-Fi",
+    "view_dns_sync": "View Multi-DNS Sync Status",
+    "action_edit_devices": "Edit Device Details & Aliases",
+    "action_manage_schedules": "Manage Schedules & Parental Control",
+    "action_toggle_guest": "Control Guest Wi-Fi",
+    "action_run_speedtest": "Run Speed Test On-Demand",
+    "action_toggle_demo": "Toggle Demo Mode",
+    "action_change_language": "Change System Language",
+    "view_profiles": "View Profiles",
+    "action_manage_profiles": "Manage Profiles"
   },
   "charts": {
     "download_mbps": "Download (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Profile renamed",
     "assigned_toast": "Devices assigned",
     "assigned_count": "{count} device(s) assigned to \"{name}\"",
-    "action_error": "Profile action failed"
+    "action_error": "Profile action failed",
+    "forbidden_title": "You don't have access to profiles",
+    "forbidden_desc": "Your user can't see profiles. Ask an administrator to turn on the View Profiles permission."
   },
   "guides": {
     "show": "Show guide",

@@ -1522,7 +1522,18 @@
     "action_manage_rules": "Gérer les règles DHCP et la redirection de port",
     "action_sync_dns": "Synchroniser les hôtes DNS externes",
     "action_manage_users": "Administrer les utilisateurs et RBAC",
-    "action_system_backup": "Sauvegarde et récupération après sinistre"
+    "action_system_backup": "Sauvegarde et récupération après sinistre",
+    "view_rules": "Afficher les règles DHCP et la redirection de port",
+    "view_guest_wifi": "Afficher le Wi-Fi invité",
+    "view_dns_sync": "Afficher l'état de synchronisation multi-DNS",
+    "action_edit_devices": "Modifier les détails et les alias de l'appareil",
+    "action_manage_schedules": "Gérer les horaires et le contrôle parental",
+    "action_toggle_guest": "Contrôler le Wi-Fi invité",
+    "action_run_speedtest": "Exécuter un test de vitesse à la demande",
+    "action_toggle_demo": "Basculer en Mode Démo",
+    "action_change_language": "Modifier la Langue du Système",
+    "view_profiles": "Afficher les profils",
+    "action_manage_profiles": "Gérer les profils"
   },
   "charts": {
     "download_mbps": "Téléchargement (Mbps)",
@@ -1961,7 +1972,9 @@
     "renamed_toast": "Profil renommé",
     "assigned_toast": "Appareils assignés",
     "assigned_count": "{count} appareil(s) assigné(s) à « {name} »",
-    "action_error": "Échec de l'action sur le profil"
+    "action_error": "Échec de l'action sur le profil",
+    "forbidden_title": "Vous n'avez pas accès aux profils",
+    "forbidden_desc": "Votre utilisateur ne peut pas voir les profils. Demandez à un administrateur d'activer l'autorisation Afficher les profils."
   },
   "guides": {
     "show": "Afficher le guide",

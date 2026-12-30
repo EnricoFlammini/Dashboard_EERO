@@ -909,6 +909,7 @@ async fetchRealtimeMetrics() {
     async fetchProfiles() {
       try {
         const res = await fetch('/api/profiles');
+        this.profilesForbidden = res.status === 403;
         const json = await res.json();
         if (json.status === 'success') {
           this.profiles = json.profiles || [];
