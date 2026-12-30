@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -78,7 +79,15 @@ async def _start_services():
     # 6. Pre-import Apprise in background when the channel is configured (first alert without import latency)
     notification_service.schedule_apprise_warm_up()
 
-    # 7. Close an in-app update requested before this restart (Issue #121)
+    # 7. Internet outage log, based on local checks (Issue #163)
+    from app.services.outage_monitor import outage_monitor
+    await outage_monitor.start()
+
+    # 8. Statistics of the calls to the eero cloud
+    from app.services.api_health import api_health
+    await api_health.start()
+
+    # 9. Close an in-app update requested before this restart (Issue #121)
     try:
         await updater_service.finalize_pending_update()
     except Exception:
@@ -137,13 +146,17 @@ async def lifespan(app: FastAPI):
 
     # Chiusura pulita dei processi in background
     from app.services.log_service import log_service
+    from app.services.api_health import api_health
     from app.services.mqtt_client import mqtt_service
+    from app.services.outage_monitor import outage_monitor
     from app.services.retention_worker import retention_worker
     log_event(logger, logging.INFO, "log_system.shutdown_started")
+    await outage_monitor.stop()
     await mqtt_service.stop()
     await retention_worker.stop()
     await background_poller.stop()
     await eero_client.close()
+    await api_health.stop()
     disable_dns_cache()
     await log_service.stop()
     log_event(logger, logging.INFO, "log_system.shutdown_completed")
@@ -195,6 +208,36 @@ def _is_cross_origin_write(request: Request) -> bool:
         return True
     host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
     return urlsplit(origin).netloc.lower() != host.split(",")[0].strip().lower()
+
+
+_BASE_PATH_RE = re.compile(r"(?:/[A-Za-z0-9_-][A-Za-z0-9._~-]*)+")
+
+
+def get_base_path(request: Request) -> str:
+    """
+    Sub-path added by Home Assistant Ingress or another reverse proxy (Issue #123), "" when served at the root.
+
+    The value ends up in the page's script and stylesheet URLs, so only plain path segments are accepted:
+    "//host" or a path with quotes would load code from elsewhere.
+    """
+    # Home Assistant replaces X-Ingress-Path with X-Forwarded-Prefix: same value, never to be combined
+    headers = request.headers
+    path = (headers.get("x-forwarded-prefix") or headers.get("x-ingress-path") or "").rstrip("/")
+    return path if _BASE_PATH_RE.fullmatch(path) else ""
+
+
+# Address from which Home Assistant forwards Ingress requests, after checking the user's login
+_HA_INGRESS_IP = "172.30.32.2"
+
+
+@app.middleware("http")
+async def restrict_to_ha_ingress(request: Request, call_next):
+    """In the Home Assistant app (EERO_INGRESS_ONLY=true) other apps on the internal network are refused (Issue #123)."""
+    if os.getenv("EERO_INGRESS_ONLY", "").lower() == "true":
+        host = request.client.host if request.client else ""
+        if host not in (_HA_INGRESS_IP, "127.0.0.1"):  # 127.0.0.1: the container's own healthcheck
+            return JSONResponse(status_code=403, content={"detail": "Open the dashboard from Home Assistant"})
+    return await call_next(request)
 
 
 # A CSP frame-ancestors source: *, a scheme (https:), or a host with optional scheme, *. wildcard and port.
@@ -442,6 +485,7 @@ async def kiosk_page(request: Request):
         request=request,
         name="kiosk.html",
         context={
+            "base_path": get_base_path(request),
             "app_name": settings.app_name,
             "app_version": settings.app_version,
             "build_number": settings.build_number,
@@ -477,6 +521,7 @@ async def index_page(request: Request):
         request=request,
         name="index.html",
         context={
+            "base_path": get_base_path(request),
             "app_name": settings.app_name,
             "app_version": settings.app_version,
             "build_number": settings.build_number,

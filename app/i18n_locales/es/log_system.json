@@ -15,6 +15,7 @@
   "admin_setup_completed": "Autenticación local: configuración inicial completada para el administrador '{username}'.",
   "user_logged_in": "Autenticación local: el usuario '{username}' inició sesión.",
   "session_timeout_updated": "Autenticación local: tiempo de espera de inactividad establecido en {minutes} minutos.",
+  "session_length_updated": "Auth local: duración de 'mantener la sesión iniciada' ajustada a {days} días.",
   "user_created": "Autenticación local: usuario '{username}' (id: {user_id}, administrador: {is_admin}) creado por '{admin}'.",
   "user_updated": "Autenticación local: ID de usuario = {user_id} actualizado por el administrador '{admin}'.",
   "user_deleted": "Autenticación local: usuario '{username}' (id={user_id}) eliminado por el administrador '{admin}'.",

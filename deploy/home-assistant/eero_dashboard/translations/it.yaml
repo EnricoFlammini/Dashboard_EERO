@@ -1,0 +1,4 @@
+configuration:
+  mqtt:
+    name: Pubblica in Home Assistant (MQTT)
+    description: Richiede l'app Mosquitto e l'integrazione MQTT.

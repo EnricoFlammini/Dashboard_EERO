@@ -61,8 +61,10 @@ def _anomaly_description_map(row: Dict[str, Any]) -> Dict[str, str]:
     return {lang: row[f"description_{lang}"] for lang in LEGACY_FIELD_LANGUAGES if row.get(f"description_{lang}")}
 
 
-# A renewed session still ends this many days after the login
+# A renewed session still ends this many days after the login, unless it was opened with a longer length
 SESSION_MAX_DAYS = 90
+# Lengths an admin can choose for "Stay signed in" sessions
+SESSION_LENGTH_CHOICES = (7, 30, 90, 365)
 
 
 class DBService:
@@ -413,6 +415,53 @@ class DBService:
                 );
             """)
             await db.execute("CREATE INDEX IF NOT EXISTS idx_timed_actions_expires ON timed_actions(expires_at);")
+
+            # Outcome of the calls to the eero cloud, per endpoint (no IDs stored)
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS eero_api_daily (
+                    day TEXT NOT NULL,
+                    method TEXT NOT NULL,
+                    endpoint TEXT NOT NULL,
+                    ok INTEGER NOT NULL DEFAULT 0,
+                    rejected INTEGER NOT NULL DEFAULT 0,
+                    auth INTEGER NOT NULL DEFAULT 0,
+                    rate_limited INTEGER NOT NULL DEFAULT 0,
+                    server INTEGER NOT NULL DEFAULT 0,
+                    network INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (day, method, endpoint)
+                );
+            """)
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS eero_api_endpoints (
+                    method TEXT NOT NULL,
+                    endpoint TEXT NOT NULL,
+                    last_ok_at TEXT,
+                    last_error_at TEXT,
+                    last_error TEXT,
+                    failures INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (method, endpoint)
+                );
+            """)
+
+            # Internet outage log fed by local checks (Issue #163). An open outage has ended_at NULL;
+            # end_estimated marks the ones closed after a restart at the last confirmed failure.
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS internet_outages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    started_at TEXT NOT NULL,
+                    ended_at TEXT,
+                    last_down_at TEXT NOT NULL,
+                    cause TEXT NOT NULL DEFAULT 'internet',
+                    end_estimated INTEGER NOT NULL DEFAULT 0
+                );
+            """)
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_internet_outages_started ON internet_outages(started_at);")
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS internet_monitor_daily (
+                    day TEXT PRIMARY KEY,
+                    monitored_seconds REAL NOT NULL DEFAULT 0
+                );
+            """)
 
             # 7. Known Devices Registry (Persistent MAC registry to prevent duplicate Telegram alerts)
             await db.execute("""
@@ -2293,6 +2342,12 @@ class DBService:
             c4 = await db.execute("DELETE FROM alert_history WHERE timestamp < ?", (alert_cutoff,))
             deleted_counts["alert_history"] = c4.rowcount
 
+            # Outages are few and are evidence for the provider: kept for at least a year
+            outage_cutoff = (datetime.now(timezone.utc) - timedelta(days=max(366, int(days)))).isoformat()
+            c_out = await db.execute("DELETE FROM internet_outages WHERE ended_at < ?", (outage_cutoff,))
+            deleted_counts["internet_outages"] = c_out.rowcount
+            await db.execute("DELETE FROM internet_monitor_daily WHERE day < ?", (outage_cutoff[:10],))
+
             c5 = await db.execute("DELETE FROM device_signal_history WHERE timestamp < ?", (cutoff,))
             deleted_counts["device_signal_history"] = c5.rowcount
 
@@ -3069,6 +3124,14 @@ class DBService:
             )
             await db.commit()
 
+    async def get_session_length_days(self) -> int:
+        """Length in days of "Stay signed in" sessions, as chosen by the admin (Issue #198)."""
+        try:
+            days = int(await self.get_setting("session_length_days", "7"))
+        except (TypeError, ValueError):
+            return 7
+        return days if days in SESSION_LENGTH_CHOICES else 7
+
     async def create_user_session(self, user_id: int, duration_days: int = 7) -> str:
         """Genera e memorizza un nuovo token di sessione per l'utente specificato."""
         from app.services.auth_service import auth_service
@@ -3138,7 +3201,7 @@ class DBService:
                 length = timedelta(days=row["duration_days"]) if row["duration_days"] else expires_at - created_at
                 if expires_at - now > length * 6 / 7:
                     return None
-                new_expiry = min(now + length, created_at + timedelta(days=SESSION_MAX_DAYS))
+                new_expiry = min(now + length, created_at + max(length, timedelta(days=SESSION_MAX_DAYS)))
                 if new_expiry <= expires_at:
                     return None
             except (TypeError, ValueError):

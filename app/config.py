@@ -36,7 +36,7 @@ try:
     class Settings(BaseSettings):
         """Application settings with environment variable fallbacks."""
         app_name: str = "eero Custom Dashboard & Management Suite"
-        app_version: str = os.getenv("APP_VERSION", "1.8.2")
+        app_version: str = os.getenv("APP_VERSION", "1.8.3")
         build_number: str = _get_default_build_number()
         debug: bool = False
         
@@ -108,6 +108,9 @@ try:
 
         # Public WAN IP lookup over HTTPS when eero reports a private WAN IP (Issue #115)
         public_ip_lookup: bool = (os.getenv("PUBLIC_IP_LOOKUP") or "true").strip().lower() in ("true", "1", "yes")
+
+        # Addresses used by the Internet outage log (Issue #163): "ip:port, ..." or "off"; empty = built-in list
+        outage_check_targets: str = os.getenv("OUTAGE_CHECK_TARGETS", "")
 
         # Multi-Channel Alerts: Discord, Pushover & Ntfy (v1.6.0 / v1.7.0)
         discord_webhook_url: str = os.getenv("DISCORD_WEBHOOK_URL", "")
@@ -187,7 +190,7 @@ except ImportError:
     class Settings:
         def __init__(self):
             self.app_name = "eero Custom Dashboard & Management Suite"
-            self.app_version = os.getenv("APP_VERSION", "1.8.2")
+            self.app_version = os.getenv("APP_VERSION", "1.8.3")
             self.build_number = _get_default_build_number()
             self.debug = os.getenv("DEBUG", "false").lower() in ("true", "1", "yes")
             self.data_dir = str(get_default_data_dir())
@@ -229,6 +232,7 @@ except ImportError:
             self.custom_dns_servers = os.getenv("CUSTOM_DNS_SERVERS", "")
             self.custom_dns_domains = os.getenv("CUSTOM_DNS_DOMAINS", "")
             self.public_ip_lookup = (os.getenv("PUBLIC_IP_LOOKUP") or "true").strip().lower() in ("true", "1", "yes")
+            self.outage_check_targets = os.getenv("OUTAGE_CHECK_TARGETS", "")
             self.discord_webhook_url = os.getenv("DISCORD_WEBHOOK_URL", "")
             self.discord_alerts_enabled = os.getenv("DISCORD_ALERTS_ENABLED", "false").lower() in ("true", "1", "yes")
             self.pushover_user_key = os.getenv("PUSHOVER_USER_KEY", "")

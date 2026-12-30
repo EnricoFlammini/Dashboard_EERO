@@ -16,7 +16,7 @@ The **Controls & Guest QR** tab groups your network tools into cards. The main o
    - **Heterogeneous Multi-Engine Support:** Simultaneous management of multiple instances across AdGuard Home, Pi-hole (v5 & v6 REST API), and Technitium DNS (direct A and Reverse PTR records).
    - **Continuous Background Auto-Sync:** Automatically registers newly discovered devices into all active DNS servers.
    - **Intelligent Address Pruning, Single IP Owner & Custom DNS:** Resolves reassigned DHCP lease conflicts (`ip_owner`), sanitizes hostnames for RFC 1123 compliance, and natively supports **Custom & Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) for querying local DNS resolvers (BIND/AdGuard/Pi-hole) with IPv4-first (`AF_INET`) ordering. Includes per-device *"Exclude from DNS Sync"* toggle (`dns_sync_excluded`) in the device modal.
-   - **What pruning removes:** Old addresses of devices the dashboard still knows. Pi-hole records you created by hand are kept, and so are records of devices that no longer exist: delete those in Pi-hole.
+   - **What pruning removes:** Old addresses of known devices and, on Pi-hole, records the dashboard created for devices that no longer exist (after 24 hours, or at once if another device took the address). Records you created by hand are never removed, and neither are those created before v1.8.3: delete old ones in Pi-hole once.
    - **Individual & Global Test and Sync:** Quickly test individual or all instances, with instant 1-click manual synchronization.
    - **Standard Export Endpoints:** `/api/devices/export/hosts` (/etc/hosts text) and `/api/devices/export/adguard` (JSON provisioning).
 3. **Telegram Bot & Webhook Notifications:**

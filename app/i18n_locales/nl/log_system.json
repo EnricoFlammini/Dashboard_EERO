@@ -15,6 +15,7 @@
   "admin_setup_completed": "Lokale verificatie: initiële installatie voltooid voor beheerder '{username}'.",
   "user_logged_in": "Lokale authenticatie: gebruiker '{username}' aangemeld.",
   "session_timeout_updated": "Lokale verificatie: time-out voor inactiviteit ingesteld op {minutes} minuten.",
+  "session_length_updated": "Lokale authenticatie: duur van 'blijf aangemeld' ingesteld op {days} dagen.",
   "user_created": "Lokale verificatie: gebruiker '{username}' (id: {user_id}, beheerder: {is_admin}) gemaakt door '{admin}'.",
   "user_updated": "Lokale authenticatie: gebruikers-ID={user_id} bijgewerkt door beheerder '{admin}'.",
   "user_deleted": "Lokale authenticatie: gebruiker '{username}' (id={user_id}) verwijderd door beheerder '{admin}'.",

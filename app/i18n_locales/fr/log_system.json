@@ -15,6 +15,7 @@
   "admin_setup_completed": "Authentification locale : configuration initiale terminée pour l'administrateur '{username}'.",
   "user_logged_in": "Authentification locale : l'utilisateur '{username}' est connecté.",
   "session_timeout_updated": "Authentification locale : délai d'inactivité défini sur {minutes} minutes.",
+  "session_length_updated": "Auth locale : durée de « rester connecté » réglée sur {days} jours.",
   "user_created": "Authentification locale : utilisateur '{username}' (identifiant : {user_id}, administrateur : {is_admin}) créé par '{admin}'.",
   "user_updated": "Authentification locale : identifiant utilisateur = {user_id} mis à jour par l'administrateur '{admin}'.",
   "user_deleted": "Authentification locale : utilisateur '{username}' (id={user_id}) supprimé par l'administrateur '{admin}'.",

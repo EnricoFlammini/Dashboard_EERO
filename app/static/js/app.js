@@ -12,7 +12,9 @@
   window.fetch = (input, init = {}) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     const sameOriginApi = url.startsWith('/api/') || url.startsWith(`${window.location.origin}/api/`);
-    if (!sameOriginApi || typeof input !== 'string') return nativeFetch(input, init);
+    if (!sameOriginApi || typeof input !== 'string') {
+      return nativeFetch(url.startsWith('/static/') && typeof input === 'string' ? eeroUrl(input) : input, init);
+    }
     const apiPath = url.startsWith('/api/') ? url : url.slice(window.location.origin.length);
     const headers = new Headers(init.headers || {});
     if (!headers.has('X-Dashboard-Lang')) headers.set('X-Dashboard-Lang', document.documentElement.lang || 'en');
@@ -31,7 +33,7 @@
     const sentBearerToken = authHeaderVal.toLowerCase().startsWith('bearer ')
       ? authHeaderVal.slice(7).trim()
       : '';
-    return nativeFetch(input, { ...init, headers }).then((res) => {
+    return nativeFetch(eeroUrl(apiPath), { ...init, headers }).then((res) => {
       // Startup or database repair in progress (Issue #117): let the app show its maintenance overlay.
       if (res.status === 503 && res.headers.has('X-Dashboard-Maintenance')) {
         window.dispatchEvent(new CustomEvent('eero-maintenance'));
@@ -67,9 +69,9 @@ document.addEventListener('alpine:init', () => {
       };
 
     const core = {
-appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFIG.version.startsWith('{')) ? window.APP_CONFIG.version : '1.8.2',
-    buildNumber: (window.APP_CONFIG && window.APP_CONFIG.buildNumber && !window.APP_CONFIG.buildNumber.startsWith('{')) ? window.APP_CONFIG.buildNumber : '17',
-    fullVersion: (window.APP_CONFIG && window.APP_CONFIG.fullVersion && !window.APP_CONFIG.fullVersion.startsWith('{')) ? window.APP_CONFIG.fullVersion : '1.8.2 build 17',
+appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFIG.version.startsWith('{')) ? window.APP_CONFIG.version : '1.8.3',
+    buildNumber: (window.APP_CONFIG && window.APP_CONFIG.buildNumber && !window.APP_CONFIG.buildNumber.startsWith('{')) ? window.APP_CONFIG.buildNumber : '1',
+    fullVersion: (window.APP_CONFIG && window.APP_CONFIG.fullVersion && !window.APP_CONFIG.fullVersion.startsWith('{')) ? window.APP_CONFIG.fullVersion : '1.8.3 build 1',
 
     // Windows 11 Dual Theme Engine State
     currentTheme: localStorage.getItem('eero_theme') || 'system',
@@ -215,8 +217,8 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
           new ResizeObserver(() => this.fitDeviceNameColumn()).observe(scroll);
         }
       });
-      if (typeof window !== 'undefined' && window.location && window.location.pathname === '/') {
-        window.history.replaceState({}, '', this.routes.overview);
+      if (typeof window !== 'undefined' && window.location && eeroPathname() === '/') {
+        window.history.replaceState({}, '', eeroUrl(this.routes.overview));
       }
       if (this.currentTab === 'devices') {
         this.loadDeviceFiltersFromUrl();
@@ -291,7 +293,7 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
       if (!this.currentUser && this.currentTab !== 'guests' && this.currentTab !== 'news') {
         this.currentTab = 'guests';
         if (typeof window !== 'undefined' && window.history) {
-          window.history.replaceState({}, '', this.routes.guests);
+          window.history.replaceState({}, '', eeroUrl(this.routes.guests));
         }
       }
 
@@ -345,6 +347,7 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
           this.fetchGuardianVpn();
           this.fetchLogConfig();
           this.fetchSystemLogs();
+          this.fetchEeroApiStats();
         } else if (tab === 'settings-users') {
           this.loadPermissionsCatalog();
           this.loadLocalUsers();
@@ -637,7 +640,7 @@ cycleLanguage() {
     },
 
 tabFromPath() {
-      const path = (typeof window !== 'undefined' && window.location ? window.location.pathname : '').replace(/\/$/, '') || '/dashboard';
+      const path = (typeof window !== 'undefined' && window.location ? eeroPathname() : '').replace(/\/$/, '') || '/dashboard';
       if (path === '/eero-news') return 'news';
       if (path === '/settings') return 'settings-controls';
       if (path === '/settings/export' || path === '/export') return 'settings-export';
@@ -694,7 +697,7 @@ async setTab(tab, updateUrl = true) {
       if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
         this.sidebarCollapsed = true;
       }
-      const url = tab === 'devices' ? this.deviceFiltersUrl() : this.routes[tab];
+      const url = tab === 'devices' ? this.deviceFiltersUrl() : eeroUrl(this.routes[tab]);
       if (updateUrl && typeof window !== 'undefined' && window.history && `${window.location.pathname}${window.location.search}` !== url) {
         window.history.pushState({}, '', url);
       }
@@ -725,6 +728,10 @@ async setTab(tab, updateUrl = true) {
         await this.fetchGuestNetwork();
         await this.fetchIpv6FirewallRules();
         await this.fetchGuardianVpn();
+        // Page opened directly on this tab: the tab watcher has not loaded the logs
+        if (!this.eeroApiStats && this.can('view_logs')) {
+          await Promise.all([this.fetchLogConfig(), this.fetchSystemLogs(), this.fetchEeroApiStats()]);
+        }
       } else if (tab === 'settings-users') {
         await this.loadPermissionsCatalog();
         await this.loadLocalUsers();

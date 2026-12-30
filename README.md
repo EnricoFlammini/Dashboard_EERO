@@ -54,6 +54,7 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 
 ## 🌟 Key Features
 
+* **🌐 Internet Outage Log, Pi-hole Clean-up, Sign-in Length & Home Assistant App (v1.8.3 - Issues #99, #123, #163, #198, #220):** Local outage checks with history and export (`OUTAGE_CHECK_TARGETS`), automatic removal of the obsolete Pi-hole records the dashboard created, "Stay signed in" for 7, 30, 90 or 365 days, reverse proxy subpaths (`X-Forwarded-Prefix`) and an experimental Home Assistant app ([`deploy/home-assistant`](deploy/home-assistant/README.md)), eero cloud call counters in Logs, and notifications that fit phone screens.
 * **🗄️ NAS, Proxmox VE, Native Linux, Guest Timer, Timed Pauses & Quiet Hours (v1.8.2 - Issues #119, #120, #121, #122, #182, #198, #203):**
   - **Multi-Platform Deployment Ecosystem (#119–#122):** Ready-to-use `community-scripts/ProxmoxVE` LXC scripts (`deploy/proxmox/`), Unraid template (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` with optional isolated Watchtower HTTP API sidecar (`deploy/synology/`), and native Linux `systemd` installer + `.deb`/`.rpm` packaging (`deploy/linux/`).
   - **Guest Wi-Fi Timer & Timed Pauses (SQLite-Persisted):** Server-side auto-off timer for Guest Wi-Fi (`1h`, `2h`, `4h`, `8h`, `Until 10:00`) via `POST /api/network/guest/timer`, and timed pause with countdown (`30m`, `1h`, `2h`, `Until 07:00`, or custom up to 7 days) for individual devices (`POST /api/devices/{id}/pause`) and profiles (`POST /api/profiles/{id}/pause`), executed by the background poller even with the browser closed.
@@ -284,6 +285,7 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 | `DAILY_DIGEST_HOUR` | `21` | Hour (0-23 in local timezone) for automated daily summary dispatch |
 | `EERO_NETWORK_ID` | *(empty)* | Specific eero network ID to monitor (useful for accounts with multiple networks or delegated access) |
 | `PUBLIC_IP_LOOKUP` | `true` | Look up the real external public IPv4 over HTTPS (cached 30 min) when eero reports a private/CGNAT WAN IP (`false` disables outbound lookup) |
+| `OUTAGE_CHECK_TARGETS` | *(empty)* | Addresses (`ip:port, ...`) contacted every 30 seconds by the Internet outage log. Empty = `1.1.1.1:443, 8.8.8.8:443, 9.9.9.9:443`; `off` disables the checks |
 | `MQTT_LIVE_INTERVAL` | `0` | Optional high-frequency interval in seconds (`0` = disabled) to publish live WAN throughput & client count sensors on MQTT |
 | `CUSTOM_DNS_SERVERS` | *(empty)* | Comma-separated local DNS server IPs for resolving internal FQDNs inside the container |
 | `CUSTOM_DNS_DOMAINS` | *(empty)* | Domain-specific split-DNS rules (e.g. `*.casa.lan=192.168.4.13`) |
@@ -571,6 +573,7 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 
 ## 🌟 Caratteristiche Principali
 
+* **🌐 Registro Interruzioni Internet, Pulizia Pi-hole, Durata dell'Accesso & App Home Assistant (v1.8.3 - Issues #99, #123, #163, #198, #220):** Controlli locali delle interruzioni con storico ed esportazione (`OUTAGE_CHECK_TARGETS`), rimozione automatica dei record Pi-hole obsoleti creati dalla dashboard, "Resta connesso" per 7, 30, 90 o 365 giorni, sottopercorsi dietro reverse proxy (`X-Forwarded-Prefix`) e app sperimentale per Home Assistant ([`deploy/home-assistant`](deploy/home-assistant/README.md)), contatori delle chiamate al cloud eero nei Log e notifiche adatte allo schermo del telefono.
 * **🗄️ Ecosistema NAS, Proxmox VE, Linux Nativo, Timer Ospiti, Pause Temporizzate & Quiet Hours (v1.8.2 - Issues #119, #120, #121, #122, #182, #198, #203):**
   - **Packaging Multi-Piattaforma (#119–#122):** Script `community-scripts/ProxmoxVE` LXC (`deploy/proxmox/`), template Unraid (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` con esempio opzionale sidecar Watchtower HTTP API (`deploy/synology/`), installer nativo Linux `systemd` e script di build `.deb`/`.rpm` (`deploy/linux/`).
   - **Timer Rete Ospiti & Pause Temporizzate (SQLite):** Spegnimento automatico persistito per la rete ospiti (`1h`, `2h`, `4h`, `8h`, `Fino alle 10:00`) tramite `POST /api/network/guest/timer` e pause con countdown (`30m`, `1h`, `2h`, `Fino alle 07:00` o durata personalizzata fino a 7 giorni) su singoli dispositivi (`POST /api/devices/{id}/pause`) e profili (`POST /api/profiles/{id}/pause`), gestite dal `background_poller` anche a browser chiuso.
@@ -799,6 +802,7 @@ Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con
 | `TZ` | `Europe/Rome` | Fuso orario dell'applicazione per timestamp e riepilogo giornaliero (default nei compose forniti; l'immagine senza compose usa `UTC`) |
 | `EERO_NETWORK_ID` | *(vuoto)* | ID specifico della rete eero da monitorare (utile per account con reti multiple o permessi delegati) |
 | `PUBLIC_IP_LOOKUP` | `true` | Rileva il vero IPv4 pubblico esterno via HTTPS (cache 30 min) quando l'eero riporta un IP WAN privato o CGNAT (`false` disabilita il controllo esterno) |
+| `OUTAGE_CHECK_TARGETS` | *(vuoto)* | Indirizzi (`ip:porta, ...`) contattati ogni 30 secondi dal registro delle interruzioni Internet. Vuoto = `1.1.1.1:443, 8.8.8.8:443, 9.9.9.9:443`; `off` disattiva i controlli |
 | `MQTT_LIVE_INTERVAL` | `0` | Intervallo rapido opzionale in secondi (`0` = disattivato) per pubblicare i sensori WAN live e numero client su MQTT |
 | `CUSTOM_DNS_SERVERS` | *(vuoto)* | Indirizzi IP dei server DNS locali (separati da virgola) per risolvere FQDN interni nel container |
 | `CUSTOM_DNS_DOMAINS` | *(vuoto)* | Regole split-DNS per dominio (es. `*.casa.lan=192.168.4.13`) |

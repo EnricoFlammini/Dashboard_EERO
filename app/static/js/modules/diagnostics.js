@@ -61,6 +61,10 @@ analyticsDistribution: {
       history_points: []
     },
     analyticsSlaDays: 30,
+    outageReport: null,
+    eeroApiStats: null,
+    eeroApiExpanded: false,
+    outagesExpanded: false,
     analyticsChartInstances: {},
     exportLoading: false,
 
@@ -1472,7 +1476,8 @@ newsTagKey(tag) {
       try {
         await Promise.all([
           this.fetchAnalyticsDistribution(),
-          this.fetchAnalyticsSla(this.analyticsSlaDays, false)
+          this.fetchAnalyticsSla(this.analyticsSlaDays, false),
+          this.fetchOutages(this.analyticsSlaDays)
         ]);
         if (this.$nextTick) {
           this.$nextTick(() => {
@@ -1502,6 +1507,47 @@ newsTagKey(tag) {
       } catch (err) {
         console.error("Fetch distribution error:", err);
       }
+    },
+
+    async setAnalyticsPeriod(days) {
+      await Promise.all([this.fetchAnalyticsSla(days), this.fetchOutages(days)]);
+    },
+
+    async fetchOutages(days = 30) {
+      try {
+        const res = await fetch(`/api/analytics/outages?days=${days}`);
+        const data = await res.json();
+        // A slower answer for another period must not replace the one on screen
+        if (data.status === 'success' && data.period_days === this.analyticsSlaDays) {
+          this.outageReport = data;
+        }
+      } catch (err) {
+        console.error("Fetch outages error:", err);
+      }
+    },
+
+    get visibleOutages() {
+      const list = this.outageReport?.outages || [];
+      return this.outagesExpanded ? list : list.slice(0, 5);
+    },
+
+    formatOutageDuration(seconds) {
+      const total = Math.max(0, Math.round(Number(seconds) || 0));
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor((total % 86400) / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      if (days) return `${days} d ${hours} h`;
+      if (hours) return `${hours} h ${minutes} min`;
+      if (minutes) return `${minutes} min ${total % 60} s`;
+      return `${total} s`;
+    },
+
+    outageStatusText() {
+      const r = this.outageReport;
+      if (!r) return '';
+      if (r.monitor_status === 'disabled') return this.t('analytics.outage_disabled');
+      if (r.monitor_status === 'waiting') return this.t('analytics.outage_waiting');
+      return this.t('analytics.outage_monitored', { hours: r.monitored_hours });
     },
 
     async fetchAnalyticsSla(days = 30, renderImmediately = true) {
@@ -2257,6 +2303,22 @@ newsTagKey(tag) {
       }
     },
 
+    async fetchEeroApiStats() {
+      try {
+        const headers = {};
+        if (this.localAuthToken) headers['Authorization'] = `Bearer ${this.localAuthToken}`;
+        const res = await fetch('/api/system/logs/eero-api?days=7', { headers });
+        this.eeroApiStats = res.ok ? await res.json() : null;
+      } catch (e) {
+        console.error("Failed to fetch eero API statistics:", e);
+      }
+    },
+
+    get visibleEeroEndpoints() {
+      const list = this.eeroApiStats?.endpoints || [];
+      return this.eeroApiExpanded ? list : list.filter(e => e.status === 'failing' || e.status === 'errors').slice(0, 8);
+    },
+
     async fetchSystemLogs() {
       this.logLoading = true;
       try {
@@ -2409,7 +2471,7 @@ newsTagKey(tag) {
     },
 
     downloadSystemLogs(format = 'log') {
-      let url = `/api/system/logs/download?format=${format}`;
+      let url = eeroUrl(`/api/system/logs/download?format=${format}`);
       if (this.localAuthToken) {
         url += `&token=${encodeURIComponent(this.localAuthToken)}`;
       }
