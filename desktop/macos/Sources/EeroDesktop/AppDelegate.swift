@@ -17,7 +17,7 @@ import os
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let backend = BackendController()
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "app")
-    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Eero Dashboard"
+    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "eero Dashboard"
     private lazy var window = DashboardWindowController(title: appName)
     private var menuBar: MenuBarController?
     private var startTask: Task<Void, Never>?

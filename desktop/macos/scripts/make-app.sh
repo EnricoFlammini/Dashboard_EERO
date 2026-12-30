@@ -7,6 +7,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 APP_NAME=$(sed -n 's/^APP_NAME *= *//p' App.xcconfig)
+FILE_NAME=$(sed -n 's/^FILE_NAME *= *//p' App.xcconfig)
 BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)
 MARKETING_VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
 COPYRIGHT=$(sed -n 's/^COPYRIGHT *= *//p' App.xcconfig)
@@ -19,7 +20,7 @@ BIN=$(swift build -c release --show-bin-path)/EeroDesktop
 APP="build/$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
+cp "$BIN" "$APP/Contents/MacOS/$FILE_NAME"
 [ -n "${1:-}" ] && cp -R "$1" "$APP/Contents/Resources/backend"
 [ -f "$ICON" ] || { echo "Missing $ICON: run desktop/assets/build-icons.sh" >&2; exit 1; }
 cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
@@ -38,7 +39,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>$APP_NAME</string>
   <key>CFBundleDisplayName</key><string>$APP_NAME</string>
-  <key>CFBundleExecutable</key><string>$APP_NAME</string>
+  <key>CFBundleExecutable</key><string>$FILE_NAME</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>it</string></array>

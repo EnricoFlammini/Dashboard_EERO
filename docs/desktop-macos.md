@@ -37,7 +37,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 desktop/macos/scripts/dev.sh install
 
 # 3. Open it
-open ~/Applications/EeroDashboard.app
+open "$HOME/Applications/eero Dashboard.app"
 ```
 
 The first time, the window opens so you can log in with your eero account, exactly as in the web version.
@@ -46,8 +46,8 @@ icon in the menu bar. Choose **Open Dashboard** (or click the app in the Dock) w
 eero account is saved yet, your saved eero login has expired, the dashboard asks for a local login, or it cannot start, the window opens by itself so you can see why. The app stays in the
 menu bar when you close the window; use **Quit** from its menu to stop it.
 
-> The app is named `EeroDashboard` for now (placeholder name). A build made this way remembers where the code
-> and Python live, so keep the folder in place, or run the `install` command again after moving it.
+> A build made this way remembers where the code and Python live, so keep the folder in place, or run the `install`
+> command again after moving it. If you installed an earlier preview, quit and delete the old `EeroDashboard.app`.
 
 ## The menu bar icon
 
@@ -122,7 +122,7 @@ The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md)
 |---|---|
 | `test` | format check and unit tests (no Python needed) |
 | `check` | `test` plus the real-backend integration test and the backend contract smoke test |
-| `build` | assemble `desktop/macos/build/EeroDashboard.app` |
+| `build` | assemble `desktop/macos/build/eero Dashboard.app` |
 | `run` | build and run against a throwaway data folder (never your real data) |
 | `smoke` | build, start it headless, check health, the token and a clean quit |
 | `install` / `uninstall` | copy to / remove from `~/Applications` |
