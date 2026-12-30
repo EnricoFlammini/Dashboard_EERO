@@ -4,15 +4,25 @@ A small native app that runs the dashboard on your Mac, with no Docker. It start
 shows the web UI in its own window, and puts a status icon in the menu bar.
 
 > **Status: preview (v1.8.4, Issue #127).** Builds are unsigned. CI builds a self-contained `.dmg` for
-> Apple Silicon (see below); it is not published as a release yet. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
+> Apple Silicon and, as best effort, for Intel (see below); they are not published as a release yet. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
-## Try the .dmg (Apple Silicon)
+## Try the .dmg
 
-Open a run of the **Desktop** workflow on GitHub, download the `EeroDashboard-macOS` artifact, unzip it, open the
-`.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so macOS blocks it the
-first time: open *System Settings → Privacy & Security* and choose **Open Anyway**. On an Intel Mac, build it yourself.
+Open a run of the **Desktop** workflow on GitHub and download the artifact for your Mac (*Apple menu → About This Mac*):
+
+| Your Mac | Artifact |
+|---|---|
+| Apple Silicon (M1 or later) | `EeroDashboard-macOS-arm64` |
+| Intel | `EeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
+
+Unzip it, open the `.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so
+macOS blocks it the first time: open *System Settings → Privacy & Security* and choose **Open Anyway**.
+
+The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. If a run has no Intel artifact, make the
+`.dmg` on your own Mac: do step 1 below, then
+`.venv/bin/pip install -r desktop/macos/requirements.txt && desktop/macos/scripts/dev.sh dmg` (it lands in `desktop/macos/build`).
 
 ## Build it yourself (3 steps)
 
