@@ -55,7 +55,6 @@ class DesktopApp:
         self._minimized = False
         self._quick_until = 0.0
         self._browser_ready = False
-        self._zoom_set = 1.0
         self.watches_sleep = False
         self._last_error = ""
         self._wake = threading.Event()
@@ -122,6 +121,8 @@ class DesktopApp:
             wanted.width, wanted.height = int(bounds.Width / scale), int(bounds.Height / scale)
             wanted.x, wanted.y = int(bounds.X / scale), int(bounds.Y / scale)
             wanted.maximized = maximized
+            if self._browser_ready:
+                wanted.zoom = float(form.webview.ZoomFactor)
             wanted.save(data_dir())
         except Exception:
             traceback.print_exc()  # never keep the window from closing
@@ -135,16 +136,9 @@ class DesktopApp:
 
         view = self.window.native.webview
 
-        def zoom_changed(_sender, _args) -> None:
-            self.preferences.zoom = float(view.ZoomFactor)
-            # Set by the app, the level also survives moving to another page
-            if self._zoom_set != self.preferences.zoom:
-                self._zoom_set = view.ZoomFactor = self.preferences.zoom
-
         def prepare() -> None:
             view.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = True
-            self._zoom_set = view.ZoomFactor = self.preferences.zoom
-            view.ZoomFactorChanged += zoom_changed
+            view.ZoomFactor = self.preferences.zoom
 
         self.window.native.BeginInvoke(Action(prepare))
 
@@ -332,8 +326,6 @@ def check_shell(app: DesktopApp) -> dict:
         view.ZoomFactor = 1.25
 
     app.window.native.Invoke(system_action(read_and_zoom))
-    time.sleep(1)
-    result["zoom_noticed"] = app.preferences.zoom == 1.25
     app.resumed()
     result["polls_quickly_after_sleep"] = app._quick_until > time.monotonic()
     return result
