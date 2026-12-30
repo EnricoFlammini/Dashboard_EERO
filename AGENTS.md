@@ -32,7 +32,8 @@ Changing any of the above means changing **all** of: `launcher.py`, `desktop_tok
   their own workflow, so a desktop failure never blocks the image.
 - macOS/Windows builds are unsigned previews until an Apple Developer ID / code-signing
   certificate exists. Signing and notarization stay an **optional** CI step.
-- The app name and bundle identifier are placeholders (`desktop/macos/App.xcconfig`): keep them in one place.
+- The app is called **eero Dashboard** on both systems (the owner's decision, discussion #223); files use `eeroDashboard`.
+  The macOS names and bundle identifier live in `desktop/macos/App.xcconfig`; the identifier is still a placeholder.
 
 ## Shared graphics and assets (macOS and Windows)
 
@@ -49,7 +50,7 @@ All desktop artwork lives in `desktop/assets/` and is produced by **one** genera
 - The macOS menu bar icon is drawn in code (it must follow light/dark mode); the Windows tray uses the PNGs.
 - **IP and trademarks:** the artwork is original and generic (a rounded-square mesh node with a status LED). Do not use
   the eero logo, wordmark or brand colours, product photos, or an exact copy of Amazon's hardware design. The app says
-  "unofficial" in About. Keep the app name a placeholder until the owner decides.
+  "unofficial" in About.
 - Never hand-edit a generated icon file; edit the generator and regenerate.
 
 ## Languages

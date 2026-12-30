@@ -42,6 +42,8 @@ function createAuthModule() {
     },
     localLoginData: { username: '', password: '', remember_me: false, error: '' },
     isLocalAuthChecking: false,
+    // True in the desktop apps: "Stay signed in" starts ticked (see /api/auth/local/status)
+    rememberMeDefault: false,
     sessionLengthDays: 7,
     sessionTimeoutMinutes: (typeof localStorage !== 'undefined' && localStorage.getItem('eero_session_timeout') !== null) ? Number(localStorage.getItem('eero_session_timeout')) : 15,
     lastUserActivity: Date.now(),
@@ -498,7 +500,7 @@ roleLabel(role) {
       this.localLoginData = {
         username: '',
         password: '',
-        remember_me: false,
+        remember_me: this.rememberMeDefault,
         error: ''
       };
       this.showLocalLoginModal = true;
@@ -509,7 +511,7 @@ roleLabel(role) {
         username: '',
         password: '',
         passwordConfirm: '',
-        remember_me: false,
+        remember_me: this.rememberMeDefault,
         error: '',
         loading: false
       };
@@ -524,6 +526,12 @@ roleLabel(role) {
         if (statusRes.ok) {
           const statusData = await statusRes.json();
           this.adminSetupRequired = !!statusData.setup_required;
+          this.rememberMeDefault = !!statusData.remember_me_default;
+          if (this.rememberMeDefault) {
+            // A dialog that is already open (first start) gets the default too
+            this.localLoginData.remember_me = true;
+            this.localSetupData.remember_me = true;
+          }
           if (this.adminSetupRequired && !this.currentUser && !this.localAuthToken) {
             // Primo avvio: apri automaticamente il Setup Wizard per invitare l'admin a configurarsi
             this.showAdminSetupModal = true;
@@ -659,7 +667,7 @@ roleLabel(role) {
           }
           this.lastUserActivity = Date.now();
           this.showLocalLoginModal = false;
-          this.localLoginData = { username: '', password: '', remember_me: false, error: '' };
+          this.localLoginData = { username: '', password: '', remember_me: this.rememberMeDefault, error: '' };
           this.showToast(
             this.t('js.perform_local_login.login_successful'),
             (this.t('js.perform_admin_setup.welcome')) + (this.currentUser.display_name || this.currentUser.username),

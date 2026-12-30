@@ -1,0 +1,2 @@
+# Only to package the backend into the app (scripts/dev.sh dmg), on top of the backend's requirements.txt
+pyinstaller==6.22.3

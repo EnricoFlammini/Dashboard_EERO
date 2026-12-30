@@ -3,12 +3,28 @@
 A small native app that runs the dashboard on your Mac, with no Docker. It starts the same backend locally,
 shows the web UI in its own window, and puts a status icon in the menu bar.
 
-> **Status: preview (v1.8.4, Issue #127).** Builds are unsigned, and there is no downloadable `.dmg` yet:
-> for now you build it yourself with one command. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
+> **Status: preview (v1.8.4, Issue #127).** Builds are unsigned. CI builds a self-contained `.dmg` for
+> Apple Silicon and, as best effort, for Intel (see below); they are not published as a release yet. The Windows app works the same way: see [desktop-windows.md](desktop-windows.md).
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
-## Get it running (3 steps)
+## Try the .dmg
+
+Open a run of the **Desktop** workflow on GitHub and download the artifact for your Mac (*Apple menu → About This Mac*):
+
+| Your Mac | Artifact |
+|---|---|
+| Apple Silicon (M1 or later) | `eeroDashboard-macOS-arm64` |
+| Intel | `eeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
+
+Unzip it, open the `.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so
+macOS blocks it the first time: open *System Settings → Privacy & Security* and choose **Open Anyway**.
+
+The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. If a run has no Intel artifact, make the
+`.dmg` on your own Mac: do step 1 below, then
+`.venv/bin/pip install -r desktop/macos/requirements.txt && desktop/macos/scripts/dev.sh dmg` (it lands in `desktop/macos/build`).
+
+## Build it yourself (3 steps)
 
 You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
 
@@ -21,7 +37,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 desktop/macos/scripts/dev.sh install
 
 # 3. Open it
-open ~/Applications/EeroDashboard.app
+open "$HOME/Applications/eero Dashboard.app"
 ```
 
 The first time, the window opens so you can log in with your eero account, exactly as in the web version.
@@ -30,8 +46,8 @@ icon in the menu bar. Choose **Open Dashboard** (or click the app in the Dock) w
 eero account is saved yet, your saved eero login has expired, the dashboard asks for a local login, or it cannot start, the window opens by itself so you can see why. The app stays in the
 menu bar when you close the window; use **Quit** from its menu to stop it.
 
-> The app is named `EeroDashboard` for now (placeholder name). A build made this way remembers where the code
-> and Python live, so keep the folder in place, or run the `install` command again after moving it.
+> A build made this way remembers where the code and Python live, so keep the folder in place, or run the `install`
+> command again after moving it. If you installed an earlier preview, quit and delete the old `EeroDashboard.app`.
 
 ## The menu bar icon
 
@@ -58,6 +74,12 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
 - **About**: version and project link.
 - **Quit**: the only way to stop the app (and its backend). `⌘Q` does **not** quit: it just closes the dashboard window, like `⌘W`, so the app keeps running in the menu bar.
+
+## One copy at a time
+
+Only one copy of the app runs. If you open a second one, for example a new version while the old one is still running, the
+newest stays and the other quits by itself. An older version hands over to the newer one that is already open. (Previews
+from before this change do not check: if you open one of those last, quit it yourself.)
 
 ## The window
 
@@ -88,6 +110,7 @@ and those display preferences start fresh. Your eero data is not affected.
 
 ## Troubleshooting
 
+- **It asks for the dashboard login again:** the app ticks **Stay signed in / Remember me** for you. The login then lasts as long as the sign-in length in *Settings* (7, 30, 90 or 365 days) and is renewed while you use the dashboard. If you untick the box (for example on a shared Mac), the login ends when the app quits. Your eero sign-in is always kept.
 - **After waking the Mac:** the app looks at the status straight away and every 5 seconds for the next 45 seconds, so the icon catches up once Wi-Fi is back. The data itself still comes from the dashboard's own refresh, so it can take a moment longer.
 - **Red icon:** open the menu and choose **Restart Backend**. The reason is shown under the status line.
 - **"Could not find the dashboard backend":** the folder you built from moved. Run `desktop/macos/scripts/dev.sh install` again.
@@ -106,9 +129,10 @@ The contract between the shell and the backend is in [`AGENTS.md`](../AGENTS.md)
 |---|---|
 | `test` | format check and unit tests (no Python needed) |
 | `check` | `test` plus the real-backend integration test and the backend contract smoke test |
-| `build` | assemble `desktop/macos/build/EeroDashboard.app` |
+| `build` | assemble `desktop/macos/build/eero Dashboard.app` |
 | `run` | build and run against a throwaway data folder (never your real data) |
 | `smoke` | build, start it headless, check health, the token and a clean quit |
 | `install` / `uninstall` | copy to / remove from `~/Applications` |
+| `dmg` | package the backend inside the app and make the `.dmg` (needs `desktop/macos/requirements.txt`) |
 
 Layout: `desktop/backend` (shared launcher), `desktop/macos` (Swift package), `desktop/windows` (Python).

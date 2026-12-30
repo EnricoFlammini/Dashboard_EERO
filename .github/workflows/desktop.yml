@@ -29,7 +29,19 @@ jobs:
       - run: python desktop/backend/smoke_test.py
 
   macos-shell:
-    runs-on: macos-latest
+    name: macos-shell (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    # Intel is best effort: a failure, or no free Intel runner, must not fail the run.
+    # GitHub ends its Intel Mac runners in August 2027: remove that entry then.
+    continue-on-error: ${{ matrix.arch == 'x86_64' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -52,6 +64,17 @@ jobs:
           python -m pip install -r ../../requirements.txt
           # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
           EERO_PYTHON="$(which python)" swift test --filter BackendIntegration
+      # Built for the runner's processor. Unsigned; an artifact of the run, not a release.
+      - name: Build the self-contained .dmg and check its backend
+        working-directory: desktop/macos
+        run: |
+          python -m pip install -r requirements.txt
+          EERO_PYTHON="$(which python)" bash scripts/dev.sh dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eeroDashboard-macOS-${{ matrix.arch }}
+          path: desktop/macos/build/*-${{ matrix.arch }}.dmg
+          if-no-files-found: error
 
   windows-app:
     runs-on: windows-latest

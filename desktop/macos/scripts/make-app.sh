@@ -2,12 +2,14 @@
 # Assembles build/<APP_NAME>.app from the SwiftPM build. Name and bundle id come from App.xcconfig.
 # Usage: scripts/make-app.sh [path-to-bundled-backend-dir]   (optional: PyInstaller output copied into Resources/backend)
 # Dev build: set DEV_REPO_ROOT and DEV_PYTHON to record where the backend lives (no bundled backend yet).
+# BUNDLE_ID_SUFFIX: a separate identity for throwaway builds, so they and the installed app never close each other.
 # Signing is optional: set CODESIGN_IDENTITY to sign with the hardened runtime. Unsigned by default (see AGENTS.md).
 set -eu
 cd "$(dirname "$0")/.."
 
 APP_NAME=$(sed -n 's/^APP_NAME *= *//p' App.xcconfig)
-BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)
+FILE_NAME=$(sed -n 's/^FILE_NAME *= *//p' App.xcconfig)
+BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)${BUNDLE_ID_SUFFIX:-}
 MARKETING_VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
 COPYRIGHT=$(sed -n 's/^COPYRIGHT *= *//p' App.xcconfig)
 BUILD=$(cat ../../BUILD_NUMBER 2>/dev/null || echo 0)
@@ -19,7 +21,7 @@ BIN=$(swift build -c release --show-bin-path)/EeroDesktop
 APP="build/$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
+cp "$BIN" "$APP/Contents/MacOS/$FILE_NAME"
 [ -n "${1:-}" ] && cp -R "$1" "$APP/Contents/Resources/backend"
 [ -f "$ICON" ] || { echo "Missing $ICON: run desktop/assets/build-icons.sh" >&2; exit 1; }
 cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
@@ -38,7 +40,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>$APP_NAME</string>
   <key>CFBundleDisplayName</key><string>$APP_NAME</string>
-  <key>CFBundleExecutable</key><string>$APP_NAME</string>
+  <key>CFBundleExecutable</key><string>$FILE_NAME</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>it</string></array>
@@ -68,6 +70,9 @@ if [ -n "${CODESIGN_IDENTITY:-}" ]; then
   codesign --verify --deep --strict --verbose=1 "$APP"
   echo "Signed with $CODESIGN_IDENTITY (notarization is a separate step)."
 else
+  # A bundled backend needs a seal over the whole app (ad-hoc, no identity), or a downloaded copy can be
+  # reported as damaged instead of offering "Open Anyway".
+  [ -n "${1:-}" ] && codesign --force --sign - "$APP"
   echo "Unsigned preview build: testers must use System Settings > Privacy & Security > Open Anyway."
 fi
 echo "Built $APP"
