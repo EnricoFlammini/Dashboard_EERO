@@ -1480,7 +1480,18 @@
     "action_manage_rules": "Gestione Regole & Inoltro Porte",
     "action_sync_dns": "Sincronizzazione Host DNS Esterni",
     "action_manage_users": "Amministrazione Utenti & RBAC",
-    "action_system_backup": "Esportazione & Ripristino Backup"
+    "action_system_backup": "Esportazione & Ripristino Backup",
+    "view_rules": "Visualizzazione Riserve DHCP & Inoltro Porte",
+    "view_guest_wifi": "Visualizzazione Wi-Fi Ospiti",
+    "view_dns_sync": "Visualizzazione Stato Sincronizzazione Multi-DNS",
+    "action_edit_devices": "Modifica Dettagli & Alias Dispositivi",
+    "action_manage_schedules": "Gestione Pianificazioni & Parental Control",
+    "action_toggle_guest": "Controllo Rete Wi-Fi Ospiti",
+    "action_run_speedtest": "Esecuzione Speed Test su richiesta",
+    "action_toggle_demo": "Attivazione Modalità Demo",
+    "action_change_language": "Modifica Lingua di Sistema",
+    "view_profiles": "Visualizzazione Profili",
+    "action_manage_profiles": "Gestione Profili"
   },
   "charts": {
     "download_mbps": "Download (Mbps)",
@@ -1919,7 +1930,9 @@
     "renamed_toast": "Profilo rinominato",
     "assigned_toast": "Dispositivi assegnati",
     "assigned_count": "{count} dispositivo/i assegnato/i a \"{name}\"",
-    "action_error": "Operazione sul profilo non riuscita"
+    "action_error": "Operazione sul profilo non riuscita",
+    "forbidden_title": "Non hai accesso ai profili",
+    "forbidden_desc": "Il tuo utente non può vedere i profili. Chiedi a un amministratore di attivare il permesso Visualizzazione Profili."
   },
   "guides": {
     "show": "Mostra guida",

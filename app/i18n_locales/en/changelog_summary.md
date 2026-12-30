@@ -3,6 +3,7 @@
 Below is a summary of the main release highlights. The complete changelog with all technical details is available on GitHub.
 
 ## v1.8.2
+* **Operator & Viewer Permissions:** Profiles, guest network, device editing, schedules and speed tests can now be granted to users who are not administrators, under **Settings > Users**.
 * **Pauses & Profiles Confirmed by eero:** Pausing a device, creating a profile and assigning devices are now written to the eero cloud and checked against its answer, so the dashboard no longer shows changes that eero ignored. Device pickers list only devices without a profile.
 * **Sign-in, Rules Hub & Wiring (Issues #198, #203, #182 - @Hatton920, @jpatchMC):** The local sign-in renews while the dashboard is in use, port forward and DHCP reservation lists can be collapsed, and gateway ports show every node behind a switch.
 * **1-Click Updates with Watchtower (PR #197 - @todddube):** Fixed the Watchtower request (`WATCHTOWER_TOKEN`), added image digest checks, and the button no longer stays stuck; without Watchtower the dashboard shows the command to run.

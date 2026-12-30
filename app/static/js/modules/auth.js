@@ -484,7 +484,20 @@ roleLabel(role) {
       if (this.currentUser.role === 'admin' || this.currentUser.is_admin) return true;
       if (Array.isArray(this.currentUser.permissions)) {
         if (this.currentUser.permissions.includes('*')) return true;
-        return this.currentUser.permissions.includes(permKey);
+        // Same implied permissions as require_permission() in app/routers/dependencies.py
+        const implied = {
+          action_pause_devices: ['action_manage_schedules'],
+          action_manage_schedules: ['action_pause_devices'],
+          view_clients: ['view_devices'],
+          view_devices: ['view_clients'],
+          view_analytics: ['view_speedtest'],
+          view_speedtest: ['view_analytics'],
+          view_dns_sync: ['action_sync_dns'],
+          view_profiles: ['action_manage_profiles'],
+          view_rules: ['action_manage_rules'],
+          view_guest_wifi: ['action_toggle_guest']
+        };
+        return [permKey, ...(implied[permKey] || [])].some(k => this.currentUser.permissions.includes(k));
       }
       return false;
     },
@@ -870,7 +883,7 @@ roleLabel(role) {
         role: 'operator',
         password: '',
         is_active: true,
-        permissions: ['view_topology', 'view_clients', 'view_analytics', 'view_logs']
+        permissions: ['view_topology', 'view_clients', 'view_analytics', 'view_logs', 'view_profiles', 'view_rules', 'view_guest_wifi', 'view_dns_sync']
       };
       this.userModalMode = 'create';
     },
@@ -905,14 +918,14 @@ roleLabel(role) {
       if (preset === 'all') {
         const allKeys = this.permissionsCatalog.length 
           ? this.permissionsCatalog.map(p => p.key) 
-          : ['view_topology', 'view_clients', 'view_analytics', 'view_logs', 'action_reboot_nodes', 'action_pause_devices', 'action_manage_rules', 'action_sync_dns', 'action_manage_users', 'action_system_backup', 'action_toggle_demo', 'action_change_language'];
+          : ['view_topology', 'view_clients', 'view_analytics', 'view_logs', 'view_profiles', 'view_rules', 'view_guest_wifi', 'view_dns_sync', 'action_reboot_nodes', 'action_pause_devices', 'action_edit_devices', 'action_manage_profiles', 'action_manage_rules', 'action_manage_schedules', 'action_toggle_guest', 'action_run_speedtest', 'action_sync_dns', 'action_manage_users', 'action_system_backup', 'action_toggle_demo', 'action_change_language'];
         this.userForm.permissions = allKeys;
         this.userForm.role = 'admin';
       } else if (preset === 'readonly') {
-        this.userForm.permissions = ['view_topology', 'view_clients', 'view_analytics', 'view_logs'];
+        this.userForm.permissions = ['view_topology', 'view_clients', 'view_analytics', 'view_logs', 'view_profiles', 'view_rules', 'view_guest_wifi', 'view_dns_sync'];
         this.userForm.role = 'viewer';
       } else if (preset === 'operator') {
-        this.userForm.permissions = ['view_topology', 'view_clients', 'view_analytics', 'view_logs', 'action_reboot_nodes', 'action_pause_devices', 'action_manage_rules', 'action_sync_dns'];
+        this.userForm.permissions = ['view_topology', 'view_clients', 'view_analytics', 'view_logs', 'view_profiles', 'view_rules', 'view_guest_wifi', 'view_dns_sync', 'action_reboot_nodes', 'action_pause_devices', 'action_edit_devices', 'action_manage_profiles', 'action_manage_rules', 'action_manage_schedules', 'action_toggle_guest', 'action_run_speedtest', 'action_sync_dns'];
         this.userForm.role = 'operator';
       } else if (preset === 'none') {
         this.userForm.permissions = [];

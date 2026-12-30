@@ -1480,7 +1480,18 @@
     "action_manage_rules": "Διαχείριση κανόνων DHCP και προώθησης θυρών",
     "action_sync_dns": "Συγχρονισμός εξωτερικών κεντρικών υπολογιστών DNS",
     "action_manage_users": "Διαχείριση χρηστών & RBAC",
-    "action_system_backup": "Backup & Disaster Recovery"
+    "action_system_backup": "Backup & Disaster Recovery",
+    "view_rules": "Προβολή κανόνων DHCP & προώθησης θυρών",
+    "view_guest_wifi": "Προβολή Wi-Fi επισκέπτη",
+    "view_dns_sync": "Προβολή κατάστασης συγχρονισμού πολλαπλών DNS",
+    "action_edit_devices": "Επεξεργασία λεπτομερειών συσκευής & ψευδωνύμων",
+    "action_manage_schedules": "Διαχείριση χρονοδιαγραμμάτων και γονικού ελέγχου",
+    "action_toggle_guest": "Έλεγχος Wi-Fi επισκέπτη",
+    "action_run_speedtest": "Εκτέλεση δοκιμής ταχύτητας κατ' απαίτηση",
+    "action_toggle_demo": "Εναλλαγή Λειτουργίας Επίδειξης",
+    "action_change_language": "Αλλαγή Γλώσσας Συστήματος",
+    "view_profiles": "Προβολή προφίλ",
+    "action_manage_profiles": "Διαχείριση προφίλ"
   },
   "charts": {
     "download_mbps": "Λήψη (Mbps)",
@@ -1919,7 +1930,9 @@
     "renamed_toast": "Το προφίλ μετονομάστηκε",
     "assigned_toast": "Οι συσκευές ανατέθηκαν",
     "assigned_count": "Ανατέθηκαν {count} συσκευές στο «{name}»",
-    "action_error": "Αποτυχία ενέργειας προφίλ"
+    "action_error": "Αποτυχία ενέργειας προφίλ",
+    "forbidden_title": "Δεν έχετε πρόσβαση στα προφίλ",
+    "forbidden_desc": "Ο χρήστης σας δεν μπορεί να δει τα προφίλ. Ζητήστε από έναν διαχειριστή να ενεργοποιήσει το δικαίωμα Προβολή προφίλ."
   },
   "guides": {
     "show": "Εμφάνιση οδηγού",
