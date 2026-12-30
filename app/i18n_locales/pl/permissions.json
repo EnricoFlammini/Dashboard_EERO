@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Przełączanie trybu demonstracyjnego",
   "action_toggle_demo_desc": "Przełączanie między symulowanym trybem Demo a siecią rzeczywistą",
   "action_change_language_label": "Zmiana języka systemu",
-  "action_change_language_desc": "Konfiguracja domyślnego języka systemu i powiadomień"
+  "action_change_language_desc": "Konfiguracja domyślnego języka systemu i powiadomień",
+  "view_profiles_label": "Wyświetlanie profili",
+  "view_profiles_desc": "Podgląd profili eero i przypisanych urządzeń",
+  "action_manage_profiles_label": "Zarządzanie profilami",
+  "action_manage_profiles_desc": "Tworzenie, zmiana nazwy i usuwanie profili oraz przypisywanie urządzeń"
 }

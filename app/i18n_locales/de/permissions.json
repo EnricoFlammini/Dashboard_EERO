@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Demo-Modus umschalten",
   "action_toggle_demo_desc": "Umschalten zwischen simuliertem Demo-Modus und Live-Netzwerk",
   "action_change_language_label": "Systemsprache ändern",
-  "action_change_language_desc": "Standardsprache für System und Benachrichtigungen festlegen"
+  "action_change_language_desc": "Standardsprache für System und Benachrichtigungen festlegen",
+  "view_profiles_label": "Profile anzeigen",
+  "view_profiles_desc": "eero-Profile und die zugewiesenen Geräte sehen",
+  "action_manage_profiles_label": "Profile verwalten",
+  "action_manage_profiles_desc": "Profile erstellen, umbenennen und löschen sowie Geräte zuweisen"
 }
