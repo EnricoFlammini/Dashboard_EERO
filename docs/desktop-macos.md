@@ -110,7 +110,7 @@ and those display preferences start fresh. Your eero data is not affected.
 
 ## Troubleshooting
 
-- **It asks for the dashboard login after every restart:** tick **Stay signed in / Remember me** when you log in. Without it, the login lasts only until the app quits. Your eero sign-in is always kept.
+- **It asks for the dashboard login again:** the app ticks **Stay signed in / Remember me** for you. The login then lasts as long as the sign-in length in *Settings* (7, 30, 90 or 365 days) and is renewed while you use the dashboard. If you untick the box (for example on a shared Mac), the login ends when the app quits. Your eero sign-in is always kept.
 - **After waking the Mac:** the app looks at the status straight away and every 5 seconds for the next 45 seconds, so the icon catches up once Wi-Fi is back. The data itself still comes from the dashboard's own refresh, so it can take a moment longer.
 - **Red icon:** open the menu and choose **Restart Backend**. The reason is shown under the status line.
 - **"Could not find the dashboard backend":** the folder you built from moved. Run `desktop/macos/scripts/dev.sh install` again.
