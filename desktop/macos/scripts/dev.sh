@@ -56,12 +56,15 @@ case "${1:-}" in
     build
     ;;
   run)
+    export BUNDLE_ID_SUFFIX=.dev  # own login cookie and settings; the installed app is left alone
     build
     mkdir -p "$SCRATCH/data"
     echo "Running with throwaway data in $SCRATCH/data (log: $SCRATCH/app.log). Quit from the menu bar."
+    echo "Do not open that build by hand: without this script it uses your real data."
     DATA_DIR="$SCRATCH/data" nohup "$APP/Contents/MacOS/$FILE_NAME" >"$SCRATCH/app.log" 2>&1 &
     ;;
   smoke)
+    export BUNDLE_ID_SUFFIX=.smoke
     build
     rm -rf "$SCRATCH/smoke" && mkdir -p "$SCRATCH/smoke"
     DATA_DIR="$SCRATCH/smoke" "$APP/Contents/MacOS/$FILE_NAME" >"$SCRATCH/smoke/app.log" 2>&1 &
@@ -80,6 +83,7 @@ case "${1:-}" in
     # Judged by this run's own port, so another running copy of the app cannot cause a false failure.
     if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT/api/health"; then echo "FAIL: backend still answering after quit"; exit 1; fi
     echo "ok: backend stopped after quit"
+    rm -rf "$APP"  # opened by hand it would use the real data, unseen by the installed app
     ;;
   install)
     is_running "$INSTALL_DIR/$APP_NAME.app" && { echo "$APP_NAME is running from $INSTALL_DIR: quit it first."; exit 1; }

@@ -75,6 +75,12 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **About**: version and project link.
 - **Quit**: the only way to stop the app (and its backend). `⌘Q` does **not** quit: it just closes the dashboard window, like `⌘W`, so the app keeps running in the menu bar.
 
+## One copy at a time
+
+Only one copy of the app runs. If you open a second one, for example a new version while the old one is still running, the
+newest stays and the other quits by itself. An older version hands over to the newer one that is already open. (Previews
+from before this change do not check: if you open one of those last, quit it yourself.)
+
 ## The window
 
 - It opens sized to your screen (about 80% of the width) and remembers any size you set.
@@ -104,6 +110,7 @@ and those display preferences start fresh. Your eero data is not affected.
 
 ## Troubleshooting
 
+- **It asks for the dashboard login after every restart:** tick **Stay signed in / Remember me** when you log in. Without it, the login lasts only until the app quits. Your eero sign-in is always kept.
 - **After waking the Mac:** the app looks at the status straight away and every 5 seconds for the next 45 seconds, so the icon catches up once Wi-Fi is back. The data itself still comes from the dashboard's own refresh, so it can take a moment longer.
 - **Red icon:** open the menu and choose **Restart Backend**. The reason is shown under the status line.
 - **"Could not find the dashboard backend":** the folder you built from moved. Run `desktop/macos/scripts/dev.sh install` again.

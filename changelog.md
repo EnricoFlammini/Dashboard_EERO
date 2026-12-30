@@ -18,6 +18,8 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Avvio silenzioso (`desktop/macos`):** Se eero è già connesso, l'app parte solo nella barra dei menu e non apre la finestra; la finestra si apre da sola solo se serve accedere o se il backend non parte o se il login eero salvato è scaduto (l'app attende il primo aggiornamento del backend prima di decidere).
 * **Riavvio automatico del backend e risveglio del Mac (`desktop/macos`):** Se il backend si ferma da solo, l'app lo riavvia (fino a 3 volte, dopo 1, 5 e 15 secondi; un backend rimasto attivo per oltre 60 secondi ottiene un nuovo margine); se continua a fermarsi, apre la finestra con un messaggio e resta «Riavvia backend». Al risveglio del Mac lo stato viene letto subito e poi ogni 5 secondi per 45 secondi.
 * **Lingue, icona dell'app e risorse condivise (`desktop/macos`, `desktop/assets`):** Interfaccia della shell in inglese e italiano (segue la lingua del Mac; il backend riceve `DASHBOARD_LANG`), icona dell'app originale, e generatore unico di icone (`.icns`, `.ico`, PNG per la tray) riutilizzabile dall'app Windows.
+* **App Mac autonoma e `.dmg` (`desktop/macos`, `desktop.yml`):** Il backend è incluso nell'app «eero Dashboard», senza Python né codice sorgente. La CI crea il `.dmg` per Apple Silicon e, senza garanzie, per Intel. Non è ancora firmata.
+* **Una sola copia aperta (`InstancePolicy.swift`):** Se si aprono più copie dell'app Mac, resta la più recente e le altre si chiudono da sole.
 * **Test e CI (`desktop/backend/smoke_test.py`, `.github/workflows/desktop.yml`, `AGENTS.md`):** Smoke test del contratto (avvio, health, token, riuso porta, arresto), test Swift e controllo formato, workflow separato dall'immagine Docker.
 
 ## [1.8.3] - In sviluppo

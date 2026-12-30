@@ -2,13 +2,14 @@
 # Assembles build/<APP_NAME>.app from the SwiftPM build. Name and bundle id come from App.xcconfig.
 # Usage: scripts/make-app.sh [path-to-bundled-backend-dir]   (optional: PyInstaller output copied into Resources/backend)
 # Dev build: set DEV_REPO_ROOT and DEV_PYTHON to record where the backend lives (no bundled backend yet).
+# BUNDLE_ID_SUFFIX: a separate identity for throwaway builds, so they and the installed app never close each other.
 # Signing is optional: set CODESIGN_IDENTITY to sign with the hardened runtime. Unsigned by default (see AGENTS.md).
 set -eu
 cd "$(dirname "$0")/.."
 
 APP_NAME=$(sed -n 's/^APP_NAME *= *//p' App.xcconfig)
 FILE_NAME=$(sed -n 's/^FILE_NAME *= *//p' App.xcconfig)
-BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)
+BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)${BUNDLE_ID_SUFFIX:-}
 MARKETING_VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
 COPYRIGHT=$(sed -n 's/^COPYRIGHT *= *//p' App.xcconfig)
 BUILD=$(cat ../../BUILD_NUMBER 2>/dev/null || echo 0)

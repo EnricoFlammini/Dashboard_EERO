@@ -16,6 +16,7 @@ import os
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let backend = BackendController()
+    private let instanceGuard = InstanceGuard()
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "app")
     private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "eero Dashboard"
     private lazy var window = DashboardWindowController(title: appName)
@@ -25,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The backend currently up, or nil while it starts or restarts.
     private var currentRunning: BackendController.Running?
     private var crashPolicy = CrashRestartPolicy()
+    /// Waiting for an older copy to quit: starting a backend now would clash with that copy's.
+    private var isTakingOver = false
     /// After the Mac wakes, poll quickly until this time so the light catches up with the network.
     private var quickPollingUntil = ContinuousClock.now
     private var wakeObserver: NSObjectProtocol?
@@ -32,6 +35,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - NSApplicationDelegate
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        launchAsOnlyCopy()
+    }
+
+    /// Only one copy may run (see ``InstancePolicy``): starts up, after closing older copies, or gives way to a newer one.
+    private func launchAsOnlyCopy() {
+        switch instanceGuard.decide() {
+        case .takeOver(let others):
+            launch(closing: others)
+        case .yield(let newer):
+            Task {
+                // Nothing has been started yet, so there is nothing to stop.
+                if await instanceGuard.handOver(to: newer) { exit(EXIT_SUCCESS) }
+                launchAsOnlyCopy()
+            }
+        }
+    }
+
+    private func launch(closing otherCopies: [AppInstance]) {
         installMainMenu()
         menuBar = MenuBarController(
             appName: appName,
@@ -44,13 +65,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             Task { @MainActor in self?.systemDidWake() }
         }
-        startBackend()
+        guard !otherCopies.isEmpty else {
+            startBackend()
+            return
+        }
+        isTakingOver = true
+        startTask = Task {
+            await instanceGuard.close(otherCopies)
+            isTakingOver = false
+            guard !Task.isCancelled else { return }  // a quit arrived while waiting
+            startBackend()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     /// A Dock click with the window hidden brings it back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard menuBar != nil else { return false }  // handing over to a newer copy: there is nothing to show here
         if !flag { window.present() }
         return true
     }
@@ -165,6 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func restartBackendByHand() {
+        guard !isTakingOver else { return }  // the backend starts by itself as soon as the other copy is gone
         crashPolicy.userRestarted()
         restartBackend()
     }
