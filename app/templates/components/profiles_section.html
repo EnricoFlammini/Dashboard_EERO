@@ -7,9 +7,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              </svg>
+              <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-nav-profiles"/></svg>
             </div>
             <div>
               <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -74,7 +72,7 @@
 
       <!-- Empty State -->
       <div x-show="filteredProfiles.length === 0" class="glass-panel rounded-2xl p-10 text-center space-y-2">
-        <div class="text-3xl">👥</div>
+        <div class="text-3xl"><svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-profiles"/></svg></div>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-200" x-text="t('profiles_view.empty_title')"></p>
         <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('profiles_view.empty_desc')"></p>
       </div>
@@ -145,17 +143,17 @@
                         x-show="can('action_manage_rules')"
                         @click="startRenameProfile(profile)"
                         :title="t('profiles_view.rename_btn')"
-                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-violet-600 cursor-pointer">✏️</button>
+                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-violet-600 cursor-pointer"><svg class="hm-inline" aria-hidden="true"><use href="#hm-edit"/></svg></button>
                 <button type="button"
                         x-show="can('action_edit_devices')"
                         @click="openProfileAssignPicker(profile)"
                         :title="t('profiles_view.assign_btn')"
-                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-sky-600 cursor-pointer">➕</button>
+                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-sky-600 cursor-pointer"><svg class="hm-inline" aria-hidden="true"><use href="#hm-add"/></svg></button>
                 <button type="button"
                         x-show="can('action_manage_rules')"
                         @click="deleteProfile(profile)"
                         :title="t('profiles_view.delete_btn')"
-                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 cursor-pointer">🗑️</button>
+                        class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 cursor-pointer"><svg class="hm-inline" aria-hidden="true"><use href="#hm-delete"/></svg></button>
               </div>
             </div>
 

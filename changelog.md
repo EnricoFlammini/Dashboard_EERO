@@ -5,6 +5,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.4] - In sviluppo
+### Nuovo Stile: Colori, Caratteri e Icone
+* **Colori e caratteri (`tokens.css`, `web-app-bridge.css`, `tailwind-colors.js`):** Nuova palette blu e ambra per tema chiaro e scuro, definita in un solo file. Il testo usa Inter, i valori tecnici JetBrains Mono, su tutti i sistemi.
+* **Icone (`icon_sprite.html`):** Icone disegnate per l'app, a linee con nodi e un punto ambra, al posto di quelle standard e degli emoji. Le azioni comuni (cerca, modifica, elimina) usano Lucide. Ogni icona è definita una sola volta e richiamata per nome (`tests/test_icon_sprite.py`).
+* **Logo:** Nuovo logo nell'intestazione, nella vista kiosk, nella scheda del browser e nell'app installata sul telefono. Il nome dell'app non cambia.
+* **Leggibilità:** Link e parole in evidenza di changelog e diagnosi sono ora leggibili anche con il tema chiaro.
+
 ### App Nativa Windows (Issue #126)
 * **Icona e finestra (`desktop/windows`):** La dashboard gira su Windows 10 e 11 senza Docker. L'icona accanto all'orologio mostra lo stato della rete con gli stessi colori e forme dell'app Mac; la finestra usa WebView2 (o il browser, se manca). Menu in inglese e italiano con riavvio del backend, controllo aggiornamenti e avvio automatico. Una seconda apertura mostra la finestra già aperta.
 * **Installer (`installer.iss`, `eero-dashboard.spec`):** Installazione per il solo utente, senza password di amministratore. I dati restano in `%APPDATA%\eero-dashboard`. Non è ancora firmato.
@@ -30,6 +36,9 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 
 ### Dashboard sotto un Sottopercorso, per Home Assistant Ingress (Issue #123)
 * **Percorsi (`app/main.py`, `utils.js`, `app.js`, `index.html`, `kiosk.html`):** La dashboard legge `X-Forwarded-Prefix` (o `X-Ingress-Path` nelle versioni meno recenti di Home Assistant) e usa quel prefisso per pagine, script, immagini e chiamate `/api`. È il primo passo per l'add-on di Home Assistant e vale anche per altri reverse proxy che inviano `X-Forwarded-Prefix`. Alla radice non cambia nulla (`tests/test_issue_123_ingress.py`).
+
+### Notifiche Tagliate sul Telefono (Issue #220)
+* **Pannello della campanella (`header.html`):** Sugli schermi stretti il pannello usciva dal bordo sinistro e i testi erano tagliati. Ora occupa la larghezza dello schermo (`tests/test_issue_220_mobile_alerts.py`). Un nome di rete lungo non finisce più sotto la campanella.
 
 ### App per Home Assistant, in Prova (Issue #123)
 * **Pacchetto (`deploy/home-assistant`):** La dashboard si apre dal menu di Home Assistant OS. Solo Home Assistant può raggiungerla (`EERO_INGRESS_ONLY`), i dati sono nella cartella privata dell'app e finiscono nei backup. L'opzione `mqtt` usa da sola il broker di Home Assistant. Per ora si installa come app locale.

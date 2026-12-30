@@ -1,0 +1,39 @@
+/* Load after tokens.css and styles.css: points the variables the web app already uses at the new tokens. */
+:root, html.dark {
+  --bg-canvas: var(--canvas);
+  --bg-surface: var(--surface);
+  --bg-acrylic: var(--surface);
+  --bg-card: var(--surface);
+  --bg-elevated: var(--surface-raised);
+  --bg-subtle: var(--surface-sunken);
+  --bg-hover: var(--surface-hover);
+  --border-subtle: var(--line);
+  --border-card: var(--line);
+  --border-divider: var(--line);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-secondary);
+  --text-tertiary: var(--ink-muted);
+  --text-muted: var(--ink-muted);
+  --win-accent: var(--brand-ink);
+  --win-accent-hover: var(--brand-hover);
+  --win-accent-active: var(--brand-hover);
+  --win-accent-subtle: var(--brand-soft);
+  --win-accent-border: var(--brand);
+  --win-accent-text: var(--brand-ink);
+  --accent-cyan: var(--brand-ink);
+  --accent-indigo: var(--chart-third);
+  --accent-emerald: var(--ok);
+  --accent-amber: var(--warn);
+  --accent-rose: var(--danger);
+  --card-shadow: var(--shadow-card);
+  --card-shadow-elevated: var(--shadow-pop);
+  --popover-shadow: var(--shadow-pop);
+  --input-bg: var(--surface);
+  --input-border: var(--line-control);
+  --input-text: var(--ink);
+  --input-placeholder: var(--ink-muted);
+}
+
+/* Node icons (components/icon_sprite.html). The amber node turns into the text colour where amber would clash or lose contrast. */
+.hm-inline { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; }
+.text-white, .text-rose-500, .text-rose-600, .text-amber-500, .text-amber-600 { --icon-accent: currentColor; }

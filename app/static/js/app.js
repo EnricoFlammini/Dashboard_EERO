@@ -504,13 +504,13 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
       const isDark = document.documentElement.classList.contains('dark');
       return {
         isDark,
-        fontFamily: "'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, sans-serif",
+        fontFamily: "'Inter', -apple-system, sans-serif",
         gridColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)',
         ticksColor: isDark ? '#9e9e9e' : '#5c5c5c',
-        titleColor: isDark ? '#d1d1d1' : '#1c1c1c',
+        titleColor: isDark ? '#d1d1d1' : '#17202e',
         tooltipBg: isDark ? 'rgba(32, 32, 32, 0.96)' : 'rgba(255, 255, 255, 0.96)',
-        tooltipTitle: isDark ? '#60cdff' : '#0067c0',
-        tooltipBody: isDark ? '#ffffff' : '#1c1c1c',
+        tooltipTitle: isDark ? '#8fb0ff' : '#2457e6',
+        tooltipBody: isDark ? '#ffffff' : '#17202e',
         tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.10)'
       };
     },
