@@ -6,6 +6,15 @@ Update this table when either app gains a feature.
 
 **CI** = checked by `desktop.yml` on a GitHub Windows machine. **By hand** = still needs a look on a real PC.
 
+## Names
+
+The app is called **eero Dashboard** wherever people read it (Start menu, window title, tray, About, installer): the
+owner's decision in discussion #223. Everything technical is spelled **`eeroDashboard`**, with a lowercase `e`, on both
+systems: `eeroDashboard.exe`, `eeroDashboard-Setup-<version>.exe`, the install folder, the `dist\eeroDashboard` build
+folder, the artifact `eeroDashboard-Windows`, and the Windows identifiers `eeroDashboardDesktop` (mutex, events, the
+*Launch at Login* entry). Windows compares those identifiers with their case: change them everywhere or nowhere.
+The backend keeps its own name, `eero-dashboard-backend`.
+
 ## Status
 
 | Feature | Mac | Windows |
@@ -41,7 +50,7 @@ On Windows (`eero_shell/instance.py` for the decision, `claim_single_instance` i
 1. The running copy writes `instance.json` in the data folder: process id, program path, version, build, start time.
 2. A second launch reads it. If it is the *same* program, or the running copy ranks higher, the running window is shown
    and the second launch exits. That is the usual Windows behaviour.
-3. Otherwise it sets the event `Local\EeroDashboardDesktop.Quit`, on which the running copy quits. It first checks that
+3. Otherwise it sets the event `Local\eeroDashboardDesktop.Quit`, on which the running copy quits. It first checks that
    the process id still belongs to the recorded program.
 4. It waits up to 20 seconds (the backend gets 15), then ends the old copy by force and waits for the port.
 5. If the file is missing or the running copy is too old to know the event, the running window is shown.

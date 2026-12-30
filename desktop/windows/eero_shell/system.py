@@ -12,7 +12,7 @@ from . import instance
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 THEME_KEY = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 WEBVIEW2_CLIENT = r"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-APP_ID = "EeroDashboardDesktop"
+APP_ID = "eeroDashboardDesktop"
 SHOW_EVENT = f"Local\\{APP_ID}"
 QUIT_EVENT = f"Local\\{APP_ID}.Quit"
 # Longer than the 15 seconds a copy gives its own backend

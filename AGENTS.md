@@ -69,6 +69,6 @@ All desktop artwork lives in `desktop/assets/` and is produced by **one** genera
 - `python desktop/backend/smoke_test.py` checks startup, health, token, port reuse and shutdown.
   CI runs it on every desktop change.
 - Windows shell: `python -m unittest tests.test_issue_126_windows_shell` runs anywhere; the built app checks itself on
-  Windows with `EeroDashboard.exe --self-test report.json`.
+  Windows with `eeroDashboard.exe --self-test report.json`.
 - Backend unit tests touch `./data`: run them with `DATA_DIR=$(mktemp -d)`.
 - Swift changes: `desktop/macos/scripts/dev.sh test` (or `check` for the full run). Run the `swift-code-reviewer` agent before committing.

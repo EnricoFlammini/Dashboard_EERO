@@ -47,6 +47,6 @@ shell = Analysis(
 backend_exe = EXE(
     PYZ(backend.pure), backend.scripts, [], exclude_binaries=True, name="eero-dashboard-backend", console=True, icon=ICON)
 shell_exe = EXE(
-    PYZ(shell.pure), shell.scripts, [], exclude_binaries=True, name="EeroDashboard", console=False, icon=ICON)
+    PYZ(shell.pure), shell.scripts, [], exclude_binaries=True, name="eeroDashboard", console=False, icon=ICON)
 COLLECT(
-    shell_exe, shell.binaries, shell.datas, backend_exe, backend.binaries, backend.datas, name="EeroDashboard")
+    shell_exe, shell.binaries, shell.datas, backend_exe, backend.binaries, backend.datas, name="eeroDashboard")

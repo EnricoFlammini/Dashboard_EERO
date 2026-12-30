@@ -90,7 +90,7 @@ class InstanceTests(unittest.TestCase):
 
     @staticmethod
     def copy(pid, version="1.8.4", build="15", started=0.0, path=None):
-        return Instance(pid, path or f"/copies/{pid}/EeroDashboard.exe", version, build, started)
+        return Instance(pid, path or f"/copies/{pid}/eeroDashboard.exe", version, build, started)
 
     def test_the_same_version_opened_last_takes_over(self):
         self.assertTrue(should_take_over(self.copy(2, started=20), self.copy(1, started=10)))
@@ -101,7 +101,7 @@ class InstanceTests(unittest.TestCase):
         self.assertTrue(should_take_over(self.copy(2, "1.8.10", started=20), self.copy(1, "1.8.9", started=10)))
 
     def test_the_same_program_or_an_unknown_copy_is_shown_not_replaced(self):
-        path = "/copies/EeroDashboard.exe"
+        path = "/copies/eeroDashboard.exe"
         self.assertFalse(should_take_over(self.copy(2, started=20, path=path), self.copy(1, path=path)))
         self.assertFalse(should_take_over(self.copy(2), None))
 

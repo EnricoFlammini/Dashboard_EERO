@@ -8,7 +8,7 @@ web UI in its own window, and puts a status icon in the notification area, next 
 
 ## Install
 
-You need 64-bit Windows 10 or 11. Run `EeroDashboard-Setup-<version>.exe`: it installs for your user only and needs no
+You need 64-bit Windows 10 or 11. Run `eeroDashboard-Setup-<version>.exe`: it installs for your user only and needs no
 administrator password.
 
 The first time, the window opens so you can log in with your eero account, exactly as in the web version. After that the
@@ -75,7 +75,7 @@ py -3.12 -m venv .venv
 $env:DATA_DIR = "$env:TEMP\eero-dashboard-dev"; $env:DEMO_MODE = "true"
 .venv\Scripts\python desktop\windows\app.py
 
-# Build dist\EeroDashboard, then the installer (needs Inno Setup 6)
+# Build dist\eeroDashboard, then the installer (needs Inno Setup 6)
 .venv\Scripts\pyinstaller --noconfirm desktop\windows\eero-dashboard.spec
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.8.4 desktop\windows\installer.iss
 ```
