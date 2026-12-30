@@ -64,7 +64,7 @@ One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma wit
 
 ### Option G: Native macOS app (menu bar, preview)
 
-Run the dashboard on your Mac with no Docker: a small menu-bar app with a status icon (green / yellow / red, three icon styles to choose from), its own window that fits your screen, zoom, *Launch at Login*, and an English / Italian interface that follows your Mac. Once you are signed in it starts quietly in the menu bar, with no window. Preview build, unsigned: build it with `desktop/macos/scripts/dev.sh install` and open `~/Applications/EeroDashboard.app`. **Full guide:** [docs/desktop-macos.md](desktop-macos.md).
+Run the dashboard on your Mac with no Docker: a small menu-bar app with a status icon (green / yellow / red, three icon styles to choose from), its own window that fits your screen, zoom, *Launch at Login*, and an English / Italian interface that follows your Mac. Once you are signed in it starts quietly in the menu bar, with no window. Preview build, unsigned: download the `.dmg` that GitHub builds (Apple Silicon, or Intel as best effort), or build it yourself. **Full guide:** [docs/desktop-macos.md](desktop-macos.md).
 
 ### Option H: Native Windows app (tray icon, preview)
 
