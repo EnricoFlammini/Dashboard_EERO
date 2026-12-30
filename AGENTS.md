@@ -29,7 +29,7 @@ Changing any of the above means changing **all** of: `launcher.py`, `desktop_tok
   their own workflow, so a desktop failure never blocks the image.
 - macOS/Windows builds are unsigned previews until an Apple Developer ID / code-signing
   certificate exists. Signing and notarization stay an **optional** CI step.
-- The app is called **eero Dashboard** on both systems (the owner's decision, discussion #223); files use `EeroDashboard`.
+- The app is called **eero Dashboard** on both systems (the owner's decision, discussion #223); files use `eeroDashboard`.
   The macOS names and bundle identifier live in `desktop/macos/App.xcconfig`; the identifier is still a placeholder.
 
 ## Shared graphics and assets (macOS and Windows)

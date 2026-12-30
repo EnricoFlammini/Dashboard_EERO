@@ -1,7 +1,7 @@
 // The scripts read this file: change names here only. The bundle identifier is still a placeholder (see AGENTS.md).
 // APP_NAME is what people see (same as Windows); FILE_NAME, without a space, names the executable and the .dmg.
 APP_NAME = eero Dashboard
-FILE_NAME = EeroDashboard
+FILE_NAME = eeroDashboard
 BUNDLE_ID = com.example.eero-dashboard-desktop
 MARKETING_VERSION = 1.8.4
 COPYRIGHT = Open source (MIT). Unofficial: not affiliated with or endorsed by Amazon eero.

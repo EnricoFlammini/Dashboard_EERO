@@ -72,7 +72,7 @@ jobs:
           EERO_PYTHON="$(which python)" bash scripts/dev.sh dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: EeroDashboard-macOS-${{ matrix.arch }}
+          name: eeroDashboard-macOS-${{ matrix.arch }}
           path: desktop/macos/build/*-${{ matrix.arch }}.dmg
           if-no-files-found: error
 

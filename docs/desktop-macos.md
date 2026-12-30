@@ -14,8 +14,8 @@ Open a run of the **Desktop** workflow on GitHub and download the artifact for y
 
 | Your Mac | Artifact |
 |---|---|
-| Apple Silicon (M1 or later) | `EeroDashboard-macOS-arm64` |
-| Intel | `EeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
+| Apple Silicon (M1 or later) | `eeroDashboard-macOS-arm64` |
+| Intel | `eeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
 
 Unzip it, open the `.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so
 macOS blocks it the first time: open *System Settings → Privacy & Security* and choose **Open Anyway**.

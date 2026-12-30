@@ -38,7 +38,8 @@ build() {
   echo "Built $APP"
 }
 
-is_running() { pgrep -f "$1/Contents/MacOS/$FILE_NAME" >/dev/null 2>&1; }
+# Ignores case: a copy installed before the executable was renamed (EeroDashboard) must still count as running.
+is_running() { pgrep -if "$1/Contents/MacOS/$FILE_NAME" >/dev/null 2>&1; }
 
 case "${1:-}" in
   test)
@@ -87,8 +88,8 @@ case "${1:-}" in
     ;;
   install)
     is_running "$INSTALL_DIR/$APP_NAME.app" && { echo "$APP_NAME is running from $INSTALL_DIR: quit it first."; exit 1; }
-    # Earlier previews were installed under FILE_NAME: two copies would share one bundle id and data folder.
-    OLD="$INSTALL_DIR/$FILE_NAME.app"
+    # Earlier previews were installed as EeroDashboard.app: two copies would share one bundle id and data folder.
+    OLD="$INSTALL_DIR/EeroDashboard.app"
     [ -e "$OLD" ] && { echo "An earlier preview is installed: quit it, delete $OLD, then run this again."; exit 1; }
     build
     mkdir -p "$INSTALL_DIR"
