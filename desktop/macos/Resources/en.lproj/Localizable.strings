@@ -63,3 +63,8 @@
 "Unofficial: not affiliated with or endorsed by Amazon eero." = "Unofficial: not affiliated with or endorsed by Amazon eero.";
 "The dashboard backend stopped. Restarting it…" = "The dashboard backend stopped. Restarting it…";
 "The dashboard backend keeps stopping. Choose Restart Backend to try again." = "The dashboard backend keeps stopping. Choose Restart Backend to try again.";
+"Copy Diagnostics" = "Copy Diagnostics";
+"Restart the dashboard backend?" = "Restart the dashboard backend?";
+"A speed test is running and will be cancelled. The dashboard is unavailable for a few seconds." = "A speed test is running and will be cancelled. The dashboard is unavailable for a few seconds.";
+"The dashboard is unavailable for a few seconds. Your data is not affected." = "The dashboard is unavailable for a few seconds. Your data is not affected.";
+"Restart" = "Restart";

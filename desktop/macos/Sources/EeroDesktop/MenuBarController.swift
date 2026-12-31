@@ -2,7 +2,7 @@
 //  MenuBarController.swift
 //  EeroDesktop · Dashboard_EERO
 //
-//  The menu bar item: status icon and lines, login item, Dock and icon options, About and Quit.
+//  The menu bar item: status icon and lines, login item, Dock and icon options, Copy Diagnostics, About and Quit.
 //
 
 import AppKit
@@ -17,6 +17,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let openDashboard: () -> Void
     private let restartBackend: () -> Void
     private let isDashboardVisible: () -> Bool
+    private let diagnostics: (ConnectionStatus) -> String
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "menu")
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -32,12 +33,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     init(
         appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void,
-        isDashboardVisible: @escaping () -> Bool
+        isDashboardVisible: @escaping () -> Bool, diagnostics: @escaping (ConnectionStatus) -> String
     ) {
         self.appName = appName
         self.openDashboard = openDashboard
         self.restartBackend = restartBackend
         self.isDashboardVisible = isDashboardVisible
+        self.diagnostics = diagnostics
         super.init()
         menu.delegate = self
         statusItem.menu = menu
@@ -92,6 +94,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         dockEntry.state = DockPreference.isShown() ? .on : .off
         menu.addItem(dockEntry)
         menu.addItem(iconStyleMenuItem())
+        menu.addItem(action(localized("Copy Diagnostics"), #selector(copyDiagnostics)))
         menu.addItem(action(localized("About %@", appName), #selector(showAbout)))
         menu.addItem(.separator())
         // The one way to quit. No key equivalent: Cmd+Q must never end the app by accident.
@@ -130,6 +133,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func openDashboardClicked() { openDashboard() }
     @objc private func restartBackendClicked() { restartBackend() }
+
+    /// Puts the diagnostics text on the clipboard. Nothing is sent anywhere.
+    @objc private func copyDiagnostics() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(diagnostics(status), forType: .string)
+        log.info("Diagnostics copied to the clipboard")
+    }
 
     // MARK: - About
 

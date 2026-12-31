@@ -72,6 +72,8 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Launch at Login**: starts the app when you log in to your Mac. Because a signed-in app starts without a window, it simply appears in the menu bar.
 - **Show in Dock**: on by default. Turn it off to keep only the menu bar icon (no Dock icon, no Cmd+Tab entry); **Open Dashboard** still brings the window up. Your choice is remembered.
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
+- **Copy Diagnostics**: copies a short report for a bug report: app version and build, macOS version, the backend's port, the data folder and the status lines. It never contains the login token or passwords, leaves out your network name, and shortens your home folder to `~`. Nothing is sent anywhere.
+- **Restart Backend** asks first, because the dashboard is unavailable for a few seconds. If a speed test is running, it says that the test will be cancelled. If the backend is not running, it restarts without asking.
 - **About**: version and project link.
 - **Quit**: the only way to stop the app (and its backend). `⌘Q` does **not** quit: it just closes the dashboard window, like `⌘W`, so the app keeps running in the menu bar.
 
