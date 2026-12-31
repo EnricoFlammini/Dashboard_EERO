@@ -63,3 +63,10 @@
 "Unofficial: not affiliated with or endorsed by Amazon eero." = "Non ufficiale: non affiliata ad Amazon eero né approvata da essa.";
 "The dashboard backend stopped. Restarting it…" = "Il backend della dashboard si è fermato. Lo riavvio…";
 "The dashboard backend keeps stopping. Choose Restart Backend to try again." = "Il backend della dashboard continua a fermarsi. Scegli Riavvia backend per riprovare.";
+"Copy Diagnostics" = "Copia diagnostica";
+"Restart the dashboard backend?" = "Riavviare il backend della dashboard?";
+"A speed test is running and will be cancelled. The dashboard is unavailable for a few seconds." = "Un test di velocità è in corso e verrà annullato. La dashboard non sarà disponibile per qualche secondo.";
+"The dashboard is unavailable for a few seconds. Your data is not affected." = "La dashboard non sarà disponibile per qualche secondo. I tuoi dati non vengono modificati.";
+"Restart" = "Riavvia";
+"Recent Changes" = "Modifiche recenti";
+"No changes yet" = "Nessuna modifica";

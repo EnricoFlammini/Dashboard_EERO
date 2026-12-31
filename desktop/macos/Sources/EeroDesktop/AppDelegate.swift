@@ -31,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// After the Mac wakes, poll quickly until this time so the light catches up with the network.
     private var quickPollingUntil = ContinuousClock.now
     private var wakeObserver: NSObjectProtocol?
+    /// A restart question is open: another click on Restart Backend must not open a second one.
+    private var isConfirmingRestart = false
+    private var isTerminating = false
 
     // MARK: - NSApplicationDelegate
 
@@ -58,7 +61,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             appName: appName,
             openDashboard: { [weak self] in self?.window.present() },
             restartBackend: { [weak self] in self?.restartBackendByHand() },
-            isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true }
+            isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true },
+            diagnostics: { [weak self] status in self?.diagnosticsText(for: status) ?? "" }
         )
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
@@ -89,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Stops the backend without blocking the main thread, then lets the app quit.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        isTerminating = true
         let starting = startTask
         starting?.cancel()
         monitorTask?.cancel()
@@ -197,9 +202,67 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func restartBackendByHand() {
-        guard !isTakingOver else { return }  // the backend starts by itself as soon as the other copy is gone
-        crashPolicy.userRestarted()
-        restartBackend()
+        guard !isTakingOver, !isConfirmingRestart else { return }  // the backend starts by itself once the other copy is gone
+        isConfirmingRestart = true
+        Task {
+            defer { isConfirmingRestart = false }
+            guard await confirmRestart(), !isTerminating, !isTakingOver else { return }  // the answer took a while
+            crashPolicy.userRestarted()
+            restartBackend()
+        }
+    }
+
+    /// Asks before interrupting a working dashboard. A backend that is not running restarts without a question.
+    /// It says so if a speed test is running, because restarting would cancel it.
+    private func confirmRestart() async -> Bool {
+        guard let running = currentRunning else { return true }
+        let speedTest = await StatusClient(running: running).isSpeedTestRunning() == true
+        // It came back by itself while we asked: no second restart.
+        guard running == currentRunning else { return currentRunning == nil }
+        let alert = NSAlert()
+        alert.messageText = localized("Restart the dashboard backend?")
+        alert.informativeText =
+            speedTest
+            ? localized("A speed test is running and will be cancelled. The dashboard is unavailable for a few seconds.")
+            : localized("The dashboard is unavailable for a few seconds. Your data is not affected.")
+        alert.addButton(withTitle: localized("Restart"))
+        alert.addButton(withTitle: localized("Cancel"))
+        alert.buttons.first?.keyEquivalent = ""  // Return must not confirm by accident; the user clicks Restart
+        alert.buttons.last?.keyEquivalent = "\u{1b}"  // Escape cancels, in every language
+        // A menu bar app is not active after a menu choice: bring the question to the front, like About does.
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// The text for Copy Diagnostics: versions, port and status, with no token and the home folder shortened.
+    private func diagnosticsText(for status: ConnectionStatus) -> String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let home = NSHomeDirectory()
+        // Like the launcher: an empty DATA_DIR means the default folder.
+        let configured = ProcessInfo.processInfo.environment["DATA_DIR"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let folder = configured.isEmpty ? home + "/Library/Application Support/eero-dashboard" : configured
+        var architecture = utsname()
+        uname(&architecture)
+        let machine = withUnsafePointer(to: &architecture.machine) {
+            $0.withMemoryRebound(to: CChar.self, capacity: Int(_SYS_NAMELEN)) { String(cString: $0) }
+        }
+        return DiagnosticsReport(
+            appName: appName,
+            version: info["CFBundleShortVersionString"] as? String ?? "?",
+            build: info["CFBundleVersion"] as? String ?? "?",
+            macOSVersion: ProcessInfo.processInfo.operatingSystemVersionString,
+            architecture: machine,
+            port: currentRunning?.port,
+            dataFolder: DiagnosticsReport.shortened(folder, home: home),
+            statusLevel: DiagnosticsReport.word(for: status.level),
+            statusLines: ([status.headline] + status.details).map {
+                DiagnosticsReport.scrubbed(DiagnosticsReport.redacted($0).text, home: home)
+            }
+        ).text
     }
 
     /// Stops the backend and, after `delay`, starts a fresh one; the window reloads on the new port if it changed.

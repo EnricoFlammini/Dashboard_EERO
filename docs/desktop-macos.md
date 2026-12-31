@@ -8,7 +8,7 @@ shows the web UI in its own window, and puts a status icon in the menu bar.
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
-## Try the .dmg
+## Option 1: the .dmg (no developer tools needed)
 
 Open a run of the **Desktop** workflow on GitHub and download the artifact for your Mac (*Apple menu → About This Mac*):
 
@@ -17,16 +17,28 @@ Open a run of the **Desktop** workflow on GitHub and download the artifact for y
 | Apple Silicon (M1 or later) | `eeroDashboard-macOS-arm64` |
 | Intel | `eeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
 
-Unzip it, open the `.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so
-macOS blocks it the first time: open *System Settings → Privacy & Security* and choose **Open Anyway**.
+Unzip it, open the `.dmg` and drag **eero Dashboard** to **Applications**. It needs no code or Python.
+
+The app is not signed with an Apple Developer ID yet, so macOS blocks it the first time. This is the one-time
+**Open Anyway** step:
+
+1. Open **eero Dashboard** from *Applications*. macOS says it cannot check the app for malicious software. Choose **Done** (not *Move to Trash*).
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Next to *"eero Dashboard" was blocked to protect your Mac*, choose **Open Anyway**, then enter your Mac password or use Touch ID.
+4. Choose **Open Anyway** once more in the dialog that follows. The app opens, and macOS remembers your choice.
+
+On macOS 15 and later, Control-click → **Open** no longer works around this: use *Privacy & Security* as above. The
+button only appears for about an hour after the blocked attempt, so if it is missing, try to open the app again first.
 
 The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. If a run has no Intel artifact, make the
 `.dmg` on your own Mac: do step 1 below, then
 `.venv/bin/pip install -r desktop/macos/requirements.txt && desktop/macos/scripts/dev.sh dmg` (it lands in `desktop/macos/build`).
 
-## Build it yourself (3 steps)
+The app's **build number** is the number of commits in your checkout, so every new change is a higher build (shown in *About* and *Copy Diagnostics*). Set `DESKTOP_BUILD=<number>` to choose it yourself.
 
-You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
+## Option 2: build it yourself (3 steps)
+
+A build made on your own Mac is not downloaded, so macOS does not show the **Open Anyway** warning. You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
 
 ```bash
 # 1. One-time: get the code and install the backend's dependencies
@@ -72,6 +84,10 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Launch at Login**: starts the app when you log in to your Mac. Because a signed-in app starts without a window, it simply appears in the menu bar.
 - **Show in Dock**: on by default. Turn it off to keep only the menu bar icon (no Dock icon, no Cmd+Tab entry); **Open Dashboard** still brings the window up. Your choice is remembered.
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
+- **Recent Changes**: the last status changes with their times and the reason at that moment, for example a node going offline overnight. It starts empty each time the app opens and is not saved.
+- **Dock badge**: with *Show in Dock* on, the Dock icon shows a `!` while the status is yellow or red.
+- **Copy Diagnostics**: copies a short report for a bug report: app version and build, macOS version, the backend's port, the data folder and the status lines. It never contains the login token or passwords, leaves out your network name, and shortens your home folder to `~`. Nothing is sent anywhere.
+- **Restart Backend** asks first, because the dashboard is unavailable for a few seconds. If a speed test is running, it says that the test will be cancelled. If the backend is not running, it restarts without asking.
 - **About**: version and project link.
 - **Quit**: the only way to stop the app (and its backend). `⌘Q` does **not** quit: it just closes the dashboard window, like `⌘W`, so the app keeps running in the menu bar.
 

@@ -12,9 +12,15 @@ on:
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
+# A newer push to the same branch replaces the run in progress, so superseded runs do not wait for a Mac runner.
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend-contract:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +37,7 @@ jobs:
   macos-shell:
     name: macos-shell (${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45  # a hung build must end, not hold a runner for hours
     # Intel is best effort: a failure, or no free Intel runner, must not fail the run.
     # GitHub ends its Intel Mac runners in August 2027: remove that entry then.
     continue-on-error: ${{ matrix.arch == 'x86_64' }}
@@ -44,6 +51,8 @@ jobs:
             arch: x86_64
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the Mac build number is the commit count
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -78,6 +87,7 @@ jobs:
 
   windows-app:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

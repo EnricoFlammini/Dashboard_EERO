@@ -43,11 +43,12 @@
   </script>
 
   <!-- Favicon / SVG Icon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230067c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.55a11 11 0 0 1 14.08 0'/><path d='M1.42 9a16 16 0 0 1 21.16 0'/><path d='M8.53 16.11a6 6 0 0 1 6.95 0'/><line x1='12' y1='20' x2='12.01' y2='20'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="{{ base_path }}/static/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="{{ base_path }}/static/icons/apple-touch-icon-180.png">
   
   <!-- PWA Manifest & Mobile Capability Tags -->
   <link rel="manifest" href="{{ base_path }}/static/manifest.json">
-  <meta name="theme-color" content="#0067c0">
+  <meta name="theme-color" content="#2457e6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -58,33 +59,26 @@
   
   <!-- Tailwind CSS Local Bundle -->
   <script src="{{ base_path }}/static/vendor/tailwind.min.js"></script>
+  <script src="{{ base_path }}/static/js/tailwind-colors.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Segoe UI Variable', 'Segoe UI', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
             mono: ['JetBrains Mono', 'Cascadia Code', 'monospace'],
           },
-          colors: {
-            brand: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              700: '#0369a1',
-              900: '#0c4a6e',
-            }
-          }
+          colors: window.HM_TAILWIND_COLORS
         }
       }
     }
   </script>
   
-  <!-- Custom Stylesheet (Windows 11 Fluent Design) -->
-  <link rel="stylesheet" href="{{ base_path }}/static/css/styles.css?v={{ app_version }}.b{{ build_number }}.sidebarv4.cards2">
+  <!-- Custom Stylesheet, then the colour tokens and the bridge that maps them -->
+  <link rel="stylesheet" href="{{ base_path }}/static/css/styles.css?v={{ app_version }}.b{{ build_number }}.nodes1">
+  <link rel="stylesheet" href="{{ base_path }}/static/css/tokens.css?v={{ app_version }}.b{{ build_number }}">
+  <link rel="stylesheet" href="{{ base_path }}/static/css/web-app-bridge.css?v={{ app_version }}.b{{ build_number }}">
 
   <!-- Chart.js & Alpine.js Local Bundles (Offline - Issue #58) -->
   <script src="{{ base_path }}/static/vendor/chart.umd.min.js"></script>
@@ -95,14 +89,14 @@
 
   <!-- App Modules & Logic -->
   <script>window.EERO_BASE_PATH = {{ base_path | tojson }};</script>
-  <script src="{{ base_path }}/static/js/utils.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/utils.js?v={{ app_version }}.b{{ build_number }}.nodes1"></script>
   <script src="{{ base_path }}/static/js/modules/auth.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="{{ base_path }}/static/js/modules/devices.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/devices.js?v={{ app_version }}.b{{ build_number }}.nodes1"></script>
   <script src="{{ base_path }}/static/js/modules/mesh.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script src="{{ base_path }}/static/js/modules/dns.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script src="{{ base_path }}/static/js/modules/automations.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="{{ base_path }}/static/js/modules/diagnostics.js?v={{ app_version }}.b{{ build_number }}"></script>
-  <script src="{{ base_path }}/static/js/app.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/diagnostics.js?v={{ app_version }}.b{{ build_number }}.nodes1"></script>
+  <script src="{{ base_path }}/static/js/app.js?v={{ app_version }}.b{{ build_number }}.nodes1"></script>
 
   <!-- Critical Layout Fix: Sidebar Strict Width on Desktop, Hidden on Mobile -->
   <style>
@@ -161,8 +155,9 @@
     }
   </style>
 </head>
-<body class="i18n-pending bg-[#f3f3f3] dark:bg-[#202020] text-[#1c1c1c] dark:text-[#ffffff] min-h-screen antialiased flex flex-col transition-colors duration-200" x-data="eeroApp" @keydown.escape.window="closeTopDialog()">
+<body class="i18n-pending bg-[#f4f6fa] dark:bg-[#0f141d] text-[#17202e] dark:text-[#ffffff] min-h-screen antialiased flex flex-col transition-colors duration-200" x-data="eeroApp" @keydown.escape.window="closeTopDialog()">
 
+{% include 'components/icon_sprite.html' %}
 {% include 'components/maintenance_overlay.html' %}
 {% include 'components/header.html' %}
 

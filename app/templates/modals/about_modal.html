@@ -25,7 +25,7 @@
           </div>
         </div>
         <button @click="showAboutModal = false" class="text-slate-500 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-close"/></svg>
         </button>
       </div>
 
@@ -35,7 +35,7 @@
         <!-- Dedication Box -->
         <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-gradient-to-br dark:from-indigo-950/60 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-500/30 text-center space-y-2.5 shadow-inner">
           <p class="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
-            <span x-text="t('about_modal.crafted_prefix')"></span> <strong class="text-[#0067c0] dark:text-sky-300">Enrico Flammini</strong> <span x-text="t('about_modal.crafted_middle')"></span> <span class="text-indigo-700 dark:text-indigo-300 font-medium" x-text="t('about_modal.crafted_community')"></span><span x-text="t('about_modal.crafted_suffix')"></span>
+            <span x-text="t('about_modal.crafted_prefix')"></span> <strong class="text-[#2457e6] dark:text-sky-300">Enrico Flammini</strong> <span x-text="t('about_modal.crafted_middle')"></span> <span class="text-indigo-700 dark:text-indigo-300 font-medium" x-text="t('about_modal.crafted_community')"></span><span x-text="t('about_modal.crafted_suffix')"></span>
           </p>
 
           <!-- Buy Me a Coffee Button -->
@@ -45,13 +45,7 @@
                rel="noopener noreferrer"
                class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-950 bg-[#FFDD00] hover:bg-[#FFE433] shadow-sm hover:shadow-md hover:shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all duration-150 border border-amber-400/50 group cursor-pointer"
                :title="t('about_modal.support_title')">
-              <svg class="w-4 h-4 text-slate-950 transition-transform group-hover:rotate-12 duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
-                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
-                <line x1="6" y1="1" x2="6" y2="4"></line>
-                <line x1="10" y1="1" x2="10" y2="4"></line>
-                <line x1="14" y1="1" x2="14" y2="4"></line>
-              </svg>
+              <svg class="w-4 h-4 text-slate-950 transition-transform group-hover:rotate-12 duration-200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#hm-support"/></svg>
               <span x-text="t('about_modal.buy_me_a_coffee')"></span>
             </a>
           </div>
@@ -88,7 +82,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition font-mono text-xs">@jpatchMC</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_jpatchmc')"></p>
               </a>
@@ -101,7 +95,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition font-mono text-xs">@Hatton920</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_hatton920')"></p>
               </a>
@@ -114,7 +108,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition font-mono text-xs">@jimcampbell100</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_jimcampbell100')"></p>
               </a>
@@ -127,7 +121,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition font-mono text-xs">@stevehoek</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_stevehoek')"></p>
               </a>
@@ -140,7 +134,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition font-mono text-xs">@DannyFeliz</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_dannyfeliz')"></p>
               </a>
@@ -153,7 +147,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition font-mono text-xs">@carbones73</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 self-center h-fit" x-text="t('about_modal.badge_security_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_carbones73')"></p>
               </a>
@@ -166,7 +160,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition font-mono text-xs">@WillFulmer</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_willfulmer')"></p>
               </a>
@@ -179,7 +173,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition font-mono text-xs">@jonmacdonald</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_jonmacdonald')"></p>
               </a>
@@ -192,7 +186,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition font-mono text-xs">@todddube</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_todddube')"></p>
               </a>
@@ -205,7 +199,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition font-mono text-xs">@SecurityJon</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_securityjon')"></p>
               </a>
@@ -218,7 +212,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition font-mono text-xs">@markharrison</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_markharrison')"></p>
               </a>
@@ -231,7 +225,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition font-mono text-xs">@rvs007</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_rvs007')"></p>
               </a>
@@ -244,7 +238,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition font-mono text-xs">@Huyvux12</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_huyvux12')"></p>
               </a>
@@ -257,7 +251,7 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition font-mono text-xs">@RowdyAtl</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_rowdyatl')"></p>
               </a>
@@ -270,9 +264,87 @@
                     <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition font-mono text-xs">@mcaptur</span>
                     <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
                   </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-500 transition shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </div>
                 <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_mcaptur')"></p>
+              </a>
+
+              <!-- @richlilly2004 -->
+              <a href="https://github.com/richlilly2004" target="_blank" rel="noopener noreferrer" 
+                 class="group p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition font-mono text-xs">@richlilly2004</span>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_richlilly2004')"></p>
+              </a>
+
+              <!-- @lnlyssg -->
+              <a href="https://github.com/lnlyssg" target="_blank" rel="noopener noreferrer" 
+                 class="group p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-sky-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition font-mono text-xs">@lnlyssg</span>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_lnlyssg')"></p>
+              </a>
+
+              <!-- @onefish2 -->
+              <a href="https://github.com/onefish2" target="_blank" rel="noopener noreferrer" 
+                 class="group p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition font-mono text-xs">@onefish2</span>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_onefish2')"></p>
+              </a>
+
+              <!-- @tekzer0 -->
+              <a href="https://github.com/tekzer0" target="_blank" rel="noopener noreferrer" 
+                 class="group p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition font-mono text-xs">@tekzer0</span>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_tekzer0')"></p>
+              </a>
+
+              <!-- @mrtekkid -->
+              <a href="https://github.com/mrtekkid" target="_blank" rel="noopener noreferrer" 
+                 class="group p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-purple-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition font-mono text-xs">@mrtekkid</span>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_mrtekkid')"></p>
+              </a>
+
+              <!-- @XprofQ -->
+              <a href="https://github.com/XprofQ" target="_blank" rel="noopener noreferrer" 
+                 class="group p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <div class="flex items-center space-x-2 flex-wrap">
+                    <span class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition font-mono text-xs">@XprofQ</span>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 self-center h-fit" x-text="t('about_modal.badge_contributor')"></span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-500 transition shrink-0 ml-1" aria-hidden="true"><use href="#hm-open-external"/></svg>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-normal" x-text="t('about_modal.contrib_xprofq')"></p>
               </a>
             </div>
           </div>
@@ -308,7 +380,7 @@
                   <div class="text-[11px] text-slate-600 dark:text-slate-400" x-text="t('about_modal.source_code_desc')"></div>
                 </div>
               </div>
-              <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition" aria-hidden="true"><use href="#hm-open-external"/></svg>
             </a>
 
             <!-- License Link -->
@@ -319,14 +391,14 @@
               class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 transition group">
               <div class="flex items-center space-x-3">
                 <div class="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500/20 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-nav-logs"/></svg>
                 </div>
                 <div>
                   <div class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition" x-text="t('about_modal.license')"></div>
                   <div class="text-[11px] text-slate-600 dark:text-slate-400" x-text="t('about_modal.license_desc')"></div>
                 </div>
               </div>
-              <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition" aria-hidden="true"><use href="#hm-open-external"/></svg>
             </a>
 
             <!-- Deployment Link -->
@@ -337,14 +409,14 @@
               class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition group">
               <div class="flex items-center space-x-3">
                 <div class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/20 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                  <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-device-nas"/></svg>
                 </div>
                 <div>
                   <div class="font-bold text-slate-900 dark:text-slate-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition" x-text="t('about_modal.deployment')"></div>
                   <div class="text-[11px] text-slate-600 dark:text-slate-400" x-text="t('about_modal.deployment_desc')"></div>
                 </div>
               </div>
-              <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition" aria-hidden="true"><use href="#hm-open-external"/></svg>
             </a>
 
           </div>

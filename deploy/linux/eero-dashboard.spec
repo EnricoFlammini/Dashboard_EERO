@@ -1,5 +1,5 @@
 Name:           eero-dashboard
-Version:        %{?_version}%{!?_version:1.8.2}
+Version:        %{?_version}%{!?_version:1.8.3}
 Release:        %{?_release}%{!?_release:1}%{?dist}
 Summary:        eero Custom Dashboard & Management Suite
 License:        MIT
@@ -61,5 +61,5 @@ chown -R eero:eero /opt/eero-dashboard /var/lib/eero-dashboard
 %dir %attr(0750, eero, eero) /var/lib/eero-dashboard
 
 %changelog
-* Mon Dec 21 2026 Enrico Flammini <https://github.com/EnricoFlammini/Dashboard_EERO> - 1.8.2-1
+* Wed Dec 30 2026 Enrico Flammini <https://github.com/EnricoFlammini/Dashboard_EERO> - 1.8.3-1
 - Initial native RPM packaging for Fedora, RHEL, Rocky Linux, and AlmaLinux.

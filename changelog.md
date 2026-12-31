@@ -5,6 +5,12 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
 ## [1.8.4] - In sviluppo
+### Nuovo Stile: Colori, Caratteri e Icone
+* **Colori e caratteri (`tokens.css`, `web-app-bridge.css`, `tailwind-colors.js`):** Nuova palette blu e ambra per tema chiaro e scuro, definita in un solo file. Il testo usa Inter, i valori tecnici JetBrains Mono, su tutti i sistemi.
+* **Icone (`icon_sprite.html`):** Icone disegnate per l'app, a linee con nodi e un punto ambra, al posto di quelle standard e degli emoji. Le azioni comuni (cerca, modifica, elimina) usano Lucide. Ogni icona è definita una sola volta e richiamata per nome (`tests/test_icon_sprite.py`).
+* **Logo:** Nuovo logo nell'intestazione, nella vista kiosk, nella scheda del browser e nell'app installata sul telefono. Il nome dell'app non cambia.
+* **Leggibilità:** Link e parole in evidenza di changelog e diagnosi sono ora leggibili anche con il tema chiaro.
+
 ### App Nativa Windows (Issue #126)
 * **Icona e finestra (`desktop/windows`):** La dashboard gira su Windows 10 e 11 senza Docker. L'icona accanto all'orologio mostra lo stato della rete con gli stessi colori e forme dell'app Mac; la finestra usa WebView2 (o il browser, se manca). Menu in inglese e italiano con riavvio del backend, controllo aggiornamenti e avvio automatico. Una seconda apertura mostra la finestra già aperta.
 * **Più vicina all'app Mac (`desktop/windows`):** Una sola copia aperta, la più recente; finestra adattata allo schermo, con dimensione, posizione e zoom ricordati; `Ctrl +`, `Ctrl -`, `Ctrl 0` e `Ctrl R`; stato aggiornato subito dopo la sospensione; versione in «Informazioni». Confronto con l'app Mac in `desktop/windows/SPEC.md`.
@@ -21,10 +27,12 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Lingue, icona dell'app e risorse condivise (`desktop/macos`, `desktop/assets`):** Interfaccia della shell in inglese e italiano (segue la lingua del Mac; il backend riceve `DASHBOARD_LANG`), icona dell'app originale, e generatore unico di icone (`.icns`, `.ico`, PNG per la tray) riutilizzabile dall'app Windows.
 * **App Mac autonoma e `.dmg` (`desktop/macos`, `desktop.yml`):** Il backend è incluso nell'app «eero Dashboard», senza Python né codice sorgente. La CI crea il `.dmg` per Apple Silicon e, senza garanzie, per Intel. Non è ancora firmata.
 * **«Resta connesso» già attivo nelle app desktop (`local_auth.py`, `auth.js`):** Nelle app Mac e Windows la casella «Resta connesso / Ricordami» è già selezionata al primo accesso e dopo ogni disconnessione, e resta visibile per poterla togliere su un computer condiviso. La durata è quella impostata nelle Impostazioni (7, 30, 90 o 365 giorni). Docker, NAS e le altre installazioni non cambiano.
+* **«Modifiche recenti» e badge nel Dock (app Mac):** Il menu elenca gli ultimi cambi di stato con l'ora e il motivo; con l'icona nel Dock attiva, un «!» compare finché lo stato è giallo o rosso.
+* **«Copia diagnostica» e conferma prima di riavviare (app Mac):** Il menu ha la voce «Copia diagnostica», che copia negli appunti versione, porta e stato senza token, password né nome della rete. «Riavvia backend» chiede conferma e avvisa se è in corso un test di velocità.
 * **Una sola copia aperta (`InstancePolicy.swift`):** Se si aprono più copie dell'app Mac, resta la più recente e le altre si chiudono da sole.
 * **Test e CI (`desktop/backend/smoke_test.py`, `.github/workflows/desktop.yml`, `AGENTS.md`):** Smoke test del contratto (avvio, health, token, riuso porta, arresto), test Swift e controllo formato, workflow separato dall'immagine Docker.
 
-## [1.8.3] - In sviluppo
+## [1.8.3 Build 1] - In sviluppo
 ### Pi-hole: Pulizia dei Record Obsoleti (Issue #99)
 * **Registro dei record creati (`app/services/dns_manager.py`):** La dashboard ricorda quali record ha creato in ogni Pi-hole (v5 e v6) e toglie quelli che non servono più: subito se l'indirizzo è passato a un altro dispositivo, dopo 24 ore se il dispositivo è sparito dall'elenco eero. I record creati a mano, quelli già presenti e quelli creati prima di questa versione non vengono toccati (`tests/test_issue_99_pihole_stale_records.py`).
 * **Opzioni non salvate:** Le caselle "Potatura indirizzi" ed "Escludi IPv6" delle istanze DNS non venivano salvate e tornavano al valore di base. Ora vengono salvate e rispettate.
@@ -34,6 +42,9 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 
 ### Dashboard sotto un Sottopercorso, per Home Assistant Ingress (Issue #123)
 * **Percorsi (`app/main.py`, `utils.js`, `app.js`, `index.html`, `kiosk.html`):** La dashboard legge `X-Forwarded-Prefix` (o `X-Ingress-Path` nelle versioni meno recenti di Home Assistant) e usa quel prefisso per pagine, script, immagini e chiamate `/api`. È il primo passo per l'add-on di Home Assistant e vale anche per altri reverse proxy che inviano `X-Forwarded-Prefix`. Alla radice non cambia nulla (`tests/test_issue_123_ingress.py`).
+
+### Notifiche Tagliate sul Telefono (Issue #220)
+* **Pannello della campanella (`header.html`):** Sugli schermi stretti il pannello usciva dal bordo sinistro e i testi erano tagliati. Ora occupa la larghezza dello schermo (`tests/test_issue_220_mobile_alerts.py`). Un nome di rete lungo non finisce più sotto la campanella.
 
 ### App per Home Assistant, in Prova (Issue #123)
 * **Pacchetto (`deploy/home-assistant`):** La dashboard si apre dal menu di Home Assistant OS. Solo Home Assistant può raggiungerla (`EERO_INGRESS_ONLY`), i dati sono nella cartella privata dell'app e finiscono nei backup. L'opzione `mqtt` usa da sola il broker di Home Assistant. Per ora si installa come app locale.
@@ -52,7 +63,21 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Statistiche ed esportazione (`analytics_section.html`, `export_section.html`, 9 lingue):** Nuovo riquadro sotto il report SLA con disponibilità, numero, durata totale e interruzione più lunga a 7 o 30 giorni. `GET /api/analytics/outages` ed esportazione CSV/JSON (`outages`).
 * **Configurazione:** `OUTAGE_CHECK_TARGETS` cambia gli indirizzi o, con `off`, disattiva i controlli (`tests/test_issue_163_outage_log.py`).
 
-## [1.8.2 Build 15] - In sviluppo
+## [1.8.2 Build 17] - 2026-12-30
+### Permessi di Operatori e Viewer: Profili e Altre Funzioni
+* **Permessi dedicati ai profili (`auth_service.py`, `profiles.py`, 9 lingue):** In Impostazioni > Utenti ci sono due nuovi interruttori, "Visualizzazione Profili" e "Gestione Profili" (creare, rinominare, eliminare, assegnare dispositivi). Prima la pagina Profili funzionava solo per gli Admin. La pausa di un profilo resta legata al permesso di pausa.
+* **Permessi mancanti:** Nell'elenco compaiono anche regole in sola lettura, rete ospiti, stato DNS, modifica dei dispositivi, pianificazioni e speed test, richiesti dalle API ma mai concedibili. Fanno parte dei preset Operatore e, per la sola visualizzazione, Viewer. Agli utenti già creati vanno attivati una volta.
+* **Permessi impliciti (`dependencies.py`, `auth.js`):** Chi può gestire profili, regole o rete ospiti può anche vederli. Pagina e server usano lo stesso elenco.
+* **Pagina Profili (`profiles_section.html`):** Senza permesso scrive che manca l'accesso, invece di "Nessun profilo trovato" (`tests/test_v182_operator_permissions.py`).
+* **Menu (`sidebar.html`, `mobile_drawer.html`):** La voce Profili compare solo a chi può vedere o gestire i profili. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b17`.
+
+## [1.8.2 Build 16] - 2026-12-30
+### Crediti dei Contributori Aggiornati
+* **Finestra Informazioni (`about_modal.html`, 9 lingue):** Riscritte tutte le note sui contributori, confrontate una per una con le issue e le PR su GitHub. Erano ferme a versioni precedenti e alcune traduzioni automatiche erano sbagliate. Aggiunte le schede di @richlilly2004, @lnlyssg, @onefish2, @tekzer0, @mrtekkid e @XprofQ. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b16`.
+* **`README.md`:** Stesse note in inglese e italiano, con i contributi della 1.8.2 (#182, #197, #198, #203) e i numeri corretti: la segnalazione #104 è di @jpatchMC, gli avvisi di sicurezza di @carbones73 sono 6 anche nella parte inglese.
+* **`docker-compose.yml`:** Le variabili `MQTT_*`, `DISCORD_*`, `PUSHOVER_*`, `DAILY_DIGEST_HOUR`, `EERO_RUNTIME` e `RETENTION_*` erano descritte in `README.md` e `.env.example`, ma non arrivavano al container. Ora vengono passate, con gli stessi valori predefiniti di prima.
+
+## [1.8.2 Build 15] - 2026-12-27
 ### Revisione di Documentazione, Manuale e FAQ
 * **Credenziali dei servizi (`manual/08_troubleshooting.md`, `manual/05_device-details.md`, 9 lingue):** Il manuale in italiano e inglese diceva che le credenziali DNS sono cifrate, ma sono salvate in chiaro in `metrics.db`. Testo corretto, con l'invito a proteggere la cartella `./data` e a non scrivere password nelle note.
 * **Manuale (9 lingue):** Nuova FAQ sulla durata dell'accesso locale (#198); `WIDGET_TOKEN` indicato anche per `/metrics` e il widget con `REQUIRE_LOCAL_AUTH=true`; liste richiudibili (#203), elenchi con i soli dispositivi senza profilo, durata personalizzata fino a 7 giorni e installazione senza Docker.
@@ -60,16 +85,16 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **`README.md` e `.env.example`:** Rimossi i collegamenti a `ROADMAP.md`, corrette lingue, utente del container e valori predefiniti, aggiunte le variabili mancanti (`WATCHTOWER_URL`, `WATCHTOWER_TOKEN`, `API_DOCS`, `CORS_ORIGINS`).
 * **Piè di pagina e finestra Informazioni (9 lingue):** Citano anche Linux e NAS, non solo Docker; corrette alcune traduzioni sbagliate. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b15`.
 
-## [1.8.2 Build 14] - In sviluppo
+## [1.8.2 Build 14] - 2026-12-23
 ### Port Forwarding & Prenotazioni DHCP Richiudibili (Issue #203)
 * **Liste richiudibili (`automations_section.html`, `automations.js`):** In Impostazioni le liste delle regole di port forwarding e delle prenotazioni DHCP partono chiuse, con il numero di voci visibile, così non spingono in basso il resto della pagina. Un clic le apre con altezza massima e scorrimento interno; la scelta viene ricordata nel browser. Una ricerca le apre da sola (`tests/test_issue_203_rules_hub.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b14`.
 
-## [1.8.2 Build 13] - In sviluppo
+## [1.8.2 Build 13] - 2026-12-23
 ### Durata della Sessione di Login (Issue #198)
 * **Rinnovo durante l'uso (`app/services/db.py`, `app/routers/dependencies.py`, `app/main.py`):** La sessione scadeva sempre 7 giorni dopo il login (1 giorno senza "Resta connesso"), anche usando la dashboard ogni giorno. Ora si rinnova mentre la dashboard è in uso e scade solo dopo 7 giorni (o 1) senza aprirla, con un nuovo login richiesto al massimo ogni 90 giorni. Nuova colonna `duration_days` in `user_sessions`, aggiunta da sola all'avvio (`tests/test_issue_198_session_renewal.py`).
 * **Opzione "Mai" più chiara (`automations_section.html`, 9 lingue):** Una nota spiega che riguarda solo l'uscita per inattività. Corrette anche traduzioni sbagliate nella stessa sezione e nel login (polacco, greco, tedesco, olandese). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b13`.
 
-## [1.8.2 Build 12] - In sviluppo
+## [1.8.2 Build 12] - 2026-12-23
 ### Fix aggiornamento 1-click via Watchtower (Issue #121)
 * **Token e percorso (`app/services/updater.py`, `app/config.py`):** il trigger Watchtower ora invia `Authorization: Bearer <WATCHTOWER_TOKEN>` (nuova variabile, da far coincidere con `WATCHTOWER_HTTP_API_TOKEN`) e aggiunge `/v1/update` quando `WATCHTOWER_URL` contiene solo host e porta; prima Watchtower rispondeva 401/404.
 * **Solo Admin (`app/routers/system.py`):** `POST /api/system/update/trigger` richiede il ruolo Admin (`__admin__`) invece di `action_manage_rules`.
@@ -83,66 +108,66 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Docker socket (`app/services/updater.py`, `update_modal.html`, 9 lingue):** Con il solo socket montato la dashboard scaricava la nuova immagine ma riavviava il container con quella vecchia, senza aggiornarsi. Ora l'aggiornamento con 1 clic è disponibile solo con Watchtower; negli altri casi viene mostrato il comando da eseguire. Il socket resta utile per riconoscere tag e digest dell'immagine in uso.
 * **Guida Synology (`deploy/synology/`):** L'esempio Watchtower indica anche `WATCHTOWER_TOKEN` e usa il fork mantenuto `nickfedor/watchtower` (`tests/test_v182_b12_updater.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b12`.
 
-## [1.8.2 Build 11] - In sviluppo
+## [1.8.2 Build 11] - 2026-12-22
 ### Profili: da Assegnare Solo i Dispositivi Senza Profilo
 * **Lista "Assegna dispositivi" e form "Nuovo Profilo" (`devices.js`, `profiles_section.html`):** Elencano solo i dispositivi che non appartengono a nessun profilo; prima comparivano anche quelli già assegnati ad altri. Per spostare un dispositivo lo si toglie dal profilo attuale. Se non resta nulla da assegnare compare un messaggio.
 * **Profilo mostrato nell'elenco dispositivi (`app/services/poller.py`):** Con eero collegato il profilo di ogni dispositivo viene solo da eero anche qui. Il poller dava ancora precedenza alle vecchie assegnazioni salvate nel database locale, che avrebbero nascosto o mostrato dispositivi sbagliati nella lista (`tests/test_v182_b11_unassigned_picker.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b11`.
 
-## [1.8.2 Build 10] - In sviluppo
+## [1.8.2 Build 10] - 2026-12-22
 ### Fix Assegnazione Profili: Lista Dispositivi del Profilo
 * **Modifica sul profilo invece che sul dispositivo (`app/services/eero/devices.py`):** In collaudo eero ha risposto `200 OK` ma ha ignorato `{"profile": ...}` sul dispositivo, sia sulla 2.3 sia sulla 2.2 (la Build 9 lo ha segnalato correttamente invece di fingere). Ora la dashboard legge il profilo, aggiunge o toglie il dispositivo e riscrive l'elenco completo con `PUT /networks/{id}/profiles/{id}` e `{"devices": [{"url": ...}]}`, lo stesso formato che eero chiede alla creazione (`devices[0].url`). Prova prima la 2.3, poi la 2.2, e conferma solo se eero riporta il dispositivo nell'elenco. La modifica sul dispositivo resta come seconda strada; l'errore mostra entrambi i tentativi (`tests/test_v182_b9_profile_assign.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b10`.
 
-## [1.8.2 Build 9] - In sviluppo
+## [1.8.2 Build 9] - 2026-12-22
 ### Fix Assegnazione Dispositivi ai Profili su eero Cloud Reale
 * **Assegnazione verificata (`app/services/eero/devices.py`, 9 lingue):** Sul cloud eero reale l'assegnazione di un dispositivo a un profilo veniva salvata solo nel database locale, mentre le chiamate a eero andavano su endpoint inesistenti e senza controllare la risposta: la dashboard mostrava dispositivi in un profilo che nell'app eero risultava vuoto. Ora l'assegnazione usa `PUT /networks/{id}/devices/{id}` con `{"profile": "<url profilo>"}` (`null` per toglierla), prima sulla 2.3 e poi sulla 2.2, ed è considerata riuscita solo se eero riporta il nuovo profilo. Se eero non conferma, la dashboard mostra un errore tradotto e non salva nulla.
 * **Elenco profili fedele a eero:** Con una sessione eero reale l'elenco dei dispositivi di ogni profilo viene solo da eero (lista del profilo e campo `profile` di ogni dispositivo). Le vecchie assegnazioni locali mai arrivate al cloud non compaiono più; restano usate solo in Demo Mode (`tests/test_v182_b9_profile_assign.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b9`.
 
-## [1.8.2 Build 8] - In sviluppo
+## [1.8.2 Build 8] - 2026-12-22
 ### Scelta della Porta in Installazione (Linux, Proxmox, Synology)
 * **Installer Linux (`deploy/linux/install.sh`):** Alla prima installazione senza `--port` l'installer chiede la porta e propone la prima libera da `8085` (funziona anche con `curl | sudo bash`); senza terminale, o con `EERO_NONINTERACTIVE=1`, usa quella porta libera senza chiedere. `--port` viene validato e rifiutato se la porta è già occupata. Con `--update --port <n>` un'installazione esistente passa alla nuova porta e il servizio viene riavviato.
 * **Installer Proxmox LXC (`deploy/proxmox/install/eero-dashboard-install.sh`, `ct/eero-dashboard.sh`):** Stessa domanda alla prima installazione, oppure `PORT=<n>` impostato prima del comando. Il riepilogo finale mostra l'URL con la porta reale invece di `8085` fisso.
 * **Synology (`deploy/synology/docker-compose.yml`) e pacchetti `.deb`/`.rpm`:** Porta configurabile con `HOST_PORT`; README con i comandi per cambiare porta (`tests/test_v182_b8_installer_port.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b8`.
 
-## [1.8.2 Build 7] - In sviluppo
+## [1.8.2 Build 7] - 2026-12-22
 ### Fix Installer Linux e Proxmox: Aggiornamento e Disinstallazione
 * **Script eseguibili (`deploy/linux/*.sh`, `deploy/proxmox/**/*.sh`, `entrypoint.sh`):** Gli script erano committati senza bit di esecuzione, per cui `sudo /opt/eero-dashboard/deploy/linux/install.sh --update` e `uninstall.sh`, come indicato nei README, fallivano con `Permission denied`. Ora sono committati come `100755` e `install.sh` ripristina il bit dopo ogni aggiornamento.
 * **Aggiornamento git come root (`deploy/linux/install.sh`, `deploy/proxmox/install/eero-dashboard-install.sh`):** Il codice in `/opt/eero-dashboard` appartiene all'utente del servizio, e git eseguito da root lo rifiutava come `dubious ownership`. Gli aggiornamenti ora passano `safe.directory` e ignorano le sole differenze di permessi (`tests/test_v182_b7_installer_scripts.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b7`.
 
-## [1.8.2 Build 6] - In sviluppo
+## [1.8.2 Build 6] - 2026-12-21
 ### Fix Creazione Profilo con Dispositivi su eero Cloud Reale
 * **Creazione in due passi (`app/services/eero/devices.py`, `app/routers/profiles.py`, `devices.js`, 9 lingue):** eero rifiutava `POST /networks/{id}/profiles` con `devices` come lista di stringhe (`400 error.form.errors`, `devices[0].url` required). Ora il profilo viene creato vuoto e i dispositivi scelti vengono assegnati uno per uno con lo stesso percorso dell'assegnazione in blocco. Se qualche assegnazione fallisce, il profilo resta creato e la UI mostra un avviso con il numero di dispositivi da riassegnare (`tests/test_v182_b6_profile_create_devices.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b6`.
 
 ### Fix Wiring & Porte: Porta del Gateway Senza Vicino (Issue #182)
 * **Collegamenti ricostruiti dal lato nodo (`app/services/eero/ports.py`, `mesh.py`, `mesh.js`):** eero riporta il vicino solo dal nodo che si collega a monte: una porta del gateway che alimenta uno switch con più nodi cablati dietro risultava "Nessun vicino segnalato", mentre i nodi indicavano correttamente quella porta come uplink. Ora la dashboard inverte questi collegamenti e la porta del gateway elenca tutti i nodi eero che vi si collegano (es. `eero: Living Room (0), Office (0)`). Se ci sono più voci LLDP vengono mostrate tutte, non solo la prima (`tests/test_issue_182_wiring_downstream.py`).
 
-## [1.8.2 Build 5] - In sviluppo
+## [1.8.2 Build 5] - 2026-12-21
 ### Fix Selezione Dispositivi alla Creazione di un Profilo (`/profiles`)
 * **Chip dispositivi nel form "Nuovo Profilo" (`app/templates/components/profiles_section.html`):** Il click chiamava `toggleDeviceInNewProfile()`, metodo inesistente, per cui i dispositivi non si potevano selezionare in fase di creazione ma solo con l'assegnazione in blocco dopo. Ora chiama `toggleNewProfileDeviceSelection()`. Nuovo test che verifica che ogni handler `@click` della vista profili esista nei moduli JS (`tests/test_v182_b5_profiles_create.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b5`.
 
-## [1.8.2 Build 4] - In sviluppo
+## [1.8.2 Build 4] - 2026-12-21
 ### Fix Pausa Dispositivi su eero Cloud Reale (API 2.3 & Verifica della Risposta)
 * **Pausa/ripresa dispositivo via `PUT /2.3/networks/{id}/devices/{id}` (`app/services/eero/devices.py`):** Sul cloud eero reale `PUT /2.2/.../devices/{id}` rispondeva `200 OK` ma ignorava `paused`, per cui la dashboard mostrava il dispositivo in pausa mentre restava online. Ora `update_device(paused=...)` invia solo `{"paused": bool}` prima sulla 2.3 e poi sulla 2.2, e considera riuscita la pausa solo se la risposta (o una rilettura `GET`) riporta `paused` uguale al valore richiesto. Lo stato in cache si aggiorna solo dopo la conferma.
 * **Errore esplicito invece di una pausa finta (`app/routers/devices.py`, `app/services/timers.py`, 9 lingue):** Se eero non conferma, `POST /api/devices/{id}/pause` risponde `502` con un messaggio tradotto e non crea il timer; un timer di ripresa scaduto resta in coda e viene riprovato finché eero non conferma (`tests/test_v182_b4_device_pause.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b4`.
 
-## [1.8.2 Build 3] - In sviluppo
+## [1.8.2 Build 3] - 2026-12-21
 ### Fallback Versione Frontend Allineati & Test di Coerenza Versione
 * **Fallback `appVersion` / `buildNumber` / `fullVersion` aggiornati (`app/static/js/app.js`):** I valori di riserva usati solo se `window.APP_CONFIG` non viene iniettato da Jinja2 riportavano ancora `1.8.1` / `1` / `1.8.1 build 1`; ora corrispondono a `1.8.2` / `3` / `1.8.2 build 3`.
 * **Test di coerenza versione (`tests/test_version_sync.py`):** Nuovo unit test che verifica che i fallback di `app.js` e il `CACHE_NAME` del Service Worker restino allineati a `app.__version__` e `BUILD_NUMBER`, così un bump dimenticato viene intercettato prima del rilascio. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b3`.
 
-## [1.8.2 Build 2] - In sviluppo
+## [1.8.2 Build 2] - 2026-12-21
 ### Timer Rete Ospiti, Pause Temporizzate, Quiet Hours & Cronologia Notifiche (30 Giorni)
 * **Timer Rete Ospiti persistito su SQLite (`app/services/timers.py`, `app/routers/network.py`, `overview_tab.html`, `guest_section.html`, `automations_section.html`):** Nuova tabella `timed_actions`, endpoint `POST /api/network/guest/timer` (preset `1h`, `2h`, `4h`, `8h`, `until_10am`, `none`), countdown in tempo reale e spegnimento automatico eseguito dal `background_poller` anche a browser chiuso.
 * **Pause temporizzate con countdown per dispositivi e profili (`app/routers/devices.py`, `app/routers/profiles.py`, `devices.js`, `device_modal.html`, `profiles_section.html`):** Nuovo endpoint `POST /api/devices/{id_or_mac}/pause` ed estensione di `POST /api/profiles/{id}/pause` con preset `30m`, `1h`, `2h`, `until_7am`, patch in-place della cache e riattivazione automatica dal poller alla scadenza.
 * **Quiet Hours, protezione update eeroOS & campanella cronologia notifiche 30 giorni (`app/services/notifications.py`, `app/services/db.py`, `app/routers/automations.py`, `header.html`, 9 lingue):** Aggiunta fascia silenziosa notturna configurabile (con bypass opzionale per cadute WAN/cloud), soppressione automatica degli alert `node_offline`/`cloud_unreachable`/`wan_down`/`mesh_warning` durante gli aggiornamenti firmware eeroOS (`delivery_status` = `sent` | `held_quiet_hours` | `suppressed_update`), retention minima 30 giorni su `alert_history`, endpoint `DELETE /api/automations/alerts` e `GET /api/automations/timers`, e dropdown campanella nell'header con contatore non lette. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b2`.
 
-## [1.8.2 Build 1] - In sviluppo
+## [1.8.2 Build 1] - 2026-12-21
 ### Ecosistema NAS, Proxmox VE Community & Linux Nativo (Issues #119, #120, #121, #122)
 * **Script Ufficiale Proxmox VE Community LXC (`deploy/proxmox/` - Issue #119 - @BaRaD5):** Aggiunti `ct/eero-dashboard.sh` (compatibile con lo schema `community-scripts/ProxmoxVE`, Debian 12 unprivileged LXC e `update_script()`), `install/eero-dashboard-install.sh` (utente di servizio `eero`, virtualenv isolato in `/opt/eero-dashboard`, `DATA_DIR=/var/lib/eero-dashboard`) e guida `README.md`.
 * **Template Ufficiale Unraid Community Applications (`unraid/eero-dashboard.xml`, `unraid/README.md` - Issue #120 - @rvs007):** Aggiunto manifesto XML `<Container version="2">` pre-configurato con WebUI sulla porta `8085`, volume dati `/mnt/user/appdata/eero-dashboard -> /app/data`, `EERO_RUNTIME=unraid`, icona ufficiale e variabili opzionali per notifiche/MQTT/Kiosk.
 * **Deploy & Auto-Update Seamless Synology NAS DSM 7.2+ (`deploy/synology/` - Issue #121 - @jonmacdonald):** Aggiunto `EERO_RUNTIME=synology` e blocco opzionale commentato Watchtower HTTP API sidecar (`WATCHTOWER_SCOPE=eero-dashboard`) per aggiornamenti 1-clic senza montare `/var/run/docker.sock` nel container principale; aggiornata la documentazione DSM.
 * **Installer Nativo Linux `systemd`, Raspberry Pi & Pacchetti `.deb` / `.rpm` (`deploy/linux/` - Issue #122 - @jpatchMC):** Aggiunti unit hardened `eero-dashboard.service`, template `eero-dashboard.env.example`, script idempotenti `install.sh` (`--branch`, `--port`, `--data-dir`, `--update`, `--no-apprise`) e `uninstall.sh` (`--purge`), script di build pacchetti nativi `build-deb.sh`, `eero-dashboard.spec`, `build-rpm.sh`, guida `README.md` e test unitari `tests/test_v182_packaging.py`. Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b1`.
 
-## [1.8.1 Build 7] - In sviluppo
+## [1.8.1 Build 7] - 2026-12-21
 ### Immagini Prodotto Studio per Tutti i Dispositivi Amazon Riconoscibili (Issue #135)
 * **12 nuovi render PNG trasparenti RGBA (`app/static/img/products/`):** Aggiunte le immagini studio trasparenti per `echo-dot` (4ª/5ª gen), `echo-dot-gen3`, `echo-4th-gen`, `echo-pop`, `echo-spot`, `echo-show`, `echo-studio`, `fire-tv-stick`, `fire-tv-cube`, `kindle`, `fire-tablet` e `ring-camera`, compatibili con tema chiaro e scuro.
 * **Propagazione `model_name` & resolver UI (`app/services/poller.py`, `app/static/js/modules/mesh.js`, `devices_section.html`, `device_modal.html`, `tests/test_issue_135_echo_nodes.py`):** I nodi virtuali *eero Built-in* ora conservano il `model_name`/`manufacturer` reale (es. `Echo Dot (5th Gen)`), `getAmazonProductImage()` e `getEeroProductImage()` risolvono le immagini reali in Topologia Mesh (Basic/Advanced), tabella/card Dispositivi (desktop e mobile) e header della modale dispositivo, con test asset PNG + harness Node. Bump `CACHE_NAME` a `eero-dashboard-v1.8.1-b7`.

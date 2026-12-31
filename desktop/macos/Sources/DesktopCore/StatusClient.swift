@@ -46,6 +46,15 @@ public struct StatusClient: Sendable {
         return LaunchPolicy.showsWindow(health: health, summary: summary)
     }
 
+    /// Whether a speed test is running right now, or nil if the backend did not say (not signed in, not reachable).
+    /// Used only to warn before a restart, so an unknown answer just means the plain warning.
+    public func isSpeedTestRunning() async -> Bool? {
+        guard let (data, status) = await get("api/speedtest/status"), status == 200 else { return nil }
+        struct Reply: Decodable { var isRunning: Bool }
+        let reply: Reply? = decode(data)
+        return reply?.isRunning
+    }
+
     private func fetchSummary() async -> SummaryResult {
         guard let (data, status) = await get("api/widget/summary") else { return .unavailable }
         if status == 401 || status == 403 { return .needsLogin }

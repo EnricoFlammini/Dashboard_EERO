@@ -17,13 +17,13 @@
               :disabled="speedtestRunning || !can('action_run_speedtest')"
               :class="!can('action_run_speedtest') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'"
               class="w-40 h-40 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-lg shadow-2xl shadow-sky-500/30 flex flex-col items-center justify-center space-y-1 transition-transform active:scale-95 disabled:opacity-50">
-              <svg class="w-8 h-8" :class="speedtestRunning ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              <svg class="w-8 h-8" :class="speedtestRunning ? 'animate-spin' : ''" aria-hidden="true"><use href="#hm-nav-speedtest"/></svg>
               <span x-text="speedtestRunning ? t('speedtest.running_btn') : t('speedtest.run_btn')"></span>
             </button>
 
             <!-- Read-Only Notice when lacking action_run_speedtest -->
             <div x-show="!can('action_run_speedtest')" class="mt-4 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 font-medium flex items-center space-x-1.5 shadow-xs">
-              <span>🔒</span>
+              <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-lock"/></svg></span>
               <span x-text="t('speedtest.readonly_notice')"></span>
             </div>
 
