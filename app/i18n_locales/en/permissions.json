@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Toggle Demo Mode",
   "action_toggle_demo_desc": "Switch between simulated Demo mode and live eero network",
   "action_change_language_label": "Change System Language",
-  "action_change_language_desc": "Configure default system and notification language"
+  "action_change_language_desc": "Configure default system and notification language",
+  "view_profiles_label": "View Profiles",
+  "view_profiles_desc": "See eero profiles and the devices assigned to them",
+  "action_manage_profiles_label": "Manage Profiles",
+  "action_manage_profiles_desc": "Create, rename and delete profiles, and assign devices to them"
 }

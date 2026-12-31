@@ -14,7 +14,7 @@
       <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
         <div class="flex items-center space-x-3">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-nav-schedules"/></svg>
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="scheduleModalMode === 'create' ? t('schedules.add_btn') : t('schedules.edit_title')"></h3>
@@ -22,7 +22,7 @@
           </div>
         </div>
         <button @click="showScheduleModal = false" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.05] transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-close"/></svg>
         </button>
       </div>
 
@@ -42,7 +42,7 @@
                 type="button"
                 @click="toggleScheduleDay(d)"
                 class="px-3 py-1.5 rounded-xl font-bold text-xs transition cursor-pointer"
-                :class="scheduleForm.days.includes(d) ? 'bg-[#0067c0] text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'"
+                :class="scheduleForm.days.includes(d) ? 'bg-[#2457e6] text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'"
                 x-text="t('common.weekday_short.' + d)">
               </button>
             </template>
@@ -146,7 +146,7 @@
         <!-- Buttons -->
         <div class="pt-3 border-t border-black/[0.06] dark:border-white/5 flex items-center justify-end space-x-2">
           <button type="button" @click="showScheduleModal = false" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold text-slate-700 dark:text-slate-300 transition cursor-pointer" x-text="t('schedules.cancel')"></button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0067c0] hover:bg-[#005299] text-white font-bold transition shadow-md shadow-sky-500/20 cursor-pointer" x-text="t('schedules.save_btn')"></button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#2457e6] hover:bg-[#1b3fc4] text-white font-bold transition shadow-md shadow-sky-500/20 cursor-pointer" x-text="t('schedules.save_btn')"></button>
         </div>
       </form>
     </div>

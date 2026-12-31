@@ -40,5 +40,9 @@
   "action_toggle_demo_label": "Demomodus in-/uitschakelen",
   "action_toggle_demo_desc": "Schakelen tussen gesimuleerde demomodus en live netwerk",
   "action_change_language_label": "Systeemtaal wijzigen",
-  "action_change_language_desc": "Standaardtaal voor het systeem en meldingen instellen"
+  "action_change_language_desc": "Standaardtaal voor het systeem en meldingen instellen",
+  "view_profiles_label": "Profielen bekijken",
+  "view_profiles_desc": "eero-profielen en de toegewezen apparaten bekijken",
+  "action_manage_profiles_label": "Profielen beheren",
+  "action_manage_profiles_desc": "Profielen maken, hernoemen en verwijderen, en apparaten toewijzen"
 }

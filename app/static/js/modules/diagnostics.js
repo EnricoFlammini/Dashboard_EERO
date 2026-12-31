@@ -223,8 +223,8 @@ newsTagKey(tag) {
             {
               label: this.t('charts.download_mbps'),
               data: dlData,
-              borderColor: colors.isDark ? '#38bdf8' : '#0067c0',
-              backgroundColor: colors.isDark ? 'rgba(56, 189, 248, 0.15)' : 'rgba(0, 103, 192, 0.12)',
+              borderColor: colors.isDark ? '#8fb0ff' : '#2457e6',
+              backgroundColor: colors.isDark ? 'rgba(56, 189, 248, 0.15)' : 'rgba(36, 87, 230, 0.12)',
               borderWidth: 2,
               fill: true,
               tension: 0.35,
@@ -389,13 +389,13 @@ newsTagKey(tag) {
             label: this.t('charts.data_usage_label', { unit: unit }),
             data: data,
             backgroundColor: [
-              'rgba(0, 103, 192, 0.85)',
+              'rgba(36, 87, 230, 0.85)',
               'rgba(99, 102, 241, 0.85)',
               'rgba(16, 185, 129, 0.85)',
               'rgba(245, 158, 11, 0.85)',
               'rgba(244, 63, 94, 0.85)',
               'rgba(168, 85, 247, 0.85)',
-              'rgba(14, 165, 233, 0.85)',
+              'rgba(44, 101, 245, 0.85)',
               'rgba(99, 102, 241, 0.85)'
             ],
             borderRadius: 6,
@@ -428,7 +428,7 @@ newsTagKey(tag) {
               grid: { color: colors.gridColor }
             },
             y: {
-              ticks: { color: colors.isDark ? '#e2e8f0' : '#1c1c1c', font: { family: colors.fontFamily, size: 12 } },
+              ticks: { color: colors.isDark ? '#e2e8f0' : '#17202e', font: { family: colors.fontFamily, size: 12 } },
               grid: { display: false }
             }
           }
@@ -495,8 +495,8 @@ newsTagKey(tag) {
             {
               label: this.t('charts.download_mbps'),
               data: dl,
-              borderColor: colors.isDark ? '#38bdf8' : '#0067c0',
-              backgroundColor: colors.isDark ? 'rgba(56, 189, 248, 0.1)' : 'rgba(0, 103, 192, 0.1)',
+              borderColor: colors.isDark ? '#8fb0ff' : '#2457e6',
+              backgroundColor: colors.isDark ? 'rgba(56, 189, 248, 0.1)' : 'rgba(36, 87, 230, 0.1)',
               borderWidth: 2,
               tension: 0.3
             },
@@ -876,8 +876,8 @@ newsTagKey(tag) {
             {
               label: this.t('charts.rssi_dbm'),
               data: rssiValues.length > 0 ? rssiValues : [null],
-              borderColor: colors.isDark ? '#38bdf8' : '#0067c0',
-              backgroundColor: colors.isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(0, 103, 192, 0.10)',
+              borderColor: colors.isDark ? '#8fb0ff' : '#2457e6',
+              backgroundColor: colors.isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(36, 87, 230, 0.10)',
               borderWidth: 2.5,
               tension: 0.3,
               fill: true,
@@ -1219,12 +1219,12 @@ newsTagKey(tag) {
         .replace(/\[(.*?)\]\((.*?)\)/g, (match, label, href) => {
           const cleanHref = (href || '').trim();
           if (/^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i.test(cleanHref)) {
-            return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 underline font-medium">${label}</a>`;
+            return `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-sky-700 dark:text-sky-400 underline font-medium">${label}</a>`;
           }
           return `<span class="text-sky-400 font-medium">${label}</span>`;
         })
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-sky-300 font-semibold">$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em class="text-slate-300">$1</em>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-sky-700 dark:text-sky-300 font-semibold">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em class="text-slate-600 dark:text-slate-300">$1</em>')
         .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-mono text-[11px]">$1</code>')
         .replace(/---/g, '<hr class="border-slate-800 my-4"/>');
 
@@ -1250,7 +1250,7 @@ newsTagKey(tag) {
           if (inSubUl) { out.push('</ul>'); inSubUl = false; }
           if (inUl) { out.push('</ul>'); inUl = false; }
           if (inOl) { out.push('</ol>'); inOl = false; }
-          out.push(`<h2 class="text-base font-bold text-sky-400 mt-5 mb-2 pb-1 border-b border-slate-800">${trimmed.slice(3)}</h2>`);
+          out.push(`<h2 class="text-base font-bold text-sky-700 dark:text-sky-400 mt-5 mb-2 pb-1 border-b border-slate-800">${trimmed.slice(3)}</h2>`);
           continue;
         }
         if (/^### (.*?)$/.test(trimmed)) {
@@ -1410,8 +1410,8 @@ newsTagKey(tag) {
             {
               label: this.t('charts.download_mbps'),
               data: downRates,
-              borderColor: '#0067c0',
-              backgroundColor: isDark ? 'rgba(0, 103, 192, 0.25)' : 'rgba(0, 103, 192, 0.15)',
+              borderColor: '#2457e6',
+              backgroundColor: isDark ? 'rgba(36, 87, 230, 0.25)' : 'rgba(36, 87, 230, 0.15)',
               fill: true,
               tension: 0.35,
               pointRadius: 2,
@@ -1659,12 +1659,12 @@ newsTagKey(tag) {
             datasets: [{
               data: data,
               backgroundColor: [
-                '#38bdf8', // 6 GHz
-                '#0067c0', // 5 GHz
+                '#8fb0ff', // 6 GHz
+                '#2457e6', // 5 GHz
                 '#818cf8', // 2.4 GHz
                 '#10b981'  // Ethernet
               ],
-              borderColor: colors.isDark ? '#262626' : '#ffffff',
+              borderColor: colors.isDark ? '#18202c' : '#ffffff',
               borderWidth: 2
             }]
           },
@@ -1742,8 +1742,8 @@ newsTagKey(tag) {
             datasets: [{
               label: this.t('dashboard.connected_devices'),
               data: data,
-              backgroundColor: 'rgba(0, 103, 192, 0.8)',
-              borderColor: '#0067c0',
+              backgroundColor: 'rgba(36, 87, 230, 0.8)',
+              borderColor: '#2457e6',
               borderWidth: 1,
               borderRadius: 6
             }]
@@ -1824,9 +1824,9 @@ newsTagKey(tag) {
             datasets: [{
               data: data,
               backgroundColor: [
-                '#0067c0', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#64748b'
+                '#2457e6', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#64748b'
               ],
-              borderColor: colors.isDark ? '#262626' : '#ffffff',
+              borderColor: colors.isDark ? '#18202c' : '#ffffff',
               borderWidth: 2
             }]
           },
@@ -1994,8 +1994,8 @@ newsTagKey(tag) {
               {
                 label: this.t('charts.download_mbps'),
                 data: dlData,
-                borderColor: '#0067c0',
-                backgroundColor: 'rgba(0, 103, 192, 0.1)',
+                borderColor: '#2457e6',
+                backgroundColor: 'rgba(36, 87, 230, 0.1)',
                 borderWidth: 2,
                 pointRadius: 2,
                 tension: 0.3,

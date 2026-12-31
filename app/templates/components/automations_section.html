@@ -14,7 +14,7 @@
         <!-- Collapsible Step-by-Step Guide -->
         <div x-data="{ guideOpen: false }" class="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-3.5 py-2.5 text-xs">
           <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-sky-700 dark:text-sky-300 cursor-pointer">
-            <span>💡 <span x-text="t('guides.net_settings_title')"></span></span>
+            <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-tip"/></svg> <span x-text="t('guides.net_settings_title')"></span></span>
             <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
           </button>
           <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-sky-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -73,7 +73,7 @@
                    class="glass-input px-3 py-1.5 rounded-lg text-xs w-48">
             <button type="button" @click="fetchRulesHub()" :disabled="rulesHubLoading" :aria-label="t('controls.hub_refresh')" :title="t('controls.hub_refresh')"
                     class="p-2 rounded-lg border border-black/[0.08] dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition cursor-pointer disabled:opacity-50">
-              <svg class="w-4 h-4" :class="rulesHubLoading ? 'animate-spin' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              <svg class="w-4 h-4" :class="rulesHubLoading ? 'animate-spin' : ''" aria-hidden="true"><use href="#hm-refresh"/></svg>
             </button>
           </div>
         </div>
@@ -83,7 +83,7 @@
           <div class="space-y-2">
             <button type="button" @click="toggleRulesHubList('forwards')" :disabled="!!rulesHubFilter.trim()" :aria-expanded="isRulesHubListOpen('forwards')" aria-controls="rules-hub-forwards"
                     class="w-full flex items-center gap-2 rounded-lg px-2 py-2 -mx-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition cursor-pointer disabled:cursor-default">
-              <svg class="w-3.5 h-3.5 shrink-0 transition-transform" :class="isRulesHubListOpen('forwards') ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              <svg class="w-3.5 h-3.5 shrink-0 transition-transform" :class="isRulesHubListOpen('forwards') ? 'rotate-90' : ''" aria-hidden="true"><use href="#hm-chevron-right"/></svg>
               <span x-text="t('controls.hub_forwards')"></span>
               <span class="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 normal-case tracking-normal" x-text="rulesHubForwards.length"></span>
             </button>
@@ -104,11 +104,11 @@
                 </div>
                 <button type="button" @click="openHubDevice(f.ip, f.mac)" x-show="rulesHubDeviceName(f.ip, f.mac)" :title="t('controls.hub_open_device')" :aria-label="t('controls.hub_open_device')"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-500/10 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </button>
                 <button type="button" x-show="can('action_manage_rules')" @click="deleteHubForward(f)" :title="t('controls.hub_delete')" :aria-label="t('controls.hub_delete')"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-delete"/></svg>
                 </button>
               </div>
             </template>
@@ -119,7 +119,7 @@
           <div class="space-y-2">
             <button type="button" @click="toggleRulesHubList('reservations')" :disabled="!!rulesHubFilter.trim()" :aria-expanded="isRulesHubListOpen('reservations')" aria-controls="rules-hub-reservations"
                     class="w-full flex items-center gap-2 rounded-lg px-2 py-2 -mx-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition cursor-pointer disabled:cursor-default">
-              <svg class="w-3.5 h-3.5 shrink-0 transition-transform" :class="isRulesHubListOpen('reservations') ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              <svg class="w-3.5 h-3.5 shrink-0 transition-transform" :class="isRulesHubListOpen('reservations') ? 'rotate-90' : ''" aria-hidden="true"><use href="#hm-chevron-right"/></svg>
               <span x-text="t('controls.hub_reservations')"></span>
               <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 normal-case tracking-normal" x-text="rulesHubReservations.length"></span>
             </button>
@@ -133,11 +133,11 @@
                 </div>
                 <button type="button" @click="openHubDevice(r.ip || r.ip_address, r.mac || r.mac_address)" x-show="rulesHubDeviceName(r.ip || r.ip_address, r.mac || r.mac_address)" :title="t('controls.hub_open_device')" :aria-label="t('controls.hub_open_device')"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-500/10 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                  <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-open-external"/></svg>
                 </button>
                 <button type="button" x-show="can('action_manage_rules') && (r.mac || r.mac_address)" @click="deleteHubReservation(r)" :title="t('controls.hub_delete')" :aria-label="t('controls.hub_delete')"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-delete"/></svg>
                 </button>
               </div>
             </template>
@@ -154,7 +154,7 @@
           <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
             <div class="flex items-center space-x-3">
               <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-nav-guests"/></svg>
               </div>
               <div>
                 <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.guest_title')"></h3>
@@ -194,7 +194,7 @@
                 <div class="flex space-x-1">
                   <input type="text" x-model="guestNetwork.password" class="glass-input w-full px-3 py-1.5 rounded-lg font-mono">
                   <button x-show="can('action_toggle_guest')" @click="generateGuestPassword()" class="p-2 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-sky-600 dark:text-sky-400 border border-slate-300 dark:border-transparent transition shadow-sm dark:shadow-none cursor-pointer" :title="t('controls.generate_password')">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-refresh"/></svg>
                   </button>
                 </div>
               </div>
@@ -250,7 +250,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center space-x-3">
                   <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-dns"/></svg>
                   </div>
                   <div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.dns_title')"></h3>
@@ -269,14 +269,14 @@
                     @click="testAllDns()"
                     :disabled="dnsTesting"
                     class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 cursor-pointer disabled:opacity-50">
-                    <span x-show="dnsTesting && dnsTestingId === 'all'" class="animate-spin text-[10px]">⏳</span>
+                    <span x-show="dnsTesting && dnsTestingId === 'all'" class="animate-spin text-[10px]"><svg class="hm-inline" aria-hidden="true"><use href="#hm-loading"/></svg></span>
                     <span x-text="t('controls.dns_test_all')"></span>
                   </button>
                   <button 
                     @click="syncAllDns()"
                     :disabled="dnsSyncing"
-                    class="px-3 py-1.5 rounded-lg bg-[#0067c0]/10 hover:bg-[#0067c0]/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-[#0067c0] dark:text-sky-300 text-xs font-semibold border border-[#0067c0]/20 dark:border-sky-500/30 transition flex items-center space-x-1 cursor-pointer disabled:opacity-50">
-                    <span x-show="dnsSyncing && dnsSyncingId === 'all'" class="animate-spin text-[10px]">🔄</span>
+                    class="px-3 py-1.5 rounded-lg bg-[#2457e6]/10 hover:bg-[#2457e6]/20 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-[#2457e6] dark:text-sky-300 text-xs font-semibold border border-[#2457e6]/20 dark:border-sky-500/30 transition flex items-center space-x-1 cursor-pointer disabled:opacity-50">
+                    <span x-show="dnsSyncing && dnsSyncingId === 'all'" class="animate-spin text-[10px]"><svg class="hm-inline" aria-hidden="true"><use href="#hm-refresh"/></svg></span>
                     <span x-text="t('controls.dns_sync_all')"></span>
                   </button>
                 </div>
@@ -285,7 +285,7 @@
             <!-- Collapsible Step-by-Step Guide -->
             <div x-data="{ guideOpen: false }" class="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-3.5 py-2.5 text-xs">
               <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-sky-700 dark:text-sky-300 cursor-pointer">
-                <span>💡 <span x-text="t('guides.dns_title')"></span></span>
+                <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-tip"/></svg> <span x-text="t('guides.dns_title')"></span></span>
                 <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
               </button>
               <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-sky-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -314,7 +314,7 @@
                           'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30': inst.engine === 'technitium'
                         }"
                         class="px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center space-x-1 shrink-0">
-                        <span x-text="inst.engine === 'adguard' ? '🛡️ AdGuard' : (inst.engine === 'pihole' ? '🕳️ Pi-hole' : '⚡ Technitium')"></span>
+                        <span x-text="inst.engine === 'adguard' ? 'AdGuard' : (inst.engine === 'pihole' ? 'Pi-hole' : 'Technitium')"></span>
                       </span>
 
                       <!-- Editable Friendly Name -->
@@ -328,14 +328,14 @@
                     <!-- Toggle & Remove -->
                     <div class="flex items-center space-x-2 shrink-0">
                       <label class="flex items-center space-x-1.5 text-[11px] text-slate-700 dark:text-slate-400 cursor-pointer select-none">
-                        <input type="checkbox" x-model="inst.enabled" class="rounded border-slate-300 dark:border-slate-700 text-[#0067c0] dark:text-emerald-500 focus:ring-0 w-3.5 h-3.5">
+                        <input type="checkbox" x-model="inst.enabled" class="rounded border-slate-300 dark:border-slate-700 text-[#2457e6] dark:text-emerald-500 focus:ring-0 w-3.5 h-3.5">
                         <span x-text="inst.enabled ? t('controls.adguard_active') : t('controls.adguard_inactive')"></span>
                       </label>
                       <button 
                         @click="removeDnsInstance(inst.id)"
                         class="text-slate-400 hover:text-rose-600 p-1 rounded transition" 
                         :title="t('controls.dns_remove_instance')">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-delete"/></svg>
                       </button>
                     </div>
                   </div>
@@ -346,9 +346,9 @@
                     <div class="sm:col-span-4">
                       <label class="block text-slate-600 dark:text-slate-400 mb-0.5 text-[11px]" x-text="t('controls.dns_engine')"></label>
                       <select x-model="inst.engine" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-medium text-xs">
-                        <option value="adguard">🛡️ AdGuard Home</option>
-                        <option value="pihole">🕳️ Pi-hole (v5 & v6)</option>
-                        <option value="technitium">⚡ Technitium DNS (PTR)</option>
+                        <option value="adguard">AdGuard Home</option>
+                        <option value="pihole">Pi-hole (v5 & v6)</option>
+                        <option value="technitium">Technitium DNS (PTR)</option>
                       </select>
                     </div>
 
@@ -439,14 +439,14 @@
                         @click="testDnsInstance(inst)"
                         :disabled="dnsTesting && dnsTestingId === inst.id"
                         class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 cursor-pointer disabled:opacity-50">
-                        <span x-show="dnsTesting && dnsTestingId === inst.id" class="animate-spin text-[10px]">⏳</span>
+                        <span x-show="dnsTesting && dnsTestingId === inst.id" class="animate-spin text-[10px]"><svg class="hm-inline" aria-hidden="true"><use href="#hm-loading"/></svg></span>
                         <span x-text="t('controls.dns_test_single')"></span>
                       </button>
                       <button 
                         @click="syncDnsInstance(inst)"
                         :disabled="dnsSyncing && dnsSyncingId === inst.id"
-                        class="px-2.5 py-1 rounded bg-[#0067c0]/10 dark:bg-sky-500/20 hover:bg-[#0067c0]/20 dark:hover:bg-sky-500/30 text-[#0067c0] dark:text-sky-300 border border-[#0067c0]/20 dark:border-sky-500/30 transition flex items-center space-x-1 cursor-pointer disabled:opacity-50">
-                        <span x-show="dnsSyncing && dnsSyncingId === inst.id" class="animate-spin text-[10px]">🔄</span>
+                        class="px-2.5 py-1 rounded bg-[#2457e6]/10 dark:bg-sky-500/20 hover:bg-[#2457e6]/20 dark:hover:bg-sky-500/30 text-[#2457e6] dark:text-sky-300 border border-[#2457e6]/20 dark:border-sky-500/30 transition flex items-center space-x-1 cursor-pointer disabled:opacity-50">
+                        <span x-show="dnsSyncing && dnsSyncingId === inst.id" class="animate-spin text-[10px]"><svg class="hm-inline" aria-hidden="true"><use href="#hm-refresh"/></svg></span>
                         <span x-text="t('controls.dns_sync_single')"></span>
                       </button>
                     </div>
@@ -466,14 +466,14 @@
             <!-- Global Periodic Sync Toggle & Global Save Button -->
             <div class="pt-2 border-t border-black/[0.06] dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <label class="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                <input type="checkbox" x-model="dnsSettings.enabled" class="rounded border-slate-300 dark:border-slate-700 text-[#0067c0] dark:text-emerald-500 focus:ring-0 w-4 h-4">
+                <input type="checkbox" x-model="dnsSettings.enabled" class="rounded border-slate-300 dark:border-slate-700 text-[#2457e6] dark:text-emerald-500 focus:ring-0 w-4 h-4">
                 <span class="font-medium" x-text="t('controls.dns_auto_sync')"></span>
               </label>
 
               <button 
                 x-show="can('action_sync_dns')"
                 @click="saveDnsSettings()"
-                class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#0067c0] to-indigo-600 hover:from-[#1975c5] hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-sky-500/20 transition cursor-pointer"
+                class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#2457e6] to-indigo-600 hover:from-[#1b3fc4] hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-sky-500/20 transition cursor-pointer"
                 x-text="t('controls.dns_save_btn')">
               </button>
             </div>
@@ -486,7 +486,7 @@
             <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
               <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 rounded-xl bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                  <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-notifications"/></svg>
                 </div>
                 <div>
                   <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.notifications_title')"></h3>
@@ -499,7 +499,7 @@
             <!-- Collapsible Step-by-Step Guide -->
             <div x-data="{ guideOpen: false }" class="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.04] px-3.5 py-2.5 text-xs">
               <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer">
-                <span>💡 <span x-text="t('guides.notifications_title')"></span></span>
+                <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-tip"/></svg> <span x-text="t('guides.notifications_title')"></span></span>
                 <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
               </button>
               <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-indigo-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -652,7 +652,7 @@
             <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
               <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 rounded-xl bg-purple-50/90 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center text-purple-700 dark:text-purple-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-nav-quality"/></svg>
                 </div>
                 <div>
                   <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.digest_title')"></h3>
@@ -728,7 +728,7 @@
                 </template>
                 <template x-if="!(notificationSettings.telegram_enabled && notificationSettings.telegram_bot_token && notificationSettings.telegram_chat_id) && !(notificationSettings.webhook_enabled && notificationSettings.webhook_url) && !(notificationSettings.discord_enabled && notificationSettings.discord_webhook_url) && !(notificationSettings.pushover_enabled && notificationSettings.pushover_user_key) && !(notificationSettings.ntfy_enabled && notificationSettings.ntfy_topic) && !(notificationSettings.apprise_enabled && notificationSettings.apprise_urls)">
                   <span class="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center space-x-1">
-                    <span>⚠️</span>
+                    <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-status-warning"/></svg></span>
                     <span x-text="t('controls.digest_no_channels')"></span>
                   </span>
                 </template>
@@ -752,9 +752,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-3">
               <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500/20 to-teal-500/20 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                  </svg>
+                  <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-mqtt"/></svg>
                 </div>
                 <div>
                   <div class="flex items-center space-x-2">
@@ -785,7 +783,7 @@
                   x-show="can('action_manage_rules')"
                   @click="openMqttModal()" 
                   class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-md shadow-sky-600/20 transition cursor-pointer flex items-center space-x-1.5">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#hm-nav-settings"/></svg>
                   <span x-text="t('controls.mqtt_config_btn')"></span>
                 </button>
               </div>
@@ -796,7 +794,7 @@
             <!-- Collapsible Step-by-Step Guide -->
             <div x-data="{ guideOpen: false }" class="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-3.5 py-2.5 text-xs">
               <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-emerald-700 dark:text-emerald-300 cursor-pointer">
-                <span>💡 <span x-text="t('guides.mqtt_title')"></span></span>
+                <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-tip"/></svg> <span x-text="t('guides.mqtt_title')"></span></span>
                 <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
               </button>
               <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-emerald-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -860,7 +858,7 @@
             <!-- Error banner (if last_error exists) -->
             <template x-if="mqttSettings.stats && mqttSettings.stats.last_error">
               <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-start space-x-2 text-xs">
-                <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <svg class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true"><use href="#hm-status-warning"/></svg>
                 <div class="leading-tight">
                   <span class="font-bold" x-text="t('controls.mqtt_last_error')"></span>: 
                   <span class="font-mono text-[11px]" x-text="mqttSettings.stats.last_error"></span>
@@ -882,7 +880,7 @@
                 @click="testMqttConnection(false)" 
                 :disabled="mqttTesting || mqttSaving"
                 class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition cursor-pointer flex items-center space-x-1.5 disabled:opacity-50">
-                <svg x-show="mqttTesting" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                <svg x-show="mqttTesting" class="w-3.5 h-3.5 animate-spin" aria-hidden="true"><use href="#hm-loading"/></svg>
                 <span x-text="mqttTesting ? t('controls.mqtt_testing') : t('controls.mqtt_test_btn')"></span>
               </button>
               <button 
@@ -902,9 +900,7 @@
             <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
               <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                  </svg>
+                  <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-time"/></svg>
                 </div>
                 <div>
                   <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.session_title')"></h3>
@@ -926,7 +922,7 @@
                     @click="saveSessionTimeout(mins)"
                     class="py-2.5 px-2 text-center rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center justify-center space-y-0.5"
                     :class="sessionTimeoutMinutes === mins 
-                      ? 'bg-[#0067c0] text-white border-[#0067c0] dark:bg-sky-500 dark:border-sky-500 shadow-md shadow-sky-500/20 ring-2 ring-sky-500/30' 
+                      ? 'bg-[#2457e6] text-white border-[#2457e6] dark:bg-sky-500 dark:border-sky-500 shadow-md shadow-sky-500/20 ring-2 ring-sky-500/30' 
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'">
                     <span class="text-sm font-extrabold" x-text="mins === 0 ? t('controls.session_never') : t('common.minutes_short', { n: mins })"></span>
                     <span class="text-[9px] font-normal opacity-80" x-text="mins === 15 ? t('controls.session_default') : (mins === 0 ? t('controls.session_disabled') : t('controls.session_inactivity'))"></span>
@@ -945,7 +941,7 @@
                     @click="saveSessionLength(days)"
                     class="py-2.5 px-2 text-center rounded-xl text-sm font-extrabold border transition cursor-pointer"
                     :class="sessionLengthDays === days
-                      ? 'bg-[#0067c0] text-white border-[#0067c0] dark:bg-sky-500 dark:border-sky-500 shadow-md shadow-sky-500/20 ring-2 ring-sky-500/30'
+                      ? 'bg-[#2457e6] text-white border-[#2457e6] dark:bg-sky-500 dark:border-sky-500 shadow-md shadow-sky-500/20 ring-2 ring-sky-500/30'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
                     x-text="t('controls.session_length_days', { n: days })"></button>
                 </template>
@@ -968,7 +964,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-4">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-nav-schedules"/></svg>
               </div>
               <div>
                 <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="t('schedules.title')"></h3>
@@ -982,7 +978,7 @@
                 @click="evaluateSchedulesNow()" 
                 class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition cursor-pointer flex items-center space-x-1.5"
                 :title="t('schedules.evaluate_btn')">
-                <span>⚡</span>
+                <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-automations"/></svg></span>
                 <span x-text="t('schedules.evaluate_btn')"></span>
               </button>
               <button 
@@ -997,7 +993,7 @@
           <!-- Collapsible Step-by-Step Guide -->
           <div x-data="{ guideOpen: false }" class="rounded-xl border border-sky-500/20 bg-sky-500/[0.04] px-3.5 py-2.5 text-xs">
             <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-sky-700 dark:text-sky-300 cursor-pointer">
-              <span>💡 <span x-text="t('guides.schedules_title')"></span></span>
+              <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-tip"/></svg> <span x-text="t('guides.schedules_title')"></span></span>
               <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
             </button>
             <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-sky-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -1012,7 +1008,7 @@
 
           <!-- Schedules List Grid -->
           <div x-show="schedulesLoading" class="py-8 text-center text-xs text-slate-400">
-            <span class="animate-spin inline-block mr-2">⏳</span> <span x-text="t('schedules.loading')"></span>
+            <span class="animate-spin inline-block mr-2"><svg class="hm-inline" aria-hidden="true"><use href="#hm-loading"/></svg></span> <span x-text="t('schedules.loading')"></span>
           </div>
 
           <div x-show="!schedulesLoading">
@@ -1028,7 +1024,7 @@
                           <span class="font-bold text-sm text-slate-900 dark:text-white" x-text="s.name"></span>
                         </div>
                         <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center space-x-1.5 font-mono">
-                          <span>⏰</span>
+                          <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-time"/></svg></span>
                           <span class="font-semibold text-slate-700 dark:text-slate-300" x-text="isRebootSchedule(s) ? s.start_time : (s.start_time + ' - ' + s.end_time)"></span>
                           <span>•</span>
                           <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold"
@@ -1041,7 +1037,7 @@
                       <button 
                         @click="toggleSchedule(s.id)"
                         :disabled="!can('action_manage_rules')"
-                        :class="[!can('action_manage_rules') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer', s.is_active ? 'bg-[#0067c0] dark:bg-sky-500' : 'bg-slate-300 dark:bg-slate-700']"
+                        :class="[!can('action_manage_rules') ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer', s.is_active ? 'bg-[#2457e6] dark:bg-sky-500' : 'bg-slate-300 dark:bg-slate-700']"
                         class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none">
                         <span :class="s.is_active ? 'translate-x-5' : 'translate-x-0'" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"></span>
                       </button>
@@ -1058,7 +1054,7 @@
                       <div class="flex flex-wrap gap-1 pt-1">
                         <template x-for="d in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']" :key="d">
                           <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold"
-                                :class="s.days && s.days.includes(d) ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-300 font-bold' : 'text-slate-400 line-through opacity-40'"
+                                :class="s.days && s.days.includes(d) ? 'bg-[#2457e6]/15 text-[#2457e6] dark:bg-sky-500/20 dark:text-sky-300 font-bold' : 'text-slate-400 line-through opacity-40'"
                                 x-text="t('common.weekday_short.' + d)"></span>
                         </template>
                       </div>
@@ -1070,13 +1066,13 @@
                         @click="openScheduleModal(s)"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-500/10 transition cursor-pointer text-xs"
                         :title="t('schedules.edit')">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-edit"/></svg>
                       </button>
                       <button 
                         @click="deleteSchedule(s.id)"
                         class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer text-xs"
                         :title="t('schedules.delete')">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        <svg class="w-4 h-4" aria-hidden="true"><use href="#hm-delete"/></svg>
                       </button>
                     </div>
                   </div>
@@ -1086,7 +1082,7 @@
 
             <template x-if="!schedulesList || schedulesList.length === 0">
               <div class="p-8 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-2">
-                <div class="text-2xl">🗓️</div>
+                <div class="text-2xl"><svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-schedules"/></svg></div>
                 <div class="text-xs font-semibold text-slate-700 dark:text-slate-300" x-text="t('schedules.no_schedules')"></div>
                 <p class="text-[11px] text-slate-500" x-text="t('schedules.empty_desc')"></p>
               </div>
@@ -1101,9 +1097,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.06] dark:border-white/5 pb-4">
             <div class="flex items-center space-x-3.5">
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
+                <svg class="w-6 h-6" aria-hidden="true"><use href="#hm-nav-logs"/></svg>
               </div>
               <div>
                 <div class="flex items-center space-x-2">
@@ -1267,7 +1261,7 @@
                     ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/25 ring-2 ring-cyan-500/40 border-cyan-600' 
                     : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'"
                   class="py-2 px-2 text-center rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center justify-center space-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs">
-                  <span class="text-xs font-extrabold">✏️</span>
+                  <span class="text-xs font-extrabold"><svg class="hm-inline" aria-hidden="true"><use href="#hm-edit"/></svg></span>
                   <span class="text-[9px] font-normal opacity-80" x-text="t('logs.retention_custom')"></span>
                 </button>
               </div>
@@ -1302,7 +1296,7 @@
                 type="button"
                 @click="downloadSystemLogs('log')"
                 class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs border border-slate-300 dark:border-slate-700 transition cursor-pointer flex items-center space-x-1.5 shadow-xs">
-                <span>⬇️</span>
+                <svg class="hm-inline" aria-hidden="true"><use href="#hm-download"/></svg>
                 <span x-text="t('logs.download_log')"></span>
               </button>
 
@@ -1311,7 +1305,7 @@
                 type="button"
                 @click="downloadSystemLogs('json')"
                 class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs border border-slate-300 dark:border-slate-700 transition cursor-pointer flex items-center space-x-1.5 shadow-xs">
-                <span>📦</span>
+                <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-download"/></svg></span>
                 <span x-text="t('logs.download_json')"></span>
               </button>
 
@@ -1320,8 +1314,8 @@
                 type="button"
                 @click="fetchSystemLogs(); fetchLogConfig()"
                 :disabled="logLoading"
-                class="px-3.5 py-1.5 rounded-xl bg-[#0067c0]/10 hover:bg-[#0067c0]/20 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-[#0067c0] dark:text-sky-300 font-bold text-xs border border-[#0067c0]/30 dark:border-sky-500/40 transition cursor-pointer flex items-center space-x-1.5 disabled:opacity-50 shadow-xs">
-                <span :class="logLoading ? 'animate-spin' : ''">🔄</span>
+                class="px-3.5 py-1.5 rounded-xl bg-[#2457e6]/10 hover:bg-[#2457e6]/20 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-[#2457e6] dark:text-sky-300 font-bold text-xs border border-[#2457e6]/30 dark:border-sky-500/40 transition cursor-pointer flex items-center space-x-1.5 disabled:opacity-50 shadow-xs">
+                <span :class="logLoading ? 'animate-spin' : ''"><svg class="hm-inline" aria-hidden="true"><use href="#hm-refresh"/></svg></span>
                 <span x-text="t('logs.refresh_btn')"></span>
               </button>
 
@@ -1338,7 +1332,7 @@
               x-show="can('action_manage_rules')"
               @click="openClearLogsModal()"
               class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold text-xs border border-rose-300 dark:border-rose-500/40 transition cursor-pointer flex items-center space-x-1.5 self-start sm:self-auto shadow-xs">
-              <svg class="w-4 h-4 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              <svg class="w-4 h-4 text-rose-600 dark:text-rose-400" aria-hidden="true"><use href="#hm-delete"/></svg>
               <span x-text="t('logs.clear_btn')"></span>
             </button>
           </div>
@@ -1348,7 +1342,7 @@
             
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center space-x-1.5">
-                <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <svg class="w-4 h-4 text-sky-500" aria-hidden="true"><use href="#hm-nav-logs"/></svg>
                 <span x-text="t('logs.viewer_title')"></span>
               </h4>
             </div>
@@ -1363,9 +1357,7 @@
                   x-model.debounce.300ms="logSearchQuery"
                   :placeholder="t('logs.search_placeholder')" 
                   class="glass-input w-full pl-8 pr-3 py-1.5 rounded-lg text-xs font-mono font-medium border-slate-300 dark:border-slate-700">
-                <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
+                <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2 pointer-events-none" aria-hidden="true"><use href="#hm-search"/></svg>
               </div>
 
               <!-- Level Chips Selector -->
@@ -1390,14 +1382,14 @@
                   type="button"
                   class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-2xs hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer flex items-center space-x-1"
                   :title="t('logs.tz_toggle_tooltip')">
-                  <span>⏱️</span>
+                  <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-time"/></svg></span>
                   <span class="font-bold text-[11px]" x-text="logTimezoneMode === 'local' ? t('logs.tz_local') : t('logs.tz_utc')"></span>
                 </button>
                 <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-2xs" :title="t('logs.file_size')">
-                  💾 <span x-text="(logStats.file_size_mb || 0) + ' MB'"></span>
+                  <svg class="hm-inline" aria-hidden="true"><use href="#hm-save"/></svg> <span x-text="(logStats.file_size_mb || 0) + ' MB'"></span>
                 </span>
                 <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-2xs" :title="t('logs.total_records')">
-                  📑 <span x-text="logTotalCount || 0"></span>
+                  <svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-logs"/></svg> <span x-text="logTotalCount || 0"></span>
                 </span>
               </div>
             </div>
@@ -1407,13 +1399,13 @@
               
               <template x-if="logLoading && logsList.length === 0">
                 <div class="py-12 text-center text-slate-400">
-                  <span class="animate-spin inline-block mr-2">⏳</span> <span x-text="t('logs.loading')"></span>
+                  <span class="animate-spin inline-block mr-2"><svg class="hm-inline" aria-hidden="true"><use href="#hm-loading"/></svg></span> <span x-text="t('logs.loading')"></span>
                 </div>
               </template>
 
               <template x-if="!logLoading && logsList.length === 0">
                 <div class="py-12 text-center text-slate-400 space-y-1.5">
-                  <div class="text-2xl">📋</div>
+                  <div class="text-2xl"><svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-logs"/></svg></div>
                   <div class="font-medium text-slate-300" x-text="t('logs.no_logs')"></div>
                 </div>
               </template>
@@ -1526,19 +1518,19 @@
               <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
                 <div class="flex items-center space-x-3">
                   <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <svg class="w-5 h-5" aria-hidden="true"><use href="#hm-firewall"/></svg>
                   </div>
                   <div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.ipv6_fw_title')"></h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" x-text="t('controls.ipv6_fw_desc')"></p>
                   </div>
                 </div>
-                <button type="button" @click="fetchIpv6FirewallRules()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs transition cursor-pointer" :title="t('header.refresh')">🔄</button>
+                <button type="button" @click="fetchIpv6FirewallRules()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs transition cursor-pointer" :title="t('header.refresh')"><svg class="hm-inline" aria-hidden="true"><use href="#hm-refresh"/></svg></button>
               </div>
               <!-- Collapsible Step-by-Step Guide -->
               <div x-data="{ guideOpen: false }" class="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.04] px-3.5 py-2.5 text-xs">
                 <button type="button" @click="guideOpen = !guideOpen" class="w-full flex items-center justify-between gap-2 font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer">
-                  <span>💡 <span x-text="t('guides.ipv6_title')"></span></span>
+                  <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-tip"/></svg> <span x-text="t('guides.ipv6_title')"></span></span>
                   <span class="text-[11px]" x-text="guideOpen ? t('guides.hide') : t('guides.show')"></span>
                 </button>
                 <div x-show="guideOpen" x-cloak class="mt-2 pt-2 border-t border-indigo-500/15 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -1564,7 +1556,7 @@
                         <span x-show="r.mac" x-text="' (' + r.mac + ')'"></span>
                       </div>
                     </div>
-                    <button x-show="can('action_manage_rules')" type="button" @click="deleteIpv6FirewallRule(r.id)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition cursor-pointer" :title="t('schedules.delete')">🗑️</button>
+                    <button x-show="can('action_manage_rules')" type="button" @click="deleteIpv6FirewallRule(r.id)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition cursor-pointer" :title="t('schedules.delete')"><svg class="hm-inline" aria-hidden="true"><use href="#hm-delete"/></svg></button>
                   </div>
                 </template>
                 <template x-if="!ipv6FirewallRules || ipv6FirewallRules.length === 0">
@@ -1594,7 +1586,7 @@
             <div class="space-y-4 text-xs">
               <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
                 <div class="flex items-center space-x-3">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">📡</div>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0"><svg class="hm-inline" aria-hidden="true"><use href="#hm-channel"/></svg></div>
                   <div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight" x-text="t('controls.mesh_tools_title')"></h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" x-text="t('controls.mesh_tools_desc')"></p>
@@ -1613,10 +1605,7 @@
                           @click="runPlacementTest()" 
                           :disabled="placementTestLoading" 
                           class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-2 shadow-sm shrink-0">
-                    <svg x-show="placementTestLoading" class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
+                    <svg x-show="placementTestLoading" class="animate-spin h-3.5 w-3.5 text-white" aria-hidden="true"><use href="#hm-loading"/></svg>
                     <span x-text="placementTestLoading ? t('controls.placement_test_running') : t('controls.placement_test_btn')"></span>
                   </button>
                 </div>
@@ -1660,7 +1649,7 @@
                         <div class="p-2.5 rounded-lg bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 shadow-xs">
                           <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                              <span class="text-sm shrink-0" x-text="n.is_echo_node ? '🔊' : (n.wired ? '🔌' : '📡')"></span>
+                              <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use :href="'#hm-' + (n.is_echo_node ? 'device-speaker' : (n.wired ? 'wired' : 'channel'))"/></svg>
                               <span class="font-bold text-xs text-slate-800 dark:text-slate-200 truncate" x-text="n.name || 'eero Node'"></span>
                               <span x-show="n.is_echo_node" class="text-[9px] px-1 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold shrink-0">Echo</span>
                             </div>
@@ -1754,7 +1743,7 @@
         <div class="lg:col-span-2 glass-panel rounded-2xl p-6 space-y-4 border border-sky-500/20 shadow-md">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 pb-3">
             <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">🤖</div>
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0"><svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-automations"/></svg></div>
               <div>
                 <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="t('controls.ai_assistant_title')"></h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('controls.ai_assistant_subtitle')"></p>

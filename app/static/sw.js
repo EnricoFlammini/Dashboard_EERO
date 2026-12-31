@@ -1,14 +1,18 @@
 /**
- * Service Worker for eero Dashboard PWA (v1.8.2)
+ * Service Worker for eero Dashboard PWA (v1.8.3)
  * Provides offline shell caching and fast background sync
  */
 
-const CACHE_NAME = 'eero-dashboard-v1.8.2-b15';
+const CACHE_NAME = 'eero-dashboard-v1.8.3-b1';
 const STATIC_ASSETS = [
   '/',
   '/dashboard',
   '/static/css/styles.css',
   '/static/css/fonts.css',
+  '/static/css/tokens.css',
+  '/static/css/web-app-bridge.css',
+  '/static/js/tailwind-colors.js',
+  '/static/icons/logo.svg',
   '/static/vendor/tailwind.min.js',
   '/static/vendor/alpine.min.js',
   '/static/vendor/chart.umd.min.js',

@@ -20,8 +20,8 @@ def generate_wifi_qr_code(
     - Reti protette: WIFI:S:<SSID>;T:<AUTH_TYPE>;P:<PASSWORD>;H:<HIDDEN>;;
     - Reti aperte senza password (Issue #63): WIFI:S:<SSID>;T:nopass;H:<HIDDEN>;;
     Ritorna una stringa data URL in formato PNG Base64 (data:image/png;base64,...).
-    - Light Mode (dark_mode=False): Sfondo bianco puro (255, 255, 255) e moduli blu Windows 11 (0, 103, 192).
-    - Dark Mode (dark_mode=True): Sfondo ardesia scuro (15, 23, 42) e moduli azzurro cielo (56, 189, 248).
+    - Light Mode (dark_mode=False): Sfondo bianco puro (255, 255, 255) e moduli blu (36, 87, 230).
+    - Dark Mode (dark_mode=True): Sfondo ardesia scuro (24, 32, 44) e moduli azzurri (143, 176, 255).
     """
     # Escaping dei caratteri speciali standard Wi-Fi
     escaped_ssid = (ssid or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:")
@@ -44,9 +44,9 @@ def generate_wifi_qr_code(
     qr.make(fit=True)
 
     if dark_mode:
-        color_mask = SolidFillColorMask(back_color=(15, 23, 42), front_color=(56, 189, 248))
+        color_mask = SolidFillColorMask(back_color=(24, 32, 44), front_color=(143, 176, 255))
     else:
-        color_mask = SolidFillColorMask(back_color=(255, 255, 255), front_color=(0, 103, 192))
+        color_mask = SolidFillColorMask(back_color=(255, 255, 255), front_color=(36, 87, 230))
 
     img = qr.make_image(
         image_factory=StyledPilImage,

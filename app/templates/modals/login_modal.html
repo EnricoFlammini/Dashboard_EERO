@@ -6,7 +6,7 @@
       <div class="glass-panel-elevated w-full max-w-md rounded-3xl p-8 space-y-6 text-center border border-sky-500/20">
         
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 mx-auto flex items-center justify-center shadow-xl shadow-sky-500/30">
-          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+          <svg class="w-8 h-8 text-white" aria-hidden="true"><use href="#hm-lock"/></svg>
         </div>
 
         <div>
@@ -59,7 +59,7 @@
             @click="startAmazonOAuth()"
             :disabled="authLoading"
             class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/15 text-white text-xs font-bold border border-slate-700 transition flex items-center justify-center space-x-2 cursor-pointer">
-            <span>🛒</span>
+            <span><svg class="hm-inline" aria-hidden="true"><use href="#hm-login"/></svg></span>
             <span x-text="t('auth.amazon_login_btn')"></span>
           </button>
 
@@ -97,7 +97,7 @@
           <button 
             @click="startDemoSession()"
             class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-amber-400 dark:border-amber-500/20 text-xs font-semibold shadow-sm dark:shadow-none transition cursor-pointer">
-            ✨ <span x-text="t('demo_mode')"></span>
+            <svg class="hm-inline" aria-hidden="true"><use href="#hm-nav-demo"/></svg> <span x-text="t('demo_mode')"></span>
           </button>
         </div>
 

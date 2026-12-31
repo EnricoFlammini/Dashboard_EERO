@@ -5,33 +5,33 @@
  */
 function createDevicesModule() {
   return {
-getDeviceIconPath(cat) {
+getDeviceIconName(cat) {
       const c = (cat || '').toLowerCase();
       if (c.includes('game') || c.includes('gaming') || c.includes('console') || c.includes('playstation') || c.includes('xbox') || c.includes('nintendo') || c.includes('switch')) {
-        return 'M6 11h4m-2-2v4m7-2h.01m3 0h.01M4 9a5 5 0 0110-3h2a5 5 0 015 5v4a4 4 0 01-4 4l-2-2h-6l-2 2a4 4 0 01-4-4V9z';
+        return 'device-console';
       }
       if (c.includes('server') || c.includes('rete') || c.includes('network') || c.includes('nas') || c.includes('storage') || c.includes('switch') || c.includes('router')) {
-        return 'M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01';
+        return 'device-nas';
       }
       if (c.includes('audio') || c.includes('speaker') || c.includes('sound') || c.includes('music') || c.includes('echo') || c.includes('homepod') || c.includes('sonos')) {
-        return 'M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z';
+        return 'device-speaker';
       }
       if (c.includes('phone') || c.includes('mobile') || c.includes('smartphone') || c.includes('iphone') || c.includes('android')) {
-        return 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z';
+        return 'device-phone';
       }
       if (c.includes('tablet') || c.includes('ipad')) {
-        return 'M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z';
+        return 'device-tablet';
       }
       if (c.includes('tv') || c.includes('media') || c.includes('entertainment') || c.includes('intrattenimento') || c.includes('streaming') || c.includes('chromecast') || c.includes('firetv') || c.includes('apple tv')) {
-        return 'M7 4h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zm-3 16h16';
+        return 'device-tv';
       }
       if (c.includes('iot') || c.includes('home') || c.includes('smart') || c.includes('plug') || c.includes('relay') || c.includes('light') || c.includes('lamp') || c.includes('sensor') || c.includes('camera') || c.includes('thermostat')) {
-        return 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z';
+        return c.includes('camera') ? 'device-camera' : c.includes('thermostat') ? 'device-thermostat' : (c.includes('light') || c.includes('lamp')) ? 'device-light' : (c.includes('plug') || c.includes('relay')) ? 'device-plug' : 'device-iot';
       }
       if (c === 'other' || c === 'altro') {
-        return 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z';
+        return 'nav-devices';
       }
-      return 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z';
+      return 'device-laptop';
     },
 
 devices: [],
@@ -99,7 +99,7 @@ deviceSearchQuery: '',
       if (this.selectedProfileFilter === 'all') return this.t('devices.filter_all_profiles');
       if (this.selectedProfileFilter === 'unassigned') return this.t('devices.filter_unassigned');
       const prof = (this.profiles || []).find(p => p.id === this.selectedProfileFilter);
-      return prof ? ('👤 ' + prof.name) : this.t('devices.filter_all_profiles');
+      return prof ? prof.name : this.t('devices.filter_all_profiles');
     },
     getIpTypeFilterLabel() {
       if (this.selectedIpTypeFilter === 'static') return this.t('devices.filter_only_static');
@@ -258,7 +258,7 @@ dashboardViewMode: (() => {
     },
 
     // Device types offered in the details modal. Category and icon are one choice: picking a type sets both,
-    // so the icon shown on cards and rows always matches the category (the icon value is resolved by getDeviceIconPath()).,
+    // so the icon shown on cards and rows always matches the category (the icon value is resolved by getDeviceIconName()).,
 
 deviceTypeOptions: [
       { category: 'Computer', icon: 'laptop', labelKey: 'devices.cat_computer' },
@@ -408,6 +408,7 @@ deviceTypeOptions: [
 
 // Profiles & Cloud Users State
     profiles: [],
+    profilesForbidden: false,
     showCreateProfileModal: false,
     profileSearch: '',
     showInlineCreateProfile: false,
