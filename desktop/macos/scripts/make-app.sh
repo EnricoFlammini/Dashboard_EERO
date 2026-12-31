@@ -12,7 +12,10 @@ FILE_NAME=$(sed -n 's/^FILE_NAME *= *//p' App.xcconfig)
 BUNDLE_ID=$(sed -n 's/^BUNDLE_ID *= *//p' App.xcconfig)${BUNDLE_ID_SUFFIX:-}
 MARKETING_VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
 COPYRIGHT=$(sed -n 's/^COPYRIGHT *= *//p' App.xcconfig)
-BUILD=$(cat ../../BUILD_NUMBER 2>/dev/null || echo 0)
+# The app's own build number rises with every commit, so each new feature is a higher build (the one-copy rule
+# and Copy Diagnostics rely on it). The project's BUILD_NUMBER file belongs to the image release and is not touched.
+# DESKTOP_BUILD overrides it, for example for a release build.
+BUILD=${DESKTOP_BUILD:-$(git rev-list --count HEAD 2>/dev/null || cat ../../BUILD_NUMBER 2>/dev/null || echo 0)}
 ICON=../assets/icons/AppIcon.icns
 
 swift build -c release

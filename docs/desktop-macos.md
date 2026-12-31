@@ -24,6 +24,8 @@ The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. 
 `.dmg` on your own Mac: do step 1 below, then
 `.venv/bin/pip install -r desktop/macos/requirements.txt && desktop/macos/scripts/dev.sh dmg` (it lands in `desktop/macos/build`).
 
+The app's **build number** is the number of commits in your checkout, so every new change is a higher build (shown in *About* and *Copy Diagnostics*). Set `DESKTOP_BUILD=<number>` to choose it yourself.
+
 ## Build it yourself (3 steps)
 
 You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
