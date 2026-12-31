@@ -35,6 +35,9 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Statistiche ed esportazione (`analytics_section.html`, `export_section.html`, 9 lingue):** Nuovo riquadro sotto il report SLA con disponibilità, numero, durata totale e interruzione più lunga a 7 o 30 giorni. `GET /api/analytics/outages` ed esportazione CSV/JSON (`outages`).
 * **Configurazione:** `OUTAGE_CHECK_TARGETS` cambia gli indirizzi o, con `off`, disattiva i controlli (`tests/test_issue_163_outage_log.py`).
 
+### Installer Proxmox Confermato (Issue #119)
+* **Guida (`deploy/proxmox/README.md`, `README.md`):** @chrisheinonen e @1joneselliot hanno provato installazione e aggiornamento su Proxmox VE 9.2, in container Debian 12 e 13. Tolta l'indicazione "beta" e aggiunta l'installazione di `curl`, che nei container nuovi può mancare.
+
 ## [1.8.2 Build 17] - 2026-12-30
 ### Permessi di Operatori e Viewer: Profili e Altre Funzioni
 * **Permessi dedicati ai profili (`auth_service.py`, `profiles.py`, 9 lingue):** In Impostazioni > Utenti ci sono due nuovi interruttori, "Visualizzazione Profili" e "Gestione Profili" (creare, rinominare, eliminare, assegnare dispositivi). Prima la pagina Profili funzionava solo per gli Admin. La pausa di un profilo resta legata al permesso di pausa.

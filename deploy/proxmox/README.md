@@ -1,8 +1,8 @@
 # Proxmox VE LXC
 
-> **Beta:** tested in a Debian 12 container, not yet confirmed on a real Proxmox host. Please report how it went on [issue #119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119). The scripts are not part of `community-scripts/ProxmoxVE` yet.
+> Install and update confirmed by users on Proxmox VE 9.2, in Debian 12 and Debian 13 containers ([issue #119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119)). The scripts are not part of `community-scripts/ProxmoxVE` yet.
 
-Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https://github.com/community-scripts/ProxmoxVE) layout for deploying **eero Custom Dashboard & Management Suite** inside a lightweight unprivileged Debian 12 LXC container without Docker (typical RAM usage: ~60-90 MB).
+Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https://github.com/community-scripts/ProxmoxVE) layout for deploying **eero Custom Dashboard & Management Suite** inside a lightweight unprivileged Debian 12 or 13 LXC container without Docker (typical RAM usage: ~60-90 MB).
 
 ## Files
 
@@ -11,10 +11,11 @@ Ready-to-use scripts compatible with the [`community-scripts/ProxmoxVE`](https:/
 
 ## Manual LXC Installation
 
-1. Create a standard unprivileged **Debian 12** LXC container in Proxmox (`1 vCPU`, `512 MB RAM`, `4 GB` root disk, DHCP or static IP).
-2. Inside the LXC console, run:
+1. Create a standard unprivileged **Debian 12** or **13** LXC container in Proxmox (`1 vCPU`, `512 MB RAM`, `4 GB` root disk, DHCP or static IP).
+2. Inside the LXC console, install `curl` (new Debian containers may not have it), then run the installer:
 
    ```bash
+   apt-get update && apt-get install -y curl
    bash -c "$(curl -fsSL https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/deploy/proxmox/install/eero-dashboard-install.sh)"
    ```
 
