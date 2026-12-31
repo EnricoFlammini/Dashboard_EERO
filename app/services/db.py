@@ -3005,9 +3005,14 @@ class DBService:
         salt: Optional[str] = None,
         is_admin: Optional[bool] = None,
         is_active: Optional[bool] = None,
-        permissions: Optional[List[str]] = None
+        permissions: Optional[List[str]] = None,
+        keep_session: Optional[str] = None
     ) -> bool:
-        """Aggiorna i campi di un utente locale esistente."""
+        """Updates an existing local user.
+
+        Disabling the account closes all its sessions. Changing the password closes them too, except
+        keep_session: the one of an administrator who is changing their own password.
+        """
         updates = []
         params = []
         if username is not None:
@@ -3041,6 +3046,13 @@ class DBService:
         query = f"UPDATE local_users SET {', '.join(updates)} WHERE id = ?;"
         async with self.get_connection() as db:
             cursor = await db.execute(query, tuple(params))
+            if is_active is False:
+                await db.execute("DELETE FROM user_sessions WHERE user_id = ?;", (user_id,))
+            elif password_hash is not None and salt is not None:
+                await db.execute(
+                    "DELETE FROM user_sessions WHERE user_id = ? AND token != ?;",
+                    (user_id, keep_session or "")
+                )
             await db.commit()
             return cursor.rowcount > 0
 
@@ -3053,9 +3065,9 @@ class DBService:
             return cursor.rowcount > 0
 
     async def count_admin_users(self) -> int:
-        """Conta quanti amministratori sono attualmente configurati."""
+        """Counts the active administrators (a disabled one cannot manage the dashboard)."""
         async with self.get_connection() as db:
-            cursor = await db.execute("SELECT COUNT(*) FROM local_users WHERE is_admin = 1;")
+            cursor = await db.execute("SELECT COUNT(*) FROM local_users WHERE is_admin = 1 AND (is_active = 1 OR is_active IS NULL);")
             row = await cursor.fetchone()
             return row[0] if row else 0
 
@@ -3097,7 +3109,7 @@ class DBService:
                 SELECT u.id, u.username, u.display_name, u.role, u.is_admin, u.is_active, u.permissions_json, u.created_at, u.last_login, s.expires_at
                 FROM user_sessions s
                 JOIN local_users u ON s.user_id = u.id
-                WHERE s.token = ? AND s.expires_at > ?;
+                WHERE s.token = ? AND s.expires_at > ? AND (u.is_active = 1 OR u.is_active IS NULL);
                 """,
                 (token, now_iso)
             )

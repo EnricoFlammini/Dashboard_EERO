@@ -4,6 +4,11 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
+## [1.8.2 Build 18] - 2026-12-31
+### Gestione delle Sessioni degli Utenti Locali
+* **Sessioni e account (`db.py`, `users.py`):** Quando un amministratore disattiva un utente o ne cambia la password, le sessioni aperte di quell'utente si chiudono subito. Chi cambia la propria password resta collegato sul dispositivo che sta usando.
+* **Ultimo amministratore:** L'ultimo amministratore attivo non può essere disattivato, oltre a non poter essere declassato o eliminato (`tests/test_v182_user_sessions.py`). Bump `CACHE_NAME` a `eero-dashboard-v1.8.2-b18`.
+
 ## [1.8.2 Build 17] - 2026-12-30
 ### Permessi di Operatori e Viewer: Profili e Altre Funzioni
 * **Permessi dedicati ai profili (`auth_service.py`, `profiles.py`, 9 lingue):** In Impostazioni > Utenti ci sono due nuovi interruttori, "Visualizzazione Profili" e "Gestione Profili" (creare, rinominare, eliminare, assegnare dispositivi). Prima la pagina Profili funzionava solo per gli Admin. La pausa di un profilo resta legata al permesso di pausa.
