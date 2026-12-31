@@ -8,7 +8,7 @@ shows the web UI in its own window, and puts a status icon in the menu bar.
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
-## Try the .dmg
+## Option 1: the .dmg (no developer tools needed)
 
 Open a run of the **Desktop** workflow on GitHub and download the artifact for your Mac (*Apple menu → About This Mac*):
 
@@ -17,8 +17,18 @@ Open a run of the **Desktop** workflow on GitHub and download the artifact for y
 | Apple Silicon (M1 or later) | `eeroDashboard-macOS-arm64` |
 | Intel | `eeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
 
-Unzip it, open the `.dmg` and drag the app to **Applications**. It needs no code or Python. The app is unsigned, so
-macOS blocks it the first time: open *System Settings → Privacy & Security* and choose **Open Anyway**.
+Unzip it, open the `.dmg` and drag **eero Dashboard** to **Applications**. It needs no code or Python.
+
+The app is not signed with an Apple Developer ID yet, so macOS blocks it the first time. This is the one-time
+**Open Anyway** step:
+
+1. Open **eero Dashboard** from *Applications*. macOS says it cannot check the app for malicious software. Choose **Done** (not *Move to Trash*).
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Next to *"eero Dashboard" was blocked to protect your Mac*, choose **Open Anyway**, then enter your Mac password or use Touch ID.
+4. Choose **Open Anyway** once more in the dialog that follows. The app opens, and macOS remembers your choice.
+
+On macOS 15 and later, Control-click → **Open** no longer works around this: use *Privacy & Security* as above. The
+button only appears for about an hour after the blocked attempt, so if it is missing, try to open the app again first.
 
 The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. If a run has no Intel artifact, make the
 `.dmg` on your own Mac: do step 1 below, then
@@ -26,9 +36,9 @@ The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. 
 
 The app's **build number** is the number of commits in your checkout, so every new change is a higher build (shown in *About* and *Copy Diagnostics*). Set `DESKTOP_BUILD=<number>` to choose it yourself.
 
-## Build it yourself (3 steps)
+## Option 2: build it yourself (3 steps)
 
-You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
+A build made on your own Mac is not downloaded, so macOS does not show the **Open Anyway** warning. You need a Mac with macOS 13 or later, the Xcode command line tools (`xcode-select --install`) and Python 3.12+.
 
 ```bash
 # 1. One-time: get the code and install the backend's dependencies
