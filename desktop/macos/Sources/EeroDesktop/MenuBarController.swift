@@ -25,6 +25,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let loginItemEntry = NSMenuItem(title: localized("Launch at Login"), action: nil, keyEquivalent: "")
     private let dockEntry = NSMenuItem(title: localized("Show in Dock"), action: nil, keyEquivalent: "")
     private var status = ConnectionStatus.starting
+    private var history = StatusHistory()
     /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
     private var menuIsOpen = false
     private var rebuildWhenClosed = false
@@ -50,6 +51,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func update(_ newStatus: ConnectionStatus) {
         guard newStatus != status else { return }
         status = newStatus
+        history.record(newStatus)
         render()
     }
 
@@ -59,11 +61,17 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let description = ([status.headline] + status.details).map(\.text).joined(separator: " ")
         statusItem.button?.image = StatusIcon.image(for: status.level, style: iconStyle, accessibilityDescription: description)
         statusItem.button?.toolTip = status.headline.text
+        // With the Dock icon shown, a badge tells at a glance that something needs a look.
+        applyDockBadge()
         if menuIsOpen {
             rebuildWhenClosed = true  // the icon already changed; the menu catches up when it closes
         } else {
             rebuildMenu()
         }
+    }
+
+    private func applyDockBadge() {
+        NSApp.dockTile.badgeLabel = status.level == .issues || status.level == .disconnected ? "!" : nil
     }
 
     private func rebuildMenu() {
@@ -84,6 +92,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(action(localized("Open Dashboard"), #selector(openDashboardClicked)))
         menu.addItem(action(localized("Restart Backend"), #selector(restartBackendClicked)))
+        menu.addItem(historyMenuItem())
         menu.addItem(.separator())
 
         loginItemEntry.action = #selector(toggleLoginItem)
@@ -101,6 +110,46 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(
             NSMenuItem(title: localized("Quit %@", appName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
         refreshLoginItemState()
+    }
+
+    /// "Recent Changes" submenu: when the status last changed and to what. Informational: the entries do nothing.
+    private func historyMenuItem() -> NSMenuItem {
+        let submenu = NSMenu()
+        if history.entries.isEmpty {
+            let none = NSMenuItem(title: localized("No changes yet"), action: nil, keyEquivalent: "")
+            none.isEnabled = false
+            submenu.addItem(none)
+        }
+        for entry in history.entries {
+            var title = Self.timeFormatter(for: entry.date).string(from: entry.date) + "  " + entry.status.headline.text
+            if let reason = entry.status.details.first { title += ": " + reason.text }
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            item.image = StatusIcon.image(for: entry.status.level, style: iconStyle, accessibilityDescription: title)
+            submenu.addItem(item)
+        }
+        let parent = NSMenuItem(title: localized("Recent Changes"), action: nil, keyEquivalent: "")
+        parent.submenu = submenu
+        return parent
+    }
+
+    private static let timeOnly: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    private static let dateAndTime: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    /// Time of day for today's changes, date and time for older ones.
+    private static func timeFormatter(for date: Date) -> DateFormatter {
+        Calendar.current.isDateInToday(date) ? timeOnly : dateAndTime
     }
 
     /// "Icon Style" submenu: each choice previews its own icon in the current status colour.
@@ -175,6 +224,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let show = !DockPreference.isShown()
         DockPreference.set(show, in: .standard)
         NSApp.setActivationPolicy(show ? .regular : .accessory)
+        applyDockBadge()
         dockEntry.state = show ? .on : .off
         // Changing the activation policy can drop a visible window behind other apps: bring it back up.
         if isDashboardVisible() { openDashboard() }
@@ -213,8 +263,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     /// Re-reads the login item each time the menu opens: the user may have changed it in System Settings.
     func menuWillOpen(_ menu: NSMenu) {
+        rebuildMenu()  // always fresh when it opens: "today" in the history can change without a status change
         menuIsOpen = true
-        refreshLoginItemState()
     }
 
     func menuDidClose(_ menu: NSMenu) {
