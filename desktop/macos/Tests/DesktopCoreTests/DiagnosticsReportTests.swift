@@ -62,4 +62,11 @@ struct DiagnosticsReportTests {
         #expect(DiagnosticsReport.scrubbed(text, home: "/Users/anna") == "Failed: ~/x and ~/y (user ~)")
         #expect(DiagnosticsReport.scrubbed(text, home: "") == text)
     }
+
+    @Test func aPageUrlCarriesThePathAndTheToken() {
+        let running = BackendController.Running(port: 57921, token: "tok", portChanged: false)
+        #expect(
+            running.url(path: "settings/updates").absoluteString == "http://127.0.0.1:57921/settings/updates?desktop_token=tok")
+        #expect(running.dashboardURL.absoluteString == "http://127.0.0.1:57921/?desktop_token=tok")
+    }
 }

@@ -84,6 +84,9 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Launch at Login**: starts the app when you log in to your Mac. Because a signed-in app starts without a window, it simply appears in the menu bar.
 - **Show in Dock**: on by default. Turn it off to keep only the menu bar icon (no Dock icon, no Cmd+Tab entry); **Open Dashboard** still brings the window up. Your choice is remembered.
 - **Icon Style**: choose how the menu bar icon looks: **Router** (the standard Wi-Fi router symbol), **Eero** (a wide, low device with a light on its face) or **Eero (square)** (a squarer version of it). Each shows a live preview and your choice is remembered. The status badge is the same in all three.
+- **Check for Updates…**: opens the dashboard's update page in the app window (the same as the Windows app).
+- **Global Shortcut ⌃⌥⌘E**: off until you turn it on. It shows or hides the window from any app. If another app already uses the keys, it stays off and says so.
+- **Checked <time>**: under the status, when the app last asked the dashboard how things are.
 - **Recent Changes**: the last status changes with their times and the reason at that moment, for example a node going offline overnight. It starts empty each time the app opens and is not saved.
 - **Dock badge**: with *Show in Dock* on, the Dock icon shows a `!` while the status is yellow or red.
 - **Copy Diagnostics**: copies a short report for a bug report: app version and build, macOS version, the backend's port, the data folder and the status lines. It never contains the login token or passwords, leaves out your network name, and shortens your home folder to `~`. Nothing is sent anywhere.
@@ -96,6 +99,8 @@ Click the icon to see the status in words, with the reason for any yellow or red
 Only one copy of the app runs. If you open a second one, for example a new version while the old one is still running, the
 newest stays and the other quits by itself. An older version hands over to the newer one that is already open. (Previews
 from before this change do not check: if you open one of those last, quit it yourself.)
+
+The first time the app opens it explains that it lives in the menu bar and offers **Launch at Login**. It asks once.
 
 ## The window
 

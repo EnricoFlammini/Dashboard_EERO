@@ -70,3 +70,11 @@
 "Restart" = "Riavvia";
 "Recent Changes" = "Modifiche recenti";
 "No changes yet" = "Nessuna modifica";
+"Check for Updates…" = "Controlla aggiornamenti…";
+"Global Shortcut ⌃⌥⌘E" = "Scorciatoia globale ⌃⌥⌘E";
+"Checked %@" = "Controllato alle %@";
+"The shortcut could not be turned on" = "Impossibile attivare la scorciatoia";
+"Another app already uses Control-Option-Command-E." = "Un'altra app usa già Control-Opzione-Comando-E.";
+"%@ lives in the menu bar" = "%@ vive nella barra dei menu";
+"Closing the window keeps it running. Click the icon in the menu bar to see the status, open the dashboard or quit. Start it when you log in?" = "Chiudendo la finestra l'app resta attiva. Fai clic sull'icona nella barra dei menu per vedere lo stato, aprire la dashboard o uscire. Avviarla quando accedi?";
+"Not Now" = "Non ora";

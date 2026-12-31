@@ -21,7 +21,13 @@ public final class BackendController: Sendable {
         public var baseURL: URL { URL(string: "http://127.0.0.1:\(port)")! }
 
         /// The first page to load: the backend turns the token into a cookie and redirects.
-        public var dashboardURL: URL { URL(string: "http://127.0.0.1:\(port)/?desktop_token=\(token)")! }
+        public var dashboardURL: URL { url(path: "") }
+
+        /// A page of the dashboard, carrying the token so it loads even before the window has the cookie
+        /// (the backend keeps the path, sets the cookie and redirects).
+        public func url(path: String) -> URL {
+            URL(string: "http://127.0.0.1:\(port)/\(path)?desktop_token=\(token)")!
+        }
     }
 
     /// The step that did not finish in time.

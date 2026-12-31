@@ -9,6 +9,7 @@
 
 import AppKit
 import DesktopCore
+import ServiceManagement
 import os
 
 /// Wires the shell together: starts the backend, shows the window only when sign-in or an error needs it,
@@ -62,8 +63,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             openDashboard: { [weak self] in self?.window.present() },
             restartBackend: { [weak self] in self?.restartBackendByHand() },
             isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true },
-            diagnostics: { [weak self] status in self?.diagnosticsText(for: status) ?? "" }
+            diagnostics: { [weak self] status in self?.diagnosticsText(for: status) ?? "" },
+            checkForUpdates: { [weak self] in self?.showUpdates() },
+            toggleDashboard: { [weak self] in self?.toggleDashboardWindow() }
         )
+        showWelcomeIfNeeded()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -166,6 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 let status = await client.fetch()
                 guard !Task.isCancelled else { break }  // a cancelled request looks like an outage: do not show it
+                menuBar?.markChecked()
                 menuBar?.update(status)
                 let quick = ContinuousClock.now < quickPollingUntil
                 // Cancellation makes the sleep throw, which ends the loop on the next check.
@@ -199,6 +204,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let running = currentRunning else { return }  // starting or restarting: it will begin monitoring itself
         quickPollingUntil = .now + .seconds(45)
         monitor(running)
+    }
+
+    private static let welcomeKey = "welcomeShown"
+
+    /// The very first time: explains that the app lives in the menu bar and offers Launch at Login. Shown once.
+    /// Not shown for throwaway runs (those set DATA_DIR) or when the app already starts at login.
+    private func showWelcomeIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Self.welcomeKey), ProcessInfo.processInfo.environment["DATA_DIR"] == nil else { return }
+        defaults.set(true, forKey: Self.welcomeKey)
+        // Only when it can be turned on here: not when it is on already, or waiting for the user in System Settings.
+        guard SMAppService.mainApp.status == .notRegistered else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(3))  // let the first window or status settle
+            guard !isTerminating else { return }
+            let alert = NSAlert()
+            alert.messageText = localized("%@ lives in the menu bar", appName)
+            alert.informativeText = localized(
+                "Closing the window keeps it running. Click the icon in the menu bar to see the status, open the dashboard or quit. Start it when you log in?"
+            )
+            alert.addButton(withTitle: localized("Launch at Login"))
+            alert.addButton(withTitle: localized("Not Now"))
+            if #available(macOS 14, *) {
+                NSApp.activate()
+            } else {
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            do {
+                try SMAppService.mainApp.register()
+                if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            } catch {
+                log.error("Login item change failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    /// Opens the dashboard's own update page (the same as the Windows app): it knows the latest release and the version.
+    private func showUpdates() {
+        guard let running = currentRunning else {
+            window.present()
+            return
+        }
+        window.load(running.url(path: "settings/updates"), show: true)
+    }
+
+    /// The global shortcut: hides the window while it is in front, otherwise brings it forward.
+    private func toggleDashboardWindow() {
+        if window.window?.isVisible == true, NSApp.isActive {
+            window.window?.orderOut(nil)
+        } else {
+            window.present()
+        }
     }
 
     private func restartBackendByHand() {

@@ -18,12 +18,19 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let restartBackend: () -> Void
     private let isDashboardVisible: () -> Bool
     private let diagnostics: (ConnectionStatus) -> String
+    private let checkForUpdates: () -> Void
+    private lazy var shortcut = GlobalShortcut(onPress: toggleDashboard)
+    private let toggleDashboard: @MainActor () -> Void
+    /// When the backend was last asked for the status (not when it last changed).
+    private var lastChecked: Date?
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "menu")
 
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
     private let loginItemEntry = NSMenuItem(title: localized("Launch at Login"), action: nil, keyEquivalent: "")
     private let dockEntry = NSMenuItem(title: localized("Show in Dock"), action: nil, keyEquivalent: "")
+    private let shortcutEntry = NSMenuItem(
+        title: localized("Global Shortcut ⌃⌥⌘E"), action: nil, keyEquivalent: "")
     private var status = ConnectionStatus.starting
     private var history = StatusHistory()
     /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
@@ -34,15 +41,19 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     init(
         appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void,
-        isDashboardVisible: @escaping () -> Bool, diagnostics: @escaping (ConnectionStatus) -> String
+        isDashboardVisible: @escaping () -> Bool, diagnostics: @escaping (ConnectionStatus) -> String,
+        checkForUpdates: @escaping () -> Void, toggleDashboard: @escaping @MainActor () -> Void
     ) {
         self.appName = appName
         self.openDashboard = openDashboard
         self.restartBackend = restartBackend
         self.isDashboardVisible = isDashboardVisible
         self.diagnostics = diagnostics
+        self.checkForUpdates = checkForUpdates
+        self.toggleDashboard = toggleDashboard
         super.init()
         menu.delegate = self
+        _ = shortcut  // restores the saved choice
         statusItem.menu = menu
         render()
     }
@@ -54,6 +65,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         history.record(newStatus)
         render()
     }
+
+    /// Notes that the backend was just asked about the status, so the menu can say how fresh it is.
+    func markChecked(at date: Date = Date()) { lastChecked = date }
 
     // MARK: - Rendering
 
@@ -88,10 +102,18 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             item.indentationLevel = 1
             menu.addItem(item)
         }
+        if let lastChecked {
+            let item = NSMenuItem(
+                title: localized("Checked %@", Self.timeOnly.string(from: lastChecked)), action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            item.indentationLevel = 1
+            menu.addItem(item)
+        }
         menu.addItem(.separator())
 
         menu.addItem(action(localized("Open Dashboard"), #selector(openDashboardClicked)))
         menu.addItem(action(localized("Restart Backend"), #selector(restartBackendClicked)))
+        menu.addItem(action(localized("Check for Updates…"), #selector(checkForUpdatesClicked)))
         menu.addItem(historyMenuItem())
         menu.addItem(.separator())
 
@@ -102,6 +124,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         dockEntry.target = self
         dockEntry.state = DockPreference.isShown() ? .on : .off
         menu.addItem(dockEntry)
+        shortcutEntry.action = #selector(toggleShortcut)
+        shortcutEntry.target = self
+        shortcutEntry.state = shortcut.isEnabled ? .on : .off
+        menu.addItem(shortcutEntry)
         menu.addItem(iconStyleMenuItem())
         menu.addItem(action(localized("Copy Diagnostics"), #selector(copyDiagnostics)))
         menu.addItem(action(localized("About %@", appName), #selector(showAbout)))
@@ -182,6 +208,20 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func openDashboardClicked() { openDashboard() }
     @objc private func restartBackendClicked() { restartBackend() }
+    @objc private func checkForUpdatesClicked() { checkForUpdates() }
+
+    /// Turns the show/hide shortcut on or off. If another app already uses the keys it stays off and says so.
+    @objc private func toggleShortcut() {
+        if shortcut.isEnabled {
+            shortcut.disable()
+        } else if !shortcut.enable() {
+            let alert = NSAlert()
+            alert.messageText = localized("The shortcut could not be turned on")
+            alert.informativeText = localized("Another app already uses Control-Option-Command-E.")
+            alert.runModal()
+        }
+        shortcutEntry.state = shortcut.isEnabled ? .on : .off
+    }
 
     /// Puts the diagnostics text on the clipboard. Nothing is sent anywhere.
     @objc private func copyDiagnostics() {
