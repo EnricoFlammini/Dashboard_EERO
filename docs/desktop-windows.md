@@ -58,6 +58,34 @@ In `%APPDATA%\eero-dashboard`. Uninstalling the app keeps this folder: delete it
 The dashboard only answers on your own PC (`127.0.0.1`), and only to the app. To open it from a phone or another
 computer, use one of the [other ways to run it](install.md).
 
+## Build it yourself, and sign it with your own certificate
+
+You can build the app and the installer on your own PC with one script. You need Windows 10 or 11, Python 3.12 (the
+`py` launcher), [Inno Setup 6](https://jrsoftware.org/isdl.php) and, only for signing, the Windows SDK (`signtool.exe`).
+
+```powershell
+git clone https://github.com/EnricoFlammini/Dashboard_EERO.git; cd Dashboard_EERO
+.\desktop\windows\build.ps1
+```
+
+It sets up Python, builds the app, lets the app check itself, and builds `dist\eeroDashboard-Setup-<version>.exe`.
+An app you built yourself has no download warning (SmartScreen), because Windows only warns about downloaded files.
+
+**Signing.** To sign with a code-signing certificate you own, give its thumbprint (from your certificate store) or a
+`.pfx` file:
+
+```powershell
+.\desktop\windows\build.ps1 -CertificateThumbprint 0123456789ABCDEF0123456789ABCDEF01234567
+.\desktop\windows\build.ps1 -PfxPath C:\keys\mycert.pfx -PfxPassword (Read-Host -AsSecureString 'Password')
+```
+
+It signs every program of the app (`.exe`, `.dll`, `.pyd`) and then the installer, with a time stamp. The password is
+never printed or saved.
+
+> **Smart App Control** only accepts certificates from trusted providers (a certificate authority that Microsoft
+> trusts). A **self-signed certificate is not enough** on those PCs, and an unsigned app, even one you built yourself,
+> does not start there. Without a trusted certificate, Smart App Control has to be off to run the app.
+
 ## For contributors
 
 What matches the Mac app, and what is still missing: [`desktop/windows/SPEC.md`](../desktop/windows/SPEC.md).

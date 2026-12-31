@@ -21,6 +21,7 @@ The backend keeps its own name, `eero-dashboard-backend`.
 |---|---|---|
 | Self-contained app, no Python or checkout | ✅ `.dmg` (Apple Silicon; Intel best effort) | ✅ installer, x64 (CI) |
 | Signed | ❌ Open Anyway | ❌ SmartScreen |
+| Build it yourself, optionally signed with your own certificate | ✅ `dev.sh dmg` / `install` | ✅ `build.ps1` (CI) |
 | Status icon: four states, colour and shape, light and dark | ✅ | ✅ |
 | Status in words, with reasons | ✅ | ✅ |
 | Opens quietly when signed in, shows the window when needed | ✅ | ✅ |

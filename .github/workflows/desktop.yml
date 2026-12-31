@@ -156,6 +156,18 @@ jobs:
           choco install innosetup --no-progress -y
           $version = python -c "import app; print(app.__version__)"
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" desktop\windows\installer.iss
+      - name: The build script works, also with a certificate (a throwaway self-signed one here)
+        run: |
+          $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=eeroDashboard CI test' -CertStoreLocation Cert:\CurrentUser\My
+          .\desktop\windows\build.ps1 -CertificateThumbprint $certificate.Thumbprint -TimestampUrl '' `
+            -PythonExe (Get-Command python).Source -SkipDependencies -SkipSelfTest
+          $setup = (Get-Item dist\eeroDashboard-Setup-*.exe).FullName
+          foreach ($file in @($setup, 'dist\eeroDashboard\eeroDashboard.exe')) {
+            $signature = Get-AuthenticodeSignature $file
+            if (-not $signature.SignerCertificate -or $signature.SignerCertificate.Thumbprint -ne $certificate.Thumbprint) {
+              throw "$file is not signed with the test certificate." }
+          }
+          Write-Output 'ok: the installer and the app are signed'
       - name: Install, check that the files are there, uninstall
         run: |
           $setup = (Get-Item dist\eeroDashboard-Setup-*.exe).FullName
