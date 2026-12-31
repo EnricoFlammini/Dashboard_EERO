@@ -217,7 +217,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func confirmRestart() async -> Bool {
         guard let running = currentRunning else { return true }
         let speedTest = await StatusClient(running: running).isSpeedTestRunning() == true
-        guard running == currentRunning else { return currentRunning == nil }  // it came back by itself while we asked: no second restart
+        // It came back by itself while we asked: no second restart.
+        guard running == currentRunning else { return currentRunning == nil }
         let alert = NSAlert()
         alert.messageText = localized("Restart the dashboard backend?")
         alert.informativeText =
