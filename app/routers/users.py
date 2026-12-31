@@ -5,10 +5,10 @@ Tutte le operazioni sono riservate esclusivamente agli amministratori (require_a
 
 import logging
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
-from app.routers.dependencies import require_admin
+from app.routers.dependencies import _extract_token_from_request, require_admin
 from app.services.auth_service import auth_service, ALL_PERMISSION_KEYS
 from app.services.db import db_service
 from app.i18n import log_event, tr
@@ -129,7 +129,7 @@ async def get_user(user_id: int, admin: dict = Depends(require_admin)):
 
 
 @router.put("/{user_id}")
-async def update_user(user_id: int, payload: UpdateUserRequest, admin: dict = Depends(require_admin)):
+async def update_user(user_id: int, payload: UpdateUserRequest, request: Request, admin: dict = Depends(require_admin)):
     """
     Aggiorna username, password, stato admin, stato attivo o permessi di un utente locale.
     Riservato agli amministratori.
@@ -151,8 +151,8 @@ async def update_user(user_id: int, payload: UpdateUserRequest, admin: dict = De
     elif payload.role is not None:
         target_is_admin = (payload.role == "admin")
 
-    # Protezione rimozione ultimo amministratore
-    if target_is_admin is False and user.get("is_admin"):
+    # The last active administrator can be neither demoted nor disabled
+    if (target_is_admin is False or payload.is_active is False) and user.get("is_admin") and user.get("is_active"):
         admin_count = await db_service.count_admin_users()
         if admin_count <= 1:
             raise HTTPException(
@@ -185,7 +185,8 @@ async def update_user(user_id: int, payload: UpdateUserRequest, admin: dict = De
         salt=pwd_salt,
         is_admin=target_is_admin,
         is_active=payload.is_active,
-        permissions=valid_perms
+        permissions=valid_perms,
+        keep_session=_extract_token_from_request(request) if user_id == admin["id"] else None
     )
 
     if not success:
@@ -214,7 +215,7 @@ async def delete_user(user_id: int, admin: dict = Depends(require_admin)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=tr("users.not_found"))
 
     # Verifica se l'utente da eliminare è un admin
-    if user.get("is_admin"):
+    if user.get("is_admin") and user.get("is_active"):
         admin_count = await db_service.count_admin_users()
         if admin_count <= 1:
             raise HTTPException(

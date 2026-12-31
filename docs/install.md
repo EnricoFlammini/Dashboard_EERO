@@ -8,7 +8,7 @@ Every way to run the dashboard (Docker, Compose, Synology, Unraid, Proxmox, Linu
 
 ## 🚀 Quick Start
 
-> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Proxmox, Unraid and Synology are in **beta**: reports are welcome on issues [#119](https://github.com/EnricoFlammini/Dashboard_EERO/issues/119), [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). The **macOS** and **Windows** desktop apps (`v1.8.4`) are in **preview** (Options G and H). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
+> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Unraid and Synology are in **beta**: reports are welcome on issues [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). The **macOS** and **Windows** desktop apps (`v1.8.4`) are in **preview** (Options G and H). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
 
 ### Option A: 1-Line `docker run` (Recommended)
 
@@ -48,9 +48,9 @@ A ready-to-paste Compose template and setup guide tailored for Synology DSM 7.2+
 Unraid template pre-configured with WebUI port `8085`, persistent `/mnt/user/appdata/eero-dashboard` path, and `EERO_RUNTIME=unraid`. Install it by hand until it is listed in Community Applications:  
 👉 See [`unraid/README.md`](../unraid/README.md) and [`unraid/eero-dashboard.xml`](../unraid/eero-dashboard.xml).
 
-### Option E: Proxmox VE LXC (Beta)
+### Option E: Proxmox VE LXC
 
-Run inside a lightweight unprivileged Debian 12 LXC container without Docker (~60–90 MB RAM):  
+Run inside a lightweight unprivileged Debian 12 or 13 LXC container without Docker (~60–90 MB RAM):  
 👉 Follow [`deploy/proxmox/README.md`](../deploy/proxmox/README.md) (`ct/eero-dashboard.sh` and `install/eero-dashboard-install.sh`).
 
 ### Option F: Native Linux (`systemd`, Raspberry Pi OS, `.deb`, `.rpm`)

@@ -4,6 +4,8 @@ Run **eero Custom Dashboard & Management Suite** natively on Linux without Docke
 
 ## One-Liner Installer (Debian, Ubuntu, Raspberry Pi OS, Fedora, RHEL, Rocky, Alma)
 
+If `curl` is missing, install it first (Debian and Ubuntu: `sudo apt-get install -y curl`).
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/deploy/linux/install.sh | sudo bash
 ```
