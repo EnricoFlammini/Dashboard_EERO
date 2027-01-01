@@ -136,8 +136,8 @@ If you pick a language in the dashboard's own settings, that choice always wins.
 
 ## The app icon
 
-The Dock and Finder icon is an original design: a navy-to-teal tile with a white rounded device, a green status light
-and linked mesh nodes. It is not the eero logo and not a copy of any Amazon hardware. The app is an independent
+The Dock and Finder icon is the dashboard's own logo (the same one as in the web app): a blue tile with a white mesh
+and an amber hub. It is not the eero logo and not a copy of any Amazon hardware. The app is an independent
 community project (**About** says it is not affiliated with Amazon or eero).
 
 ## Where your data lives
