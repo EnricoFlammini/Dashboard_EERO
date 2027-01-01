@@ -8,6 +8,18 @@ shows the web UI in its own window, and puts a status icon in the menu bar.
 
 ![The dashboard as shown in the app window (demo data; captured in a browser at the app's default window size)](screenshots/macos-window.png)
 
+## Where this stands
+
+| Checked | Result |
+|---|---|
+| Automatic tests (backend 322, Mac shell 88) | pass |
+| CI builds for Apple Silicon and Intel, and the backend contract smoke test | pass on the latest commit |
+| Built and installed by hand on an Apple Silicon Mac (Mac mini), real data, two displays, scaling | works; the window opens on the main display (the one with the Dock and the menu bar) |
+| Downloading the `.dmg` from GitHub in a browser and the **Open Anyway** steps below | **still to do** |
+| Notifications and MQTT, restoring a backup over existing data | **still to do** |
+| A real Intel Mac | not tried |
+| Signing and notarization (Apple Developer ID), automatic updates | not done; waiting for the owner's decision |
+
 ## Option 1: the .dmg (no developer tools needed)
 
 Open a run of the **Desktop** workflow on GitHub and download the artifact for your Mac (*Apple menu → About This Mac*):

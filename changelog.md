@@ -29,6 +29,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **«Controlla aggiornamenti», scorciatoia globale e orario dell'ultimo controllo (app Mac):** Il menu apre la pagina aggiornamenti della dashboard, ha una scorciatoia globale opzionale (⌃⌥⌘E) e mostra quando è stato fatto l'ultimo controllo; al primo avvio l'app spiega che vive nella barra dei menu e propone «Apri al login».
 * **«Modifiche recenti» e badge nel Dock (app Mac):** Il menu elenca gli ultimi cambi di stato con l'ora e il motivo; con l'icona nel Dock attiva, un «!» compare finché lo stato è giallo o rosso.
 * **«Copia diagnostica» e conferma prima di riavviare (app Mac):** Il menu ha la voce «Copia diagnostica», che copia negli appunti versione, porta e stato senza token, password né nome della rete. «Riavvia backend» chiede conferma e avvisa se è in corso un test di velocità.
+* **Guida macOS: stato dei test (`docs/desktop-macos.md`):** Nuova sezione «Where this stands» con cosa è già provato (test automatici, CI Apple Silicon e Intel, prova a mano su Mac con due schermi) e cosa no (scaricamento del `.dmg` dal browser, notifiche e MQTT, ripristino backup, Mac Intel reale, firma).
 * **Una sola copia aperta (`InstancePolicy.swift`):** Se si aprono più copie dell'app Mac, resta la più recente e le altre si chiudono da sole.
 * **Test e CI (`desktop/backend/smoke_test.py`, `.github/workflows/desktop.yml`, `AGENTS.md`):** Smoke test del contratto (avvio, health, token, riuso porta, arresto), test Swift e controllo formato, workflow separato dall'immagine Docker.
 
