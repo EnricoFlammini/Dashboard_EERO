@@ -34,7 +34,7 @@ The backend keeps its own name, `eero-dashboard-backend`.
 | Quick status check after sleep: every 5 s for 45 s | ✅ | ✅ by hand |
 | Window sized to the screen; size and position remembered | ✅ | ✅ by hand, also at 150% scaling and with two screens |
 | Zoom (remembered) and reload keys | ✅ | ✅ `Ctrl +`, `Ctrl -`, `Ctrl 0`, `Ctrl R`; the keys by hand |
-| About shows the version | ✅ | ✅ |
+| About shows the version, copyright, MIT licence and the non-affiliation and trademark notice | ✅ | ✅ |
 | Backup download, replacing an existing file | ✅ | by hand |
 | Icon Style (three looks) | ✅ | ❌ optional: needs new tray images from `desktop/assets` |
 | Show in Dock | ✅ | not needed: the tray icon is always there |

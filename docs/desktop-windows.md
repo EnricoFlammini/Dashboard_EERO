@@ -35,7 +35,7 @@ Click the icon to open the dashboard. Right-click it for the menu:
 - **Restart Backend**: use this if the icon stays red. If the backend stops on its own, the app restarts it up to three times (after 1, 5 and 15 seconds).
 - **Check for Updates**: opens the Updates page of the dashboard.
 - **Launch at Login**: starts the app when you sign in to Windows.
-- **About**: version and project link.
+- **About**: version and build, copyright, the MIT licence, the project link, and a notice that the app is independent and not affiliated with Amazon or eero.
 - **Quit**: stops the app and its backend. Closing the window only hides it.
 
 The menu speaks **English and Italian** and follows the Windows display language; any other language shows English. The

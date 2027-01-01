@@ -41,8 +41,12 @@ ITALIAN = {
         "eero restano invariati.",
     "Microsoft Edge WebView2 is not installed, so the dashboard opens in your browser.":
         "Microsoft Edge WebView2 non è installato, quindi la dashboard si apre nel browser.",
-    "Unofficial: not affiliated with or endorsed by Amazon eero.":
-        "Non ufficiale: non affiliata ad Amazon eero né approvata da essa.",
+    "Independent open-source software. It is not affiliated with, endorsed by or sponsored by Amazon or eero. "
+    "eero is a trademark of Amazon.com, Inc. or its affiliates.":
+        "Software indipendente e open source. Non è affiliato ad Amazon o eero, né approvato o sponsorizzato da esse. "
+        "eero è un marchio di Amazon.com, Inc. o delle sue affiliate.",
+    "Copyright © 2026 Enrico Flammini. Released under the MIT License.":
+        "Copyright © 2026 Enrico Flammini. Rilasciato con licenza MIT.",
 }
 
 # Languages of the web UI (app/i18n_locales)

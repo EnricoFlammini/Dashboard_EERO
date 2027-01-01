@@ -93,10 +93,13 @@ class DesktopApp:
         self.tray.update_menu()
 
     def about(self) -> None:
-        unofficial = self.t("Unofficial: not affiliated with or endorsed by Amazon eero.")
+        notice = self.t(
+            "Independent open-source software. It is not affiliated with, endorsed by or sponsored by Amazon or eero. "
+            "eero is a trademark of Amazon.com, Inc. or its affiliates.")
+        copyright_line = self.t("Copyright © 2026 Enrico Flammini. Released under the MIT License.")
         # In a thread: the box would otherwise freeze the tray menu until it is closed
         threading.Thread(
-            target=system.message_box, args=(APP_NAME, f"{version_text()}\n\n{unofficial}\n\n{PROJECT_URL}"),
+            target=system.message_box, args=(APP_NAME, f"{version_text()}\n{copyright_line}\n\n{notice}\n\n{PROJECT_URL}"),
             daemon=True).start()
 
     # ------------------------------------------------------------------ window
