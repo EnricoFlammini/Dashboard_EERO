@@ -15,21 +15,25 @@ shows the web UI in its own window, and puts a status icon in the menu bar.
 | Automatic tests (backend 322, Mac shell 88) | pass |
 | CI builds for Apple Silicon and Intel, and the backend contract smoke test | pass on the latest commit |
 | Built and installed by hand on an Apple Silicon Mac (Mac mini), real data, two displays, scaling | works; the window opens on the main display (the one with the Dock and the menu bar) |
-| Downloading the `.dmg` from GitHub in a browser and the **Open Anyway** steps below | **still to do** |
+| Downloading the `.dmg` from GitHub in a browser, copying it to Applications and allowing it in *Privacy & Security* | works on an Apple Silicon Mac (Mac mini) |
 | Notifications and MQTT, restoring a backup over existing data | **still to do** |
 | A real Intel Mac | not tried |
 | Signing and notarization (Apple Developer ID), automatic updates | not done; waiting for the owner's decision |
 
 ## Option 1: the .dmg (no developer tools needed)
 
-Open a run of the **Desktop** workflow on GitHub and download the artifact for your Mac (*Apple menu → About This Mac*):
+**In short:** download the `.zip`, unzip it, drag the app into *Applications*, then allow it once in *System Settings → Privacy & Security*.
+
+1. On GitHub, open a run of the **Desktop** workflow (the *Actions* tab, or the run linked from the pull request). You need to be signed in to GitHub to download.
+2. Scroll to **Artifacts** at the bottom of the run page and download the one for your Mac (*Apple menu → About This Mac*):
 
 | Your Mac | Artifact |
 |---|---|
 | Apple Silicon (M1 or later) | `eeroDashboard-macOS-arm64` |
 | Intel | `eeroDashboard-macOS-x86_64` (best effort, not yet tried on a real Intel Mac) |
 
-Unzip it, open the `.dmg` and drag **eero Dashboard** to **Applications**. It needs no code or Python.
+3. Unzip it (your browser usually does this when you open it), open the `.dmg` and drag **eero Dashboard** to **Applications**. It needs no code or Python. If an older copy is there, choose **Replace** (quit the old one first).
+4. Allow it once, as described next. This is normal for apps that are not signed yet.
 
 The app is not signed with an Apple Developer ID yet, so macOS blocks it the first time. This is the one-time
 **Open Anyway** step:
