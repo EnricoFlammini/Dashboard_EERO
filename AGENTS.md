@@ -46,8 +46,8 @@ All desktop artwork lives in `desktop/assets/` and is produced by **one** genera
   `make-icons.swift` (tray PNGs) and `StatusIcon.swift` (macOS menu bar): change both in the same PR.
 - The macOS menu bar icon is drawn in code (it must follow light/dark mode); the Windows tray uses the PNGs.
 - **IP and trademarks:** the artwork is original and generic (a rounded-square mesh node with a status LED). Do not use
-  the eero logo, wordmark or brand colours, product photos, or an exact copy of Amazon's hardware design. The app says
-  "unofficial" in About.
+  the eero logo, wordmark or brand colours, product photos, or an exact copy of Amazon's hardware design. About says the
+  app is independent and not affiliated with Amazon or eero, and that eero is a trademark of Amazon.
 - Never hand-edit a generated icon file; edit the generator and regenerate.
 
 ## Languages

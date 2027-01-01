@@ -4,4 +4,4 @@ APP_NAME = eero Dashboard
 FILE_NAME = eeroDashboard
 BUNDLE_ID = com.example.eero-dashboard-desktop
 MARKETING_VERSION = 1.8.4
-COPYRIGHT = Open source (MIT). Unofficial: not affiliated with or endorsed by Amazon eero.
+COPYRIGHT = Copyright © 2026 Enrico Flammini. Released under the MIT License.

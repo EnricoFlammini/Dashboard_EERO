@@ -108,7 +108,7 @@ Click the icon to see the status in words, with the reason for any yellow or red
 - **Dock badge**: with *Show in Dock* on, the Dock icon shows a `!` while the status is yellow or red.
 - **Copy Diagnostics**: copies a short report for a bug report: app version and build, macOS version, the backend's port, the data folder and the status lines. It never contains the login token or passwords, leaves out your network name, and shortens your home folder to `~`. Nothing is sent anywhere.
 - **Restart Backend** asks first, because the dashboard is unavailable for a few seconds. If a speed test is running, it says that the test will be cancelled. If the backend is not running, it restarts without asking.
-- **About**: version and project link.
+- **About**: version and build, copyright, the MIT licence, the project link, and a notice that the app is independent and not affiliated with Amazon or eero.
 - **Quit**: the only way to stop the app (and its backend). `⌘Q` does **not** quit: it just closes the dashboard window, like `⌘W`, so the app keeps running in the menu bar.
 
 ## One copy at a time
@@ -137,8 +137,8 @@ If you pick a language in the dashboard's own settings, that choice always wins.
 ## The app icon
 
 The Dock and Finder icon is an original design: a navy-to-teal tile with a white rounded device, a green status light
-and linked mesh nodes. It is not the eero logo and not a copy of any Amazon hardware. The app is an unofficial
-community project (it says so in **About**).
+and linked mesh nodes. It is not the eero logo and not a copy of any Amazon hardware. The app is an independent
+community project (**About** says it is not affiliated with Amazon or eero).
 
 ## Where your data lives
 
