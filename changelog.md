@@ -32,6 +32,7 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **«Copia diagnostica» e conferma prima di riavviare (app Mac):** Il menu ha la voce «Copia diagnostica», che copia negli appunti versione, porta e stato senza token, password né nome della rete. «Riavvia backend» chiede conferma e avvisa se è in corso un test di velocità.
 * **Guida macOS: stato dei test (`docs/desktop-macos.md`):** Nuova sezione «Where this stands» con cosa è già provato (test automatici, CI Apple Silicon e Intel, prova a mano su Mac con due schermi) e cosa no (scaricamento del `.dmg` dal browser, notifiche e MQTT, ripristino backup, Mac Intel reale, firma).
 * **Finestra «Informazioni» più formale (app Mac):** Mostra copyright, licenza MIT, il link al progetto e un avviso chiaro: software indipendente, non affiliato, approvato né sponsorizzato da Amazon o eero; eero è un marchio di Amazon.com, Inc. o delle sue affiliate.
+* **Icona dell'app uguale al nuovo logo (`desktop/assets`):** L'icona dell'app Mac (e Windows) è ora il logo della dashboard 1.8.4 (tessera blu, rete bianca, centro ambra), generato dallo stesso script delle icone di stato.
 * **Una sola copia aperta (`InstancePolicy.swift`):** Se si aprono più copie dell'app Mac, resta la più recente e le altre si chiudono da sole.
 * **Test e CI (`desktop/backend/smoke_test.py`, `.github/workflows/desktop.yml`, `AGENTS.md`):** Smoke test del contratto (avvio, health, token, riuso porta, arresto), test Swift e controllo formato, workflow separato dall'immagine Docker.
 
