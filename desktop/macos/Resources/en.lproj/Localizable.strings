@@ -59,8 +59,8 @@
 "Actual Size" = "Actual Size";
 "Close" = "Close";
 "Close Dashboard Window" = "Close Dashboard Window";
-"A native macOS shell for the eero Custom Dashboard." = "A native macOS shell for the eero Custom Dashboard.";
-"Unofficial: not affiliated with or endorsed by Amazon eero." = "Unofficial: not affiliated with or endorsed by Amazon eero.";
+"A native macOS application for the eero Custom Dashboard." = "A native macOS application for the eero Custom Dashboard.";
+"Independent open-source software. It is not affiliated with, endorsed by or sponsored by Amazon or eero. eero is a trademark of Amazon.com, Inc. or its affiliates." = "Independent open-source software. It is not affiliated with, endorsed by or sponsored by Amazon or eero. eero is a trademark of Amazon.com, Inc. or its affiliates.";
 "The dashboard backend stopped. Restarting it…" = "The dashboard backend stopped. Restarting it…";
 "The dashboard backend keeps stopping. Choose Restart Backend to try again." = "The dashboard backend keeps stopping. Choose Restart Backend to try again.";
 "Copy Diagnostics" = "Copy Diagnostics";

@@ -236,8 +236,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func showAbout() {
         let credits = NSMutableAttributedString(
             string:
-                localized("A native macOS shell for the eero Custom Dashboard.") + "\n"
-                + localized("Unofficial: not affiliated with or endorsed by Amazon eero.") + "\n\n",
+                localized("A native macOS application for the eero Custom Dashboard.") + "\n"
+                + localized(
+                    "Independent open-source software. It is not affiliated with, endorsed by or sponsored by Amazon or eero. eero is a trademark of Amazon.com, Inc. or its affiliates."
+                ) + "\n\n",
             attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor])
         credits.append(
             NSAttributedString(
