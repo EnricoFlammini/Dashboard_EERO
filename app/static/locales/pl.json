@@ -948,6 +948,7 @@
     "manual_title": "Ręczna instalacja terminala:",
     "manual_desc": "Uruchom następującą komendę na hoście Dockera:",
     "copy_command": "Kopiuj polecenie",
+    "desktop_download": "Pobierz nową wersję z GitHuba",
     "copied": "Skopiowano!",
     "install_now_btn": "⚡ Zaktualizuj kontener teraz (1 kliknięcie)",
     "updating_title": "Aktualizowanie kontenera...",
@@ -1388,6 +1389,8 @@
   "settings_updates": {
     "title": "Sprawdź aktualizacje i kontener Docker",
     "subtitle": "Stan kontenera Docker Hub, zainstalowana wersja, stan gniazda i wyzwalacz aktualizacji jednym kliknięciem",
+    "title_desktop": "Sprawdź aktualizacje",
+    "subtitle_desktop": "Zainstalowana wersja i najnowsza wersja na GitHubie",
     "checking": "Sprawdzam...",
     "recheck_btn": "Sprawdź ponownie wydania",
     "runtime_title": "Działa dalej",

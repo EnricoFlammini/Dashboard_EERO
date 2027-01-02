@@ -47,11 +47,19 @@ The app is not signed with an Apple Developer ID yet, so macOS blocks it the fir
 On macOS 15 and later, Control-click → **Open** no longer works around this: use *Privacy & Security* as above. The
 button only appears for about an hour after the blocked attempt, so if it is missing, try to open the app again first.
 
-The Intel build is temporary: GitHub ends its Intel Mac runners in August 2027. If a run has no Intel artifact, make the
+**About the Intel build:** it is built in CI on an Intel runner, but nobody has run it on a real Intel Mac yet, so it is
+*not tried* and *best effort*. A failed or missing Intel job does not fail the run. If you have an Intel Mac, please try
+it and tell us on the pull request whether it opens and shows the dashboard. The Intel build is also temporary: GitHub
+ends its Intel Mac runners in August 2027. If a run has no Intel artifact, make the
 `.dmg` on your own Mac: do step 1 below, then
 `.venv/bin/pip install -r desktop/macos/requirements.txt && desktop/macos/scripts/dev.sh dmg` (it lands in `desktop/macos/build`).
 
-The app's **build number** is the number of commits in your checkout, so every new change is a higher build (shown in *About* and *Copy Diagnostics*). Set `DESKTOP_BUILD=<number>` to choose it yourself.
+The app's **build number** depends on the kind of build (shown in *About* and *Copy Diagnostics*):
+
+- A **test build** (yours, or one from a pull request) shows the number of commits in the checkout and says *test build*, so every new change is a higher build. Set `DESKTOP_BUILD=<number>` to choose it yourself.
+- A **release build** shows the same version and `BUILD_NUMBER` as the Docker image of that release. Make one with `DESKTOP_RELEASE=1 desktop/macos/scripts/dev.sh dmg`, or in CI with *Run workflow* on the **Desktop** workflow and **Release build** ticked.
+
+Which copy stays open when two are started always follows the commit count, so a release never counts as older than a test build.
 
 ## Option 2: build it yourself (3 steps)
 

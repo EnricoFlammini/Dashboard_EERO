@@ -11,10 +11,10 @@
             </div>
             <div>
               <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-                <span x-text="t('settings_updates.title')"></span>
+                <span x-text="isDesktopRuntime() ? t('settings_updates.title_desktop') : t('settings_updates.title')"></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-300 dark:border-sky-500/20 font-bold" x-text="'v' + fullVersion"></span>
               </h2>
-              <p class="text-xs text-slate-600 dark:text-slate-400" x-text="t('settings_updates.subtitle')"></p>
+              <p class="text-xs text-slate-600 dark:text-slate-400" x-text="isDesktopRuntime() ? t('settings_updates.subtitle_desktop') : t('settings_updates.subtitle')"></p>
             </div>
           </div>
 
@@ -45,7 +45,7 @@
             <span class="text-slate-600 dark:text-slate-500 block text-[11px] font-medium" x-text="t('controls.docker_installed_version')"></span>
             <span class="font-bold text-slate-900 dark:text-white font-mono text-sm" x-text="'v' + fullVersion"></span>
           </div>
-          <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+          <div x-show="!isDesktopRuntime()" class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
             <span class="text-slate-600 dark:text-slate-500 block text-[11px] font-medium" x-text="t('controls.docker_socket_status')"></span>
             <span class="font-bold font-mono text-sm" :class="updateInfo.docker_socket_available ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'" x-text="updateInfo.docker_socket_available ? t('controls.docker_socket_detected') : t('controls.docker_socket_not_mounted')"></span>
           </div>
@@ -150,8 +150,15 @@
           </div>
         </template>
 
-        <!-- Command Fallback -->
-        <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <!-- Desktop app: no Docker, just a download link -->
+        <div x-show="isDesktopRuntime()" class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <a :href="updateInfo.release_url || 'https://github.com/EnricoFlammini/Dashboard_EERO/releases/latest'" target="_blank" rel="noopener"
+             class="inline-flex items-center px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition"
+             x-text="t('update_modal.desktop_download')"></a>
+        </div>
+
+        <!-- Command Fallback (Docker and the other hosts) -->
+        <div x-show="!isDesktopRuntime()" class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
             <span class="text-[11px] text-slate-600 dark:text-slate-400 font-medium" x-text="t('update_modal.manual_title')"></span>
             <span x-show="runtimeUpdateHint()" class="text-[11px] text-slate-500 dark:text-slate-400" x-text="runtimeUpdateHint()"></span>

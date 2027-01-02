@@ -45,6 +45,7 @@ jobs:
     timeout-minutes: 45  # a hung build must end, not hold a runner for hours
     # Intel is best effort: a failure, or no free Intel runner, must not fail the run.
     # GitHub ends its Intel Mac runners in August 2027: remove that entry then.
+    # Nobody has run the Intel .dmg on real hardware yet; docs/desktop-macos.md says "not tried" until someone does.
     continue-on-error: ${{ matrix.arch == 'x86_64' }}
     strategy:
       fail-fast: false
@@ -79,6 +80,8 @@ jobs:
           # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
           EERO_PYTHON="$(which python)" swift test --filter BackendIntegration
       # Built for the runner's processor. Unsigned; an artifact of the run, not a release.
+      # Run workflow with "release" ticked makes a release build: it shows the image's BUILD_NUMBER (see make-app.sh).
+      # Every other run is a test build that shows the commit count.
       - name: Build the self-contained .dmg and check its backend
         working-directory: desktop/macos
         run: |

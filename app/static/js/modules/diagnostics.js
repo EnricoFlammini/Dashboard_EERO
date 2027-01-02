@@ -652,6 +652,12 @@ newsTagKey(tag) {
       return 'text-sky-700 dark:text-sky-300';
     },
 
+    // The desktop apps have no Docker: the update card shows a download link instead of Docker details.
+    isDesktopRuntime() {
+      const env = (this.runtimeInfo && this.runtimeInfo.environment) || (this.updateInfo && this.updateInfo.environment);
+      return env === 'desktop';
+    },
+
     runtimeUpdateHint() {
       const env = (this.runtimeInfo && this.runtimeInfo.environment) || (this.updateInfo && this.updateInfo.environment) || 'docker';
       const key = `settings_updates.update_hint_${env}`;
