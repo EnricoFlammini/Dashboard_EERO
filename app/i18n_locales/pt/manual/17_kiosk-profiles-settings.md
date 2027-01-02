@@ -12,6 +12,7 @@ Crie perfis, renomeie, pause ou retome a Internet com um clique e atribua dispos
 
 ### 3. Brilho LED (0–100%)
 Ajuste todos os nós não-Echo com **Todos os LEDs** ou individualmente em cada cartão de nó.
+Para localizar um eero, clique em **Encontrar** no seu cartão: a luz pisca cerca de 15 segundos e depois volta ao estado anterior.
 
 ### 4. Vista Kiosk (`/kiosk`) e `WIDGET_TOKEN`
 Use `/kiosk?compact=1&refresh=15&theme=dark` em tablets ou iframes. Com `REQUIRE_LOCAL_AUTH=true`, configure `WIDGET_TOKEN` (apenas leitura em `/api/widget/summary` e `/metrics`).

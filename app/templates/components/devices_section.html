@@ -18,12 +18,9 @@
               id="device-quick-search-input"
               type="text" 
               x-model="deviceSearchQuery"
-              @keydown.window.ctrl.k.prevent="setTab('devices'); $nextTick(() => document.getElementById('device-quick-search-input')?.focus())"
-              @keydown.window.meta.k.prevent="setTab('devices'); $nextTick(() => document.getElementById('device-quick-search-input')?.focus())"
               :placeholder="t('devices.search_placeholder')"
               class="glass-input w-full pl-10 pr-16 py-2.5 rounded-xl text-sm"
               :aria-label="t('devices.search_placeholder')">
-            <kbd x-show="!deviceSearchQuery" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-black/[0.05] dark:bg-white/[0.08] text-slate-400 dark:text-slate-500 border border-black/[0.08] dark:border-white/[0.1] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">Ctrl+K</kbd>
             <button 
               x-show="deviceSearchQuery" 
               x-cloak 

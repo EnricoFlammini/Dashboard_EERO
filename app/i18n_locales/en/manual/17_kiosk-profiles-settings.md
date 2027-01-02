@@ -18,6 +18,7 @@ summary: Step-by-step walkthrough for /kiosk, WIDGET_TOKEN, dedicated /profiles 
 ### 3. Per-Node & Global LED Brightness (0–100%)
 1. On the **Dashboard**, use the **All LEDs** slider next to Restart Network to dim or turn off all non-Echo eero LEDs at once.
 2. Inside any individual eero node card, click the **LED** button to toggle on/off or drag its slider from `0%` to `100%`.
+3. Not sure which eero is which? Click **Find** on its card: its light blinks for about 15 seconds, then goes back to how it was.
 
 ### 4. Compact Kiosk View (`/kiosk`) & `WIDGET_TOKEN`
 1. Visit `/kiosk` (or `/widget`) on a wall tablet, iPad, or inside a Homarr/Dashy/Glance iframe.

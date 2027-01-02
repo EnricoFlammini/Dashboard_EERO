@@ -265,7 +265,11 @@
     "thread_sync": "Συγχρονισμός διαπιστευτηρίων",
     "led_brightness": "LED",
     "led_brightness_all": "Όλα τα LED",
-    "led_brightness_updated": "Φωτεινότητα LED για {name} ορίστηκε στο {level}%"
+    "led_brightness_updated": "Φωτεινότητα LED για {name} ορίστηκε στο {level}%",
+    "locate_btn": "Εύρεση",
+    "locating": "Αναβοσβήνει...",
+    "locate_hint": "Η λυχνία αυτού του eero αναβοσβήνει για περίπου 15 δευτερόλεπτα",
+    "locate_started": "{name}: η λυχνία αναβοσβήνει για περίπου 15 δευτερόλεπτα και μετά επιστρέφει όπως ήταν."
   },
   "devices": {
     "traffic_dl_total": "Σύνολο λήψης:",
@@ -638,7 +642,7 @@
     "adguard_inactive": "ΑμεΑ",
     "adguard_instance_name": "Όνομα διακομιστή DNS",
     "dns_title": "Multi-Engine DNS Synchronizer",
-    "dns_subtitle": "Αυτόματος συγχρονισμός ονομάτων κεντρικών υπολογιστών στο AdGuard Home, Pi-hole και Technitium DNS",
+    "dns_subtitle": "Αυτόματος συγχρονισμός ονομάτων κεντρικών υπολογιστών στο AdGuard Home, Pi-hole, Technitium DNS και NextDNS",
     "dns_add_instance": "Προσθήκη παρουσίας DNS",
     "dns_test_all": "Δοκιμή όλων",
     "dns_sync_all": "Συγχρονισμός όλων",
@@ -822,7 +826,11 @@
     "quiet_hours_start": "Έναρξη",
     "quiet_hours_end": "Λήξη",
     "quiet_hours_allow_wan_down": "Να αποστέλλονται ειδοποιήσεις πτώσης WAN / cloud στις ώρες ησυχίας",
-    "suppress_update_alerts": "Αναστολή ειδοποιήσεων offline κατά τις ενημερώσεις eeroOS"
+    "suppress_update_alerts": "Αναστολή ειδοποιήσεων offline κατά τις ενημερώσεις eeroOS",
+    "dns_profile_id": "ID προφίλ:",
+    "dns_api_key": "Κλειδί API:",
+    "dns_api_key_placeholder": "Από τη σελίδα λογαριασμού NextDNS",
+    "dns_nextdns_note": "Τα ονόματα των συσκευών και οι τοπικές διευθύνσεις IPv4 αποθηκεύονται ως Rewrites στο προφίλ σας στο NextDNS, άρα βγαίνουν από το οικιακό δίκτυο. Τα Rewrites που δημιουργήσατε εσείς δεν αλλάζουν ποτέ. Το NextDNS περιορίζει τις αλλαγές ανά λεπτό, οπότε ένα μεγάλο δίκτυο μπορεί να χρειαστεί περισσότερους συγχρονισμούς."
   },
   "manual": {
     "title": "Εγχειρίδιο χρήστη & Διαδραστικός οδηγός",
@@ -1984,7 +1992,7 @@
     "net_settings_s1": "Αφήστε ενεργά τα SQM και Band Steering για ομαλές βιντεοκλήσεις και καλύτερη αλλαγή μπάντας Wi-Fi.",
     "net_settings_s2": "Ενεργοποιήστε το WPA3 μόνο αν οι παλαιότερες συσκευές smart-home συνδέονται κανονικά.",
     "net_settings_s3": "Αλλάξτε μια επιλογή και περιμένετε λίγο: η αλλαγή στέλνεται άμεσα στο eero Cloud.",
-    "dns_title": "Οδηγός βήμα προς βήμα: Συγχρονισμός DNS (Pi-hole / AdGuard / Technitium)",
+    "dns_title": "Οδηγός βήμα προς βήμα: Συγχρονισμός DNS (Pi-hole / AdGuard / Technitium / NextDNS)",
     "dns_intro": "Αντιγράφει αυτόματα φιλικά ονόματα συσκευών και διευθύνσεις IP στον τοπικό σας διακομιστή DNS.",
     "dns_s1": "Πατήστε Προσθήκη, επιλέξτε μηχανή DNS και εισάγετε URL και κωδικό/token API.",
     "dns_s2": "Πατήστε Δοκιμή για να ελέγξετε σύνδεση και αυθεντικοποίηση.",
@@ -2033,5 +2041,24 @@
     "unit_hours": "ώρες",
     "unit_minutes": "λεπ.",
     "invalid_custom_duration": "Εισαγάγετε διάρκεια μεταξύ 1 λεπτού και 7 ημερών (168 ωρών)."
+  },
+  "palette": {
+    "title": "Αναζήτηση και γρήγορες ενέργειες",
+    "placeholder": "Αναζήτηση συσκευών, κόμβων, σελίδων ή ενεργειών...",
+    "empty": "Κανένα αποτέλεσμα για «{query}».",
+    "group_actions": "Ενέργειες",
+    "group_devices": "Συσκευές",
+    "group_nodes": "Κόμβοι eero",
+    "group_profiles": "Προφίλ",
+    "group_pages": "Σελίδες",
+    "group_settings": "Ρυθμίσεις",
+    "hint_move": "μετακίνηση",
+    "hint_open": "άνοιγμα",
+    "hint_close": "κλείσιμο",
+    "run_speedtest": "Εκκίνηση δοκιμής ταχύτητας",
+    "use_theme": "Θέμα: {theme}",
+    "pause": "Παύση: {name}",
+    "resume": "Συνέχιση: {name}",
+    "find_node": "Εύρεση: {name} (αναβοσβήνει η λυχνία)"
   }
 }

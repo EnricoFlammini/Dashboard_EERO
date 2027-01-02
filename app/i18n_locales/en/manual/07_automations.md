@@ -14,6 +14,7 @@ The **Controls & Guest QR** tab groups your network tools into cards. The main o
    - Built-in secure password generator and credentials updater.
 2. **Multi-Engine DNS Synchronizer:**
    - **Heterogeneous Multi-Engine Support:** Simultaneous management of multiple instances across AdGuard Home, Pi-hole (v5 & v6 REST API), and Technitium DNS (direct A and Reverse PTR records).
+   - **NextDNS:** Enter the **Profile ID** (the short code on the NextDNS Setup page) and the **API key** (at the bottom of your NextDNS account page). Names and local IPv4 addresses are saved as Rewrites in your profile; the dashboard changes only the ones it created.
    - **Continuous Background Auto-Sync:** Automatically registers newly discovered devices into all active DNS servers.
    - **Intelligent Address Pruning, Single IP Owner & Custom DNS:** Resolves reassigned DHCP lease conflicts (`ip_owner`), sanitizes hostnames for RFC 1123 compliance, and natively supports **Custom & Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) for querying local DNS resolvers (BIND/AdGuard/Pi-hole) with IPv4-first (`AF_INET`) ordering. Includes per-device *"Exclude from DNS Sync"* toggle (`dns_sync_excluded`) in the device modal.
    - **What pruning removes:** Old addresses of known devices and, on Pi-hole, records the dashboard created for devices that no longer exist (after 24 hours, or at once if another device took the address). Records you created by hand are never removed, and neither are those created before v1.8.3: delete old ones in Pi-hole once.

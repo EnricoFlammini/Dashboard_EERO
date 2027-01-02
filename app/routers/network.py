@@ -293,6 +293,35 @@ async def toggle_eero_led(eero_id: str, payload: ToggleLEDRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# Nodi che stanno lampeggiando: id -> attività in corso (il riferimento evita anche che venga eliminata)
+_locating_leds: Dict[str, "asyncio.Task[None]"] = {}
+
+
+async def _locate_eero(eero_id: str, node: Optional[Dict[str, Any]]) -> None:
+    try:
+        res = await eero_client.blink_eero_led(eero_id, node=node)
+        background_poller.patch_cached_eero_led(eero_id, res["led_on"], res["led_brightness"])
+    except Exception as e:
+        log_event(logger, logging.ERROR, "log_eero.led_toggle_failed_api", eero_id=eero_id, error=e)
+    finally:
+        _locating_leds.pop(eero_id, None)
+
+
+@router.post("/eeros/{eero_id}/locate", status_code=202, dependencies=[Depends(require_permission("action_edit_devices"))])
+async def locate_eero(eero_id: str):
+    """Fa lampeggiare per circa 15 secondi il LED di un nodo eero, per trovarlo in casa (Issue #165)."""
+    node = _find_cached_eero(eero_id)
+    if node is None:
+        raise HTTPException(status_code=404, detail=tr("eero.node_not_found"))
+    if node.get("is_echo_node"):
+        raise HTTPException(status_code=400, detail=tr("eero.led_locate_unsupported"))
+    key = str(node.get("id") or node.get("serial") or eero_id).split("/")[-1]
+    if key not in _locating_leds:
+        # Copia: il poller può cambiare led_on in cache mentre il LED lampeggia
+        _locating_leds[key] = asyncio.create_task(_locate_eero(key, dict(node)))
+    return {"status": "success", "eero_id": key}
+
+
 @router.post("/leds", dependencies=[Depends(require_permission("action_edit_devices"))])
 async def toggle_all_leds(payload: ToggleLEDRequest):
     """Accende o spegne contemporaneamente i LED di tutti i nodi eero."""

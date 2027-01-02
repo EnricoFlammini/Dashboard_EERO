@@ -13,6 +13,7 @@ Zakładka **Sterowanie i QR Gości** grupuje narzędzia w modułowe panele:
    - Włączanie i wyłączanie sieci dla gości jednym kliknięciem z wbudowanym generatorem bezpiecznych haseł.
 2. **Synchronizator DNS dla Wielu Silników:**
    - **Obsługa Różnorodnych Instancji DNS:** Równoległa integracja z AdGuard Home, Pi-hole (v5 i v6) oraz Technitium DNS.
+   - **NextDNS:** Podaj **ID profilu** (krótki kod na stronie Setup w NextDNS) i **klucz API** (na dole strony konta NextDNS). Nazwy i lokalne adresy IPv4 są zapisywane jako Rewrites; panel zmienia tylko te, które sam utworzył.
    - **Ciągła Synchronizacja Automatyczna:** Automatyczne dodawanie nazw urządzeń i rezerwacji IP po wykryciu nowych klientów.
    - **Inteligentne Czyszczenie i Custom DNS:** Rozwiązywanie konfliktów wygasłych dzierżaw, standaryzacja RFC 1123 i obsługa **Custom & Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) z priorytetem IPv4 (`AF_INET`).
    - **Wykluczanie Pojedynczych Urządzeń:** Dedykowany przełącznik *"Wyklucz z synchronizacji DNS"* w karcie urządzenia.

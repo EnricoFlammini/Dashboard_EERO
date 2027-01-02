@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Cała sieć eero Mesh",
   "maintenance_alert_title": "🔄 Codzienna konserwacja: ponowne uruchomienie siatki",
   "maintenance_alert_message": "{reason} Zrestartowano węzły: {items}.",
-  "maintenance_telegram": "<b>🔄 eero Nocna konserwacja</b>\n\n{reason}\nUrządzenia: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 eero Nocna konserwacja</b>\n\n{reason}\nUrządzenia: <code>{items}</code>",
+  "reboot_skipped_update": "Pominięto ponowne uruchomienie „{name}”, ponieważ trwa aktualizacja eeroOS. Odbędzie się o następnej zaplanowanej godzinie."
 }

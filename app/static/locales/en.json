@@ -265,7 +265,11 @@
     "thread_sync": "Credential syncing",
     "led_brightness": "LED",
     "led_brightness_all": "All LEDs",
-    "led_brightness_updated": "{name} LED brightness set to {level}%"
+    "led_brightness_updated": "{name} LED brightness set to {level}%",
+    "locate_btn": "Find",
+    "locating": "Blinking...",
+    "locate_hint": "Blink this eero's light for about 15 seconds",
+    "locate_started": "{name}: the light blinks for about 15 seconds, then goes back to how it was."
   },
   "devices": {
     "traffic_dl_total": "Total download:",
@@ -638,7 +642,7 @@
     "adguard_inactive": "Disabled",
     "adguard_instance_name": "DNS Server Name",
     "dns_title": "Multi-Engine DNS Synchronizer",
-    "dns_subtitle": "Automatically sync hostnames to AdGuard Home, Pi-hole, and Technitium DNS",
+    "dns_subtitle": "Automatically sync hostnames to AdGuard Home, Pi-hole, Technitium DNS, and NextDNS",
     "dns_add_instance": "Add DNS Instance",
     "dns_test_all": "Test All",
     "dns_sync_all": "Sync All",
@@ -822,7 +826,11 @@
     "quiet_hours_start": "Start time",
     "quiet_hours_end": "End time",
     "quiet_hours_allow_wan_down": "Still send alerts for WAN / cloud outages during quiet hours",
-    "suppress_update_alerts": "Hold node offline / outage alerts during eeroOS firmware updates"
+    "suppress_update_alerts": "Hold node offline / outage alerts during eeroOS firmware updates",
+    "dns_profile_id": "Profile ID:",
+    "dns_api_key": "API key:",
+    "dns_api_key_placeholder": "From your NextDNS account page",
+    "dns_nextdns_note": "Device names and local IPv4 addresses are saved as Rewrites in your NextDNS profile, so they leave your home network. Rewrites you created yourself are never changed. NextDNS limits how many changes it accepts per minute, so a large network may need more than one sync."
   },
   "manual": {
     "title": "User Manual & Interactive Guide",
@@ -1984,9 +1992,9 @@
     "net_settings_s1": "Leave SQM and Band Steering on for smoother video calls and faster Wi-Fi switching.",
     "net_settings_s2": "Only enable WPA3 if your older smart-home devices still reconnect cleanly.",
     "net_settings_s3": "Flip a switch and wait a second: the change is saved immediately to eero Cloud.",
-    "dns_title": "Step-by-step guide: DNS Sync (Pi-hole / AdGuard / Technitium)",
+    "dns_title": "Step-by-step guide: DNS Sync (Pi-hole / AdGuard / Technitium / NextDNS)",
     "dns_intro": "Automatically copies friendly device names and IP addresses from eero into your local DNS server so logs show real names instead of bare IPs.",
-    "dns_s1": "Click Add Instance, choose your DNS engine (Pi-hole, AdGuard Home, or Technitium), and enter its URL and API password/token.",
+    "dns_s1": "Click Add Instance, choose your DNS engine (Pi-hole, AdGuard Home, Technitium, or NextDNS), and enter its URL and API password/token. NextDNS asks for the profile ID and API key instead.",
     "dns_s2": "Click Test to verify the dashboard can reach and authenticate with your DNS server.",
     "dns_s3": "Click Sync All once, then enable automatic sync to keep hostnames up to date.",
     "notifications_title": "Step-by-step guide: Alerts (Pushover, Telegram, Discord, Ntfy, Apprise)",
@@ -2033,5 +2041,24 @@
     "unit_hours": "hours",
     "unit_minutes": "min",
     "invalid_custom_duration": "Enter a duration between 1 minute and 7 days (168 hours)."
+  },
+  "palette": {
+    "title": "Search and quick actions",
+    "placeholder": "Search devices, nodes, pages or actions...",
+    "empty": "No results for \"{query}\".",
+    "group_actions": "Actions",
+    "group_devices": "Devices",
+    "group_nodes": "eero nodes",
+    "group_profiles": "Profiles",
+    "group_pages": "Pages",
+    "group_settings": "Settings",
+    "hint_move": "move",
+    "hint_open": "open",
+    "hint_close": "close",
+    "run_speedtest": "Run a speed test",
+    "use_theme": "Theme: {theme}",
+    "pause": "Pause {name}",
+    "resume": "Resume {name}",
+    "find_node": "Find {name} (blink its light)"
   }
 }

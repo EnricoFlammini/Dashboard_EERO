@@ -39,6 +39,18 @@ def parse_time_str(val: str, default: dt_time = dt_time(0, 0)) -> dt_time:
         return default
 
 
+async def eero_update_in_progress() -> bool:
+    """True se eero sta installando eeroOS: guarda i dati in memoria e chiede al cloud lo stato più recente (Issue #165)."""
+    if notification_service.is_eero_update_in_progress():
+        return True
+    try:
+        fresh = await eero_client.get_network_updates()
+    except Exception as ex:
+        logger.debug(f"Could not read the eeroOS update status: {ex}")
+        return False
+    return notification_service.is_eero_update_in_progress({"updates": fresh}, [])
+
+
 class ScheduleEngine:
     """
     Motore di valutazione ed esecuzione delle regole di Parental Scheduling.
@@ -187,6 +199,16 @@ class ScheduleEngine:
                         log_event(logger, logging.ERROR, "log_ops.schedule_led_all_failed", error=str(ex))
 
                 elif t_type in ("node_reboot", "all_nodes_reboot"):
+                    if is_active_now and await eero_update_in_progress():
+                        # Riavviare durante l'installazione di eeroOS può lasciare un nodo bloccato: si salta al prossimo orario (Issue #165)
+                        log_event(logger, logging.WARNING, "log_ops.schedule_reboot_skipped_update", name=s_name)
+                        applied_actions.append({"target": "network" if t_type == "all_nodes_reboot" else "nodes", "rebooted": False, "skipped": "eero_update"})
+                        await db_service.save_alert(
+                            alert_type="schedule_transition",
+                            title=tr("schedules.transition_alert_title", name=s_name),
+                            message=tr("schedules.reboot_skipped_update", name=s_name),
+                        )
+                        continue
                     if is_active_now:
                         if t_type == "all_nodes_reboot" or "all" in targets:
                             try:
@@ -299,7 +321,9 @@ class MaintenanceEngine:
         reboot_reason_params: Dict[str, Any] = {}
         rebooted_items = []
 
-        if cfg.get("auto_reboot") or force:
+        if (cfg.get("auto_reboot") or force) and await eero_update_in_progress():
+            log_event(logger, logging.WARNING, "log_ops.maintenance_reboot_skipped_update")
+        elif cfg.get("auto_reboot") or force:
             threshold = cfg.get("reboot_threshold_score", 50)
             if health_score < threshold:
                 # Trova i nodi beacon degradati o offline (escluso gateway se possibile)

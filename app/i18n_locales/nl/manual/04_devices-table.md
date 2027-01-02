@@ -13,7 +13,7 @@ summary: Live lijst en kaarten van clients, sorteren, filters, Wi-Fi-banden en g
 * **Geavanceerde filters:** Filter direct op frequentieband, gebruikersprofiel, mesh-knooppunt of IP-toewijzing (Statisch vs. DHCP).
 * **IPv6-badge & Snelzoeken:** Compacte `IPv6`-badge met pop-up bij muisaanwijzing voor alle SLAAC- en Link-Local-adressen.
 * **Lijst- of Kaartweergave:** Wissel eenvoudig tussen tabelweergave en compacte kaarten (3 tot 4 apparaten per rij met live netwerkactiviteit-animatie).
-* **Globale sneltoets `Ctrl+K`:** Open de snelle zoekbalk vanaf elke pagina in de suite.
+* **Globale sneltoets `Ctrl+K`:** Druk overal op **Ctrl+K** / **Cmd+K**, of op het vergrootglas bovenaan, om apparaten, eero-knooppunten, profielen, pagina's en instellingen te vinden of een actie te starten, zoals een snelheidstest of een snelle pauze.
 * **Compacte frequentielay-out:** Frequentieband en kanaalnummer staan verticaal boven elkaar (`5 GHz` boven `CH 36`) voor optimaal ruimtegebruik.
 
 #### Snelle stapsgewijze checklist

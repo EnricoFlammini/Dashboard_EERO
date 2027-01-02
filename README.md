@@ -54,6 +54,7 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 
 ## 🌟 Key Features
 
+* **⌨️ Ctrl+K Search, Find My eero, NextDNS & pipx (v1.8.3 - Issues #124, #125, #164, #165):** Search and quick actions from anywhere with Ctrl+K / Cmd+K, a **Find** button that blinks a node's light, scheduled reboots skipped during eeroOS updates, device names synced to NextDNS Rewrites, and installation as a Python package with `pipx`.
 * **🌐 Internet Outage Log, Pi-hole Clean-up, Sign-in Length & Home Assistant App (v1.8.3 - Issues #99, #123, #163, #198, #220):** Local outage checks with history and export (`OUTAGE_CHECK_TARGETS`), automatic removal of the obsolete Pi-hole records the dashboard created, "Stay signed in" for 7, 30, 90 or 365 days, reverse proxy subpaths (`X-Forwarded-Prefix`) and an experimental Home Assistant app ([`deploy/home-assistant`](deploy/home-assistant/README.md)), eero cloud call counters in Logs, and notifications that fit phone screens.
 * **🗄️ NAS, Proxmox VE, Native Linux, Guest Timer, Timed Pauses & Quiet Hours (v1.8.2 - Issues #119, #120, #121, #122, #182, #198, #203):**
   - **Multi-Platform Deployment Ecosystem (#119–#122):** Ready-to-use `community-scripts/ProxmoxVE` LXC scripts (`deploy/proxmox/`), Unraid template (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` with optional isolated Watchtower HTTP API sidecar (`deploy/synology/`), and native Linux `systemd` installer + `.deb`/`.rpm` packaging (`deploy/linux/`).
@@ -187,7 +188,7 @@ Self-hosted, containerized web dashboard and management suite for **Amazon eero*
 
 ## 🚀 Quick Start
 
-> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Unraid and Synology are in **beta**: reports are welcome on issues [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). **Home Assistant Add-on & PyPI (`pipx`)** (`v1.8.3`) and **Windows** (`.exe`) & **macOS** (`.dmg`) Desktop apps (`v1.8.4`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
+> **📦 Beyond Docker (v1.8.x):** Native **Linux** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid**, and **Synology DSM 7.2+** packages are included in **`v1.8.2`** (see Options C–F below). Unraid and Synology are in **beta**: reports are welcome on issues [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) and [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). The **Python package (`pipx`)** arrives with **`v1.8.3`** (Option G). **Home Assistant Add-on** (`v1.8.3`) and **Windows** (`.exe`) & **macOS** (`.dmg`) Desktop apps (`v1.8.4`) are planned in the [milestones](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
 
 ### Option A: 1-Line `docker run` (Recommended)
 
@@ -236,6 +237,17 @@ Run inside a lightweight unprivileged Debian 12 or 13 LXC container without Dock
 
 One-liner installer for Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma with hardened `systemd` unit, plus `.deb` and `.rpm` build scripts:  
 👉 Follow [`deploy/linux/README.md`](deploy/linux/README.md) (`install.sh`, `build-deb.sh`, `build-rpm.sh`).
+
+### Option G: Python Package (`pipx`, v1.8.3+)
+
+For Linux, macOS or Windows with Python 3.11+ and [pipx](https://pipx.pypa.io), without Docker:
+
+```bash
+pipx install eero-dashboard
+eero-dashboard
+```
+
+Open `http://localhost:8085`. Use `--host 0.0.0.0` to reach it from other devices, `--port` to change port, `--data-dir` to choose the data folder. Update with `pipx upgrade eero-dashboard`.
 
 > [!TIP]
 > **🔄 Container Update & Browser Cache Notice:**
@@ -573,6 +585,7 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 
 ## 🌟 Caratteristiche Principali
 
+* **⌨️ Ricerca Ctrl+K, Trova il Mio eero, NextDNS & pipx (v1.8.3 - Issues #124, #125, #164, #165):** Ricerca e azioni rapide ovunque con Ctrl+K / Cmd+K, pulsante **Trova** che fa lampeggiare la luce di un nodo, riavvii programmati saltati durante gli aggiornamenti di eeroOS, nomi dei dispositivi sincronizzati con i Rewrites di NextDNS e installazione come pacchetto Python con `pipx`.
 * **🌐 Registro Interruzioni Internet, Pulizia Pi-hole, Durata dell'Accesso & App Home Assistant (v1.8.3 - Issues #99, #123, #163, #198, #220):** Controlli locali delle interruzioni con storico ed esportazione (`OUTAGE_CHECK_TARGETS`), rimozione automatica dei record Pi-hole obsoleti creati dalla dashboard, "Resta connesso" per 7, 30, 90 o 365 giorni, sottopercorsi dietro reverse proxy (`X-Forwarded-Prefix`) e app sperimentale per Home Assistant ([`deploy/home-assistant`](deploy/home-assistant/README.md)), contatori delle chiamate al cloud eero nei Log e notifiche adatte allo schermo del telefono.
 * **🗄️ Ecosistema NAS, Proxmox VE, Linux Nativo, Timer Ospiti, Pause Temporizzate & Quiet Hours (v1.8.2 - Issues #119, #120, #121, #122, #182, #198, #203):**
   - **Packaging Multi-Piattaforma (#119–#122):** Script `community-scripts/ProxmoxVE` LXC (`deploy/proxmox/`), template Unraid (`unraid/eero-dashboard.xml`), `EERO_RUNTIME=synology` con esempio opzionale sidecar Watchtower HTTP API (`deploy/synology/`), installer nativo Linux `systemd` e script di build `.deb`/`.rpm` (`deploy/linux/`).
@@ -706,7 +719,7 @@ Dashboard web e suite di gestione containerizzata per reti mesh Wi-Fi **Amazon e
 
 ## 🚀 Avvio Rapido
 
-> **📦 Oltre Docker (v1.8.x):** I pacchetti e template per **Linux nativo** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid** e **Synology DSM 7.2+** sono inclusi nella **`v1.8.2`** (Opzioni C–F qui sotto). Unraid e Synology sono in **beta**: segnalazioni benvenute nelle issue [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) e [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). L'**Add-on Home Assistant & PyPI (`pipx`)** (`v1.8.3`) e le app Desktop **Windows** (`.exe`) e **macOS** (`.dmg`) (`v1.8.4`) sono pianificati nelle [milestone](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
+> **📦 Oltre Docker (v1.8.x):** I pacchetti e template per **Linux nativo** (`systemd` / `.deb` / `.rpm`), **Proxmox VE LXC**, **Unraid** e **Synology DSM 7.2+** sono inclusi nella **`v1.8.2`** (Opzioni C–F qui sotto). Unraid e Synology sono in **beta**: segnalazioni benvenute nelle issue [#120](https://github.com/EnricoFlammini/Dashboard_EERO/issues/120) e [#121](https://github.com/EnricoFlammini/Dashboard_EERO/issues/121). Il **pacchetto Python (`pipx`)** arriva con la **`v1.8.3`** (Opzione G). L'**Add-on Home Assistant** (`v1.8.3`) e le app Desktop **Windows** (`.exe`) e **macOS** (`.dmg`) (`v1.8.4`) sono pianificati nelle [milestone](https://github.com/EnricoFlammini/Dashboard_EERO/milestones).
 
 ### Opzione A: Comando Diretto `docker run` (Consigliato)
 
@@ -755,6 +768,17 @@ Esecuzione in un container LXC Debian 12 o 13 unprivileged senza Docker (~60–9
 
 Installer one-liner per Debian/Ubuntu/Raspberry Pi OS/Fedora/RHEL/Rocky/Alma con unit `systemd` hardened e script di build `.deb` / `.rpm`:  
 👉 Consulta [`deploy/linux/README.md`](deploy/linux/README.md) (`install.sh`, `build-deb.sh`, `build-rpm.sh`).
+
+### Opzione G: Pacchetto Python (`pipx`, v1.8.3+)
+
+Per Linux, macOS o Windows con Python 3.11+ e [pipx](https://pipx.pypa.io), senza Docker:
+
+```bash
+pipx install eero-dashboard
+eero-dashboard
+```
+
+Apri `http://localhost:8085`. Usa `--host 0.0.0.0` per raggiungerla da altri dispositivi, `--port` per cambiare porta, `--data-dir` per scegliere la cartella dei dati. Si aggiorna con `pipx upgrade eero-dashboard`.
 
 > [!TIP]
 > **🔄 Nota sull'Aggiornamento del Container & Cache Browser:**

@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Réseau maillé eero complet",
   "maintenance_alert_title": "🔄 Maintenance nocturne : redémarrage du maillage",
   "maintenance_alert_message": "{reason} Nœuds redémarrés : {items}.",
-  "maintenance_telegram": "<b>🔄 Entretien nocturne eero</b>\n\n{reason}\nAppareils : <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 Entretien nocturne eero</b>\n\n{reason}\nAppareils : <code>{items}</code>",
+  "reboot_skipped_update": "Le redémarrage « {name} » a été ignoré car une mise à jour d'eeroOS est en cours. Il aura lieu au prochain horaire prévu."
 }

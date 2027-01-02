@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Volledig griezelig Mesh-netwerk",
   "maintenance_alert_title": "🔄 Nachtelijk onderhoud: Mesh opnieuw opstarten",
   "maintenance_alert_message": "{reason} Opnieuw opgestarte knooppunten: {items}.",
-  "maintenance_telegram": "<b>🔄 griezelig nachtelijk onderhoud</b>\n\n{reason}\nApparaten: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 griezelig nachtelijk onderhoud</b>\n\n{reason}\nApparaten: <code>{items}</code>",
+  "reboot_skipped_update": "De herstart '{name}' is overgeslagen omdat er een eeroOS-update bezig is. Deze wordt op het volgende geplande tijdstip uitgevoerd."
 }

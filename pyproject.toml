@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eero-dashboard"
+description = "Self-hosted dashboard for eero mesh networks: devices, signal, speed tests, notifications, DNS sync and MQTT."
+readme = "docs/pypi.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Enrico Flammini" }]
+keywords = ["eero", "mesh", "wifi", "dashboard", "home-network", "self-hosted"]
+classifiers = [
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Networking :: Monitoring",
+]
+dynamic = ["version"]
+# Same list as requirements.txt, used by Docker and the Linux installers:
+# tests/test_issue_125_pipx_package.py fails when the two differ.
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.5.0,<3.0.0",
+    "httpx>=0.27.2,<1.0.0",
+    "aiosqlite>=0.20.0,<1.0.0",
+    "jinja2>=3.1.4,<4.0.0",
+    "qrcode[pil]>=7.4.2,<8.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
+    "speedtest-cli>=2.1.3,<3.0.0",
+    "aiomqtt>=2.4.0,<3.0.0",
+    "paho-mqtt>=2.1.0,<3.0.0",
+    "urllib3>=2.8.0,<3.0.0",
+    "msgpack>=1.2.1,<2.0.0",
+    "certifi>=2026.10.19",
+    "pillow>=13.0.0,<14.0.0",
+    "apprise>=1.9.0,<3.0.0",
+]
+
+[project.scripts]
+eero-dashboard = "app.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/EnricoFlammini/Dashboard_EERO"
+Issues = "https://github.com/EnricoFlammini/Dashboard_EERO/issues"
+Changelog = "https://github.com/EnricoFlammini/Dashboard_EERO/blob/main/changelog.md"
+
+[tool.hatch.version]
+source = "code"
+path = "scripts/package_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# The app looks for these two files next to its own package.
+[tool.hatch.build.targets.wheel.force-include]
+"BUILD_NUMBER" = "app/BUILD_NUMBER"
+"changelog.md" = "app/changelog.md"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/app",
+    "/scripts/package_version.py",
+    "/docs/pypi.md",
+    "/BUILD_NUMBER",
+    "/changelog.md",
+    "/LICENSE",
+]

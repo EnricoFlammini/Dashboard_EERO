@@ -265,7 +265,11 @@
     "thread_sync": "Sincronizzazione credenziali",
     "led_brightness": "LED",
     "led_brightness_all": "Tutti i LED",
-    "led_brightness_updated": "Luminosità LED di {name} impostata al {level}%"
+    "led_brightness_updated": "Luminosità LED di {name} impostata al {level}%",
+    "locate_btn": "Trova",
+    "locating": "Lampeggia...",
+    "locate_hint": "Fa lampeggiare la luce di questo eero per circa 15 secondi",
+    "locate_started": "{name}: la luce lampeggia per circa 15 secondi, poi torna come prima."
   },
   "devices": {
     "traffic_dl_total": "DL cumulativo:",
@@ -638,7 +642,7 @@
     "adguard_inactive": "Disattivata",
     "adguard_instance_name": "Nome Server DNS",
     "dns_title": "Sincronizzatore DNS Multi-Motore",
-    "dns_subtitle": "Sincronizza automaticamente i nomi host su AdGuard Home, Pi-hole e Technitium DNS",
+    "dns_subtitle": "Sincronizza automaticamente i nomi host su AdGuard Home, Pi-hole, Technitium DNS e NextDNS",
     "dns_add_instance": "Aggiungi Istanza DNS",
     "dns_test_all": "Testa Tutti",
     "dns_sync_all": "Sincronizza Tutti",
@@ -822,7 +826,11 @@
     "quiet_hours_start": "Ora inizio",
     "quiet_hours_end": "Ora fine",
     "quiet_hours_allow_wan_down": "Invia comunque avvisi per cadute WAN / cloud durante le Quiet Hours",
-    "suppress_update_alerts": "Sospendi avvisi nodo offline / outage durante aggiornamenti eeroOS"
+    "suppress_update_alerts": "Sospendi avvisi nodo offline / outage durante aggiornamenti eeroOS",
+    "dns_profile_id": "ID del profilo:",
+    "dns_api_key": "Chiave API:",
+    "dns_api_key_placeholder": "Dalla pagina Account di NextDNS",
+    "dns_nextdns_note": "I nomi dei dispositivi e i loro indirizzi IPv4 locali vengono salvati come Rewrites nel tuo profilo NextDNS, quindi escono dalla rete di casa. I Rewrites creati da te non vengono mai modificati. NextDNS limita le modifiche al minuto: una rete grande può richiedere più sincronizzazioni."
   },
   "manual": {
     "title": "Manuale Utente & Guida Interattiva",
@@ -1984,9 +1992,9 @@
     "net_settings_s1": "Lascia attivi SQM e Band Steering per videochiamate più fluide e cambio banda Wi-Fi automatico.",
     "net_settings_s2": "Attiva WPA3 solo se i dispositivi smart-home più vecchi continuano a collegarsi senza problemi.",
     "net_settings_s3": "Premi un interruttore e attendi un istante: la modifica viene inviata subito al cloud eero.",
-    "dns_title": "Guida passo-passo: Sincronizzazione DNS (Pi-hole / AdGuard / Technitium)",
+    "dns_title": "Guida passo-passo: Sincronizzazione DNS (Pi-hole / AdGuard / Technitium / NextDNS)",
     "dns_intro": "Copia automaticamente i nomi dei dispositivi e gli IP da eero al tuo server DNS locale così nei log vedrai nomi leggibili anziché soli indirizzi IP.",
-    "dns_s1": "Clicca Aggiungi Istanza, scegli il motore DNS (Pi-hole, AdGuard Home o Technitium) e inserisci URL e password/token API.",
+    "dns_s1": "Clicca Aggiungi Istanza, scegli il motore DNS (Pi-hole, AdGuard Home, Technitium o NextDNS) e inserisci URL e password/token API. Per NextDNS servono invece ID del profilo e chiave API.",
     "dns_s2": "Clicca Test per verificare che la dashboard riesca a collegarsi e autenticarsi.",
     "dns_s3": "Premi Sincronizza Tutto una prima volta, poi attiva la sincronizzazione automatica.",
     "notifications_title": "Guida passo-passo: Notifiche (Pushover, Telegram, Discord, Ntfy, Apprise)",
@@ -2033,5 +2041,24 @@
     "unit_hours": "ore",
     "unit_minutes": "min",
     "invalid_custom_duration": "Inserisci una durata compresa tra 1 minuto e 7 giorni (168 ore)."
+  },
+  "palette": {
+    "title": "Cerca e azioni rapide",
+    "placeholder": "Cerca dispositivi, nodi, pagine o azioni...",
+    "empty": "Nessun risultato per \"{query}\".",
+    "group_actions": "Azioni",
+    "group_devices": "Dispositivi",
+    "group_nodes": "Nodi eero",
+    "group_profiles": "Profili",
+    "group_pages": "Pagine",
+    "group_settings": "Impostazioni",
+    "hint_move": "scorri",
+    "hint_open": "apri",
+    "hint_close": "chiudi",
+    "run_speedtest": "Avvia uno speed test",
+    "use_theme": "Tema: {theme}",
+    "pause": "Metti in pausa {name}",
+    "resume": "Riattiva {name}",
+    "find_node": "Trova {name} (fai lampeggiare la luce)"
   }
 }

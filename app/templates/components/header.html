@@ -150,6 +150,20 @@
           </div>
         </div>
         
+        <!-- Command Palette Button (Ctrl+K, Issue #164) -->
+        <button
+          type="button"
+          x-show="currentUser"
+          @click.stop="openPalette()"
+          :aria-label="t('palette.title')"
+          :title="t('palette.title') + ' (' + paletteShortcut() + ')'"
+          class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 bg-black/[0.03] dark:bg-white/[0.05] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] border border-black/[0.08] dark:border-white/[0.1] transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <kbd class="hidden lg:inline font-mono text-[10px]" x-text="paletteShortcut()">Ctrl+K</kbd>
+        </button>
+
         <!-- Refresh Button -->
         <button 
           @click="manualRefresh()"

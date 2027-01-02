@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Rete eero Mesh Intera",
   "maintenance_alert_title": "🔄 Manutenzione Notturna: Riavvio Mesh",
   "maintenance_alert_message": "{reason} Nodi riavviati: {items}.",
-  "maintenance_telegram": "<b>🔄 Manutenzione Notturna eero</b>\n\n{reason}\nDispositivi: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 Manutenzione Notturna eero</b>\n\n{reason}\nDispositivi: <code>{items}</code>",
+  "reboot_skipped_update": "Il riavvio '{name}' è stato saltato perché è in corso un aggiornamento di eeroOS. Verrà eseguito al prossimo orario programmato."
 }

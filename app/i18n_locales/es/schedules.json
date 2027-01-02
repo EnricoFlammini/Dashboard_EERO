@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Toda la red de malla de eero",
   "maintenance_alert_title": "🔄 Mantenimiento nocturno: reinicio en malla",
   "maintenance_alert_message": "{reason} Nodos reiniciados: {items}.",
-  "maintenance_telegram": "<b>🔄 Mantenimiento nocturno de eero</b>\n\n{reason}\nDispositivos: <código>{items}</código>"
+  "maintenance_telegram": "<b>🔄 Mantenimiento nocturno de eero</b>\n\n{reason}\nDispositivos: <código>{items}</código>",
+  "reboot_skipped_update": "El reinicio '{name}' se omitió porque hay una actualización de eeroOS en curso. Se realizará en el próximo horario programado."
 }

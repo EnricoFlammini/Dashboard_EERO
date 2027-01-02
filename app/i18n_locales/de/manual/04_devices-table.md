@@ -13,7 +13,7 @@ summary: Geräteliste und Live-Karten, Sortierung, Filter, WLAN-Bänder und Benu
 * **Erweiterte Filteroptionen:** Schnelles Filtern nach Frequenzband, Profil, Mesh-Knoten oder IP-Zuweisungstyp (Statisch vs. DHCP).
 * **IPv6-Badge & Schnellsuche:** Kompaktes `IPv6`-Badge mit Tooltip für alle SLAAC- und Link-Local-Adressen sowie Suche nach Präfixen oder Volladressen.
 * **Listen- oder Kachelansicht:** Umschaltung zwischen der detaillierten Tabelle und kompakten Kacheln (3–4 Geräte pro Reihe mit Live-Netzwerkverkehrsanimation).
-* **Tastenkürzel `Strg+K`:** Öffnet die Geräteschnellsuche aus jedem Bereich des Dashboards.
+* **Tastenkürzel `Strg+K`:** Drücke überall **Strg+K** / **Cmd+K** oder die Lupe oben, um Geräte, eero-Knoten, Profile, Seiten und Einstellungen zu finden oder eine Aktion zu starten, etwa einen Geschwindigkeitstest oder eine schnelle Pause.
 * **Kompaktes Frequenzlayout:** Funkband und Kanalnummer sind vertikal angeordnet (`5 GHz` über `CH 36`) für optimale Übersichtlichkeit.
 
 #### Schnelle Schritt-für-Schritt-Checkliste

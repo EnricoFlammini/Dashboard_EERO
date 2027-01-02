@@ -15,7 +15,7 @@ summary: Elenco e schede live dei client, ordinamento, filtri, badge bande Wi-Fi
 * **Vista Elenco o Schede:** Cambia con l'interruttore **Elenco / Schede**. Le schede mostrano 3–4 dispositivi per riga con tutti i campi della tabella più produttore e ultima attività; il menu Colonne vale solo per la vista Elenco.
 * **Animazione di Attività Live:** Le schede si illuminano e le barre pulsano mentre il dispositivo trasferisce dati.
 * **Dettagli da Nome o IP:** Nella vista Elenco clicca sul nome o sull'IP (non solo sulla matita) per aprire il dispositivo.
-* **Ricerca Rapida `Ctrl+K` & Dati Produttore:** Cerca per produttore, modello e hostname segnalato, oppure premi **Ctrl+K** / **Cmd+K** per attivare istantaneamente la ricerca da qualsiasi punto della dashboard.
+* **Ricerca Rapida `Ctrl+K` & Dati Produttore:** In questa tabella cerca per produttore, modello e hostname segnalato. Premi **Ctrl+K** / **Cmd+K** ovunque, o la lente in alto, per trovare dispositivi, nodi eero, profili, pagine e impostazioni, o per avviare un'azione come uno speed test, il cambio di tema o una pausa rapida. Usa le frecce e **Invio**.
 * **Layout Frequenza Compatto:** Banda radio e canale wireless sono impilati verticalmente (`5 GHz` sopra `CH 36`) per massima leggibilità su ogni risoluzione.
 
 #### Checklist Rapida Passo-Passo

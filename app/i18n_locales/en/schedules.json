@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Entire eero Mesh Network",
   "maintenance_alert_title": "🔄 Nightly Maintenance: Mesh Reboot",
   "maintenance_alert_message": "{reason} Rebooted nodes: {items}.",
-  "maintenance_telegram": "<b>🔄 eero Nightly Maintenance</b>\n\n{reason}\nDevices: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 eero Nightly Maintenance</b>\n\n{reason}\nDevices: <code>{items}</code>",
+  "reboot_skipped_update": "The reboot '{name}' was skipped because an eeroOS update is in progress. It will run at the next scheduled time."
 }

@@ -13,7 +13,7 @@ summary: Tabela e cartões de dispositivos em direto, ordenação, filtros, band
 * **Filtros Avançados:** Filtre rapidamente por banda de frequência, perfil, nó de ligação ou tipo de atribuição de IP (Estático vs. DHCP).
 * **Distintivo IPv6 e Pesquisa Instantânea:** Distintivo compacto `IPv6` com pré-visualização ao passar o rato de todos os endereços SLAAC e Link-Local.
 * **Vista de Lista ou Cartões:** Alterne facilmente entre a vista de tabela e cartões compactos (3 a 4 dispositivos por linha com animação de tráfego em tempo real).
-* **Atalho Global `Ctrl+K`:** Abra a barra de pesquisa rápida a partir de qualquer ecrã da aplicação.
+* **Atalho Global `Ctrl+K`:** Prima **Ctrl+K** / **Cmd+K** em qualquer ecrã, ou a lupa no topo, para encontrar dispositivos, nós eero, perfis, páginas e definições, ou iniciar uma ação como um teste de velocidade ou uma pausa rápida.
 * **Disposição Compacta de Frequência e Canal:** A banda e o canal são apresentados na vertical (`5 GHz` sobre `CH 36`) para otimização de espaço.
 
 #### Lista rápida passo a passo

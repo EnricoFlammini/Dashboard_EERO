@@ -265,7 +265,11 @@
     "thread_sync": "Synchronizacja poświadczeń",
     "led_brightness": "LED",
     "led_brightness_all": "Wszystkie LED",
-    "led_brightness_updated": "Jasność LED dla {name} ustawiona na {level}%"
+    "led_brightness_updated": "Jasność LED dla {name} ustawiona na {level}%",
+    "locate_btn": "Znajdź",
+    "locating": "Miga...",
+    "locate_hint": "Dioda tego eero miga przez około 15 sekund",
+    "locate_started": "{name}: dioda miga przez około 15 sekund, a potem wraca do poprzedniego stanu."
   },
   "devices": {
     "traffic_dl_total": "Całkowite pobranie:",
@@ -638,7 +642,7 @@
     "adguard_inactive": "Niepełnosprawni",
     "adguard_instance_name": "Nazwa serwera DNS",
     "dns_title": "Wielosilnikowy synchronizator DNS",
-    "dns_subtitle": "Automatycznie synchronizuj nazwy hostów z AdGuard Home, Pi-hole i Technitium DNS",
+    "dns_subtitle": "Automatycznie synchronizuj nazwy hostów z AdGuard Home, Pi-hole, Technitium DNS i NextDNS",
     "dns_add_instance": "Dodaj instancję DNS",
     "dns_test_all": "Przetestuj wszystko",
     "dns_sync_all": "Synchronizuj wszystko",
@@ -822,7 +826,11 @@
     "quiet_hours_start": "Początek",
     "quiet_hours_end": "Koniec",
     "quiet_hours_allow_wan_down": "Wysyłaj alerty awarii WAN / chmury nawet w ciszy nocnej",
-    "suppress_update_alerts": "Wstrzymaj alerty offline podczas aktualizacji eeroOS"
+    "suppress_update_alerts": "Wstrzymaj alerty offline podczas aktualizacji eeroOS",
+    "dns_profile_id": "ID profilu:",
+    "dns_api_key": "Klucz API:",
+    "dns_api_key_placeholder": "Na stronie konta NextDNS",
+    "dns_nextdns_note": "Nazwy urządzeń i ich lokalne adresy IPv4 są zapisywane jako Rewrites w Twoim profilu NextDNS, więc opuszczają sieć domową. Rewrites utworzone przez Ciebie nigdy nie są zmieniane. NextDNS ogranicza liczbę zmian na minutę, więc duża sieć może wymagać kilku synchronizacji."
   },
   "manual": {
     "title": "Podręcznik użytkownika i przewodnik interaktywny",
@@ -1984,7 +1992,7 @@
     "net_settings_s1": "Zostaw włączone SQM i Band Steering dla płynniejszych rozmów wideo i przełączania pasm Wi-Fi.",
     "net_settings_s2": "Włącz WPA3 tylko wtedy, gdy starsze urządzenia smart-home łączą się poprawnie.",
     "net_settings_s3": "Przełącz opcję i poczekaj chwilę: zmiana jest natychmiast wysyłana do eero Cloud.",
-    "dns_title": "Krok po kroku: Synchronizacja DNS (Pi-hole / AdGuard / Technitium)",
+    "dns_title": "Krok po kroku: Synchronizacja DNS (Pi-hole / AdGuard / Technitium / NextDNS)",
     "dns_intro": "Automatycznie kopiuje nazwy urządzeń i adresy IP z eero do lokalnego serwera DNS.",
     "dns_s1": "Kliknij Dodaj instancję, wybierz silnik DNS i podaj URL oraz token/hasło API.",
     "dns_s2": "Kliknij Testuj, aby sprawdzić połączenie i uwierzytelnianie.",
@@ -2033,5 +2041,24 @@
     "unit_hours": "godz.",
     "unit_minutes": "min",
     "invalid_custom_duration": "Wprowadź czas trwania od 1 minuty do 7 dni (168 godzin)."
+  },
+  "palette": {
+    "title": "Wyszukiwanie i szybkie akcje",
+    "placeholder": "Szukaj urządzeń, węzłów, stron lub akcji...",
+    "empty": "Brak wyników dla „{query}”.",
+    "group_actions": "Akcje",
+    "group_devices": "Urządzenia",
+    "group_nodes": "Węzły eero",
+    "group_profiles": "Profile",
+    "group_pages": "Strony",
+    "group_settings": "Ustawienia",
+    "hint_move": "przewijaj",
+    "hint_open": "otwórz",
+    "hint_close": "zamknij",
+    "run_speedtest": "Uruchom test prędkości",
+    "use_theme": "Motyw: {theme}",
+    "pause": "Wstrzymaj {name}",
+    "resume": "Wznów {name}",
+    "find_node": "Znajdź {name} (miganie diody)"
   }
 }

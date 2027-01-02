@@ -49,5 +49,17 @@
   "ssrf_cloud_metadata": "Zarezerwowany host metadanych w chmurze nie jest dozwolony ({host})",
   "ssrf_unparseable": "Nie można przeanalizować adresu URL: {error}",
   "ssrf_url_rejected": "Adres URL niedozwolony (anty-SSRF): {reason}",
-  "pihole_v6_readonly_error": "Sesja Pi-hole v6 jest tylko do odczytu. Wprowadź hasło administratora Web Pi-hole lub włącz 'app_sudo' w ustawieniach API Pi-hole."
+  "pihole_v6_readonly_error": "Sesja Pi-hole v6 jest tylko do odczytu. Wprowadź hasło administratora Web Pi-hole lub włącz 'app_sudo' w ustawieniach API Pi-hole.",
+  "nextdns_success": "Połączono z NextDNS! Liczba Rewrites w tym profilu: {count}.",
+  "nextdns_auth_failed": "NextDNS odrzucił klucz API lub klucz nie może edytować tego profilu.",
+  "nextdns_profile_not_found": "Nie znaleziono profilu NextDNS. Sprawdź ID profilu.",
+  "nextdns_profile_invalid": "Podaj ID profilu NextDNS: krótki kod, np. abc123, widoczny na stronie Setup.",
+  "nextdns_key_missing": "Podaj klucz API NextDNS.",
+  "nextdns_http_error": "NextDNS odpowiedział statusem HTTP {code}.",
+  "nextdns_rate_limited": "NextDNS ogranicza liczbę żądań. Spróbuj ponownie za minutę.",
+  "nextdns_list_full": "Ten profil NextDNS osiągnął maksymalną liczbę Rewrites.",
+  "nextdns_connection_error": "Błąd połączenia z NextDNS: {error}",
+  "nextdns_sync_result": "NextDNS: nazwy w .{zone}: {count}, usunięte stare: {removed}, nieudane: {failed}.",
+  "nextdns_sync_skipped": "Pominięto {count}: nazwa ma już Twój własny Rewrite.",
+  "nextdns_sync_pending": "Kolejne ({count}) zostaną dodane przy następnej synchronizacji."
 }

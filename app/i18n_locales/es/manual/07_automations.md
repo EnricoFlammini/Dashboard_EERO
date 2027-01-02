@@ -13,6 +13,7 @@ La pestaña **Controles y QR Invitados** organiza las herramientas en paneles mo
    - Interruptor para habilitar o deshabilitar la red de invitados en 1 clic con generador seguro de contraseñas.
 2. **Sincronizador DNS Multimotor:**
    - **Compatibilidad con múltiples instancias heterogéneas:** Gestión simultánea de AdGuard Home, Pi-hole (v5 y v6) y Technitium DNS.
+   - **NextDNS:** Introduce el **ID del perfil** (el código corto de la página Setup de NextDNS) y la **clave API** (al final de la página de tu cuenta de NextDNS). Los nombres y direcciones IPv4 locales se guardan como Rewrites; el panel solo modifica los que ha creado.
    - **Sincronización continua automática:** Alinea los nombres de host y reservas de IP al detectar nuevos dispositivos.
    - **Limpieza inteligente de direcciones y DNS personalizado:** Resolución de conflictos de concesiones reasignadas, saneamiento RFC 1123 y soporte **Custom y Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) con prioridad IPv4 (`AF_INET`).
    - **Exclusión por dispositivo:** Interruptor individual *"Excluir de sincronización DNS"* en la ficha del equipo.

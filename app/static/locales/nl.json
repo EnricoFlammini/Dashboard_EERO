@@ -265,7 +265,11 @@
     "thread_sync": "Synchronisatie van inloggegevens",
     "led_brightness": "LED",
     "led_brightness_all": "Alle LED's",
-    "led_brightness_updated": "LED-helderheid van {name} ingesteld op {level}%"
+    "led_brightness_updated": "LED-helderheid van {name} ingesteld op {level}%",
+    "locate_btn": "Zoeken",
+    "locating": "Knippert...",
+    "locate_hint": "Laat het lampje van deze eero ongeveer 15 seconden knipperen",
+    "locate_started": "{name}: het lampje knippert ongeveer 15 seconden en keert dan terug naar de vorige stand."
   },
   "devices": {
     "traffic_dl_total": "Totale download:",
@@ -638,7 +642,7 @@
     "adguard_inactive": "Uitgeschakeld",
     "adguard_instance_name": "DNS-servernaam",
     "dns_title": "DNS-synchronisatie met meerdere motoren",
-    "dns_subtitle": "Synchroniseer automatisch hostnamen met AdGuard Home, Pi-hole en Technitium DNS",
+    "dns_subtitle": "Synchroniseer automatisch hostnamen met AdGuard Home, Pi-hole, Technitium DNS en NextDNS",
     "dns_add_instance": "Voeg DNS-instantie",
     "dns_test_all": "toe Alles testen",
     "dns_sync_all": "Alles synchroniseren",
@@ -822,7 +826,11 @@
     "quiet_hours_start": "Begintijd",
     "quiet_hours_end": "Eindtijd",
     "quiet_hours_allow_wan_down": "WAN-/cloudstoringen toch melden tijdens stille uren",
-    "suppress_update_alerts": "Offline-/storingsmeldingen pauzeren tijdens eeroOS-updates"
+    "suppress_update_alerts": "Offline-/storingsmeldingen pauzeren tijdens eeroOS-updates",
+    "dns_profile_id": "Profiel-ID:",
+    "dns_api_key": "API-sleutel:",
+    "dns_api_key_placeholder": "Op je NextDNS-accountpagina",
+    "dns_nextdns_note": "Apparaatnamen en lokale IPv4-adressen worden als Rewrites in je NextDNS-profiel opgeslagen en verlaten dus je thuisnetwerk. Rewrites die je zelf hebt gemaakt, worden nooit gewijzigd. NextDNS beperkt het aantal wijzigingen per minuut, dus een groot netwerk kan meerdere synchronisaties nodig hebben."
   },
   "manual": {
     "title": "Gebruikershandleiding en interactieve gids",
@@ -1984,7 +1992,7 @@
     "net_settings_s1": "Laat SQM en Band Steering aan voor stabiele videogesprekken en snelle Wi-Fi-bandwissel.",
     "net_settings_s2": "Schakel WPA3 alleen in als oudere smart-home-apparaten verbonden blijven.",
     "net_settings_s3": "Zet een schakelaar om en wacht even: de wijziging gaat direct naar eero Cloud.",
-    "dns_title": "Stapsgewijs: DNS-sync (Pi-hole / AdGuard / Technitium)",
+    "dns_title": "Stapsgewijs: DNS-sync (Pi-hole / AdGuard / Technitium / NextDNS)",
     "dns_intro": "Kopieert apparaatnamen en IP-adressen automatisch naar je lokale DNS-server.",
     "dns_s1": "Klik Instantie toevoegen, kies je DNS-engine en vul URL en API-wachtwoord/token in.",
     "dns_s2": "Klik Test om de verbinding en authenticatie te controleren.",
@@ -2033,5 +2041,24 @@
     "unit_hours": "uur",
     "unit_minutes": "min",
     "invalid_custom_duration": "Voer een duur in tussen 1 minuut en 7 dagen (168 uur)."
+  },
+  "palette": {
+    "title": "Zoeken en snelle acties",
+    "placeholder": "Zoek apparaten, knooppunten, pagina's of acties...",
+    "empty": "Geen resultaten voor \"{query}\".",
+    "group_actions": "Acties",
+    "group_devices": "Apparaten",
+    "group_nodes": "eero-knooppunten",
+    "group_profiles": "Profielen",
+    "group_pages": "Pagina's",
+    "group_settings": "Instellingen",
+    "hint_move": "verplaatsen",
+    "hint_open": "openen",
+    "hint_close": "sluiten",
+    "run_speedtest": "Snelheidstest starten",
+    "use_theme": "Thema: {theme}",
+    "pause": "{name} pauzeren",
+    "resume": "{name} hervatten",
+    "find_node": "{name} zoeken (lampje laten knipperen)"
   }
 }

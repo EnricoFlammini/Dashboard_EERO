@@ -90,5 +90,7 @@
   "apprise_not_installed": "APPRISE_URLS est défini mais le paquet apprise n'est pas installé",
   "apprise_error": "Erreur de notification Apprise : {error}",
   "apprise_no_valid_urls": "APPRISE_URLS est défini mais ne contient aucune URL Apprise valide",
-  "apprise_alert_error": "Erreur d'alerte Apprise : {error}"
+  "apprise_alert_error": "Erreur d'alerte Apprise : {error}",
+  "schedule_reboot_skipped_update": "ScheduleEngine : redémarrage « {name} » ignoré, mise à jour d'eeroOS en cours.",
+  "maintenance_reboot_skipped_update": "Maintenance nocturne : redémarrage ignoré, mise à jour d'eeroOS en cours."
 }

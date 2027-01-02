@@ -1,6 +1,6 @@
 /**
  * eero Custom Dashboard & Management Suite - DNS Module
- * Handles multi-engine DNS synchronization (AdGuard Home, Pi-hole, Technitium),
+ * Handles multi-engine DNS synchronization (AdGuard Home, Pi-hole, Technitium, NextDNS),
  * local hostname resolution, and DNS client mapping.
  */
 function createDnsModule() {
@@ -134,6 +134,19 @@ formatDnsServers(dns) {
       } catch (err) {
         console.error("Fetch DNS settings error:", err);
       }
+    },
+
+    // NextDNS has one fixed address and its own credentials; a local server needs its own URL back.
+    onDnsEngineChange(inst) {
+      const api = 'https://api.nextdns.io';
+      const isNextDns = inst.engine === 'nextdns';
+      if (!isNextDns && inst.url !== api) return;
+      inst.url = isNextDns ? api : 'http://192.168.1.50:80';
+      inst.username = '';
+      inst.token = '';
+      inst.has_token = false;
+      inst.insecure_tls = false;
+      if (isNextDns && !inst.zone) inst.zone = 'lan';
     },
 
     addDnsInstance() {

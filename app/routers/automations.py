@@ -86,7 +86,7 @@ class NotificationTestRequest(BaseModel):
 class DNSInstanceModel(BaseModel):
     id: Optional[str] = None
     name: Optional[str] = "DNS Server"
-    engine: Optional[str] = "adguard"  # "adguard" | "pihole" | "technitium"
+    engine: Optional[str] = "adguard"  # "adguard" | "pihole" | "technitium" | "nextdns" (username = ID profilo, token = API Key)
     url: str
     username: Optional[str] = ""
     password: Optional[str] = None
@@ -110,7 +110,7 @@ class DNSInstanceModel(BaseModel):
 
 class DNSSettingsRequest(BaseModel):
     enabled: bool = Field(False, description="Abilita la sincronizzazione automatica periodica Multi-DNS")
-    instances: List[DNSInstanceModel] = Field(default_factory=list, description="Elenco istanze DNS multiple (AdGuard, Pi-hole, Technitium)")
+    instances: List[DNSInstanceModel] = Field(default_factory=list, description="Elenco istanze DNS multiple (AdGuard, Pi-hole, Technitium, NextDNS)")
     prune_stale_ips: Optional[bool] = Field(True, description="Default potatura indirizzi obsoleti")
     drop_ipv6: Optional[bool] = Field(False, description="Default esclusione IPv6")
 

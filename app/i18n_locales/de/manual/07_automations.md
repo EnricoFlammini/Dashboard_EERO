@@ -13,6 +13,7 @@ Die Registerkarte **Steuerung & Gäste-QR** fasst wichtige Werkzeuge in Modulen 
    - 1-Klick-Schalter zum Aktivieren/Deaktivieren des Gastzugangs mit integriertem Passwortgenerator.
 2. **Multi-Engine DNS-Synchronisierer:**
    - **Unterstützung heterogener DNS-Instanzen:** Gleichzeitige Verwaltung von AdGuard Home, Pi-hole (v5 und v6) und Technitium DNS.
+   - **NextDNS:** Gib die **Profil-ID** (den kurzen Code auf der NextDNS-Seite Setup) und den **API-Schlüssel** (unten auf deiner NextDNS-Kontoseite) ein. Namen und lokale IPv4-Adressen werden als Rewrites gespeichert; das Dashboard ändert nur die selbst angelegten.
    - **Kontinuierlicher Auto-Sync:** Gleicht Gerätenamen und IP-Adressen bei neuen Geräten automatisch ab.
    - **Intelligente Adressbereinigung & Custom DNS:** Automatische Auflösung veralteter DHCP-Leases, RFC 1123-Konformität und Unterstützung für **Custom & Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) mit IPv4-Priorität (`AF_INET`).
    - **Geräteausschluss:** Dedizierter Schalter *"Von DNS-Sync ausschließen"* in den Gerätedetails.
