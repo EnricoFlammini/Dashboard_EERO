@@ -312,6 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             appName: appName,
             version: info["CFBundleShortVersionString"] as? String ?? "?",
             build: info["CFBundleVersion"] as? String ?? "?",
+            releaseBuild: info["EeroReleaseBuild"] as? String,
             macOSVersion: ProcessInfo.processInfo.operatingSystemVersionString,
             architecture: machine,
             port: currentRunning?.port,

@@ -36,6 +36,8 @@
 "Show in Dock" = "Mostra nel Dock";
 "Icon Style" = "Stile icona";
 "About %@" = "Informazioni su %@";
+"build %@" = "build %@";
+"build %@, test build" = "build %@, build di prova";
 "Quit %@" = "Esci da %@";
 "Router" = "Router";
 "Eero" = "Eero";

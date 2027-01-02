@@ -248,8 +248,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
                     .font: NSFont.systemFont(ofSize: 11),
                     .link: URL(string: "https://github.com/EnricoFlammini/Dashboard_EERO")!,
                 ]))
+        let info = Bundle.main.infoDictionary ?? [:]
+        let label = BuildLabel(
+            build: info["CFBundleVersion"] as? String ?? "?", releaseBuild: info["EeroReleaseBuild"] as? String)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: appName,
+            .version: label.isRelease
+                ? localized("build %@", label.number) : localized("build %@, test build", label.number),
             .credits: credits,
         ])
         if #available(macOS 14, *) {

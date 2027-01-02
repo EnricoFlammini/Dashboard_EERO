@@ -36,6 +36,8 @@
 "Show in Dock" = "Show in Dock";
 "Icon Style" = "Icon Style";
 "About %@" = "About %@";
+"build %@" = "build %@";
+"build %@, test build" = "build %@, test build";
 "Quit %@" = "Quit %@";
 "Router" = "Router";
 "Eero" = "Eero";
