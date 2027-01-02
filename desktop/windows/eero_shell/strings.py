@@ -45,6 +45,8 @@ ITALIAN = {
     "eero is a trademark of Amazon.com, Inc. or its affiliates.":
         "Software indipendente e open source. Non è affiliato ad Amazon o eero, né approvato o sponsorizzato da esse. "
         "eero è un marchio di Amazon.com, Inc. o delle sue affiliate.",
+    "Notify on Status Changes": "Notifica i cambi di stato",
+    "Back to normal": "Di nuovo tutto a posto",
     "Copyright © 2026 Enrico Flammini. Released under the MIT License.":
         "Copyright © 2026 Enrico Flammini. Rilasciato con licenza MIT.",
 }

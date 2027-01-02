@@ -35,6 +35,7 @@ Click the icon to open the dashboard. Right-click it for the menu:
 - **Restart Backend**: use this if the icon stays red. If the backend stops on its own, the app restarts it up to three times (after 1, 5 and 15 seconds).
 - **Check for Updates**: opens the Updates page of the dashboard.
 - **Launch at Login**: starts the app when you sign in to Windows.
+- **Notify on Status Changes**: off until you turn it on. Windows then shows a notification next to the tray icon when the connection gets worse (yellow or red) and when it is back to normal. The rules are the same as in the Mac app: a level must be seen in two checks in a row, opening the app never notifies, "back to normal" is only sent after a problem notice, and a problem right after the PC wakes from sleep is held back for a moment. If you see nothing, check *Focus assist* / *Do not disturb*. Nothing leaves your PC.
 - **About**: version and build, copyright, the MIT licence, the project link, and a notice that the app is independent and not affiliated with Amazon or eero.
 - **Quit**: stops the app and its backend. Closing the window only hides it.
 

@@ -18,6 +18,7 @@ from eero_shell import status as st  # noqa: E402
 from eero_shell.backend import Backend, BackendError, CrashRestartPolicy  # noqa: E402
 from eero_shell import instance as instance_module  # noqa: E402
 from eero_shell.instance import Instance, should_take_over  # noqa: E402
+from eero_shell.notifier import PROBLEM, RECOVERED, Notice, StatusNotifier  # noqa: E402
 from eero_shell.preferences import Preferences, default_size  # noqa: E402
 from eero_shell.strings import ITALIAN, Translator  # noqa: E402
 
@@ -118,6 +119,101 @@ class InstanceTests(unittest.TestCase):
             self.assertRegex(mine.version, r"^\d+\.\d+")
             (Path(folder) / "instance.json").write_text('{"pid": 1}', encoding="utf-8")
             self.assertIsNone(instance_module.read(Path(folder)))
+
+
+CONNECTED_STATUS = st.Status(st.CONNECTED, st.msg("Connected"))
+ISSUES_STATUS = st.Status(st.ISSUES, st.msg("Connected, with issues"), [st.msg("{a} of {b} eero nodes offline.", a=1, b=3)])
+DOWN_STATUS = st.Status(st.DISCONNECTED, st.msg("Not connected"))
+
+
+class NotifierTests(unittest.TestCase):
+    """Same cases as StatusNotifierTests.swift: both apps follow the same notification rules."""
+
+    @staticmethod
+    def settle(notifier, statuses):
+        return [n for s in statuses for n in (notifier.observe(s), notifier.observe(s)) if n]
+
+    def test_starting_the_app_never_notifies(self):
+        self.assertEqual(self.settle(StatusNotifier(), [ISSUES_STATUS]), [])
+        self.assertEqual(self.settle(StatusNotifier(), [CONNECTED_STATUS]), [])
+
+    def test_a_level_needs_two_readings_in_a_row(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        self.assertIsNone(notifier.observe(DOWN_STATUS))
+        self.assertIsNone(notifier.observe(CONNECTED_STATUS))
+        self.assertIsNone(notifier.observe(CONNECTED_STATUS))
+
+    def test_worse_notifies_once_and_recovery_follows(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        self.assertIsNone(notifier.observe(ISSUES_STATUS))
+        self.assertEqual(notifier.observe(ISSUES_STATUS), Notice(PROBLEM, ISSUES_STATUS))
+        self.assertIsNone(notifier.observe(ISSUES_STATUS))
+        self.assertIsNone(notifier.observe(CONNECTED_STATUS))
+        self.assertEqual(notifier.observe(CONNECTED_STATUS), Notice(RECOVERED, CONNECTED_STATUS))
+
+    def test_escalation_notifies_again_but_improvement_is_quiet(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS, ISSUES_STATUS])
+        self.assertEqual(self.settle(notifier, [DOWN_STATUS]), [Notice(PROBLEM, DOWN_STATUS)])
+        self.assertEqual(self.settle(notifier, [ISSUES_STATUS]), [])
+        self.assertEqual(self.settle(notifier, [CONNECTED_STATUS]), [Notice(RECOVERED, CONNECTED_STATUS)])
+
+    def test_recovery_without_a_problem_notice_is_quiet(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [ISSUES_STATUS])  # the baseline was already a problem
+        self.assertEqual(self.settle(notifier, [CONNECTED_STATUS]), [])
+
+    def test_unknown_changes_nothing(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        self.assertEqual(self.settle(notifier, [st.STARTING]), [])
+        self.assertEqual(self.settle(notifier, [CONNECTED_STATUS]), [])
+        self.assertEqual(self.settle(notifier, [DOWN_STATUS]), [Notice(PROBLEM, DOWN_STATUS)])
+
+    def test_a_problem_while_notifications_are_off_arms_no_recovery(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        self.assertEqual([notifier.observe(ISSUES_STATUS, notify=False) for _ in range(2)], [None, None])
+        self.assertEqual(self.settle(notifier, [CONNECTED_STATUS]), [])
+
+    def test_a_problem_right_after_wake_is_held_back_and_announced_if_it_stays(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        self.assertEqual([notifier.observe(DOWN_STATUS, hold_back=True) for _ in range(3)], [None, None, None])
+        self.assertEqual(notifier.observe(DOWN_STATUS), Notice(PROBLEM, DOWN_STATUS))
+        self.assertIsNone(notifier.observe(DOWN_STATUS))
+
+    def test_a_problem_that_clears_during_the_wake_hold_is_never_announced(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        for _ in range(2):
+            notifier.observe(DOWN_STATUS, hold_back=True)
+        self.assertEqual([notifier.observe(CONNECTED_STATUS, hold_back=True) for _ in range(2)], [None, None])
+        self.assertIsNone(notifier.observe(CONNECTED_STATUS))
+
+    def test_a_held_back_problem_that_gets_worse_is_announced_only_once(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        for _ in range(2):
+            notifier.observe(ISSUES_STATUS, hold_back=True)
+        self.assertEqual(self.settle(notifier, [DOWN_STATUS]), [Notice(PROBLEM, DOWN_STATUS)])
+        self.assertIsNone(notifier.observe(DOWN_STATUS))
+        self.assertIsNone(notifier.observe(DOWN_STATUS))
+
+    def test_a_known_problem_can_be_announced_without_a_reading(self):
+        notifier = StatusNotifier()
+        self.settle(notifier, [CONNECTED_STATUS])
+        self.assertEqual(notifier.announce_problem(DOWN_STATUS), Notice(PROBLEM, DOWN_STATUS))
+        self.assertEqual(self.settle(notifier, [CONNECTED_STATUS]), [Notice(RECOVERED, CONNECTED_STATUS)])
+
+    def test_the_choice_is_off_by_default_and_remembered(self):
+        self.assertFalse(Preferences().notify)
+        with tempfile.TemporaryDirectory() as folder:
+            preferences = Preferences(notify=True)
+            preferences.save(Path(folder))
+            self.assertTrue(Preferences.load(Path(folder)).notify)
 
 
 class PreferencesTests(unittest.TestCase):

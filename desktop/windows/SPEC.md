@@ -38,7 +38,10 @@ The backend keeps its own name, `eero-dashboard-backend`.
 | Backup download, replacing an existing file | ✅ | by hand |
 | Icon Style (three looks) | ✅ | ❌ optional: needs new tray images from `desktop/assets` |
 | Show in Dock | ✅ | not needed: the tray icon is always there |
-| Check for Updates in the menu | ❌ Mac gap | ✅ |
+| Check for Updates in the menu | ✅ | ✅ |
+| Notify on Status Changes (menu switch, off by default). Same rules in both apps (`StatusNotifier`): two readings in a row, never at launch, worse-only, "back to normal" only after a delivered problem notice, a problem right after wake-up is held back, a backend that keeps stopping is announced | ✅ macOS notification (asks permission) | ✅ tray notification; by hand |
+| Update card: no Docker rows, a "Download the new version from GitHub" link (web UI, `is_desktop_runtime()`) | ✅ | ✅ |
+| Build number: a release build shows the image `BUILD_NUMBER`, a test build the commit count and says so | ✅ | not shown anywhere yet; the installer carries the version only |
 | Opens in the browser if the web view is missing | not needed | ✅ |
 
 ## One copy at a time

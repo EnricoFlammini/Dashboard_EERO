@@ -1,4 +1,4 @@
-"""What the shell remembers between launches: window size and position, and the zoom level."""
+"""What the shell remembers between launches: window size and position, the zoom level and the notification choice."""
 
 import json
 from dataclasses import asdict, dataclass
@@ -18,6 +18,7 @@ class Preferences:
     y: int | None = None
     maximized: bool = False
     zoom: float = 1.0
+    notify: bool = False  # "Notify on Status Changes": off until the user turns it on
 
     @classmethod
     def load(cls, folder: Path) -> "Preferences":

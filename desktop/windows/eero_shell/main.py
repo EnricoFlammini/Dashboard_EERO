@@ -18,6 +18,7 @@ from PIL import Image
 from . import instance, system
 from . import status as st
 from .backend import Backend, BackendError, CrashRestartPolicy
+from .notifier import PROBLEM, Notice, StatusNotifier
 from .preferences import MIN_SIZE, Preferences
 from .strings import DASHBOARD_LANGUAGES, Translator, windows_language
 
@@ -53,6 +54,7 @@ class DesktopApp:
         self.quitting = threading.Event()
         self.preferences = Preferences.load(data_dir())
         self._minimized = False
+        self.notifier = StatusNotifier()
         self._quick_until = 0.0
         self._browser_ready = False
         self.watches_sleep = False
@@ -78,6 +80,9 @@ class DesktopApp:
             yield pystray.MenuItem(
                 self.t("Launch at Login"), lambda: system.set_autostart(not system.autostart_enabled()),
                 checked=lambda item: system.autostart_enabled())
+            yield pystray.MenuItem(
+                self.t("Notify on Status Changes"), lambda: self.toggle_notifications(),
+                checked=lambda item: self.preferences.notify)
             yield pystray.Menu.SEPARATOR
             yield pystray.MenuItem(self.t("About"), lambda: self.about())
             yield pystray.MenuItem(self.t("Quit"), lambda: self.quit())
@@ -91,6 +96,26 @@ class DesktopApp:
         # Windows cuts the tooltip at 128 characters
         self.tray.title = f"{APP_NAME}: {self.t(text, **values)}"[:127]
         self.tray.update_menu()
+
+    def toggle_notifications(self) -> None:
+        self.preferences.notify = not self.preferences.notify
+        self.preferences.save(data_dir())
+        self.tray.update_menu()
+
+    def announce(self, notice: Notice | None) -> None:
+        """Shows a notice from the notifier as a Windows notification next to the tray icon."""
+        if notice is None or not self.preferences.notify:
+            return
+        def say(message: st.Message) -> str:
+            text, values = message
+            return self.t(text, **values)
+
+        headline = say(notice.status.headline)
+        if notice.kind == PROBLEM:
+            message = "\n".join([headline, *[say(line) for line in notice.status.details[:1]]])
+        else:
+            message = f"{self.t('Back to normal')}: {headline}"
+        self.tray.notify(message[:255], APP_NAME)
 
     def about(self) -> None:
         notice = self.t(
@@ -236,7 +261,10 @@ class DesktopApp:
                 delay = self.policy.next_delay()
                 if delay is None:
                     text = "The dashboard backend keeps stopping. Choose Restart Backend to try again."
-                    self.set_status(st.Status(st.DISCONNECTED, st.msg("Not connected"), [st.msg(text)]))
+                    gave_up = st.Status(st.DISCONNECTED, st.msg("Not connected"), [st.msg(text)])
+                    self.set_status(gave_up)
+                    # The one problem that will not fix itself: tell the user even though no reading reports it
+                    self.announce(self.notifier.announce_problem(gave_up, notify=self.preferences.notify))
                     self.show_problem(self.t(text), self._last_error or "\n".join(self.backend.output))
                     self._sleep(None)
                 else:
@@ -248,7 +276,11 @@ class DesktopApp:
                         self._start_backend()
                 continue
             else:
-                self.set_status(st.evaluate(*self.backend.client.read()))
+                reading = st.evaluate(*self.backend.client.read())
+                self.set_status(reading)
+                # Right after wake-up the network is often not back yet: hold a problem back for a moment
+                self.announce(self.notifier.observe(
+                    reading, notify=self.preferences.notify, hold_back=time.monotonic() < self._quick_until))
             quick = self.status.level == st.DISCONNECTED or time.monotonic() < self._quick_until
             self._sleep(QUICK_POLL if quick else CALM_POLL)
 
