@@ -26,7 +26,11 @@ Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/)
 * **Lingue, icona dell'app e risorse condivise (`desktop/macos`, `desktop/assets`):** Interfaccia della shell in inglese e italiano (segue la lingua del Mac; il backend riceve `DASHBOARD_LANG`), icona dell'app originale, e generatore unico di icone (`.icns`, `.ico`, PNG per la tray) riutilizzabile dall'app Windows.
 * **Test e CI (`desktop/backend/smoke_test.py`, `.github/workflows/desktop.yml`, `AGENTS.md`):** Smoke test del contratto (avvio, health, token, riuso porta, arresto), test Swift e controllo formato, workflow separato dall'immagine Docker.
 
-## [1.8.3 Build 1] - In sviluppo
+## [1.8.3 Build 2] - In sviluppo
+### Campioni del Segnale Cancellati per Errore (Issue #238)
+* **Pulizia all'uscita di un dispositivo (`app/services/db.py`):** Quando un dispositivo si scollegava, la dashboard cancellava tutti i suoi campioni deboli (sotto -75 dBm) della giornata UTC invece dei soli ultimi 5 minuti. Ora toglie solo gli ultimi 5 minuti. Lo stesso confronto tra date è stato corretto nello storico del segnale, nella copertura mesh, nelle anomalie IoT e nelle statistiche degli speed test, che potevano includere alcune ore in più (`tests/test_issue_238_signal_cutoff.py`).
+
+## [1.8.3 Build 1]
 ### Pi-hole: Pulizia dei Record Obsoleti (Issue #99)
 * **Registro dei record creati (`app/services/dns_manager.py`):** La dashboard ricorda quali record ha creato in ogni Pi-hole (v5 e v6) e toglie quelli che non servono più: subito se l'indirizzo è passato a un altro dispositivo, dopo 24 ore se il dispositivo è sparito dall'elenco eero. I record creati a mano, quelli già presenti e quelli creati prima di questa versione non vengono toccati (`tests/test_issue_99_pihole_stale_records.py`).
 * **Opzioni non salvate:** Le caselle "Potatura indirizzi" ed "Escludi IPv6" delle istanze DNS non venivano salvate e tornavano al valore di base. Ora vengono salvate e rispettate.

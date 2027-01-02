@@ -9,6 +9,7 @@ Di seguito sono riassunti i titoli principali delle release. Il registro complet
 * **App per Home Assistant, Sperimentale (Issue #123 - @tekzer0):** La dashboard si può aprire dal menu di Home Assistant e funziona anche in un sottopercorso dietro un reverse proxy.
 * **Chiamate al Cloud eero:** La sezione Log mostra quali chiamate al cloud eero funzionano e quali smettono di funzionare.
 * **Notifiche sul Telefono (Issue #220 - @Hatton920):** Il pannello delle notifiche non è più tagliato sugli schermi stretti.
+* **Storico del Segnale (Issue #238 - @Shellshocked443):** Quando un dispositivo si scollega vengono tolti solo i campioni deboli degli ultimi 5 minuti, non più quelli di tutta la giornata.
 
 ## v1.8.2
 * **Permessi di Operatori e Viewer:** Profili, rete ospiti, modifica dei dispositivi, pianificazioni e speed test si possono ora concedere anche a chi non è amministratore, in **Impostazioni > Utenti**.
