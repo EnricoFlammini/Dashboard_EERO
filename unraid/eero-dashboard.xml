@@ -10,7 +10,7 @@
   <Support>https://github.com/EnricoFlammini/Dashboard_EERO/issues</Support>
   <Project>https://github.com/EnricoFlammini/Dashboard_EERO</Project>
   <Overview>Self-hosted web dashboard and management suite for Amazon eero mesh Wi-Fi networks. Includes live topology, device management, RSSI/signal history, multi-engine DNS sync (AdGuard Home, Pi-hole, Technitium), Home Assistant MQTT discovery, Prometheus metrics, speed test SLA analytics, guest Wi-Fi controls, native eero settings, Kiosk mode, and 100+ notification channels via Apprise.</Overview>
-  <Category>Network:Management Tools:Status:Stable</Category>
+  <Category>Network:Management Tools:Utilities</Category>
   <WebUI>http://[IP]:[PORT:8085]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/unraid/eero-dashboard.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/app/static/icons/icon-512.png</Icon>

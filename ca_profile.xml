@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunityApplications>
+  <Profile>I'm Enrico, the developer of eero Dashboard, an open source and unofficial web dashboard for eero mesh networks.</Profile>
+  <Icon>https://raw.githubusercontent.com/EnricoFlammini/Dashboard_EERO/main/app/static/icons/icon-512.png</Icon>
+  <WebPage>https://github.com/EnricoFlammini/Dashboard_EERO</WebPage>
+</CommunityApplications>
