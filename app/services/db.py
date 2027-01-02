@@ -973,7 +973,6 @@ class DBService:
         """Calcola le metriche analitiche SLA e trend storico dell'ISP dai test di velocità."""
         now = datetime.now(timezone.utc)
         cutoff = (now - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
-        cutoff_z = (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         if is_demo == 1:
             # Genera serie simulata per Demo Mode
@@ -1022,11 +1021,11 @@ class DBService:
                 f"""
                 SELECT id, timestamp, download_mbps, upload_mbps, ping_ms, jitter, server_name
                 FROM speedtests
-                WHERE (timestamp >= ? OR timestamp >= ?)
+                WHERE replace(replace(timestamp, 'T', ' '), 'Z', '') >= ?
                   AND {self._SPEEDTEST_REAL_WHERE}
                 ORDER BY timestamp ASC
                 """,
-                (cutoff, cutoff_z)
+                (cutoff,)
             )
             rows = await cursor.fetchall()
             real_points = [dict(r) for r in rows]
@@ -1627,18 +1626,17 @@ class DBService:
     async def get_device_signal_history(self, mac_address: str, range_hours: int = 24, is_demo: int = 0) -> List[Dict[str, Any]]:
         """Recupera la serie temporale del segnale RSSI di uno specifico dispositivo nelle ultime N ore."""
         mac = str(mac_address).lower().strip()
-        cutoff_z = (datetime.now(timezone.utc) - timedelta(hours=range_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        cutoff_space = (datetime.now(timezone.utc) - timedelta(hours=range_hours)).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=range_hours)).strftime("%Y-%m-%d %H:%M:%S")
         try:
             async with self.get_connection() as db:
                 cursor = await db.execute(
                     """
                     SELECT timestamp, mac_address, hostname, signal_rssi, frequency_band, channel, connected_eero_name, rx_bitrate, tx_bitrate
                     FROM device_signal_history
-                    WHERE mac_address = ? AND (timestamp >= ? OR timestamp >= ?) AND is_demo = ?
+                    WHERE mac_address = ? AND replace(replace(timestamp, 'T', ' '), 'Z', '') >= ? AND is_demo = ?
                     ORDER BY timestamp ASC
                     """,
-                    (mac, cutoff_z, cutoff_space, is_demo)
+                    (mac, cutoff, is_demo)
                 )
                 rows = await cursor.fetchall()
                 return [dict(r) for r in rows]
@@ -1663,8 +1661,7 @@ class DBService:
         mac = str(mac_address).lower().strip()
         if not mac:
             return 0
-        cutoff_z = (datetime.now(timezone.utc) - timedelta(minutes=window_minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        cutoff_space = (datetime.now(timezone.utc) - timedelta(minutes=window_minutes)).strftime("%Y-%m-%d %H:%M:%S")
+        cutoff = (datetime.now(timezone.utc) - timedelta(minutes=window_minutes)).strftime("%Y-%m-%d %H:%M:%S")
         async with self._write_lock:
             for attempt in range(3):
                 try:
@@ -1673,11 +1670,11 @@ class DBService:
                             """
                             DELETE FROM device_signal_history
                             WHERE mac_address = ? 
-                              AND (timestamp >= ? OR timestamp >= ?)
+                              AND replace(replace(timestamp, 'T', ' '), 'Z', '') >= ?
                               AND signal_rssi < ?
                               AND is_demo = ?
                             """,
-                            (mac, cutoff_z, cutoff_space, threshold_rssi, is_demo)
+                            (mac, cutoff, threshold_rssi, is_demo)
                         )
                         deleted = cursor.rowcount
                         await db.commit()
@@ -1708,8 +1705,7 @@ class DBService:
         try:
             async with self.get_connection() as db:
                 # Prendi l'ultimo campione per ciascun MAC nelle ultime 6 ore
-                cutoff_z = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
-                cutoff_space = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%d %H:%M:%S")
+                cutoff = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%d %H:%M:%S")
                 cursor = await db.execute(
                     """
                     SELECT h.mac_address, h.hostname, h.signal_rssi, h.frequency_band, h.channel, h.connected_eero_name, h.timestamp
@@ -1717,13 +1713,13 @@ class DBService:
                     INNER JOIN (
                         SELECT mac_address, MAX(timestamp) AS max_time
                         FROM device_signal_history
-                        WHERE (timestamp >= ? OR timestamp >= ?) AND is_demo = ?
+                        WHERE replace(replace(timestamp, 'T', ' '), 'Z', '') >= ? AND is_demo = ?
                         GROUP BY mac_address
                     ) latest ON h.mac_address = latest.mac_address AND h.timestamp = latest.max_time
                     WHERE h.is_demo = ?
                     ORDER BY h.hostname COLLATE NOCASE ASC
                     """,
-                    (cutoff_z, cutoff_space, is_demo, is_demo)
+                    (cutoff, is_demo, is_demo)
                 )
                 rows = await cursor.fetchall()
                 for r in rows:
@@ -2898,17 +2894,16 @@ class DBService:
     async def get_iot_anomalies(self, limit: int = 50, days: int = 7) -> List[Dict[str, Any]]:
         """Recupera l'elenco delle anomalie di traffico registrate."""
         cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
-        cutoff_z = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
         async with self.get_connection() as db:
             cursor = await db.execute("""
                 SELECT id, timestamp, mac_address, hostname, device_category, anomaly_type,
                        megabytes_transferred, baseline_megabytes, severity,
                        description_it, description_en, description_i18n, is_demo
                 FROM iot_traffic_anomalies
-                WHERE timestamp >= ? OR timestamp >= ?
+                WHERE replace(replace(timestamp, 'T', ' '), 'Z', '') >= ?
                 ORDER BY timestamp DESC
                 LIMIT ?
-            """, (cutoff, cutoff_z, limit))
+            """, (cutoff, limit))
             rows = await cursor.fetchall()
             anomalies = []
             for r in rows:

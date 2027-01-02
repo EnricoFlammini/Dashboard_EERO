@@ -9,6 +9,7 @@ Below is a summary of the main release highlights. The complete changelog with a
 * **Home Assistant App, Experimental (Issue #123 - @tekzer0):** The dashboard can open from the Home Assistant menu, and it also works under a subpath behind a reverse proxy.
 * **eero Cloud Calls:** The Logs section shows which calls to the eero cloud work and which stop working.
 * **Notifications on Phones (Issue #220 - @Hatton920):** The notification panel is no longer cut off on narrow screens.
+* **Signal History (Issue #238 - @Shellshocked443):** When a device disconnects, only its weak samples from the last 5 minutes are removed, no longer those of the whole day.
 
 ## v1.8.2
 * **Operator & Viewer Permissions:** Profiles, guest network, device editing, schedules and speed tests can now be granted to users who are not administrators, under **Settings > Users**.
