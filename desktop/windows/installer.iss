@@ -1,5 +1,5 @@
 ; Inno Setup script of the Windows installer (Issue #126). Installs for the current user, no administrator needed.
-; iscc /DAppVersion=1.8.4 desktop\windows\installer.iss   (after PyInstaller has filled dist\EeroDashboard)
+; iscc /DAppVersion=1.8.4 desktop\windows\installer.iss   (after PyInstaller has filled dist\eeroDashboard)
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
@@ -10,16 +10,16 @@ AppName=eero Dashboard
 AppVersion={#AppVersion}
 AppPublisher=EnricoFlammini
 AppPublisherURL=https://github.com/EnricoFlammini/Dashboard_EERO
-AppMutex=EeroDashboardDesktop
+AppMutex=eeroDashboardDesktop
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\EeroDashboard
+DefaultDirName={localappdata}\Programs\eeroDashboard
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..\dist
-OutputBaseFilename=EeroDashboard-Setup-{#AppVersion}
+OutputBaseFilename=eeroDashboard-Setup-{#AppVersion}
 SetupIconFile=..\assets\icons\app-icon.ico
-UninstallDisplayIcon={app}\EeroDashboard.exe
+UninstallDisplayIcon={app}\eeroDashboard.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -36,15 +36,15 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-Source: "..\..\dist\EeroDashboard\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
+Source: "..\..\dist\eeroDashboard\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{autoprograms}\eero Dashboard"; Filename: "{app}\EeroDashboard.exe"
-Name: "{autodesktop}\eero Dashboard"; Filename: "{app}\EeroDashboard.exe"; Tasks: desktopicon
+Name: "{autoprograms}\eero Dashboard"; Filename: "{app}\eeroDashboard.exe"
+Name: "{autodesktop}\eero Dashboard"; Filename: "{app}\eeroDashboard.exe"; Tasks: desktopicon
 
 [Registry]
 ; Written by "Launch at Login" in the tray menu; removed with the app
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "EeroDashboardDesktop"; Flags: dontcreatekey uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "eeroDashboardDesktop"; Flags: dontcreatekey uninsdeletevalue
 
 [Run]
-Filename: "{app}\EeroDashboard.exe"; Description: "{cm:LaunchProgram,eero Dashboard}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\eeroDashboard.exe"; Description: "{cm:LaunchProgram,eero Dashboard}"; Flags: nowait postinstall skipifsilent

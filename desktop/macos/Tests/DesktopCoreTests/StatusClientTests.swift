@@ -123,6 +123,16 @@ struct StatusClientTests {
             .showsWindowAtLaunch(settleTimeout: .milliseconds(100), pollInterval: .milliseconds(10))
         #expect(shows == false)
     }
+
+    @Test func speedTestRunningIsReadFromTheBackend() async {
+        #expect(await client { _ in (200, #"{"is_running":true}"#) }.isSpeedTestRunning() == true)
+        #expect(await client { _ in (200, #"{"is_running":false}"#) }.isSpeedTestRunning() == false)
+    }
+
+    @Test func speedTestAnswerIsUnknownWhenTheBackendDoesNotSay() async {
+        #expect(await client { _ in (401, "{}") }.isSpeedTestRunning() == nil)
+        #expect(await client { _ in (200, "not json") }.isSpeedTestRunning() == nil)
+    }
 }
 
 /// Counts calls from the stub's background thread.

@@ -11,10 +11,21 @@ on:
       - 'AGENTS.md'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release build: show the image BUILD_NUMBER instead of the commit count"
+        type: boolean
+        default: false
+
+# A newer push to the same branch replaces the run in progress, so superseded runs do not wait for a Mac runner.
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend-contract:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -29,9 +40,25 @@ jobs:
       - run: python desktop/backend/smoke_test.py
 
   macos-shell:
-    runs-on: macos-latest
+    name: macos-shell (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45  # a hung build must end, not hold a runner for hours
+    # Intel is best effort: a failure, or no free Intel runner, must not fail the run.
+    # GitHub ends its Intel Mac runners in August 2027: remove that entry then.
+    # Nobody has run the Intel .dmg on real hardware yet; docs/desktop-macos.md says "not tried" until someone does.
+    continue-on-error: ${{ matrix.arch == 'x86_64' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the Mac build number is the commit count
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -52,9 +79,23 @@ jobs:
           python -m pip install -r ../../requirements.txt
           # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
           EERO_PYTHON="$(which python)" swift test --filter BackendIntegration
+      # Built for the runner's processor. Unsigned; an artifact of the run, not a release.
+      # Run workflow with "release" ticked makes a release build: it shows the image's BUILD_NUMBER (see make-app.sh).
+      # Every other run is a test build that shows the commit count.
+      - name: Build the self-contained .dmg and check its backend
+        working-directory: desktop/macos
+        run: |
+          python -m pip install -r requirements.txt
+          EERO_PYTHON="$(which python)" DESKTOP_RELEASE="${{ inputs.release && '1' || '' }}" bash scripts/dev.sh dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eeroDashboard-macOS-${{ matrix.arch }}
+          path: desktop/macos/build/*-${{ matrix.arch }}.dmg
+          if-no-files-found: error
 
   windows-app:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -76,25 +117,73 @@ jobs:
         run: |
           $env:DATA_DIR = Join-Path $env:RUNNER_TEMP 'eero-data'
           $report = Join-Path $env:RUNNER_TEMP 'report.json'
-          $app = Start-Process dist\EeroDashboard\EeroDashboard.exe -ArgumentList '--self-test', $report -PassThru
+          $app = Start-Process dist\eeroDashboard\eeroDashboard.exe -ArgumentList '--self-test', $report -PassThru
           if (-not $app.WaitForExit(180000)) { $app.Kill(); Write-Output 'The app did not exit.' }
           if (-not (Test-Path $report)) { throw 'The app wrote no report.' }
           Get-Content $report
           if (-not (Get-Content $report -Raw | ConvertFrom-Json).ok) { throw 'The self-test failed.' }
           if (Get-Process eero-dashboard-backend -ErrorAction SilentlyContinue) { throw 'The backend is still running.' }
+      - name: Only one copy stays open, the newest
+        timeout-minutes: 6
+        env:
+          DEMO_MODE: 'true'
+        run: |
+          $env:DATA_DIR = Join-Path $env:RUNNER_TEMP 'eero-copies'
+          foreach ($name in 'second', 'older') { Copy-Item dist\eeroDashboard "$env:RUNNER_TEMP\$name" -Recurse }
+          Set-Content "$env:RUNNER_TEMP\older\_internal\app-version.txt" '0.0.1' -NoNewline
+
+          function Open-Copy($folder) { Start-Process "$folder\eeroDashboard.exe" -PassThru }
+          function Wait-Until($what, [scriptblock]$check) {
+            foreach ($i in 1..60) { if (& $check) { Write-Output "ok: $what"; return }; Start-Sleep 1 }
+            throw "Not true after 60 seconds: $what"
+          }
+          function Test-Healthy {
+            try {
+              $port = (Get-Content "$env:DATA_DIR\desktop.json" -Raw | ConvertFrom-Json).port
+              (Invoke-RestMethod "http://127.0.0.1:$port/api/health" -TimeoutSec 2).status -eq 'healthy'
+            } catch { $false }
+          }
+          function Get-Port { (Get-Content "$env:DATA_DIR\desktop.json" -Raw | ConvertFrom-Json).port }
+
+          $first = Open-Copy dist\eeroDashboard
+          Wait-Until 'the first copy runs' { Test-Healthy }
+          $port = Get-Port
+          $again = Open-Copy dist\eeroDashboard
+          Wait-Until 'the same program opened again gives way' { $again.HasExited -and -not $first.HasExited }
+          $older = Open-Copy "$env:RUNNER_TEMP\older"
+          Wait-Until 'an older version gives way' { $older.HasExited -and -not $first.HasExited }
+          $second = Open-Copy "$env:RUNNER_TEMP\second"
+          Wait-Until 'the copy opened last takes over' { $first.HasExited -and -not $second.HasExited -and (Test-Healthy) }
+          if ((Get-Port) -ne $port) { throw 'The port changed.' }
+          if (@(Get-Process eero-dashboard-backend).Count -ne 1) { throw 'More than one backend is running.' }
+          [Threading.EventWaitHandle]::OpenExisting('Local\eeroDashboardDesktop.Quit').Set() | Out-Null
+          Wait-Until 'it quits with its backend' {
+            $second.HasExited -and -not (Get-Process eero-dashboard-backend -ErrorAction SilentlyContinue) }
       - name: Build the installer
         run: |
           choco install innosetup --no-progress -y
           $version = python -c "import app; print(app.__version__)"
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" desktop\windows\installer.iss
+      - name: The build script works, also with a certificate (a throwaway self-signed one here)
+        run: |
+          $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=eeroDashboard CI test' -CertStoreLocation Cert:\CurrentUser\My
+          .\desktop\windows\build.ps1 -CertificateThumbprint $certificate.Thumbprint -TimestampUrl '' `
+            -PythonExe (Get-Command python).Source -SkipDependencies -SkipSelfTest
+          $setup = (Get-Item dist\eeroDashboard-Setup-*.exe).FullName
+          foreach ($file in @($setup, 'dist\eeroDashboard\eeroDashboard.exe')) {
+            $signature = Get-AuthenticodeSignature $file
+            if (-not $signature.SignerCertificate -or $signature.SignerCertificate.Thumbprint -ne $certificate.Thumbprint) {
+              throw "$file is not signed with the test certificate." }
+          }
+          Write-Output 'ok: the installer and the app are signed'
       - name: Install, check that the files are there, uninstall
         run: |
-          $setup = (Get-Item dist\EeroDashboard-Setup-*.exe).FullName
+          $setup = (Get-Item dist\eeroDashboard-Setup-*.exe).FullName
           Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
-          $target = Join-Path $env:LOCALAPPDATA 'Programs\EeroDashboard'
-          if (-not (Test-Path "$target\EeroDashboard.exe")) { throw 'Not installed.' }
+          $target = Join-Path $env:LOCALAPPDATA 'Programs\eeroDashboard'
+          if (-not (Test-Path "$target\eeroDashboard.exe")) { throw 'Not installed.' }
           Start-Process "$target\unins000.exe" -ArgumentList '/VERYSILENT' -Wait
       - uses: actions/upload-artifact@v4
         with:
-          name: EeroDashboard-Windows
-          path: dist/EeroDashboard-Setup-*.exe
+          name: eeroDashboard-Windows
+          path: dist/eeroDashboard-Setup-*.exe

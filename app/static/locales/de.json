@@ -948,6 +948,7 @@
     "manual_title": "Manuelle Terminalinstallation:",
     "manual_desc": "Führen Sie den folgenden Befehl auf Ihrem Docker-Host aus:",
     "copy_command": "Befehl kopieren",
+    "desktop_download": "Die neue Version von GitHub herunterladen",
     "copied": "Kopiert!",
     "install_now_btn": "⚡ Container jetzt aktualisieren (1-Klick)",
     "updating_title": "Container wird aktualisiert...",
@@ -1388,6 +1389,8 @@
   "settings_updates": {
     "title": "Nach Updates und Docker-Container suchen",
     "subtitle": "Docker Hub-Containerstatus, installierte Version, Socket-Status und 1-Klick-Update-Trigger",
+    "title_desktop": "Nach Updates suchen",
+    "subtitle_desktop": "Installierte Version und neueste Version auf GitHub",
     "checking": "Überprüfen...",
     "recheck_btn": "Veröffentlichungen erneut prüfen",
     "runtime_title": "Läuft weiter",

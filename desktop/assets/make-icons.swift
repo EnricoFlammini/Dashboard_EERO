@@ -9,8 +9,8 @@
 //  Writes app-icon-<size>.png (16...1024) and tray-<level>-<dark|light>-<size>.png. build-icons.sh turns them
 //  into AppIcon.icns (macOS) and app-icon.ico (Windows).
 //
-//  The artwork is original and generic: a rounded-square mesh node with a status LED, linked to other nodes.
-//  It deliberately uses no eero logo, wordmark, brand colours or exact product shape (see AGENTS.md).
+//  The app icon is the dashboard's own logo (the web app's `logo.svg`). The tray status icons are original and generic.
+//  None of it uses the eero logo, wordmark, brand colours or an exact product shape (see AGENTS.md).
 //
 
 import AppKit
@@ -55,66 +55,71 @@ func withShadow(color shadowColor: NSColor, offset: NSSize, blur: CGFloat, _ bod
 
 // MARK: - App icon
 
-/// Navy-to-teal tile, a few linked mesh nodes, and a white device with a green LED in the middle.
+/// The dashboard's own logo (`app/static/icons/logo.svg`, 100-unit square): a blue tile, a white mesh of five nodes
+/// and an amber hub. Coordinates below are the SVG's, mapped onto the 1024-unit canvas (y flipped).
 func drawAppIcon() {
     // macOS icons leave a margin around the tile for the system shadow.
     let tile = NSRect(x: 100, y: 100, width: 824, height: 824)
-    let tilePath = NSBezierPath(roundedRect: tile, xRadius: 185, yRadius: 185)
+    let unit = tile.width / 100
+    func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+        NSPoint(x: tile.minX + x * unit, y: tile.minY + (100 - y) * unit)
+    }
+
+    // The SVG's tile: straight sides with corner curves (radius 26).
+    let tilePath = NSBezierPath()
+    tilePath.move(to: point(26, 0))
+    tilePath.line(to: point(74, 0))
+    tilePath.curve(to: point(100, 26), controlPoint1: point(92, 0), controlPoint2: point(100, 8))
+    tilePath.line(to: point(100, 74))
+    tilePath.curve(to: point(74, 100), controlPoint1: point(100, 92), controlPoint2: point(92, 100))
+    tilePath.line(to: point(26, 100))
+    tilePath.curve(to: point(0, 74), controlPoint1: point(8, 100), controlPoint2: point(0, 92))
+    tilePath.line(to: point(0, 26))
+    tilePath.curve(to: point(26, 0), controlPoint1: point(0, 8), controlPoint2: point(8, 0))
+    tilePath.close()
 
     withShadow(color: .black.withAlphaComponent(0.35), offset: NSSize(width: 0, height: -14), blur: 28) {
-        color(0x12203F).setFill()
+        color(0x1B3FC4).setFill()
         tilePath.fill()
     }
     NSGraphicsContext.saveGraphicsState()
     tilePath.addClip()
-    NSGradient(colors: [color(0x16305A), color(0x0F7C86)])?.draw(in: tile, angle: -50)
-    NSGradient(colors: [NSColor.white.withAlphaComponent(0.14), NSColor.white.withAlphaComponent(0)])?
-        .draw(in: NSRect(x: tile.minX, y: tile.midY, width: tile.width, height: tile.height / 2), angle: -90)
+    // Top left to bottom right, as in the SVG.
+    NSGradient(colors: [color(0x2F6BFF), color(0x1B3FC4)])?.draw(in: tile, angle: -45)
 
-    // The mesh: lines from the centre device to three satellite nodes.
-    let centre = NSPoint(x: 512, y: 520)
-    let nodes = [NSPoint(x: 245, y: 745), NSPoint(x: 790, y: 770), NSPoint(x: 800, y: 290)]
+    // Nodes: top, upper left, upper right, lower left, lower right; the hub sits at (50, 54).
+    let nodes = [point(50, 19.5), point(21, 42.5), point(79, 42.5), point(21, 80.5), point(79, 80.5)]
+    let hub = point(50, 54)
+
+    let outline = NSBezierPath()
+    outline.move(to: nodes[0])
+    outline.line(to: nodes[2])
+    outline.line(to: nodes[4])
+    outline.line(to: nodes[3])
+    outline.line(to: nodes[1])
+    outline.close()
+    outline.lineWidth = 3.6 * unit
+    outline.lineJoinStyle = .round
+    NSColor.white.setStroke()
+    outline.stroke()
+
     for node in nodes {
-        let link = NSBezierPath()
-        link.move(to: centre)
-        link.line(to: node)
-        link.lineWidth = 14
-        link.lineCapStyle = .round
-        NSColor.white.withAlphaComponent(0.32).setStroke()
-        link.stroke()
+        let spoke = NSBezierPath()
+        spoke.move(to: hub)
+        spoke.line(to: node)
+        spoke.lineWidth = 1.9 * unit
+        NSColor.white.withAlphaComponent(0.55).setStroke()
+        spoke.stroke()
     }
     for node in nodes {
-        let ring = NSBezierPath(ovalIn: NSRect(x: node.x - 46, y: node.y - 46, width: 92, height: 92))
-        color(0x0E2A4D, alpha: 0.55).setFill()
-        ring.fill()
-        let dot = NSBezierPath(ovalIn: NSRect(x: node.x - 30, y: node.y - 30, width: 60, height: 60))
-        NSColor.white.withAlphaComponent(0.92).setFill()
-        dot.fill()
+        let radius = 6 * unit
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: NSRect(x: node.x - radius, y: node.y - radius, width: radius * 2, height: radius * 2)).fill()
     }
-
-    // The device: a soft rounded square with a seam near the top and a status LED low on the face.
-    let device = NSRect(x: centre.x - 215, y: centre.y - 190, width: 430, height: 390)
-    let devicePath = NSBezierPath(roundedRect: device, xRadius: 135, yRadius: 135)
-    withShadow(color: .black.withAlphaComponent(0.42), offset: NSSize(width: 0, height: -22), blur: 44) {
-        NSGradient(colors: [color(0xFFFFFF), color(0xD3DCE6)])?.draw(in: devicePath, angle: -90)
-    }
-    NSColor.white.withAlphaComponent(0.7).setStroke()
-    devicePath.lineWidth = 4
-    devicePath.stroke()
-
-    let seam = NSBezierPath()
-    seam.move(to: NSPoint(x: device.minX + 105, y: device.maxY - 98))
-    seam.line(to: NSPoint(x: device.maxX - 105, y: device.maxY - 98))
-    seam.lineWidth = 9
-    seam.lineCapStyle = .round
-    NSColor.black.withAlphaComponent(0.12).setStroke()
-    seam.stroke()
-
-    let led = NSRect(x: centre.x - 88, y: device.minY + 78, width: 176, height: 32)
-    withShadow(color: color(0x34C759, alpha: 0.85), offset: .zero, blur: 34) {
-        color(0x34C759).setFill()
-        NSBezierPath(roundedRect: led, xRadius: 16, yRadius: 16).fill()
-    }
+    let hubRadius = 8 * unit
+    color(0xFFC24B).setFill()
+    NSBezierPath(ovalIn: NSRect(x: hub.x - hubRadius, y: hub.y - hubRadius, width: hubRadius * 2, height: hubRadius * 2))
+        .fill()
     NSGraphicsContext.restoreGraphicsState()
 }
 

@@ -8,6 +8,13 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 ROOT = Path(SPECPATH).parents[1]
 sys.path.insert(0, str(ROOT))  # collect_submodules("app") imports the package
 
+# The shell shows its version and compares it with other copies, without importing the backend
+import app  # noqa: E402
+
+VERSION_FILE = Path(workpath) / "app-version.txt"
+VERSION_FILE.parent.mkdir(parents=True, exist_ok=True)
+VERSION_FILE.write_text(app.__version__, encoding="utf-8")
+
 ICON = str(ROOT / "desktop/assets/icons/app-icon.ico")
 
 backend = Analysis(
@@ -30,13 +37,16 @@ backend = Analysis(
 shell = Analysis(
     [str(ROOT / "desktop/windows/app.py")],
     pathex=[str(ROOT / "desktop/windows")],
-    datas=[(str(ROOT / "desktop/assets/icons/*-32.png"), "icons"), (ICON, "icons")],
+    datas=[
+        (str(ROOT / "desktop/assets/icons/*-32.png"), "icons"), (ICON, "icons"), (str(VERSION_FILE), "."),
+        (str(ROOT / "BUILD_NUMBER"), "."),
+    ],
     hiddenimports=["pystray._win32"],
 )
 
 backend_exe = EXE(
     PYZ(backend.pure), backend.scripts, [], exclude_binaries=True, name="eero-dashboard-backend", console=True, icon=ICON)
 shell_exe = EXE(
-    PYZ(shell.pure), shell.scripts, [], exclude_binaries=True, name="EeroDashboard", console=False, icon=ICON)
+    PYZ(shell.pure), shell.scripts, [], exclude_binaries=True, name="eeroDashboard", console=False, icon=ICON)
 COLLECT(
-    shell_exe, shell.binaries, shell.datas, backend_exe, backend.binaries, backend.datas, name="EeroDashboard")
+    shell_exe, shell.binaries, shell.datas, backend_exe, backend.binaries, backend.datas, name="eeroDashboard")

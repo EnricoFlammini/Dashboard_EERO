@@ -15,6 +15,7 @@ from app.routers.dependencies import get_current_user, require_permission, _extr
 from app.services.auth_service import auth_service
 from app.services.db import SESSION_LENGTH_CHOICES, db_service
 from app.services.rate_limiter import auth_rate_limiter, get_client_ip
+from app.services.runtime_info import is_desktop_runtime
 from app.i18n import log_event, tr
 
 logger = logging.getLogger(__name__)
@@ -46,6 +47,8 @@ async def get_local_auth_status():
         "status": "success",
         "setup_required": setup_required,
         "require_local_auth": bool(getattr(settings, "require_local_auth", False)),
+        # The desktop apps tick "Stay signed in" for you (the box stays visible); the length is the Settings value.
+        "remember_me_default": is_desktop_runtime(),
     }
 
 
