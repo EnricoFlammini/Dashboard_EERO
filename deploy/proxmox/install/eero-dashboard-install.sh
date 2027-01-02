@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# In-container installer for Proxmox VE LXC (Debian 12)
-# Intended to be run inside a fresh unprivileged Debian 12 LXC container.
+# In-container installer for Proxmox VE LXC (Debian 12 or 13)
+# Intended to be run inside a fresh unprivileged Debian 12 or 13 LXC container.
 
 INSTALL_DIR="${INSTALL_DIR:-/opt/eero-dashboard}"
 DATA_DIR="${DATA_DIR:-/var/lib/eero-dashboard}"
@@ -76,7 +76,7 @@ else
   PORT="${PORT:-8085}"
 fi
 
-echo "[1/6] Installing minimal Debian 12 runtime packages..."
+echo "[1/6] Installing minimal Debian runtime packages..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
