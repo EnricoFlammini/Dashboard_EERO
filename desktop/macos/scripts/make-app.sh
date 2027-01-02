@@ -14,8 +14,16 @@ MARKETING_VERSION=$(sed -n 's/^MARKETING_VERSION *= *//p' App.xcconfig)
 COPYRIGHT=$(sed -n 's/^COPYRIGHT *= *//p' App.xcconfig)
 # The app's own build number rises with every commit, so each new feature is a higher build (the one-copy rule
 # and Copy Diagnostics rely on it). The project's BUILD_NUMBER file belongs to the image release and is not touched.
-# DESKTOP_BUILD overrides it, for example for a release build.
+# DESKTOP_BUILD overrides it. The commit count is also what the one-copy rule compares.
 BUILD=${DESKTOP_BUILD:-$(git rev-list --count HEAD 2>/dev/null || cat ../../BUILD_NUMBER 2>/dev/null || echo 0)}
+# A release build (DESKTOP_RELEASE=1) also carries the image's BUILD_NUMBER, so the app and the Docker image of the same
+# release show the same version and build. Any other build says it is a test build.
+RELEASE_BUILD=""
+if [ "${DESKTOP_RELEASE:-}" = "1" ]; then
+  [ -f ../../BUILD_NUMBER ] || { echo "DESKTOP_RELEASE=1 needs the BUILD_NUMBER file in the repository root" >&2; exit 1; }
+  RELEASE_BUILD=$(tr -d '[:space:]' < ../../BUILD_NUMBER)
+  [ -n "$RELEASE_BUILD" ] || { echo "DESKTOP_RELEASE=1 needs a BUILD_NUMBER file with a number" >&2; exit 1; }
+fi
 ICON=../assets/icons/AppIcon.icns
 
 swift build -c release
@@ -48,6 +56,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>it</string></array>
   <key>CFBundleVersion</key><string>$BUILD</string>
+  <key>EeroReleaseBuild</key><string>$RELEASE_BUILD</string>
   <key>CFBundleShortVersionString</key><string>$MARKETING_VERSION</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>

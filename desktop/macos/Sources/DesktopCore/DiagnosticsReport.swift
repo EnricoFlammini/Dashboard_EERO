@@ -15,6 +15,8 @@ public struct DiagnosticsReport: Equatable, Sendable {
     public var appName: String
     public var version: String
     public var build: String
+    /// The image's `BUILD_NUMBER` for a release build; nil for a test build.
+    public var releaseBuild: String?
     public var macOSVersion: String
     public var architecture: String
     /// The backend's port, or nil while it is not running.
@@ -25,12 +27,13 @@ public struct DiagnosticsReport: Equatable, Sendable {
     public var statusLines: [String]
 
     public init(
-        appName: String, version: String, build: String, macOSVersion: String, architecture: String,
-        port: Int?, dataFolder: String, statusLevel: String, statusLines: [String]
+        appName: String, version: String, build: String, releaseBuild: String? = nil, macOSVersion: String,
+        architecture: String, port: Int?, dataFolder: String, statusLevel: String, statusLines: [String]
     ) {
         self.appName = appName
         self.version = version
         self.build = build
+        self.releaseBuild = releaseBuild
         self.macOSVersion = macOSVersion
         self.architecture = architecture
         self.port = port
@@ -71,11 +74,18 @@ public struct DiagnosticsReport: Equatable, Sendable {
         }
     }
 
+    /// "build 7, test build", or for a release "build 12, commit 774": the commit count is what decides which copy stays
+    /// open, so a bug report about two copies closing each other needs it.
+    private var versionBuildText: String {
+        let label = BuildLabel(build: build, releaseBuild: releaseBuild)
+        return label.isRelease ? "\(label.englishText), commit \(build)" : label.englishText
+    }
+
     /// The report as pasted: one fact per line, status sentences indented, ending with a newline.
     public var text: String {
         var lines = [
             "\(appName) diagnostics",
-            "Version: \(version) (build \(build))",
+            "Version: \(version) (\(versionBuildText))",
             "macOS: \(macOSVersion) (\(architecture))",
             "Backend: " + (port.map { "running on port \($0)" } ?? "not running"),
             "Data folder: \(dataFolder)",

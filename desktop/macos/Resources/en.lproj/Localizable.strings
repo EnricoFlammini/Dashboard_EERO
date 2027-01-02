@@ -36,6 +36,8 @@
 "Show in Dock" = "Show in Dock";
 "Icon Style" = "Icon Style";
 "About %@" = "About %@";
+"build %@" = "build %@";
+"build %@, test build" = "build %@, test build";
 "Quit %@" = "Quit %@";
 "Router" = "Router";
 "Eero" = "Eero";
@@ -78,3 +80,7 @@
 "%@ lives in the menu bar" = "%@ lives in the menu bar";
 "Closing the window keeps it running. Click the icon in the menu bar to see the status, open the dashboard or quit. Start it when you log in?" = "Closing the window keeps it running. Click the icon in the menu bar to see the status, open the dashboard or quit. Start it when you log in?";
 "Not Now" = "Not Now";
+"Notify on Status Changes" = "Notify on Status Changes";
+"Back to normal" = "Back to normal";
+"Notifications could not be turned on" = "Notifications could not be turned on";
+"Allow notifications for this app in System Settings → Notifications, then try again." = "Allow notifications for this app in System Settings → Notifications, then try again.";

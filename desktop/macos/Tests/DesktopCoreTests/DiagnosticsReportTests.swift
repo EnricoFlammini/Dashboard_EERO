@@ -20,11 +20,17 @@ struct DiagnosticsReportTests {
 
     @Test func textHasTheFactsASupportReaderNeeds() {
         let text = report().text
-        #expect(text.contains("Version: 1.8.4 (build 7)"))
+        #expect(text.contains("Version: 1.8.4 (build 7, test build)"))
         #expect(text.contains("macOS: 26.2 (arm64)"))
         #expect(text.contains("Backend: running on port 57921"))
         #expect(text.contains("Status: issues"))
         #expect(text.contains("  - 1 of 3 eero nodes offline."))
+    }
+
+    @Test func aReleaseBuildShowsTheImageBuildNumber() {
+        var release = report()
+        release.releaseBuild = "12"
+        #expect(release.text.contains("Version: 1.8.4 (build 12, commit 7)"))
     }
 
     @Test func aStoppedBackendHasNoPort() {

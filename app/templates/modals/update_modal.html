@@ -157,8 +157,15 @@
           </div>
         </template>
 
+        <!-- Desktop app: no Docker, just a download link -->
+        <div x-show="isDesktopRuntime()" class="space-y-1.5">
+          <a :href="updateInfo.release_url || 'https://github.com/EnricoFlammini/Dashboard_EERO/releases/latest'" target="_blank" rel="noopener"
+             class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition"
+             x-text="t('update_modal.desktop_download')"></a>
+        </div>
+
         <!-- Method 2: Manual Terminal Command -->
-        <div class="space-y-1.5">
+        <div x-show="!isDesktopRuntime()" class="space-y-1.5">
           <span class="text-[11px] text-slate-600 dark:text-slate-400 font-medium" x-text="t('update_modal.manual_title')"></span>
           <div class="flex items-center space-x-2">
             <code class="flex-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-amber-800 dark:text-amber-300 px-3 py-2 rounded-xl font-mono text-xs select-all overflow-x-auto" x-text="updateInfo.cli_command || 'docker compose pull && docker compose up -d'"></code>

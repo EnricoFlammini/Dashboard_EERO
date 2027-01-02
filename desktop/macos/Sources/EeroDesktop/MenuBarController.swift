@@ -21,6 +21,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let checkForUpdates: () -> Void
     private lazy var shortcut = GlobalShortcut(onPress: toggleDashboard)
     private let toggleDashboard: @MainActor () -> Void
+    private let notifications: StatusNotifications
     /// When the backend was last asked for the status (not when it last changed).
     private var lastChecked: Date?
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "menu")
@@ -31,6 +32,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let dockEntry = NSMenuItem(title: localized("Show in Dock"), action: nil, keyEquivalent: "")
     private let shortcutEntry = NSMenuItem(
         title: localized("Global Shortcut ⌃⌥⌘E"), action: nil, keyEquivalent: "")
+    private let notifyEntry = NSMenuItem(title: localized("Notify on Status Changes"), action: nil, keyEquivalent: "")
     private var status = ConnectionStatus.starting
     private var history = StatusHistory()
     /// While the menu is open it must not be rebuilt: that would close the submenu under the pointer.
@@ -42,7 +44,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     init(
         appName: String, openDashboard: @escaping () -> Void, restartBackend: @escaping () -> Void,
         isDashboardVisible: @escaping () -> Bool, diagnostics: @escaping (ConnectionStatus) -> String,
-        checkForUpdates: @escaping () -> Void, toggleDashboard: @escaping @MainActor () -> Void
+        checkForUpdates: @escaping () -> Void, toggleDashboard: @escaping @MainActor () -> Void,
+        notifications: StatusNotifications
     ) {
         self.appName = appName
         self.openDashboard = openDashboard
@@ -51,6 +54,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         self.diagnostics = diagnostics
         self.checkForUpdates = checkForUpdates
         self.toggleDashboard = toggleDashboard
+        self.notifications = notifications
         super.init()
         menu.delegate = self
         _ = shortcut  // restores the saved choice
@@ -128,6 +132,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         shortcutEntry.target = self
         shortcutEntry.state = shortcut.isEnabled ? .on : .off
         menu.addItem(shortcutEntry)
+        notifyEntry.action = #selector(toggleNotifications)
+        notifyEntry.target = self
+        notifyEntry.state = notifications.isEnabled ? .on : .off
+        menu.addItem(notifyEntry)
         menu.addItem(iconStyleMenuItem())
         menu.addItem(action(localized("Copy Diagnostics"), #selector(copyDiagnostics)))
         menu.addItem(action(localized("About %@", appName), #selector(showAbout)))
@@ -223,6 +231,26 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         shortcutEntry.state = shortcut.isEnabled ? .on : .off
     }
 
+    /// Turns status notifications on (after macOS has asked for permission) or off.
+    @objc private func toggleNotifications() {
+        if notifications.isEnabled {
+            notifications.disable()
+            notifyEntry.state = .off
+            return
+        }
+        Task {
+            if await !notifications.enable() {
+                let alert = NSAlert()
+                alert.messageText = localized("Notifications could not be turned on")
+                alert.informativeText = localized(
+                    "Allow notifications for this app in System Settings → Notifications, then try again.")
+                if #available(macOS 14, *) { NSApp.activate() } else { NSApp.activate(ignoringOtherApps: true) }
+                alert.runModal()
+            }
+            notifyEntry.state = notifications.isEnabled ? .on : .off
+        }
+    }
+
     /// Puts the diagnostics text on the clipboard. Nothing is sent anywhere.
     @objc private func copyDiagnostics() {
         let pasteboard = NSPasteboard.general
@@ -248,8 +276,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
                     .font: NSFont.systemFont(ofSize: 11),
                     .link: URL(string: "https://github.com/EnricoFlammini/Dashboard_EERO")!,
                 ]))
+        let info = Bundle.main.infoDictionary ?? [:]
+        let label = BuildLabel(
+            build: info["CFBundleVersion"] as? String ?? "?", releaseBuild: info["EeroReleaseBuild"] as? String)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: appName,
+            .version: label.isRelease
+                ? localized("build %@", label.number) : localized("build %@, test build", label.number),
             .credits: credits,
         ])
         if #available(macOS 14, *) {
@@ -307,6 +340,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         rebuildMenu()  // always fresh when it opens: "today" in the history can change without a status change
         menuIsOpen = true
+        // The user may have switched notifications off for this app in System Settings: show the truth.
+        Task {
+            await notifications.syncWithSystem()
+            notifyEntry.state = notifications.isEnabled ? .on : .off
+        }
     }
 
     func menuDidClose(_ menu: NSMenu) {
