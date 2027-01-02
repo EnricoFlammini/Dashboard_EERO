@@ -80,3 +80,7 @@
 "%@ lives in the menu bar" = "%@ vive nella barra dei menu";
 "Closing the window keeps it running. Click the icon in the menu bar to see the status, open the dashboard or quit. Start it when you log in?" = "Chiudendo la finestra l'app resta attiva. Fai clic sull'icona nella barra dei menu per vedere lo stato, aprire la dashboard o uscire. Avviarla quando accedi?";
 "Not Now" = "Non ora";
+"Notify on Status Changes" = "Notifica i cambi di stato";
+"Back to normal" = "Di nuovo tutto a posto";
+"Notifications could not be turned on" = "Non è stato possibile attivare le notifiche";
+"Allow notifications for this app in System Settings → Notifications, then try again." = "Consenti le notifiche per questa app in Impostazioni di Sistema → Notifiche, poi riprova.";

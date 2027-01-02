@@ -27,6 +27,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The backend currently up, or nil while it starts or restarts.
     private var currentRunning: BackendController.Running?
     private var crashPolicy = CrashRestartPolicy()
+    private lazy var notifications = StatusNotifications(appName: appName, onOpen: { [weak self] in self?.window.present() })
+    /// Decides when a status reading is worth a notification; it sees every reading, also while the choice is off.
+    private var notifier = StatusNotifier()
     /// Waiting for an older copy to quit: starting a backend now would clash with that copy's.
     private var isTakingOver = false
     /// After the Mac wakes, poll quickly until this time so the light catches up with the network.
@@ -58,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func launch(closing otherCopies: [AppInstance]) {
         installMainMenu()
+        notifications.start()
         menuBar = MenuBarController(
             appName: appName,
             openDashboard: { [weak self] in self?.window.present() },
@@ -65,7 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true },
             diagnostics: { [weak self] status in self?.diagnosticsText(for: status) ?? "" },
             checkForUpdates: { [weak self] in self?.showUpdates() },
-            toggleDashboard: { [weak self] in self?.toggleDashboardWindow() }
+            toggleDashboard: { [weak self] in self?.toggleDashboardWindow() },
+            notifications: notifications
         )
         showWelcomeIfNeeded()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -171,6 +176,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let status = await client.fetch()
                 guard !Task.isCancelled else { break }  // a cancelled request looks like an outage: do not show it
                 menuBar?.markChecked()
+                // Right after wake-up the network is often not back yet: hold a problem back for a moment.
+                let holdBack = ContinuousClock.now < quickPollingUntil
+                if let notice = notifier.observe(status, notify: notifications.isEnabled, holdBack: holdBack) {
+                    notifications.post(notice)
+                }
                 menuBar?.update(status)
                 let quick = ContinuousClock.now < quickPollingUntil
                 // Cancellation makes the sleep throw, which ends the loop on the next check.
@@ -191,6 +201,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menuBar?.update(
                 ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendKeepsStopping]))
             window.showStatus(StatusMessage.backendKeepsStopping.text, show: true)
+            // The one problem that will not fix itself: tell the user even though no reading reports it.
+            let gaveUp = ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendKeepsStopping])
+            if let notice = notifier.announceProblem(gaveUp, notify: notifications.isEnabled) { notifications.post(notice) }
             return false
         }
         menuBar?.update(

@@ -30,7 +30,7 @@ struct DiagnosticsReportTests {
     @Test func aReleaseBuildShowsTheImageBuildNumber() {
         var release = report()
         release.releaseBuild = "12"
-        #expect(release.text.contains("Version: 1.8.4 (build 12)"))
+        #expect(release.text.contains("Version: 1.8.4 (build 12, commit 7)"))
     }
 
     @Test func aStoppedBackendHasNoPort() {

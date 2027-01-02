@@ -74,11 +74,18 @@ public struct DiagnosticsReport: Equatable, Sendable {
         }
     }
 
+    /// "build 7, test build", or for a release "build 12, commit 774": the commit count is what decides which copy stays
+    /// open, so a bug report about two copies closing each other needs it.
+    private var versionBuildText: String {
+        let label = BuildLabel(build: build, releaseBuild: releaseBuild)
+        return label.isRelease ? "\(label.englishText), commit \(build)" : label.englishText
+    }
+
     /// The report as pasted: one fact per line, status sentences indented, ending with a newline.
     public var text: String {
         var lines = [
             "\(appName) diagnostics",
-            "Version: \(version) (\(BuildLabel(build: build, releaseBuild: releaseBuild).englishText))",
+            "Version: \(version) (\(versionBuildText))",
             "macOS: \(macOSVersion) (\(architecture))",
             "Backend: " + (port.map { "running on port \($0)" } ?? "not running"),
             "Data folder: \(dataFolder)",

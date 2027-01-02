@@ -20,6 +20,7 @@ BUILD=${DESKTOP_BUILD:-$(git rev-list --count HEAD 2>/dev/null || cat ../../BUIL
 # release show the same version and build. Any other build says it is a test build.
 RELEASE_BUILD=""
 if [ "${DESKTOP_RELEASE:-}" = "1" ]; then
+  [ -f ../../BUILD_NUMBER ] || { echo "DESKTOP_RELEASE=1 needs the BUILD_NUMBER file in the repository root" >&2; exit 1; }
   RELEASE_BUILD=$(tr -d '[:space:]' < ../../BUILD_NUMBER)
   [ -n "$RELEASE_BUILD" ] || { echo "DESKTOP_RELEASE=1 needs a BUILD_NUMBER file with a number" >&2; exit 1; }
 fi
