@@ -1,5 +1,7 @@
 # eero Custom Dashboard & Mesh Management Suite 🚀
 
+> **Unofficial project.** eero Dashboard is an independent, community-built tool. It is not affiliated with, endorsed by or supported by Amazon or eero. "Amazon" and "eero" are trademarks of their respective owners.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Enrico%20Flammini-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/EnricoFlammini)
 [![Docker Image](https://img.shields.io/docker/v/enricoflammini/eero-dashboard?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/enricoflammini/eero-dashboard)
