@@ -12,6 +12,7 @@ Erstelle Profile, benenne sie um, pausiere oder aktiviere Internet mit einem Kli
 
 ### 3. LED-Helligkeit (0–100%)
 Regle alle Nicht-Echo-Knoten gemeinsam über **Alle LEDs** oder individuell in jeder Knotenkarte.
+Um einen eero zu finden, klicke auf seiner Karte auf **Finden**: Das Licht blinkt etwa 15 Sekunden und kehrt dann zum vorherigen Zustand zurück.
 
 ### 4. Kiosk-Ansicht (`/kiosk`) & `WIDGET_TOKEN`
 Nutze `/kiosk?compact=1&refresh=15&theme=dark` für Wandtablets oder iFrames. Bei `REQUIRE_LOCAL_AUTH=true` erlaubt `WIDGET_TOKEN` reinen Lesezugriff auf `/api/widget/summary` und `/metrics`.

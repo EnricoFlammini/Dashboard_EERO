@@ -11,6 +11,7 @@ import httpx
 
 from app.services.db import db_service
 from app.services.eero_client import get_adguard_tags
+from app.services.nextdns import NEXTDNS_API_URL, normalize_profile_id, sync_nextdns, test_nextdns
 from app.i18n import log_event, tr
 
 logger = logging.getLogger(__name__)
@@ -107,10 +108,18 @@ def _same_registered_instance(saved: Dict[str, Any], engine: str, normalized_url
         return False
     if str(saved.get("engine") or "adguard").strip().lower() != engine:
         return False
-    # AdGuard invia l'username nella Basic auth: un username diverso non deve riutilizzare la password salvata
-    if engine == "adguard" and str(saved.get("username") or "").strip() != str(username or "").strip():
+    # AdGuard invia l'username nella Basic auth: un username diverso non deve riutilizzare la password salvata.
+    # Per NextDNS l'username è l'ID del profilo.
+    if engine in ("adguard", "nextdns") and str(saved.get("username") or "").strip() != str(username or "").strip():
         return False
     return True
+
+
+def fix_nextdns_address(inst: Dict[str, Any]) -> Dict[str, Any]:
+    """Per NextDNS l'indirizzo è sempre quello dell'API ufficiale, con certificato verificato, qualunque cosa arrivi dalla richiesta."""
+    if str(inst.get("engine") or "").strip().lower() != "nextdns":
+        return inst
+    return {**inst, "url": NEXTDNS_API_URL, "insecure_tls": False, "username": normalize_profile_id(inst.get("username"))}
 
 
 def parse_insecure_tls(value: Any) -> bool:
@@ -196,6 +205,7 @@ class DNSManager:
       - AdGuard Home (Clients API, basic auth, rules preservation, tagging)
       - Pi-hole (v5 Custom DNS API & v6 REST API)
       - Technitium DNS Server (Forward A/AAAA + Reverse PTR Zones)
+      - NextDNS (Rewrites del profilo, REST API)
     """
 
     def __init__(self):
@@ -338,7 +348,7 @@ class DNSManager:
             self._demo_settings["enabled"] = enabled
             demo_existing_map = {x.get("id"): x for x in self._demo_settings.get("instances", []) if x.get("id")}
             new_demo_instances = []
-            for inst in instances:
+            for inst in map(fix_nextdns_address, instances):
                 inst_id = inst.get("id") or f"inst-{len(new_demo_instances) + 1}"
                 old_demo = demo_existing_map.get(inst_id, {})
                 d_copy = dict(inst)
@@ -373,7 +383,7 @@ class DNSManager:
             })
 
         processed_instances: List[Dict[str, Any]] = []
-        for inst in instances:
+        for inst in map(fix_nextdns_address, instances):
             inst_id = inst.get("id") or f"inst-{len(processed_instances) + 1}"
             old_inst = existing_map.get(inst_id, {})
 
@@ -436,6 +446,7 @@ class DNSManager:
 
     async def test_instance(self, instance_data: Dict[str, Any]) -> Dict[str, Any]:
         """Testa la connessione e le credenziali verso una specifica istanza DNS."""
+        instance_data = fix_nextdns_address(instance_data)
         url = normalize_dns_url(instance_data.get("url", ""))
         if not url:
             return {"success": False, "message": tr("dns.url_missing")}
@@ -447,7 +458,7 @@ class DNSManager:
         from app.services.eero_client import eero_client
         if eero_client.is_demo_mode:
             engine = instance_data.get("engine", "adguard")
-            engine_name = "AdGuard Home" if engine == "adguard" else ("Pi-hole" if engine == "pihole" else "Technitium DNS")
+            engine_name = {"adguard": "AdGuard Home", "pihole": "Pi-hole", "nextdns": "NextDNS"}.get(engine, "Technitium DNS")
             return {
                 "status": "success",
                 "success": True,
@@ -495,6 +506,8 @@ class DNSManager:
             return await self._test_pihole(url, token or password or "", insecure_tls=insecure_tls)
         elif engine == "technitium":
             return await self._test_technitium(url, token or password or "", instance_data.get("username", ""), insecure_tls=insecure_tls)
+        elif engine == "nextdns":
+            return await test_nextdns(instance_data.get("username", ""), token or password or "")
         else:
             return {"success": False, "message": tr("dns.unknown_engine", engine=engine)}
 
@@ -1333,6 +1346,11 @@ class DNSManager:
                 return _tls_error_result(url, exc=e, engine="Technitium")
             return {"success": False, "message": tr("dns.technitium_sync_error", error=_describe_dns_exception(e))}
 
+    @staticmethod
+    def _registry_key(inst: Dict[str, Any]) -> str:
+        key = f"{inst.get('id')}|{normalize_dns_url(inst.get('url', ''))}"
+        return f"{key}/{inst.get('username')}" if str(inst.get("engine", "")).lower() == "nextdns" else key
+
     async def sync_devices(
         self,
         devices: List[Dict[str, Any]],
@@ -1404,15 +1422,16 @@ class DNSManager:
         for inst in instances:
             apply_legacy_tls_default(inst)
 
-        # Registro dei record creati in ogni Pi-hole (Issue #99), legato anche all'URL: su un altro server non vale più
+        # Registro dei record creati in ogni Pi-hole (Issue #99) e profilo NextDNS (Issue #124), legato anche
+        # all'URL o al profilo: su un altro server non vale più
         try:
             saved_registry = json.loads(all_s.get("dns_pihole_managed_records") or "{}")
         except Exception:
             saved_registry = {}
         pihole_registry: Dict[str, Dict[str, Any]] = {}
         for inst in instances:
-            if str(inst.get("engine", "")).lower() == "pihole":
-                registry_key = f"{inst.get('id')}|{normalize_dns_url(inst.get('url', ''))}"
+            if str(inst.get("engine", "")).lower() in ("pihole", "nextdns"):
+                registry_key = self._registry_key(inst)
                 pihole_registry[registry_key] = saved_registry.get(registry_key) or {}
 
         results = []
@@ -1430,9 +1449,11 @@ class DNSManager:
                 res = await self._sync_single_adguard(inst, prepared_clients)
             elif engine == "pihole":
                 res = await self._sync_single_pihole(
-                    inst, prepared_clients, pihole_registry[f"{inst_id}|{normalize_dns_url(inst.get('url', ''))}"])
+                    inst, prepared_clients, pihole_registry[self._registry_key(inst)])
             elif engine == "technitium":
                 res = await self._sync_single_technitium(inst, prepared_clients)
+            elif engine == "nextdns":
+                res = await sync_nextdns(inst, prepared_clients, pihole_registry[self._registry_key(inst)], self._obsolete_pihole_records)
             else:
                 res = {"success": False, "message": tr("dns.unknown_engine_sync", engine=engine)}
 

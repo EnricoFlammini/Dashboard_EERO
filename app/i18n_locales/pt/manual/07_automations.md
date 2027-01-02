@@ -13,6 +13,7 @@ O separador **Controlos e QR Convidados** reúne as ferramentas de gestão em pa
    - Interruptor de 1 clique para ativar/desativar a rede de convidados com gerador de palavras-passe seguras.
 2. **Sincronizador DNS para Múltiplos Motores:**
    - **Suporte para Várias Instâncias Heterogéneas:** Gestão simultânea de AdGuard Home, Pi-hole (v5 e v6) e Technitium DNS.
+   - **NextDNS:** Introduza o **ID do perfil** (o código curto na página Setup do NextDNS) e a **chave API** (no fim da página da sua conta NextDNS). Os nomes e endereços IPv4 locais são guardados como Rewrites; o painel só altera os que criou.
    - **Sincronização Contínua Automática:** Mantém nomes de anfitrião e reservas de IP alinhados com os novos dispositivos detetados.
    - **Limpeza Inteligente de Endereços e DNS Personalizado:** Resolução de conflitos de concessões reatribuídas, conformidade com RFC 1123 e suporte para **Custom e Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) com prioridade IPv4 (`AF_INET`).
    - **Exclusão Individual:** Opção *"Excluir da sincronização DNS"* na ficha de cada equipamento.

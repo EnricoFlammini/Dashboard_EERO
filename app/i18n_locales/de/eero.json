@@ -35,5 +35,7 @@
   "device_pause_not_confirmed": "{url}: eero hat mit OK geantwortet, die Pause aber nicht übernommen",
   "device_pause_failed": "eero hat die Pause für dieses Gerät nicht bestätigt. Es wurde nichts geändert. Details: {error}",
   "device_profile_not_confirmed": "{url}: eero hat mit OK geantwortet, das Profil des Geräts aber nicht geändert",
-  "device_profile_failed": "eero hat die Profiländerung für dieses Gerät nicht bestätigt. Es wurde nichts geändert. Details: {error}"
+  "device_profile_failed": "eero hat die Profiländerung für dieses Gerät nicht bestätigt. Es wurde nichts geändert. Details: {error}",
+  "node_not_found": "eero-Knoten nicht gefunden.",
+  "led_locate_unsupported": "Dieses Gerät hat kein eero-Licht, das blinken kann."
 }

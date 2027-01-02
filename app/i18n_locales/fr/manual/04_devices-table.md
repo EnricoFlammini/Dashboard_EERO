@@ -13,7 +13,7 @@ summary: Liste et cartes en direct des clients, tri, filtres, bandes Wi-Fi et pr
 * **Filtres multicritères avancés :** Filtrez instantanément par bande de fréquence, profil utilisateur, nœud de rattachement ou type d'adresse IP (Statique vs Dynamique).
 * **Badge IPv6 & Recherche instantanée :** Badge compact `IPv6` affichant au survol l'ensemble des adresses globales SLAAC et locales Link-Local, avec recherche rapide par préfixe ou adresse complète.
 * **Vue Liste ou Cartes :** Basculez entre la vue tabulaire et la vue cartes compactes (3 à 4 appareils par ligne avec animation live d'activité réseau).
-* **Raccourci global `Ctrl+K` :** Activez la barre de recherche rapide d'appareils depuis n'importe quelle vue de la suite.
+* **Raccourci global `Ctrl+K` :** Appuyez sur **Ctrl+K** / **Cmd+K** n'importe où, ou sur la loupe en haut, pour trouver appareils, nœuds eero, profils, pages et paramètres, ou lancer une action comme un test de débit ou une pause rapide.
 * **Disposition compacte fréquence/canal :** La bande Wi-Fi et le numéro de canal sont superposés verticalement (`5 GHz` au-dessus de `CH 36`) pour un affichage optimisé.
 
 #### Liste rapide étape par étape

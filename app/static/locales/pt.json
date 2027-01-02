@@ -265,7 +265,11 @@
     "thread_sync": "Sincronização de credenciais",
     "led_brightness": "LED",
     "led_brightness_all": "Todos os LEDs",
-    "led_brightness_updated": "Brilho do LED de {name} definido para {level}%"
+    "led_brightness_updated": "Brilho do LED de {name} definido para {level}%",
+    "locate_btn": "Encontrar",
+    "locating": "A piscar...",
+    "locate_hint": "Faz piscar a luz deste eero durante cerca de 15 segundos",
+    "locate_started": "{name}: a luz pisca cerca de 15 segundos e depois volta ao estado anterior."
   },
   "devices": {
     "traffic_dl_total": "Download total:",
@@ -638,7 +642,7 @@
     "adguard_inactive": "Desativado",
     "adguard_instance_name": "Nome do servidor DNS",
     "dns_title": "Sincronizador DNS multimotor",
-    "dns_subtitle": "Sincronize automaticamente nomes de host com AdGuard Home, Pi-hole e Technitium DNS",
+    "dns_subtitle": "Sincronize automaticamente nomes de host com AdGuard Home, Pi-hole, Technitium DNS e NextDNS",
     "dns_add_instance": "Adicionar instância DNS",
     "dns_test_all": "Testar tudo",
     "dns_sync_all": "Sincronizar tudo",
@@ -822,7 +826,11 @@
     "quiet_hours_start": "Início",
     "quiet_hours_end": "Fim",
     "quiet_hours_allow_wan_down": "Permitir alertas de queda WAN / cloud nas horas de silêncio",
-    "suppress_update_alerts": "Reter alertas de nó offline durante atualizações eeroOS"
+    "suppress_update_alerts": "Reter alertas de nó offline durante atualizações eeroOS",
+    "dns_profile_id": "ID do perfil:",
+    "dns_api_key": "Chave API:",
+    "dns_api_key_placeholder": "Na página da sua conta NextDNS",
+    "dns_nextdns_note": "Os nomes dos dispositivos e os endereços IPv4 locais são guardados como Rewrites no seu perfil NextDNS, por isso saem da sua rede doméstica. Os Rewrites criados por si nunca são alterados. O NextDNS limita as alterações por minuto: uma rede grande pode precisar de várias sincronizações."
   },
   "manual": {
     "title": "Manual do usuário e guia interativo",
@@ -1984,7 +1992,7 @@
     "net_settings_s1": "Mantenha SQM e Band Steering ativos para videochamadas fluidas e melhor troca de banda.",
     "net_settings_s2": "Ative WPA3 apenas se os seus dispositivos mais antigos continuarem a ligar-se.",
     "net_settings_s3": "Altere uma opção e aguarde um segundo: é enviada imediatamente para a eero Cloud.",
-    "dns_title": "Guia passo a passo: Sincronização DNS (Pi-hole / AdGuard / Technitium)",
+    "dns_title": "Guia passo a passo: Sincronização DNS (Pi-hole / AdGuard / Technitium / NextDNS)",
     "dns_intro": "Copia automaticamente nomes de dispositivos e IPs para o seu servidor DNS local.",
     "dns_s1": "Clique em Adicionar instância, escolha o motor DNS e introduza URL e token/palavra-passe API.",
     "dns_s2": "Clique em Testar para validar a ligação e autenticação.",
@@ -2033,5 +2041,24 @@
     "unit_hours": "horas",
     "unit_minutes": "min",
     "invalid_custom_duration": "Introduza uma duração entre 1 minuto e 7 dias (168 horas)."
+  },
+  "palette": {
+    "title": "Pesquisa e ações rápidas",
+    "placeholder": "Pesquisar dispositivos, nós, páginas ou ações...",
+    "empty": "Sem resultados para \"{query}\".",
+    "group_actions": "Ações",
+    "group_devices": "Dispositivos",
+    "group_nodes": "Nós eero",
+    "group_profiles": "Perfis",
+    "group_pages": "Páginas",
+    "group_settings": "Definições",
+    "hint_move": "mover",
+    "hint_open": "abrir",
+    "hint_close": "fechar",
+    "run_speedtest": "Iniciar um teste de velocidade",
+    "use_theme": "Tema: {theme}",
+    "pause": "Pausar {name}",
+    "resume": "Retomar {name}",
+    "find_node": "Encontrar {name} (piscar a luz)"
   }
 }

@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Toda a rede Mesh eero",
   "maintenance_alert_title": "🔄 Manutenção Noturna: Reinicialização do Mesh",
   "maintenance_alert_message": "{reason} Nós reinicializados: {items}.",
-  "maintenance_telegram": "<b>🔄 Manutenção Noturna eero</b>\n\n{reason}\nDispositivos: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 Manutenção Noturna eero</b>\n\n{reason}\nDispositivos: <code>{items}</code>",
+  "reboot_skipped_update": "O reinício '{name}' foi ignorado porque está a decorrer uma atualização do eeroOS. Será executado no próximo horário previsto."
 }

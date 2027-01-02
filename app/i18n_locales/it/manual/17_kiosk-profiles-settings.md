@@ -18,6 +18,7 @@ summary: Guida passo-passo per /kiosk, WIDGET_TOKEN, gestione dedicata /profiles
 ### 3. Luminosità LED per Nodo e Globale (0–100%)
 1. Nella **Dashboard**, usa lo slider **Tutti i LED** accanto al riavvio rete per attenuare o spegnere insieme tutti i nodi eero non-Echo.
 2. All'interno di ogni scheda nodo, clicca **LED** per accendere/spegnere oppure trascina lo slider da `0%` a `100%`.
+3. Non sai quale eero è quale? Clicca **Trova** sulla sua scheda: la luce lampeggia per circa 15 secondi, poi torna come prima.
 
 ### 4. Vista Kiosk Compatta (`/kiosk`) & `WIDGET_TOKEN`
 1. Apri `/kiosk` (o `/widget`) su un tablet a parete, iPad o in un iframe Homarr/Dashy/Glance.

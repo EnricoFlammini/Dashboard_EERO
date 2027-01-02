@@ -12,6 +12,7 @@ Crea perfiles, renómbralos, pausa o reanuda Internet con un clic y asigna dispo
 
 ### 3. Brillo LED (0–100%)
 Ajusta todos los nodos no-Echo con el deslizador **Todos los LED** o individualmente en cada tarjeta de nodo.
+Para localizar un eero, pulsa **Encontrar** en su tarjeta: la luz parpadea unos 15 segundos y luego vuelve a su estado anterior.
 
 ### 4. Vista Kiosk (`/kiosk`) y `WIDGET_TOKEN`
 Abre `/kiosk?compact=1&refresh=15&theme=dark` en una tablet o iframe. Con `REQUIRE_LOCAL_AUTH=true`, define `WIDGET_TOKEN` (acceso solo lectura para `/api/widget/summary` y `/metrics`).

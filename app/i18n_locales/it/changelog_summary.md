@@ -3,6 +3,10 @@
 Di seguito sono riassunti i titoli principali delle release. Il registro completo con tutti i dettagli tecnici è consultabile su GitHub.
 
 ## v1.8.3
+* **Ricerca e Azioni Rapide (Issue #164):** Ctrl+K / Cmd+K, o la lente in alto, trova dispositivi, nodi eero, profili, pagine e impostazioni, e avvia uno speed test, un cambio di tema o una pausa rapida.
+* **Trova il Mio eero e Riavvii Protetti (Issue #165):** Il pulsante **Trova** fa lampeggiare la luce di un nodo per circa 15 secondi. I riavvii programmati vengono saltati durante un aggiornamento di eeroOS.
+* **NextDNS (Issue #124 - @XprofQ):** I nomi dei dispositivi possono essere salvati come Rewrites in un profilo NextDNS. I tuoi Rewrites non vengono mai toccati.
+* **pipx (Issue #125):** `pipx install eero-dashboard` installa la dashboard come pacchetto Python, senza Docker.
 * **Registro delle Interruzioni Internet (Issue #163):** Controlli locali ogni 30 secondi registrano quando Internet cade, per quanto tempo e perché, con la disponibilità a 7 o 30 giorni ed esportazione CSV/JSON. `OUTAGE_CHECK_TARGETS=off` li disattiva.
 * **Pulizia di Pi-hole (Issue #99 - @Hatton920):** La dashboard ricorda i record che crea in Pi-hole e toglie quelli che non servono più. I record creati a mano non vengono mai toccati.
 * **Durata dell'Accesso (Issue #198 - @Hatton920):** "Resta connesso" può durare 7, 30, 90 o 365 giorni.

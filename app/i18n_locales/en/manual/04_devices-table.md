@@ -15,7 +15,7 @@ summary: Live device list and card view, sorting, filtering, Wi-Fi band badges, 
 * **List or Cards View:** Switch with the **List / Cards** toggle. Cards show 3–4 devices per row with all table fields plus manufacturer and last seen; the Columns menu applies to List view only.
 * **Live Activity Animation:** Cards glow and rate bars shimmer while a device moves data.
 * **Open Details from Name or IP:** In List view, click the name or IP (not only the pencil) to open the device.
-* **Quick Search `Ctrl+K` & Vendor Data:** Search across manufacturer, model, and reported hostname, or press **Ctrl+K** / **Cmd+K** anywhere to focus device search instantly.
+* **Quick Search `Ctrl+K` & Vendor Data:** Search this table by manufacturer, model, and reported hostname. Press **Ctrl+K** / **Cmd+K** anywhere, or the magnifying glass at the top, to find devices, eero nodes, profiles, pages and settings, or to run an action such as a speed test, a theme change or a quick pause. Use the arrow keys and **Enter**.
 * **Compact Band/Channel Stacking:** Frequency band and wireless channel are vertically stacked (`5 GHz` above `CH 36`) to optimize horizontal table space.
 
 #### Quick Step-by-Step Checklist

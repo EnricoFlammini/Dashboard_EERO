@@ -90,5 +90,7 @@
   "apprise_not_installed": "APPRISE_URLS is ingesteld maar het pakket apprise is niet geïnstalleerd",
   "apprise_error": "Apprise-meldingsfout: {error}",
   "apprise_no_valid_urls": "APPRISE_URLS is ingesteld maar bevat geen geldige Apprise-URL's",
-  "apprise_alert_error": "Apprise-waarschuwingsfout: {error}"
+  "apprise_alert_error": "Apprise-waarschuwingsfout: {error}",
+  "schedule_reboot_skipped_update": "ScheduleEngine: herstart '{name}' overgeslagen, eeroOS-update bezig.",
+  "maintenance_reboot_skipped_update": "Nachtelijk onderhoud: herstart overgeslagen, eeroOS-update bezig."
 }

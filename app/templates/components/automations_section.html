@@ -311,10 +311,11 @@
                         :class="{
                           'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30': inst.engine === 'adguard',
                           'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border-rose-200 dark:border-rose-500/30': inst.engine === 'pihole',
-                          'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30': inst.engine === 'technitium'
+                          'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30': inst.engine === 'technitium',
+                          'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 border-blue-200 dark:border-blue-500/30': inst.engine === 'nextdns'
                         }"
                         class="px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center space-x-1 shrink-0">
-                        <span x-text="inst.engine === 'adguard' ? '🛡️ AdGuard' : (inst.engine === 'pihole' ? '🕳️ Pi-hole' : '⚡ Technitium')"></span>
+                        <span x-text="inst.engine === 'adguard' ? '🛡️ AdGuard' : (inst.engine === 'pihole' ? '🕳️ Pi-hole' : (inst.engine === 'nextdns' ? '☁️ NextDNS' : '⚡ Technitium'))"></span>
                       </span>
 
                       <!-- Editable Friendly Name -->
@@ -345,15 +346,16 @@
                     <!-- Engine Selection -->
                     <div class="sm:col-span-4">
                       <label class="block text-slate-600 dark:text-slate-400 mb-0.5 text-[11px]" x-text="t('controls.dns_engine')"></label>
-                      <select x-model="inst.engine" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-medium text-xs">
+                      <select x-model="inst.engine" @change="onDnsEngineChange(inst)" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-medium text-xs">
                         <option value="adguard">🛡️ AdGuard Home</option>
                         <option value="pihole">🕳️ Pi-hole (v5 & v6)</option>
                         <option value="technitium">⚡ Technitium DNS (PTR)</option>
+                        <option value="nextdns">☁️ NextDNS</option>
                       </select>
                     </div>
 
-                    <!-- Server URL -->
-                    <div class="sm:col-span-8">
+                    <!-- Server URL (NextDNS has one fixed address) -->
+                    <div class="sm:col-span-8" x-show="inst.engine !== 'nextdns'">
                       <label class="block text-slate-600 dark:text-slate-400 mb-0.5 text-[11px]" x-text="t('controls.dns_url')"></label>
                       <input type="text" x-model="inst.url" @input="if (inst.insecure_tls && normalizeDnsUrl($event.target.value) !== inst.tls_url) inst.insecure_tls = false" placeholder="http://192.168.1.50:80" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs">
                     </div>
@@ -405,18 +407,37 @@
                       </div>
                     </template>
 
+                    <!-- 4. NextDNS: Profile ID + API Key + Zone (Issue #124) -->
+                    <template x-if="inst.engine === 'nextdns'">
+                      <div class="sm:col-span-12 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <div class="sm:col-span-4">
+                          <label class="block text-slate-600 dark:text-slate-400 mb-0.5 text-[11px]" x-text="t('controls.dns_profile_id')"></label>
+                          <input type="text" x-model="inst.username" placeholder="abc123" autocomplete="off" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs">
+                        </div>
+                        <div class="sm:col-span-4">
+                          <label class="block text-slate-600 dark:text-slate-400 mb-0.5 text-[11px]" x-text="t('controls.dns_api_key')"></label>
+                          <input type="password" x-model="inst.token" autocomplete="off" :placeholder="inst.has_token ? t('controls.dns_password_unchanged') : t('controls.dns_api_key_placeholder')" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs">
+                        </div>
+                        <div class="sm:col-span-4">
+                          <label class="block text-slate-600 dark:text-slate-400 mb-0.5 text-[11px]" x-text="t('controls.dns_zone')"></label>
+                          <input type="text" x-model="inst.zone" placeholder="lan" class="glass-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs">
+                        </div>
+                        <p class="sm:col-span-12 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed" x-text="t('controls.dns_nextdns_note')"></p>
+                      </div>
+                    </template>
+
                     <!-- Options: Intelligent Address Pruning & IPv6 Exclusion (v1.5.0 - Issue #31) -->
                     <div class="sm:col-span-12 pt-1.5 border-t border-black/[0.04] dark:border-white/5 flex flex-wrap gap-4 text-xs">
                       <label class="flex items-center space-x-2 cursor-pointer text-slate-700 dark:text-slate-300">
                         <input type="checkbox" x-model="inst.prune_stale_ips" class="rounded text-sky-600 focus:ring-sky-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
                         <span class="text-[11px]" x-text="t('controls.dns_prune_stale_ips')"></span>
                       </label>
-                      <label class="flex items-center space-x-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                      <label x-show="inst.engine !== 'nextdns'" class="flex items-center space-x-2 cursor-pointer text-slate-700 dark:text-slate-300">
                         <input type="checkbox" x-model="inst.drop_ipv6" class="rounded text-sky-600 focus:ring-sky-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
                         <span class="text-[11px]" x-text="t('controls.dns_drop_ipv6')"></span>
                       </label>
                       <!-- Certificato HTTPS non verificato: visibile per URL https:// (o se già attivo), verifica attiva di default, tolto se il server (URL normalizzato) cambia -->
-                      <label x-show="(inst.url || '').trim().toLowerCase().startsWith('https://') || inst.insecure_tls" class="flex items-center space-x-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                      <label x-show="inst.engine !== 'nextdns' && ((inst.url || '').trim().toLowerCase().startsWith('https://') || inst.insecure_tls)" class="flex items-center space-x-2 cursor-pointer text-slate-700 dark:text-slate-300">
                         <input type="checkbox" x-model="inst.insecure_tls" @change="inst.tls_url = normalizeDnsUrl(inst.url)" class="rounded text-amber-600 focus:ring-amber-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
                         <span class="text-[11px]" x-text="t('controls.dns_insecure_tls')"></span>
                       </label>

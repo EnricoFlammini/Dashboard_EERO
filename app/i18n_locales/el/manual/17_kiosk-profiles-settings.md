@@ -12,6 +12,7 @@ summary: Οδηγός βήμα προς βήμα για /kiosk, WIDGET_TOKEN, /p
 
 ### 3. Φωτεινότητα LED (0–100%)
 Ρυθμίστε όλους τους κόμβους εκτός Echo με το **Όλα τα LED** ή ξεχωριστά σε κάθε κάρτα κόμβου.
+Για να βρείτε ένα eero, πατήστε **Εύρεση** στην κάρτα του: η λυχνία αναβοσβήνει για περίπου 15 δευτερόλεπτα και μετά επιστρέφει όπως ήταν.
 
 ### 4. Προβολή Kiosk (`/kiosk`) & `WIDGET_TOKEN`
 Χρησιμοποιήστε `/kiosk?compact=1&refresh=15&theme=dark` σε tablet ή iframe. Με `REQUIRE_LOCAL_AUTH=true`, το `WIDGET_TOKEN` δίνει πρόσβαση μόνο ανάγνωσης σε `/api/widget/summary` και `/metrics`.

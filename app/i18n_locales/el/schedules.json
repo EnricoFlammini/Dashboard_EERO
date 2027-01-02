@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Ολόκληρο το δίκτυο eero Mesh",
   "maintenance_alert_title": "🔄 Νυχτερινή συντήρηση: Mesh Reboot",
   "maintenance_alert_message": "{reason} Κόμβοι επανεκκίνησης: {items}.",
-  "maintenance_telegram": "<b>🔄 eero Nightly Maintenance</b>\n\n{reason}\nΣυσκευές: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 eero Nightly Maintenance</b>\n\n{reason}\nΣυσκευές: <code>{items}</code>",
+  "reboot_skipped_update": "Η επανεκκίνηση «{name}» παραλείφθηκε επειδή εκτελείται ενημέρωση του eeroOS. Θα γίνει την επόμενη προγραμματισμένη ώρα."
 }

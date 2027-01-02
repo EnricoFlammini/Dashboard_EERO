@@ -70,8 +70,8 @@ document.addEventListener('alpine:init', () => {
 
     const core = {
 appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFIG.version.startsWith('{')) ? window.APP_CONFIG.version : '1.8.3',
-    buildNumber: (window.APP_CONFIG && window.APP_CONFIG.buildNumber && !window.APP_CONFIG.buildNumber.startsWith('{')) ? window.APP_CONFIG.buildNumber : '2',
-    fullVersion: (window.APP_CONFIG && window.APP_CONFIG.fullVersion && !window.APP_CONFIG.fullVersion.startsWith('{')) ? window.APP_CONFIG.fullVersion : '1.8.3 build 2',
+    buildNumber: (window.APP_CONFIG && window.APP_CONFIG.buildNumber && !window.APP_CONFIG.buildNumber.startsWith('{')) ? window.APP_CONFIG.buildNumber : '3',
+    fullVersion: (window.APP_CONFIG && window.APP_CONFIG.fullVersion && !window.APP_CONFIG.fullVersion.startsWith('{')) ? window.APP_CONFIG.fullVersion : '1.8.3 build 3',
 
     // Windows 11 Dual Theme Engine State
     currentTheme: localStorage.getItem('eero_theme') || 'system',
@@ -164,6 +164,7 @@ appVersion: (window.APP_CONFIG && window.APP_CONFIG.version && !window.APP_CONFI
     // the maintenance overlay, and dialogs in the middle of an operation (update, log clearing).
     closeTopDialog() {
       const dialogs = [
+        ['showCommandPalette', () => { this.closePalette(); }],
         ['showUsageInfoModal', () => { this.showUsageInfoModal = false; }],
         ['showLogoutModal', () => { this.showLogoutModal = false; }],
         ['showClearLogsModal', () => { if (!this.isClearingLogs) this.closeClearLogsModal(); }],
@@ -1034,6 +1035,7 @@ async fetchRealtimeMetrics() {
     const dnsMod = typeof createDnsModule === 'function' ? createDnsModule() : (typeof require !== 'undefined' ? require('./modules/dns').createDnsModule() : {});
     const automationsMod = typeof createAutomationsModule === 'function' ? createAutomationsModule() : (typeof require !== 'undefined' ? require('./modules/automations').createAutomationsModule() : {});
     const diagnosticsMod = typeof createDiagnosticsModule === 'function' ? createDiagnosticsModule() : (typeof require !== 'undefined' ? require('./modules/diagnostics').createDiagnosticsModule() : {});
+    const paletteMod = typeof createPaletteModule === 'function' ? createPaletteModule() : (typeof require !== 'undefined' ? require('./modules/palette').createPaletteModule() : {});
     const utilsMod = typeof EeroUtils !== 'undefined' ? EeroUtils : (typeof require !== 'undefined' ? require('./utils') : {});
 
     return merge(
@@ -1044,7 +1046,8 @@ async fetchRealtimeMetrics() {
       meshMod,
       dnsMod,
       automationsMod,
-      diagnosticsMod
+      diagnosticsMod,
+      paletteMod
     );
   });
 });

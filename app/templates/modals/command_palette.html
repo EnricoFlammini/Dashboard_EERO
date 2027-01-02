@@ -1,0 +1,64 @@
+  <!-- ===================================================================== -->
+  <!-- MODAL: COMMAND PALETTE (Ctrl+K / Cmd+K, Issue #164) -->
+  <!-- ===================================================================== -->
+  <div
+    x-show="showCommandPalette"
+    @keydown.window.ctrl.k.prevent="togglePalette()"
+    @keydown.window.meta.k.prevent="togglePalette()"
+    class="fixed inset-0 z-[60] flex items-start justify-center px-3 pt-[10vh] bg-black/60 backdrop-blur-sm"
+    style="display: none;">
+
+    <div @click.away="if (showCommandPalette) closePalette()" role="dialog" aria-modal="true" :aria-label="t('palette.title')"
+         class="glass-panel-elevated w-full max-w-xl rounded-2xl border border-black/[0.08] dark:border-white/[0.1] shadow-2xl flex flex-col max-h-[70vh] overflow-hidden">
+      <div class="flex items-center gap-3 px-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <input
+          id="palette-input"
+          type="text"
+          x-model="paletteQuery"
+          @input="paletteIndex = 0"
+          @keydown.arrow-down.prevent="movePalette(1)"
+          @keydown.arrow-up.prevent="movePalette(-1)"
+          @keydown.enter.prevent="if (!$event.isComposing) runPaletteItem()"
+          @keydown.tab.prevent="movePalette($event.shiftKey ? -1 : 1)"
+          role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
+          :aria-activedescendant="'palette-option-' + paletteIndex"
+          :aria-label="t('palette.placeholder')"
+          :placeholder="t('palette.placeholder')"
+          autocomplete="off" spellcheck="false"
+          class="flex-1 min-w-0 bg-transparent border-0 py-4 text-base sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-0">
+        <button type="button" @click="closePalette()" :aria-label="t('palette.hint_close')"
+                class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-black/[0.05] dark:bg-white/[0.08] text-slate-500 dark:text-slate-400 border border-black/[0.08] dark:border-white/[0.1] cursor-pointer">Esc</button>
+      </div>
+
+      <div id="palette-list" role="listbox" :aria-label="t('palette.title')" class="overflow-y-auto p-2">
+        <template x-for="group in paletteGroups()" :key="group.key">
+          <div role="group" :aria-label="group.title" class="pb-1">
+            <div class="px-3 pt-2 pb-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400" x-text="group.title"></div>
+            <template x-for="item in group.items" :key="item.id">
+              <div
+                :id="'palette-option-' + item.index"
+                role="option"
+                :aria-selected="item.index === paletteIndex"
+                @mousemove="paletteIndex = item.index"
+                @click="runPaletteItem(item)"
+                :class="item.index === paletteIndex ? 'bg-[#0067c0]/15 text-[#0067c0] dark:bg-sky-500/20 dark:text-sky-300' : 'text-slate-700 dark:text-slate-200'"
+                class="flex items-center justify-between gap-3 px-3 py-2.5 sm:py-2 rounded-xl text-sm cursor-pointer">
+                <span class="truncate" x-text="item.label"></span>
+                <span x-show="item.hint" class="shrink-0 max-w-[45%] truncate text-[11px] font-mono text-slate-500 dark:text-slate-400" x-text="item.hint"></span>
+              </div>
+            </template>
+          </div>
+        </template>
+        <p x-show="paletteQuery.trim() && paletteItems().length === 0" class="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400" x-text="t('palette.empty', { query: paletteQuery.trim() })"></p>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-4 px-4 py-2 border-t border-black/[0.06] dark:border-white/[0.08] text-[11px] text-slate-500 dark:text-slate-400">
+        <span><kbd class="font-mono">↑ ↓</kbd> <span x-text="t('palette.hint_move')"></span></span>
+        <span><kbd class="font-mono">Enter</kbd> <span x-text="t('palette.hint_open')"></span></span>
+        <span><kbd class="font-mono">Esc</kbd> <span x-text="t('palette.hint_close')"></span></span>
+      </div>
+    </div>
+  </div>

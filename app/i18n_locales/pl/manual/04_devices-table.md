@@ -13,7 +13,7 @@ summary: Lista i karty urządzeń na żywo, sortowanie, filtry, pasma Wi-Fi i pr
 * **Zaawansowane Filtrowanie:** Natychmiastowe filtrowanie według pasma częstotliwości, profilu, węzła połączenia lub typu przypisania adresu IP (Statyczny vs DHCP).
 * **Odznaka IPv6 i Szybkie Wyszukiwanie:** Kompaktowa odznaka `IPv6` z podglądem wszystkich adresów SLAAC i Link-Local oraz szybkim filtrowaniem po prefiksach lub pełnych adresach.
 * **Widok Listy lub Kart:** Przełączaj między tabelą a kompaktowymi kartami urządzeń (3–4 urządzenia w rzędzie z animacją aktywności sieciowej na żywo).
-* **Globalny Skrót `Ctrl+K`:** Błyskawiczne wywołanie paska wyszukiwania urządzeń z dowolnego miejsca w aplikacji.
+* **Globalny Skrót `Ctrl+K`:** Naciśnij **Ctrl+K** / **Cmd+K** w dowolnym miejscu lub lupę u góry, aby znaleźć urządzenia, węzły eero, profile, strony i ustawienia albo uruchomić akcję, np. test prędkości lub szybkie wstrzymanie.
 * **Kompaktowy Układ Pasma i Kanału:** Pasmo radiowe i numer kanału są ułożone pionowo (`5 GHz` nad `CH 36`) dla maksymalnej czytelności.
 
 #### Szybka lista kontrolna krok po kroku

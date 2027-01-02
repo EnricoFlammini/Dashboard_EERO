@@ -12,6 +12,7 @@ Maak profielen aan, hernoem ze, pauzeer/hervat internet met één klik en wijs a
 
 ### 3. LED-helderheid (0–100%)
 Stel alle niet-Echo-knooppunten samen in via **Alle LED's** of per knooppuntkaart.
+Wil je een eero terugvinden, klik dan op **Zoeken** op de kaart: het lampje knippert ongeveer 15 seconden en keert dan terug naar de vorige stand.
 
 ### 4. Kiosk-weergave (`/kiosk`) & `WIDGET_TOKEN`
 Gebruik `/kiosk?compact=1&refresh=15&theme=dark` voor wandtablets of iframes. Met `REQUIRE_LOCAL_AUTH=true` geeft `WIDGET_TOKEN` alleen-lezen toegang tot `/api/widget/summary` en `/metrics`.

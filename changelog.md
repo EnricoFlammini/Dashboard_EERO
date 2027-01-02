@@ -4,7 +4,22 @@ Tutte le modifiche rilevanti, i miglioramenti e le correzioni di bug apportate a
 
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) e aderisce al versionamento semantico.
 
-## [1.8.3 Build 2] - In sviluppo
+## [1.8.3 Build 3] - In sviluppo
+### Ricerca e Azioni Rapide con Ctrl+K (Issue #164)
+* **Una sola finestra (`palette.js`, `command_palette.html`, 9 lingue):** Ctrl+K o Cmd+K, oppure la lente in alto, trova dispositivi, nodi eero, profili, pagine e impostazioni. Da lì si avvia uno speed test, si cambia tema, si mette in pausa un dispositivo o un profilo e si fa lampeggiare un eero. Mostra solo ciò che l'utente può vedere e fare (`tests/test_issue_164_command_palette.py`).
+
+### Trova il Mio eero e Riavvii Protetti (Issue #165)
+* **Pulsante "Trova" (`mesh.py`, `network.py`, `overview_tab.html`):** La luce del nodo lampeggia per circa 15 secondi, poi torna allo stato e alla luminosità di prima. `POST /api/network/eeros/{id}/locate`.
+* **Riavvio programmato (`scheduler.py`):** Se è in corso un aggiornamento di eeroOS, il riavvio viene saltato con un avviso e ripetuto al prossimo orario. Vale anche per la manutenzione notturna (`tests/test_issue_165_locate_and_reboot_guard.py`).
+
+### Sincronizzazione con NextDNS (Issue #124)
+* **Nuovo motore DNS (`nextdns.py`, `dns_manager.py`, 9 lingue):** I nomi dei dispositivi vengono salvati come Rewrites nel profilo NextDNS, con ID del profilo e chiave API. La dashboard modifica e toglie solo i Rewrites che ha creato. Solo indirizzi IPv4, al massimo 50 modifiche per sincronizzazione per restare nei limiti di NextDNS. La chiave viene inviata solo a `api.nextdns.io` (`tests/test_issue_124_nextdns.py`).
+
+### Installazione con pipx (Issue #125)
+* **Pacchetto Python (`pyproject.toml`, `app/cli.py`):** `pipx install eero-dashboard`, poi `eero-dashboard` avvia la dashboard su `http://localhost:8085`. Opzioni `--host`, `--port` e `--data-dir`. Senza opzioni risponde solo al computer su cui gira.
+* **Pubblicazione (`.github/workflows/pypi.yml`):** A ogni release il pacchetto viene creato, provato e pubblicato su PyPI senza password salvate nel repository (`tests/test_issue_125_pipx_package.py`).
+
+## [1.8.3 Build 2]
 ### Campioni del Segnale Cancellati per Errore (Issue #238)
 * **Pulizia all'uscita di un dispositivo (`app/services/db.py`):** Quando un dispositivo si scollegava, la dashboard cancellava tutti i suoi campioni deboli (sotto -75 dBm) della giornata UTC invece dei soli ultimi 5 minuti. Ora toglie solo gli ultimi 5 minuti. Lo stesso confronto tra date è stato corretto nello storico del segnale, nella copertura mesh, nelle anomalie IoT e nelle statistiche degli speed test, che potevano includere alcune ore in più (`tests/test_issue_238_signal_cutoff.py`).
 

@@ -324,6 +324,27 @@ async fetchPublicIp() {
       }
     },
 
+    // Blinks a node's light for about 15 seconds so you can tell which one it is (Issue #165)
+    locatingEeros: {},
+    async locateEero(eero) {
+      const eid = String(eero.id || eero.serial);
+      if (this.locatingEeros[eid]) return;
+      this.locatingEeros = { ...this.locatingEeros, [eid]: true };
+      const title = this.t('dashboard.locate_btn');
+      try {
+        const res = await fetch(`/api/network/eeros/${encodeURIComponent(eid)}/locate`, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || this.t('js.toggle_eero_led.failed_to_update_led'));
+        this.showToast(title, this.t('dashboard.locate_started', { name: eero.name || eid }), 'info');
+        await new Promise(resolve => setTimeout(resolve, 15000));
+      } catch (err) {
+        this.showToast(title, err.message, 'error');
+      } finally {
+        const { [eid]: _done, ...rest } = this.locatingEeros;
+        this.locatingEeros = rest;
+      }
+    },
+
     async toggleAllLeds(ledOn) {
       try {
         const res = await fetch('/api/network/leds', {

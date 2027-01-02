@@ -13,6 +13,7 @@ Het tabblad **Bediening & Gasten-QR** groepeert netwerkgereedschappen in overzic
    - 1-Klik schakelaar om het gastennetwerk in of uit te schakelen met ingebouwde veilige wachtwoordgenerator.
 2. **Multi-Engine DNS-synchronisator:**
    - **Ondersteuning voor heterogene DNS-instanties:** Gelijktijdig beheer van AdGuard Home, Pi-hole (v5 en v6) en Technitium DNS.
+   - **NextDNS:** Vul de **profiel-ID** in (de korte code op de NextDNS-pagina Setup) en de **API-sleutel** (onderaan je NextDNS-accountpagina). Namen en lokale IPv4-adressen worden als Rewrites opgeslagen; het dashboard wijzigt alleen de Rewrites die het zelf heeft gemaakt.
    - **Continue automatische synchronisatie:** Synchroniseert hostnamen en IP-reserveringen bij het detecteren van nieuwe apparaten.
    - **Intelligente adresopschoning & Custom DNS:** Automatisch oplossen van hergebruikte DHCP-leases, RFC 1123-opschoning en ondersteuning voor **Custom & Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) met IPv4-prioriteit (`AF_INET`).
    - **Uitsluiten per apparaat:** Schakelaar *"Uitsluiten van DNS-sync"* in het apparaatvenster.

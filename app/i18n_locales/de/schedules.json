@@ -14,5 +14,6 @@
   "maintenance_whole_network": "Gesamtes eero Mesh-Netzwerk",
   "maintenance_alert_title": "🔄 Nächtliche Wartung: Mesh-Neustart",
   "maintenance_alert_message": "{reason} Neu gestartete Knoten: {items}.",
-  "maintenance_telegram": "<b>🔄 eero Nächtliche Wartung</b>\n\n{reason}\nGeräte: <code>{items}</code>"
+  "maintenance_telegram": "<b>🔄 eero Nächtliche Wartung</b>\n\n{reason}\nGeräte: <code>{items}</code>",
+  "reboot_skipped_update": "Der Neustart „{name}“ wurde übersprungen, weil gerade ein eeroOS-Update läuft. Er wird zum nächsten geplanten Zeitpunkt ausgeführt."
 }

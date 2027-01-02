@@ -12,6 +12,7 @@ Créez des profils, renommez-les, mettez Internet en pause/reprise en un clic et
 
 ### 3. Luminosité LED (0–100%)
 Ajustez tous les nœuds non-Echo via le curseur **Toutes les LED** dans la vue Topologie Mesh, ou individuellement sur chaque carte nœud.
+Pour repérer un eero, cliquez sur **Trouver** sur sa carte : son voyant clignote pendant environ 15 secondes, puis revient à son état initial.
 
 ### 4. Vue Kiosk (`/kiosk`) & `WIDGET_TOKEN`
 Utilisez `/kiosk?compact=1&refresh=15&theme=dark` pour un affichage mural ou un iframe. Avec `REQUIRE_LOCAL_AUTH=true`, configurez `WIDGET_TOKEN` (accès lecture seule limité à `/api/widget/summary` et `/metrics`).

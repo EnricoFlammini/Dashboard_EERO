@@ -13,6 +13,7 @@ L'onglet **Contrôles & QR Invités** regroupe les outils sous forme de modules 
    - Bouton d'activation/désactivation du réseau invités en 1 clic avec générateur de mot de passe sécurisé.
 2. **Synchroniseur DNS multi-moteurs :**
    - **Support multi-instances hétérogène :** Gestion simultanée d'instances AdGuard Home, Pi-hole (v5 et v6) et Technitium DNS.
+   - **NextDNS :** Saisissez l'**ID du profil** (le code court de la page Setup de NextDNS) et la **clé API** (en bas de la page de votre compte NextDNS). Les noms et adresses IPv4 locales sont enregistrés comme Rewrites ; le tableau de bord ne modifie que ceux qu'il a créés.
    - **Synchronisation automatique continue :** Aligne les noms d'hôtes et réservations d'adresses IP dès la découverte de nouveaux clients.
    - **Nettoyage intelligent des adresses & Custom DNS :** Résolution des baux DHCP réattribués, assainissement RFC 1123 et support **Custom & Split DNS** (`CUSTOM_DNS_SERVERS`, `CUSTOM_DNS_DOMAINS`) avec priorité IPv4 (`AF_INET`).
    - **Exclusion par appareil :** Commutateur individuel *"Exclure de la synchronisation DNS"* dans la fiche de l'appareil.

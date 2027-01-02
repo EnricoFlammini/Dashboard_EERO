@@ -3,6 +3,10 @@
 Below is a summary of the main release highlights. The complete changelog with all technical details is available on GitHub.
 
 ## v1.8.3
+* **Search & Quick Actions (Issue #164):** Ctrl+K / Cmd+K, or the magnifying glass at the top, finds devices, eero nodes, profiles, pages and settings, and runs a speed test, a theme change or a quick pause.
+* **Find My eero & Safer Reboots (Issue #165):** The **Find** button blinks a node's light for about 15 seconds. Scheduled reboots are skipped while an eeroOS update is in progress.
+* **NextDNS (Issue #124 - @XprofQ):** Device names can be saved as Rewrites in a NextDNS profile. Your own rewrites are never touched.
+* **pipx (Issue #125):** `pipx install eero-dashboard` installs the dashboard as a Python package, without Docker.
 * **Internet Outage Log (Issue #163):** Local checks every 30 seconds record when the Internet goes down, for how long and why, with availability over 7 or 30 days and CSV/JSON export. `OUTAGE_CHECK_TARGETS=off` turns them off.
 * **Pi-hole Clean-up (Issue #99 - @Hatton920):** The dashboard remembers the records it creates in Pi-hole and removes the ones no longer needed. Records made by hand are never touched.
 * **Sign-in Length (Issue #198 - @Hatton920):** "Stay signed in" can last 7, 30, 90 or 365 days.

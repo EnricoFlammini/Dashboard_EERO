@@ -101,6 +101,7 @@
   <script src="{{ base_path }}/static/js/modules/mesh.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script src="{{ base_path }}/static/js/modules/dns.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script src="{{ base_path }}/static/js/modules/automations.js?v={{ app_version }}.b{{ build_number }}"></script>
+  <script src="{{ base_path }}/static/js/modules/palette.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script src="{{ base_path }}/static/js/modules/diagnostics.js?v={{ app_version }}.b{{ build_number }}"></script>
   <script src="{{ base_path }}/static/js/app.js?v={{ app_version }}.b{{ build_number }}"></script>
 
@@ -213,6 +214,7 @@
   {% include 'modals/schedule_modal.html' %}
   {% include 'modals/clear_logs_modal.html' %}
   {% include 'modals/mqtt_modal.html' %}
+  {% include 'modals/command_palette.html' %}
 
   <!-- Mobile Bottom Nav & Drawer Menu -->
   {% include 'components/bottom_nav.html' %}

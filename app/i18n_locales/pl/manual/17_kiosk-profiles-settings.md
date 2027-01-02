@@ -12,6 +12,7 @@ Twórz profile, zmieniaj ich nazwy, wstrzymuj/wznawiaj internet jednym kliknięc
 
 ### 3. Jasność LED (0–100%)
 Reguluj jasność wszystkich węzłów innych niż Echo za pomocą suwaka **Wszystkie LED** lub osobno na każdej karcie węzła.
+Aby odnaleźć eero, kliknij **Znajdź** na jego karcie: dioda miga przez około 15 sekund, a potem wraca do poprzedniego stanu.
 
 ### 4. Widok Kiosk (`/kiosk`) i `WIDGET_TOKEN`
 Otwórz `/kiosk?compact=1&refresh=15&theme=dark` na tablecie ściennym lub w iframe. Przy `REQUIRE_LOCAL_AUTH=true` ustaw `WIDGET_TOKEN` (tylko odczyt dla `/api/widget/summary` i `/metrics`).

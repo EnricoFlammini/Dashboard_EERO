@@ -2,6 +2,7 @@
 Mesh node topology, gateway election, node normalization, LED control, placement test, and node registration.
 """
 from typing import Dict, Any, List, Optional, Tuple
+import asyncio
 import ipaddress
 import logging
 import random
@@ -12,6 +13,10 @@ from app.services.eero.const import EERO_API_BASE, parse_speed_mbps, format_spee
 from app.services.eero.ports import link_downstream_neighbors, normalize_node_ports
 
 logger = logging.getLogger(__name__)
+
+# "Trova questo eero": 5 lampeggi da 3 secondi, abbastanza lenti per il ritardo del cloud eero (Issue #165)
+LED_LOCATE_BLINKS = 5
+LED_LOCATE_INTERVAL = 1.5
 
 
 class EeroMeshMixin:
@@ -802,6 +807,30 @@ class EeroMeshMixin:
 
             log_event(logger, logging.ERROR, "log_eero.led_update_failed", eero_id=clean_id, error=last_err)
             raise RuntimeError(tr("eero.led_error", error=last_err))
+
+    async def blink_eero_led(
+        self,
+        eero_id: str,
+        node: Optional[Dict[str, Any]] = None,
+        blinks: int = LED_LOCATE_BLINKS,
+        interval: float = LED_LOCATE_INTERVAL,
+    ) -> Dict[str, Any]:
+        """Fa lampeggiare il LED di un nodo per riconoscerlo, poi lo riporta a stato e luminosità di partenza (Issue #165)."""
+        was_on = bool(node.get("led_on", True)) if node else True
+        brightness = node.get("led_brightness") if node else None
+        try:
+            for _ in range(blinks):
+                await self.set_eero_led(eero_id, not was_on, node=node)
+                await asyncio.sleep(interval)
+                await self.set_eero_led(eero_id, was_on, node=node)
+                await asyncio.sleep(interval)
+        except BaseException:
+            # Interrotto a metà (errore o arresto della dashboard): il LED non deve restare nello stato sbagliato
+            await self.set_eero_led(eero_id, was_on, node=node)
+            raise
+        if was_on and isinstance(brightness, (int, float)) and 0 < brightness < 100:
+            await self.set_eero_led_brightness(eero_id, int(brightness), node=node)
+        return {"status": "success", "eero_id": eero_id, "led_on": was_on, "led_brightness": brightness}
 
     async def set_all_leds(self, led_on: bool) -> Dict[str, Any]:
         """Accende o spegne i LED di tutti i nodi mesh."""
