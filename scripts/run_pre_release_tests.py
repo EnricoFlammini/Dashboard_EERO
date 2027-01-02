@@ -4961,7 +4961,7 @@ async def run_all_tests():
         runner.assert_true(entrypoint_path.exists(), "entrypoint.sh presente nel repository")
         ep_content = entrypoint_path.read_text(encoding="utf-8")
         runner.assert_true("su-exec appuser" in ep_content, "entrypoint.sh cede privilegi a appuser non-root tramite su-exec")
-        runner.assert_true("chown -R appuser:appgroup /app/data" in ep_content, "entrypoint.sh esegue self-healing dei permessi del volume /app/data")
+        runner.assert_true('DATA="${DATA_DIR:-/app/data}"' in ep_content and 'chown -R appuser:appgroup "$DATA"' in ep_content, "entrypoint.sh esegue self-healing dei permessi del volume /app/data")
 
         # Verifica workflow CI/CD con Trivy Scanner
         wf_path = Path(".github/workflows/docker-publish.yml")
