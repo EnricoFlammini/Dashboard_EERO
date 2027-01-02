@@ -1,23 +1,25 @@
-# PyInstaller spec for the shared desktop backend (Issue #126 / #127). UNTESTED SKELETON:
-# build with `pyinstaller desktop/backend/eero-dashboard.spec` from the repo root and verify
-# with `desktop/backend/smoke_test.py` pointed at dist/eero-dashboard/eero-dashboard.
-from PyInstaller.utils.hooks import collect_submodules
+# PyInstaller spec of the shared desktop backend, bundled inside the macOS app (Issue #127).
+# From the repo root: pyinstaller --noconfirm desktop/backend/eero-dashboard.spec
+import sys
+from pathlib import Path
 
-block_cipher = None
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+
+ROOT = Path(SPECPATH).parents[1]
+sys.path.insert(0, str(ROOT))  # collect_submodules("app") imports the package
 
 a = Analysis(
-    ["launcher.py"],
-    pathex=["../.."],
+    [str(ROOT / "desktop/backend/launcher.py")],
+    pathex=[str(ROOT)],
     datas=[
-        ("../../app/static", "app/static"),
-        ("../../app/templates", "app/templates"),
-        ("../../app/i18n_locales", "app/i18n_locales"),
-        ("../../BUILD_NUMBER", "."),
-        ("../../changelog.md", "."),
+        (str(ROOT / "app/static"), "app/static"),
+        (str(ROOT / "app/templates"), "app/templates"),
+        (str(ROOT / "app/i18n_locales"), "app/i18n_locales"),
+        (str(ROOT / "BUILD_NUMBER"), "."),
+        (str(ROOT / "changelog.md"), "."),
+        *collect_data_files("apprise"),
     ],
-    hiddenimports=collect_submodules("app") + collect_submodules("uvicorn"),
-    cipher=block_cipher,
+    hiddenimports=[*collect_submodules("app"), *collect_submodules("uvicorn"), *collect_submodules("apprise")],
 )
-pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="eero-dashboard", console=True)
-coll = COLLECT(exe, a.binaries, a.zipfiles, a.datas, name="eero-dashboard")
+exe = EXE(PYZ(a.pure), a.scripts, [], exclude_binaries=True, name="eero-dashboard", console=True)
+COLLECT(exe, a.binaries, a.datas, name="eero-dashboard")

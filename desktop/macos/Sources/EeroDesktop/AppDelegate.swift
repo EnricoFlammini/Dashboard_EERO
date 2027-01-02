@@ -9,6 +9,7 @@
 
 import AppKit
 import DesktopCore
+import ServiceManagement
 import os
 
 /// Wires the shell together: starts the backend, shows the window only when sign-in or an error needs it,
@@ -16,8 +17,9 @@ import os
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let backend = BackendController()
+    private let instanceGuard = InstanceGuard()
     private let log = Logger(subsystem: "app.eero-dashboard.desktop", category: "app")
-    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Eero Dashboard"
+    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "eero Dashboard"
     private lazy var window = DashboardWindowController(title: appName)
     private var menuBar: MenuBarController?
     private var startTask: Task<Void, Never>?
@@ -25,38 +27,82 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The backend currently up, or nil while it starts or restarts.
     private var currentRunning: BackendController.Running?
     private var crashPolicy = CrashRestartPolicy()
+    private lazy var notifications = StatusNotifications(appName: appName, onOpen: { [weak self] in self?.window.present() })
+    /// Decides when a status reading is worth a notification; it sees every reading, also while the choice is off.
+    private var notifier = StatusNotifier()
+    /// Waiting for an older copy to quit: starting a backend now would clash with that copy's.
+    private var isTakingOver = false
     /// After the Mac wakes, poll quickly until this time so the light catches up with the network.
     private var quickPollingUntil = ContinuousClock.now
     private var wakeObserver: NSObjectProtocol?
+    /// A restart question is open: another click on Restart Backend must not open a second one.
+    private var isConfirmingRestart = false
+    private var isTerminating = false
 
     // MARK: - NSApplicationDelegate
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        launchAsOnlyCopy()
+    }
+
+    /// Only one copy may run (see ``InstancePolicy``): starts up, after closing older copies, or gives way to a newer one.
+    private func launchAsOnlyCopy() {
+        switch instanceGuard.decide() {
+        case .takeOver(let others):
+            launch(closing: others)
+        case .yield(let newer):
+            Task {
+                // Nothing has been started yet, so there is nothing to stop.
+                if await instanceGuard.handOver(to: newer) { exit(EXIT_SUCCESS) }
+                launchAsOnlyCopy()
+            }
+        }
+    }
+
+    private func launch(closing otherCopies: [AppInstance]) {
         installMainMenu()
+        notifications.start()
         menuBar = MenuBarController(
             appName: appName,
             openDashboard: { [weak self] in self?.window.present() },
             restartBackend: { [weak self] in self?.restartBackendByHand() },
-            isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true }
+            isDashboardVisible: { [weak self] in self?.window.window?.isVisible == true },
+            diagnostics: { [weak self] status in self?.diagnosticsText(for: status) ?? "" },
+            checkForUpdates: { [weak self] in self?.showUpdates() },
+            toggleDashboard: { [weak self] in self?.toggleDashboardWindow() },
+            notifications: notifications
         )
+        showWelcomeIfNeeded()
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in self?.systemDidWake() }
         }
-        startBackend()
+        guard !otherCopies.isEmpty else {
+            startBackend()
+            return
+        }
+        isTakingOver = true
+        startTask = Task {
+            await instanceGuard.close(otherCopies)
+            isTakingOver = false
+            guard !Task.isCancelled else { return }  // a quit arrived while waiting
+            startBackend()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     /// A Dock click with the window hidden brings it back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard menuBar != nil else { return false }  // handing over to a newer copy: there is nothing to show here
         if !flag { window.present() }
         return true
     }
 
     /// Stops the backend without blocking the main thread, then lets the app quit.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        isTerminating = true
         let starting = startTask
         starting?.cancel()
         monitorTask?.cancel()
@@ -129,6 +175,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 let status = await client.fetch()
                 guard !Task.isCancelled else { break }  // a cancelled request looks like an outage: do not show it
+                menuBar?.markChecked()
+                // Right after wake-up the network is often not back yet: hold a problem back for a moment.
+                let holdBack = ContinuousClock.now < quickPollingUntil
+                if let notice = notifier.observe(status, notify: notifications.isEnabled, holdBack: holdBack) {
+                    notifications.post(notice)
+                }
                 menuBar?.update(status)
                 let quick = ContinuousClock.now < quickPollingUntil
                 // Cancellation makes the sleep throw, which ends the loop on the next check.
@@ -149,6 +201,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menuBar?.update(
                 ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendKeepsStopping]))
             window.showStatus(StatusMessage.backendKeepsStopping.text, show: true)
+            // The one problem that will not fix itself: tell the user even though no reading reports it.
+            let gaveUp = ConnectionStatus(level: .disconnected, headline: .notConnected, details: [.backendKeepsStopping])
+            if let notice = notifier.announceProblem(gaveUp, notify: notifications.isEnabled) { notifications.post(notice) }
             return false
         }
         menuBar?.update(
@@ -164,9 +219,122 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         monitor(running)
     }
 
+    private static let welcomeKey = "welcomeShown"
+
+    /// The very first time: explains that the app lives in the menu bar and offers Launch at Login. Shown once.
+    /// Not shown for throwaway runs (those set DATA_DIR) or when the app already starts at login.
+    private func showWelcomeIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Self.welcomeKey), ProcessInfo.processInfo.environment["DATA_DIR"] == nil else { return }
+        defaults.set(true, forKey: Self.welcomeKey)
+        // Only when it can be turned on here: not when it is on already, or waiting for the user in System Settings.
+        guard SMAppService.mainApp.status == .notRegistered else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(3))  // let the first window or status settle
+            guard !isTerminating else { return }
+            let alert = NSAlert()
+            alert.messageText = localized("%@ lives in the menu bar", appName)
+            alert.informativeText = localized(
+                "Closing the window keeps it running. Click the icon in the menu bar to see the status, open the dashboard or quit. Start it when you log in?"
+            )
+            alert.addButton(withTitle: localized("Launch at Login"))
+            alert.addButton(withTitle: localized("Not Now"))
+            if #available(macOS 14, *) {
+                NSApp.activate()
+            } else {
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            do {
+                try SMAppService.mainApp.register()
+                if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            } catch {
+                log.error("Login item change failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    /// Opens the dashboard's own update page (the same as the Windows app): it knows the latest release and the version.
+    private func showUpdates() {
+        guard let running = currentRunning else {
+            window.present()
+            return
+        }
+        window.load(running.url(path: "settings/updates"), show: true)
+    }
+
+    /// The global shortcut: hides the window while it is in front, otherwise brings it forward.
+    private func toggleDashboardWindow() {
+        if window.window?.isVisible == true, NSApp.isActive {
+            window.window?.orderOut(nil)
+        } else {
+            window.present()
+        }
+    }
+
     private func restartBackendByHand() {
-        crashPolicy.userRestarted()
-        restartBackend()
+        guard !isTakingOver, !isConfirmingRestart else { return }  // the backend starts by itself once the other copy is gone
+        isConfirmingRestart = true
+        Task {
+            defer { isConfirmingRestart = false }
+            guard await confirmRestart(), !isTerminating, !isTakingOver else { return }  // the answer took a while
+            crashPolicy.userRestarted()
+            restartBackend()
+        }
+    }
+
+    /// Asks before interrupting a working dashboard. A backend that is not running restarts without a question.
+    /// It says so if a speed test is running, because restarting would cancel it.
+    private func confirmRestart() async -> Bool {
+        guard let running = currentRunning else { return true }
+        let speedTest = await StatusClient(running: running).isSpeedTestRunning() == true
+        // It came back by itself while we asked: no second restart.
+        guard running == currentRunning else { return currentRunning == nil }
+        let alert = NSAlert()
+        alert.messageText = localized("Restart the dashboard backend?")
+        alert.informativeText =
+            speedTest
+            ? localized("A speed test is running and will be cancelled. The dashboard is unavailable for a few seconds.")
+            : localized("The dashboard is unavailable for a few seconds. Your data is not affected.")
+        alert.addButton(withTitle: localized("Restart"))
+        alert.addButton(withTitle: localized("Cancel"))
+        alert.buttons.first?.keyEquivalent = ""  // Return must not confirm by accident; the user clicks Restart
+        alert.buttons.last?.keyEquivalent = "\u{1b}"  // Escape cancels, in every language
+        // A menu bar app is not active after a menu choice: bring the question to the front, like About does.
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// The text for Copy Diagnostics: versions, port and status, with no token and the home folder shortened.
+    private func diagnosticsText(for status: ConnectionStatus) -> String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let home = NSHomeDirectory()
+        // Like the launcher: an empty DATA_DIR means the default folder.
+        let configured = ProcessInfo.processInfo.environment["DATA_DIR"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let folder = configured.isEmpty ? home + "/Library/Application Support/eero-dashboard" : configured
+        var architecture = utsname()
+        uname(&architecture)
+        let machine = withUnsafePointer(to: &architecture.machine) {
+            $0.withMemoryRebound(to: CChar.self, capacity: Int(_SYS_NAMELEN)) { String(cString: $0) }
+        }
+        return DiagnosticsReport(
+            appName: appName,
+            version: info["CFBundleShortVersionString"] as? String ?? "?",
+            build: info["CFBundleVersion"] as? String ?? "?",
+            releaseBuild: info["EeroReleaseBuild"] as? String,
+            macOSVersion: ProcessInfo.processInfo.operatingSystemVersionString,
+            architecture: machine,
+            port: currentRunning?.port,
+            dataFolder: DiagnosticsReport.shortened(folder, home: home),
+            statusLevel: DiagnosticsReport.word(for: status.level),
+            statusLines: ([status.headline] + status.details).map {
+                DiagnosticsReport.scrubbed(DiagnosticsReport.redacted($0).text, home: home)
+            }
+        ).text
     }
 
     /// Stops the backend and, after `delay`, starts a fresh one; the window reloads on the new port if it changed.

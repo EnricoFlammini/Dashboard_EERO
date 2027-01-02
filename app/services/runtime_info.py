@@ -90,6 +90,11 @@ def _detect_environment(
     return "local"
 
 
+def is_desktop_runtime() -> bool:
+    """True inside the macOS or Windows desktop app (its launcher sets EERO_RUNTIME=desktop)."""
+    return _detect_environment() == "desktop"
+
+
 def _read_git_checkout(root: Path) -> Tuple[Optional[str], Optional[str]]:
     """Reads (branch, commit) straight from .git without shelling out to git."""
     git_dir = root / ".git"

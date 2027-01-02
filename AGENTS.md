@@ -29,7 +29,8 @@ Changing any of the above means changing **all** of: `launcher.py`, `desktop_tok
   their own workflow, so a desktop failure never blocks the image.
 - macOS/Windows builds are unsigned previews until an Apple Developer ID / code-signing
   certificate exists. Signing and notarization stay an **optional** CI step.
-- The app name and bundle identifier are placeholders (`desktop/macos/App.xcconfig`): keep them in one place.
+- The app is called **eero Dashboard** on both systems (the owner's decision, discussion #223); files use `eeroDashboard`.
+  The macOS names and bundle identifier live in `desktop/macos/App.xcconfig`; the identifier is still a placeholder.
 
 ## Shared graphics and assets (macOS and Windows)
 
@@ -44,9 +45,10 @@ All desktop artwork lives in `desktop/assets/` and is produced by **one** genera
   disconnected, grey ring = unknown. Colour and shape always go together. The shapes are defined twice, in
   `make-icons.swift` (tray PNGs) and `StatusIcon.swift` (macOS menu bar): change both in the same PR.
 - The macOS menu bar icon is drawn in code (it must follow light/dark mode); the Windows tray uses the PNGs.
-- **IP and trademarks:** the artwork is original and generic (a rounded-square mesh node with a status LED). Do not use
-  the eero logo, wordmark or brand colours, product photos, or an exact copy of Amazon's hardware design. The app says
-  "unofficial" in About. Keep the app name a placeholder until the owner decides.
+- **IP and trademarks:** the app icon is the dashboard's own logo (`app/static/icons/logo.svg`: a blue tile, a white
+  mesh, an amber hub) and the tray status icons are original and generic. Do not use
+  the eero logo, wordmark or brand colours, product photos, or an exact copy of Amazon's hardware design. About says the
+  app is independent and not affiliated with Amazon or eero, and that eero is a trademark of Amazon.
 - Never hand-edit a generated icon file; edit the generator and regenerate.
 
 ## Languages

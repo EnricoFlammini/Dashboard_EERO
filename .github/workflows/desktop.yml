@@ -11,10 +11,21 @@ on:
       - 'AGENTS.md'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release build: show the image BUILD_NUMBER instead of the commit count"
+        type: boolean
+        default: false
+
+# A newer push to the same branch replaces the run in progress, so superseded runs do not wait for a Mac runner.
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend-contract:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -29,9 +40,25 @@ jobs:
       - run: python desktop/backend/smoke_test.py
 
   macos-shell:
-    runs-on: macos-latest
+    name: macos-shell (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45  # a hung build must end, not hold a runner for hours
+    # Intel is best effort: a failure, or no free Intel runner, must not fail the run.
+    # GitHub ends its Intel Mac runners in August 2027: remove that entry then.
+    # Nobody has run the Intel .dmg on real hardware yet; docs/desktop-macos.md says "not tried" until someone does.
+    continue-on-error: ${{ matrix.arch == 'x86_64' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the Mac build number is the commit count
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -52,9 +79,23 @@ jobs:
           python -m pip install -r ../../requirements.txt
           # EERO_PYTHON is used as a file path, so it needs the full path: a bare "python" is not searched in PATH.
           EERO_PYTHON="$(which python)" swift test --filter BackendIntegration
+      # Built for the runner's processor. Unsigned; an artifact of the run, not a release.
+      # Run workflow with "release" ticked makes a release build: it shows the image's BUILD_NUMBER (see make-app.sh).
+      # Every other run is a test build that shows the commit count.
+      - name: Build the self-contained .dmg and check its backend
+        working-directory: desktop/macos
+        run: |
+          python -m pip install -r requirements.txt
+          EERO_PYTHON="$(which python)" DESKTOP_RELEASE="${{ inputs.release && '1' || '' }}" bash scripts/dev.sh dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eeroDashboard-macOS-${{ matrix.arch }}
+          path: desktop/macos/build/*-${{ matrix.arch }}.dmg
+          if-no-files-found: error
 
   windows-app:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
